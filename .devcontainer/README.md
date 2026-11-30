@@ -1,10 +1,12 @@
 # LedCube development containers
 
-VS Code offers two configurations when running **Dev Containers: Reopen in Container**:
+VS Code offers three configurations when running **Dev Containers: Reopen in Container**:
 
 - **LedCube (Linux)** for native Linux and remote environments. It mounts the host's SSH agent.
 - **LedCube (WSL2)** when VS Code runs in WSL2. It relies on VS Code's own SSH-agent forwarding and
   mounts nothing.
+- **LedCube (macOS)** with Docker Desktop or OrbStack. It mounts nothing either, see
+  [macOS](#macos).
 
 Open the repository from a checkout on the host, in WSL2 the Linux side of it: a folder inside
 another container is lost with that container.
@@ -17,7 +19,7 @@ another container is lost with that container.
 | `simavr` | `examples/SelfCheck` as the board runs it: `tools/self_check.sh` |
 | `g++`, `gdb` (from the base image) | the tests on the host, and what `tools/project.sh` prepares |
 | `cmake`, `ninja`, GoogleTest | the tests on the host: `cmake --workflow --preset default` |
-| `uv` | the Python tools that `uv.lock` pins, in `.venv`: clang-format, clang-tidy, cpplint, gcovr, shellcheck, actionlint, ruff, copier |
+| `uv` | the Python tools that `uv.lock` pins, in `.venv-devcontainer`: clang-format, clang-tidy, cpplint, gcovr, shellcheck, actionlint, ruff, copier |
 | `clang` | the tests a second time, by another compiler: `make clang` |
 | `clangd` | IntelliSense, see below |
 | LLVM's headers, in `/opt/llvm-23/include` | the checks of our own, `house-*`, a module that `tools/lib/tidy_module.sh` builds and `tools/tidy.sh` loads |
@@ -49,9 +51,9 @@ clangd reads the compilation database that `.clangd` names for a path, as no sin
 everything:
 
 - `src/` and `test/` from CMake, against the mock of the core, in `build/host/`.
-- `examples/` from `tools/tidy.sh --database-only`, in `build/tidy/default/`, with the flags the
-  board is compiled with: only that one has the sketches, an `.ino` as C++ with `Arduino.h` included
-  first.
+- `examples/` and a firmware's `platform/` from `tools/tidy.sh --database-only`, in
+  `build/tidy/clangd/`, with the flags the first target is compiled with: only that one has them,
+  an `.ino` as C++ with `Arduino.h` included first.
 
 Both are written when the container is created. After adding a file, run `cmake --preset default`
 or `tools/tidy.sh --database-only` again. clangd inserts no includes: a sketch includes
@@ -61,6 +63,12 @@ clangd does not load the module of the checks of our own, `house-*`: those findi
 `make tidy` alone. The module's own sources in `tools/lib/tidy_module/` are read against LLVM's
 headers, without the checks of `.clang-tidy`, which are the library's rules and not LLVM's.
 
+uv makes the Python tools' environment in `.venv-devcontainer`, which `UV_PROJECT_ENVIRONMENT` in
+`shared/devcontainer-feature.json` names, not in `.venv`: the workspace is the host's folder, and a
+`.venv` that uv made on the host names the host's paths in its scripts. uv takes such an
+environment as current, and the tools fail to start (`Failed to spawn: clang-tidy`). A `.venv` in
+the workspace is the host's, which the container leaves alone.
+
 clangd comes from PyPI at 22.1.1, the newest there, one behind the clang-tidy 23 of CI, which stays
 the measure. The package wraps the binary in a Python script whose interpreter would lie in root's
 home; `/usr/local/bin/clangd` links to the binary itself.
@@ -69,7 +77,8 @@ home; `/usr/local/bin/clangd` links to the binary itself.
 
 The Arduino core and its toolchain, and the checkers uv fetches, are not part of the image. They live
 in the named volumes `ledcube-arduino15` and `ledcube-uv-cache`, so that a rebuild does not download them
-again. Three more carry a login across a rebuild: `ledcube-codex` at `/home/vscode/.codex`,
+again. What ccache compiled for the host builds lives in `ledcube-ccache` at `/home/vscode/.cache/ccache`, so
+that the first build after a rebuild takes it from there rather than compiling everything again. Three more carry a login across a rebuild: `ledcube-codex` at `/home/vscode/.codex`,
 `ledcube-claude` at `/home/vscode/.claude` (with `CLAUDE_CONFIG_DIR` pointing there, so that
 Claude Code's `.claude.json` lands in it too) and `ledcube-gh` at `/home/vscode/.config/gh`, all at
 mode 0700, as `gh` refuses a config directory others can enter. Those three hold credentials: do not share, export or remove one unless the login should go.
@@ -90,6 +99,20 @@ missing one is reported as such rather than as a docker error about an empty `so
 ```sh
 ssh-add -l
 ```
+
+## macOS
+
+The Linux variant cannot start on a Mac: there is no `/tmp/.X11-unix` to mount, and the agent's
+socket in `SSH_AUTH_SOCK` belongs to launchd, which Docker Desktop and OrbStack cannot bind into a
+container. The macOS variant mounts neither and takes the agent from VS Code, which forwards the
+host's. For git over SSH, that agent has to hold the key: macOS's `ssh` can take a key from the
+keychain without adding it to the agent, so check with `ssh-add -l` on the host, and add it with
+`ssh-add --apple-use-keychain` if the list is empty. A checkout over HTTPS needs no agent: VS Code
+forwards the host's credentials until `gh auth login` has run in the container.
+
+The image is built for the Mac's own architecture, arm64 on Apple silicon, with the checksums the
+`Dockerfile` pins for it. A window needs an X server, which macOS lacks; a page served from the
+container works, as VS Code forwards its port.
 
 GitHub's SSH host key is written into `/etc/ssh/ssh_known_hosts` by the `Dockerfile`, as published
 by GitHub, so the first SSH operation does not fail with `Host key verification failed`.
@@ -123,7 +146,7 @@ local feature in `shared/`, which every configuration references with
 
 ## Site-specific variants
 
-Another directory beside `linux/` and `wsl2/` shows up as another entry in the same picker: the
+Another directory beside `linux/`, `wsl2/` and `macos/` shows up as another entry in the same picker: the
 place for what must not be committed, such as an internal base image through the `BASE_IMAGE`
 build argument. `/.devcontainer/vector/` is listed in `.gitignore` for that.
 

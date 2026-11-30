@@ -28,10 +28,11 @@ main() {
   fi
 
   cd "${ROOT_DIR}"
-  # The library, its examples and tests, and the code of HOST_CODE beside them.
+  # The library and its examples, or a firmware and its platform/, the tests, and the code of
+  # HOST_CODE beside them.
   local host_code
   host_code_dirs host_code
-  local paths=('src/*' 'examples/*' 'test/*')
+  local paths=('src/*' 'examples/*' 'platform/*' 'test/*')
   local dir
   for dir in "${host_code[@]}"; do
     paths+=("${dir}/*")
@@ -39,7 +40,7 @@ main() {
   local sources
   list_files sources '\.(h|cpp|ino)$' "${paths[@]}"
   local scripts
-  list_files scripts '\.sh$' 'tools/*.sh'
+  list_files scripts '\.sh$' '*.sh'
 
   local failed=0
   # The lines that continue a command of a Doxygen block start under its text,
@@ -53,7 +54,8 @@ main() {
       "${sources[@]}" || failed=1
     tools/lib/doc_indent.py --check "${sources[@]}" || failed=1
   fi
-  "${UV_RUN[@]}" cpplint --quiet "${sources[@]}" || failed=1
+  # Through tools/lib/cpplint_house.py, which lets a NOLINT of a check of our own, house-*, pass.
+  "${UV_RUN[@]}" python tools/lib/cpplint_house.py --quiet "${sources[@]}" || failed=1
   "${UV_RUN[@]}" shellcheck -x "${scripts[@]}" || failed=1
   "${UV_RUN[@]}" actionlint || failed=1
   "${UV_RUN[@]}" ruff check --quiet || failed=1

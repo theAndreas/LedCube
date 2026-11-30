@@ -9,16 +9,18 @@
 ARG BASE_IMAGE=mcr.microsoft.com/devcontainers/cpp:ubuntu26.04
 FROM ${BASE_IMAGE}
 
-# CMake, Ninja and GoogleTest build and run the tests on the host, clang a second time beside
-# the base image's g++ (make clang); simavr runs examples/SelfCheck as the board would
-# (tools/self_check.sh); jq writes the compilation database of tools/tidy.sh; Doxygen builds
-# the reference (tools/docs.sh), and cppcheck reads the library beside clang-tidy
-# (tools/cppcheck.sh); neither of the two is on PyPI. From apt
-# rather than pinned like the tools below: the distribution's versions are what CI installs
-# as well, and none of them has a bug that forces a newer release.
+# CMake, Ninja and GoogleTest build and run the tests on the host, ccache keeps what they compiled
+# for the next build, in any worktree (cmake/checks.cmake), clang a second time beside
+# the base image's g++ (make clang), and with its runtime libraries, libFuzzer and the
+# sanitizers, which clang only recommends, the fuzzers (make fuzz); simavr runs
+# examples/SelfCheck as the board would (tools/self_check.sh); jq writes the compilation database
+# of tools/tidy.sh; Doxygen builds the reference (tools/docs.sh), and cppcheck reads the library
+# beside clang-tidy (tools/cppcheck.sh); neither of the two is on PyPI. From apt rather than
+# pinned like the tools below: the distribution's versions are what CI installs as well, and
+# none of them has a bug that forces a newer release.
 RUN apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        cmake ninja-build libgtest-dev clang simavr jq doxygen cppcheck && \
+        cmake ninja-build ccache libgtest-dev clang libclang-rt-dev simavr jq doxygen cppcheck && \
     rm -rf /var/lib/apt/lists/*
 
 # arduino-cli compiles the library and its examples with the real Arduino AVR core, which
@@ -84,9 +86,10 @@ RUN ARCH="$(dpkg --print-architecture)" && \
     rm /tmp/gh.deb
 
 # uv makes the environment of the Python tools from pyproject.toml and uv.lock, in the
-# workspace's .venv, on the first `uv run` or with `uv sync --frozen` when the container is
-# created: clang-format, clang-tidy, cpplint, gcovr, shellcheck, actionlint, ruff and copier,
-# at the versions CI checks with. This ARG is the one place uv's version is written:
+# workspace's .venv-devcontainer (UV_PROJECT_ENVIRONMENT in shared/devcontainer-feature.json),
+# on the first `uv run` or with `uv sync --frozen` when the container is created: clang-format,
+# clang-tidy, cpplint, gcovr, shellcheck, actionlint, ruff and copier, at the versions CI checks
+# with. This ARG is the one place uv's version is written:
 # .github/actions/uv-sync reads it for CI. Pinned with its published checksum, as the tools
 # above.
 ARG UV_VERSION=0.12.0
@@ -129,15 +132,17 @@ COPY llvm-headers.sh /tmp/llvm-headers.sh
 RUN /tmp/llvm-headers.sh "${LLVM_MAJOR}" "/opt/llvm-${LLVM_MAJOR}/include" && \
     rm /tmp/llvm-headers.sh
 
-# The Arduino data directory and uv's cache are named volumes: the AVR core and its
+# The Arduino data directory, uv's cache and ccache's are named volumes: the AVR core and its
 # toolchain, and the checkers from PyPI, are downloaded on first use, and the volumes are
-# what keep a rebuild from fetching them again. An empty named volume takes its ownership
+# what keep a rebuild from fetching them again; ccache's keeps what the host builds compiled,
+# which a rebuild would otherwise throw away. An empty named volume takes its ownership
 # from the path it covers, so the path has to exist and belong to the remote user first,
 # or nothing can write into it. `install -d` gives only the last component to the owner and
 # creates missing parents as root, so ~/.cache is named on its own: a base image without it
 # would otherwise leave it to root, and arduino-cli could not put its build cache there.
 RUN install -d -o vscode -g vscode -m 0755 /home/vscode/.arduino15 && \
-    install -d -o vscode -g vscode -m 0755 /home/vscode/.cache /home/vscode/.cache/uv
+    install -d -o vscode -g vscode -m 0755 /home/vscode/.cache /home/vscode/.cache/uv \
+      /home/vscode/.cache/ccache
 
 # The same arrangement for the logins a rebuild would otherwise throw away: Codex and Claude
 # Code, whose extensions the shared feature installs, and gh, which every push and every pull request
@@ -174,15 +179,18 @@ RUN printf '# SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU\n%s %s\n%s %s\n
 
 # The project's own packages, from apt-packages.txt beside this file, which the project's
 # workflows install as well. Last, so that a change to the list builds this layer alone and none
-# of the downloads above. Nothing to do for an empty list.
-COPY apt-packages.txt /tmp/apt-packages.txt
-RUN packages="$(sed -e 's/#.*//' /tmp/apt-packages.txt | xargs)" && \
+# of the downloads above. Nothing to do for an empty list, nor without one: the template's
+# repository builds this Dockerfile for its own container and has the list only as a template.
+# The folder is copied, not the file, which a COPY could not leave out where it is missing.
+COPY . /tmp/devcontainer/
+RUN list=/tmp/devcontainer/apt-packages.txt && \
+    packages="$(if [ -f "${list}" ]; then sed -e 's/#.*//' "${list}" | xargs; fi)" && \
     if [ -n "${packages}" ]; then \
         apt-get update && \
         DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ${packages} && \
         rm -rf /var/lib/apt/lists/*; \
     fi && \
-    rm /tmp/apt-packages.txt
+    rm -rf /tmp/devcontainer
 
 ENV TZ=Europe/Berlin
 
