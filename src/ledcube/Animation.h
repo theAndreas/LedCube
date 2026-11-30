@@ -6,18 +6,13 @@
  * \brief Animation, the class of the cube's animations, empty so far.
  */
 
-#ifndef _ANIMATION_H_
-#define _ANIMATION_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_ANIMATION_H_
+#define LEDCUBE_SRC_LEDCUBE_ANIMATION_H_
 
 namespace ledcube {
 
-class Animation {
- private:
- public:
-  Animation();
-  ~Animation();
-};
+class Animation {};
 
 }  // namespace ledcube
 
-#endif
+#endif  // LEDCUBE_SRC_LEDCUBE_ANIMATION_H_
