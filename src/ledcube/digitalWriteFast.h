@@ -7,6 +7,11 @@
 #ifndef __digitalWriteFast_h_
 #define __digitalWriteFast_h_ 1
 
+// The AVR's alone: OutputPin.h includes it there only, and on any other
+// target, the host among them, it is empty, so that it compiles there as well
+// (CodingStyle F-4).
+#if defined(__AVR__)
+
 #define ERROR_SEQUENCE \
   0b10101010  // digitalReadFast will return this value if pin number is not
               // constant
@@ -502,5 +507,7 @@ void NonConstantUsed(void) __attribute__((error("")));
 #error Non-AVR device, unsupported.
 #endif
 #endif
+
+#endif  // defined(__AVR__)
 
 #endif  //__digitalWriteFast_h_
