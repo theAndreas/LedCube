@@ -115,3 +115,16 @@ SELF_CHECK_EXAMPLE=""
 # Brought in below TS-4: what the tests reach today, lines, branches and conditions, raised as
 # they reach more (ROADMAP.md M2 to M4 bring the tests of what is missed).
 COVERAGE_MINIMUM=(32 15 14)
+
+# The libraries the library depends on, as library.properties pins them, for arduino-cli; the
+# tests on the host fetch the same versions through CMakeLists.txt.
+prepare() {
+  local depends
+  local library
+  depends="$(sed -n 's/^depends=//p' "${ROOT_DIR}/library.properties")"
+  local IFS=','
+  for library in ${depends}; do
+    library="$(sed -E 's/^ *(.*[^ ]) *\(=([^)]+)\) *$/\1@\2/' <<<"${library}")"
+    download arduino-cli lib install "${library}"
+  done
+}

@@ -17,6 +17,19 @@ enable_testing()
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(cmake/checks.cmake)
+
+# The ETL, in the version library.properties pins for a sketch, so that the tests compile the
+# library against the same. SYSTEM, as its headers are not the project's to warn about.
+file(STRINGS library.properties depends REGEX "^depends=")
+string(REGEX MATCH "Embedded Template Library ETL \\(=([0-9.]+)\\)" etl_depends "${depends}")
+if(NOT etl_depends)
+  message(FATAL_ERROR "library.properties pins no version of the ETL in its depends=.")
+endif()
+include(FetchContent)
+FetchContent_Declare(etl GIT_REPOSITORY https://github.com/ETLCPP/etl.git
+                         GIT_TAG ${CMAKE_MATCH_1} GIT_SHALLOW TRUE SYSTEM)
+FetchContent_MakeAvailable(etl)
+
 find_package(GTest REQUIRED)
 include(GoogleTest)
 
@@ -35,6 +48,7 @@ function(add_variant name)
 
   add_library(ledcube_${name} STATIC ${library_sources} test/mock/Arduino.cpp)
   target_include_directories(ledcube_${name} PUBLIC src test/mock)
+  target_link_libraries(ledcube_${name} PUBLIC etl::etl)
   target_compile_definitions(ledcube_${name} PUBLIC ${defines})
   target_compile_options(ledcube_${name} PRIVATE -std=gnu++11 ${CHECK_WARNINGS}
                                                   ${CHECK_INSTRUMENT})
