@@ -7,13 +7,21 @@
  *        registers.
  */
 
-#ifndef _LEDCUBE_H_
-#define _LEDCUBE_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_LEDCUBE_H_
+#define LEDCUBE_SRC_LEDCUBE_LEDCUBE_H_
 
+// The AVR has no standard library, so the ETL is told so before its first
+// header; a sketch that includes the ETL itself before this header defines it.
+#ifndef ETL_NO_STL
+#define ETL_NO_STL
+#endif
+
+#include <Embedded_Template_Library.h>
+#include <etl/array.h>
 #include <stdint.h>
-#include <string.h>
 
 #include "Arduino.h"
+#include "ledcube/Bit.h"
 #include "ledcube/Error.h"
 #include "ledcube/OutputPin.h"
 #include "ledcube/attributes.h"
@@ -45,11 +53,6 @@ enum class Axis : uint8_t {
   kZ  /*!< Across the layers. */
 };
 
-/* Type which defines the buffer with all led states */
-using BufferType = uint8_t[kLedsPerSide][kLedsPerSide];
-/* Type which points to the buffer for the next or current frame */
-using FramePointer = uint8_t (*)[kLedsPerSide];
-
 /*!
  * \brief Drives an 8x8x8 LED cube through a chain of 74HC595 shift registers.
  *
@@ -70,17 +73,38 @@ class LedCube {
   using DataOutput = ledcube::internal::OutputPin<DataPin>;
   using ClockOutput = ledcube::internal::OutputPin<ClockPin>;
   using StorageOutput = ledcube::internal::OutputPin<StoragePin>;
+  // The voxels along x of a layer, by y; a frame is the layers, by z.
+  using Row = etl::array<uint8_t, kLedsPerSide>;
+  using Frame = etl::array<Row, kLedsPerSide>;
 
-  uint8_t current_layer_;
-  CubeState state_;
-  FramePointer current_frame_;
-  FramePointer next_frame_;
-  BufferType buffer1_;
-  BufferType buffer2_;
-  bool next_frame_ready_;
-  bool next_frame_time_elapsed_;
+  // The two frames: the one shown and the one drawn into for after it.
+  static constexpr uint8_t kFrames{2u};
+  static constexpr uint8_t kAllLit{0xFFu};
 
-  // functions
+  uint8_t current_layer_{0u};
+  CubeState state_{CubeState::kNone};
+  // The index of the frame shown; the other is the next.
+  uint8_t current_frame_{0u};
+  etl::array<Frame, kFrames> frames_{};
+  bool next_frame_ready_{false};
+  bool next_frame_time_elapsed_{false};
+
+  static constexpr bool IsInside(uint8_t coordinate) {
+    return coordinate < kLedsPerSide;
+  }
+  static constexpr bool IsInside(uint8_t first, uint8_t second) {
+    return IsInside(first) && IsInside(second);
+  }
+  static constexpr bool IsInside(uint8_t x, uint8_t y, uint8_t z) {
+    return IsInside(x, y) && IsInside(z);
+  }
+
+  Frame& CurrentFrame() & { return frames_[current_frame_]; }
+  Frame& NextFrame() & { return frames_[NextFrameIndex()]; }
+  uint8_t NextFrameIndex() const {
+    return static_cast<uint8_t>(kFrames - 1u - current_frame_);
+  }
+
   void ClearCube();
   void ShowLayer(uint8_t);
   void SendData(uint8_t data);
@@ -88,9 +112,6 @@ class LedCube {
   void ShowNextFrame();
 
  public:
-  LedCube();
-  ~LedCube();
-
   // get methods
   uint8_t current_layer() { return current_layer_; }
   CubeState state() { return state_; }
@@ -113,16 +134,17 @@ class LedCube {
   LEDCUBE_NODISCARD Error GetVoxel(uint8_t, uint8_t, uint8_t, bool*);
 
   void SetVoxelFast(uint8_t x, uint8_t y, uint8_t z) {
-    bitSet(next_frame_[y][z], x);
+    NextFrame()[y][z] = Bit<uint8_t>::SetBit(NextFrame()[y][z], x);
   }
   void ClearVoxelFast(uint8_t x, uint8_t y, uint8_t z) {
-    bitClear(next_frame_[y][z], x);
+    NextFrame()[y][z] = Bit<uint8_t>::ClearBit(NextFrame()[y][z], x);
   }
   void WriteVoxelFast(uint8_t x, uint8_t y, uint8_t z, bool value) {
-    bitWrite(next_frame_[y][z], x, value);
+    NextFrame()[y][z] = Bit<uint8_t>::WriteBit(NextFrame()[y][z], x, value);
   }
   uint8_t GetVoxelFast(uint8_t x, uint8_t y, uint8_t z) {
-    return bitRead(current_frame_[y][z], x);
+    return Bit<uint8_t>::ReadBit(CurrentFrame()[y][z], x) ? uint8_t{1u}
+                                                          : uint8_t{0u};
   }
 
   LEDCUBE_NODISCARD Error GetVoxelsX(uint8_t, uint8_t, uint8_t*);
@@ -139,32 +161,15 @@ class LedCube {
   uint8_t GetVoxelsZFast(uint8_t, uint8_t);
   void SetVoxelsZFast(uint8_t, uint8_t, uint8_t);
 
-  void ClearVoxels() { memset(next_frame_, 0, sizeof(BufferType)); }
-  void SetVoxels() { memset(next_frame_, 255, sizeof(BufferType)); }
-
-  void CopyCurrentFrameToNextFrame() {
-    memcpy(next_frame_, current_frame_, sizeof(BufferType));
+  void ClearVoxels() { NextFrame() = Frame{}; }
+  void SetVoxels() {
+    for (Row& row : NextFrame()) {
+      row.fill(kAllLit);
+    }
   }
+
+  void CopyCurrentFrameToNextFrame() { NextFrame() = CurrentFrame(); }
 };
-
-/*!
- * \brief LedCube Constructor.
- *
- * Instantiation of the LedCube library.
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-LedCube<DataPin, ClockPin, StoragePin>::LedCube() {
-  current_layer_ = 0;
-  state_ = CubeState::kNone;
-  next_frame_ready_ = false, next_frame_time_elapsed_ = false;
-  current_frame_ = buffer1_;
-  next_frame_ = buffer2_;
-  memset(buffer1_, 0, sizeof(buffer1_));
-  memset(buffer2_, 0, sizeof(buffer2_));
-}
-
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-LedCube<DataPin, ClockPin, StoragePin>::~LedCube() {}
 
 /*!
  * \brief Initialization of the Led Cube hardware.
@@ -191,8 +196,8 @@ void LedCube<DataPin, ClockPin, StoragePin>::Begin() {
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::Start() {
-  bool const startable{state_ == CubeState::kReady ||
-                       state_ == CubeState::kStopped};
+  bool const startable{(state_ == CubeState::kReady) ||
+                       (state_ == CubeState::kStopped)};
   if (startable) {
     state_ = CubeState::kRunning;
     return Error::kNone;
@@ -246,7 +251,7 @@ template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 void LedCube<DataPin, ClockPin, StoragePin>::ClearCube() {
   DataOutput::Write(LOW);
 
-  for (uint8_t i = 0; i < (kShiftRegisters * kShiftRegisterWidth); i++) {
+  for (uint8_t i{0u}; i < (kShiftRegisters * kShiftRegisterWidth); i++) {
     ClockOutput::Write(HIGH);
     ClockOutput::Write(LOW);
   }
@@ -266,12 +271,11 @@ void LedCube<DataPin, ClockPin, StoragePin>::ClearCube() {
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxel(uint8_t x, uint8_t y,
                                                        uint8_t z) {
-  if (x < kLedsPerSide && y < kLedsPerSide && z < kLedsPerSide) {
-    bitSet(next_frame_[y][z], x);
-    return Error::kNone;
-  } else {
+  if (!IsInside(x, y, z)) {
     return Error::kOutOfRange;
   }
+  SetVoxelFast(x, y, z);
+  return Error::kNone;
 }
 
 /*!
@@ -286,12 +290,11 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxel(uint8_t x, uint8_t y,
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::ClearVoxel(uint8_t x, uint8_t y,
                                                          uint8_t z) {
-  if (x < kLedsPerSide && y < kLedsPerSide && z < kLedsPerSide) {
-    bitClear(next_frame_[y][z], x);
-    return Error::kNone;
-  } else {
+  if (!IsInside(x, y, z)) {
     return Error::kOutOfRange;
   }
+  ClearVoxelFast(x, y, z);
+  return Error::kNone;
 }
 
 /*!
@@ -308,12 +311,11 @@ template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::WriteVoxel(uint8_t x, uint8_t y,
                                                          uint8_t z,
                                                          bool value) {
-  if (x < kLedsPerSide && y < kLedsPerSide && z < kLedsPerSide) {
-    bitWrite(next_frame_[y][z], x, value);
-    return Error::kNone;
-  } else {
+  if (!IsInside(x, y, z)) {
     return Error::kOutOfRange;
   }
+  WriteVoxelFast(x, y, z, value);
+  return Error::kNone;
 }
 
 /*!
@@ -329,12 +331,11 @@ Error LedCube<DataPin, ClockPin, StoragePin>::WriteVoxel(uint8_t x, uint8_t y,
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxel(uint8_t x, uint8_t y,
                                                        uint8_t z, bool* value) {
-  if (x < kLedsPerSide && y < kLedsPerSide && z < kLedsPerSide) {
-    *value = bitRead(current_frame_[y][z], x);
-    return Error::kNone;
-  } else {
+  if (!IsInside(x, y, z)) {
     return Error::kOutOfRange;
   }
+  *value = GetVoxelFast(x, y, z) != 0u;
+  return Error::kNone;
 }
 
 /*!
@@ -349,12 +350,11 @@ Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxel(uint8_t x, uint8_t y,
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsX(uint8_t y, uint8_t z,
                                                          uint8_t* value) {
-  if (y < kLedsPerSide && z < kLedsPerSide) {
-    *value = current_frame_[y][z];
-    return Error::kNone;
-  } else {
+  if (!IsInside(y, z)) {
     return Error::kOutOfRange;
   }
+  *value = GetVoxelsXFast(y, z);
+  return Error::kNone;
 }
 
 /*!
@@ -369,12 +369,11 @@ Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsX(uint8_t y, uint8_t z,
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsX(uint8_t y, uint8_t z,
                                                          uint8_t value) {
-  if (y < kLedsPerSide && z < kLedsPerSide) {
-    next_frame_[y][z] = value;
-    return Error::kNone;
-  } else {
+  if (!IsInside(y, z)) {
     return Error::kOutOfRange;
   }
+  SetVoxelsXFast(y, z, value);
+  return Error::kNone;
 }
 
 /*!
@@ -389,14 +388,11 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsX(uint8_t y, uint8_t z,
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsY(uint8_t x, uint8_t z,
                                                          uint8_t* value) {
-  if (x < kLedsPerSide && z < kLedsPerSide) {
-    for (uint8_t y = 0; y < kLedsPerSide; y++) {
-      bitWrite(*value, y, bitRead(current_frame_[y][z], x));
-    }
-    return Error::kNone;
-  } else {
+  if (!IsInside(x, z)) {
     return Error::kOutOfRange;
   }
+  *value = GetVoxelsYFast(x, z);
+  return Error::kNone;
 }
 
 /*!
@@ -411,14 +407,11 @@ Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsY(uint8_t x, uint8_t z,
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsY(uint8_t x, uint8_t z,
                                                          uint8_t value) {
-  if (x < kLedsPerSide && z < kLedsPerSide) {
-    for (uint8_t y = 0; y < kLedsPerSide; y++) {
-      bitWrite(next_frame_[y][z], x, bitRead(value, y));
-    }
-    return Error::kNone;
-  } else {
+  if (!IsInside(x, z)) {
     return Error::kOutOfRange;
   }
+  SetVoxelsYFast(x, z, value);
+  return Error::kNone;
 }
 
 /*!
@@ -433,14 +426,11 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsY(uint8_t x, uint8_t z,
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsZ(uint8_t x, uint8_t y,
                                                          uint8_t* value) {
-  if (x < kLedsPerSide && y < kLedsPerSide) {
-    for (uint8_t z = 0; z < kLedsPerSide; z++) {
-      bitWrite(*value, z, bitRead(current_frame_[y][z], x));
-    }
-    return Error::kNone;
-  } else {
+  if (!IsInside(x, y)) {
     return Error::kOutOfRange;
   }
+  *value = GetVoxelsZFast(x, y);
+  return Error::kNone;
 }
 
 /*!
@@ -455,14 +445,11 @@ Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsZ(uint8_t x, uint8_t y,
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsZ(uint8_t x, uint8_t y,
                                                          uint8_t value) {
-  if (x < kLedsPerSide && y < kLedsPerSide) {
-    for (uint8_t z = 0; z < kLedsPerSide; z++) {
-      bitWrite(next_frame_[y][z], x, bitRead(value, z));
-    }
-    return Error::kNone;
-  } else {
+  if (!IsInside(x, y)) {
     return Error::kOutOfRange;
   }
+  SetVoxelsZFast(x, y, value);
+  return Error::kNone;
 }
 
 /*!
@@ -472,12 +459,12 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsZ(uint8_t x, uint8_t y,
  *
  * \param[in] y Y-axis coordinate.
  * \param[in] z Z-axis coordinate.
- * \param[out] value Voxels with value on or off.
+ * \return The voxels, a bit each, set where on.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 uint8_t LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsXFast(uint8_t y,
                                                                uint8_t z) {
-  return current_frame_[y][z];
+  return CurrentFrame()[y][z];
 }
 
 /*!
@@ -493,7 +480,7 @@ template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 void LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsXFast(uint8_t y,
                                                             uint8_t z,
                                                             uint8_t value) {
-  next_frame_[y][z] = value;
+  NextFrame()[y][z] = value;
 }
 
 /*!
@@ -503,15 +490,15 @@ void LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsXFast(uint8_t y,
  *
  * \param[in] x X-axis coordinate.
  * \param[in] z Z-axis coordinate.
- * \param[out] value Voxels with value on or off.
+ * \return The voxels, a bit each, set where on.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 uint8_t LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsYFast(uint8_t x,
                                                                uint8_t z) {
-  uint8_t value = 0;
-
-  for (uint8_t y = 0; y < kLedsPerSide; y++) {
-    bitWrite(value, y, bitRead(current_frame_[y][z], x));
+  uint8_t value{0u};
+  for (uint8_t y{0u}; y < kLedsPerSide; y++) {
+    value = Bit<uint8_t>::WriteBit(
+        value, y, Bit<uint8_t>::ReadBit(CurrentFrame()[y][z], x));
   }
   return value;
 }
@@ -529,8 +516,8 @@ template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 void LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsYFast(uint8_t x,
                                                             uint8_t z,
                                                             uint8_t value) {
-  for (uint8_t y = 0; y < kLedsPerSide; y++) {
-    bitWrite(next_frame_[y][z], x, bitRead(value, y));
+  for (uint8_t y{0u}; y < kLedsPerSide; y++) {
+    WriteVoxelFast(x, y, z, Bit<uint8_t>::ReadBit(value, y));
   }
 }
 
@@ -545,10 +532,10 @@ void LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsYFast(uint8_t x,
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 uint8_t LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsZFast(uint8_t x,
                                                                uint8_t y) {
-  uint8_t value = 0;
-
-  for (uint8_t z = 0; z < kLedsPerSide; z++) {
-    bitWrite(value, z, bitRead(current_frame_[y][z], x));
+  uint8_t value{0u};
+  for (uint8_t z{0u}; z < kLedsPerSide; z++) {
+    value = Bit<uint8_t>::WriteBit(
+        value, z, Bit<uint8_t>::ReadBit(CurrentFrame()[y][z], x));
   }
   return value;
 }
@@ -566,8 +553,8 @@ template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 void LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsZFast(uint8_t x,
                                                             uint8_t y,
                                                             uint8_t value) {
-  for (uint8_t z = 0; z < kLedsPerSide; z++) {
-    bitWrite(next_frame_[y][z], x, bitRead(value, z));
+  for (uint8_t z{0u}; z < kLedsPerSide; z++) {
+    WriteVoxelFast(x, y, z, Bit<uint8_t>::ReadBit(value, z));
   }
 }
 
@@ -578,12 +565,11 @@ void LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsZFast(uint8_t x,
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::SetNextFrameReady() {
-  if (state_ == CubeState::kRunning) {
-    next_frame_ready_ = true;
-    return Error::kNone;
-  } else {
+  if (state_ != CubeState::kRunning) {
     return Error::kWrongState;
   }
+  next_frame_ready_ = true;
+  return Error::kNone;
 }
 
 /*!
@@ -593,12 +579,11 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetNextFrameReady() {
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::SetNextFrameTimeElapsed() {
-  if (state_ == CubeState::kRunning) {
-    next_frame_time_elapsed_ = true;
-    return Error::kNone;
-  } else {
+  if (state_ != CubeState::kRunning) {
     return Error::kWrongState;
   }
+  next_frame_time_elapsed_ = true;
+  return Error::kNone;
 }
 
 /*!
@@ -610,12 +595,10 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetNextFrameTimeElapsed() {
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 void LedCube<DataPin, ClockPin, StoragePin>::SendData(uint8_t data) {
-  for (uint8_t i = 0; i < 8; i++) {
-    // LSB First
-    // digitalWrite(DataInPin, !!(Data & (1 << i)));
-    // MSB First
-    DataOutput::Write(!!(data & (1 << (7 - i))));
-    // toggle clock pin
+  // The most significant bit first.
+  for (uint8_t position{kShiftRegisterWidth}; position > 0u; position--) {
+    uint8_t const bit{static_cast<uint8_t>(position - 1u)};
+    DataOutput::Write(Bit<uint8_t>::ReadBit(data, bit) ? HIGH : LOW);
     ClockOutput::Write(HIGH);
     ClockOutput::Write(LOW);
   }
@@ -632,10 +615,10 @@ void LedCube<DataPin, ClockPin, StoragePin>::SendData(uint8_t data) {
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 void LedCube<DataPin, ClockPin, StoragePin>::ShowLayer(uint8_t layer) {
   /* put on given layer */
-  SendData(1U << layer);
+  SendData(Bit<uint8_t>::ToMask(layer));
   /* send the layer data to the shift registers */
-  for (uint8_t y = 0; y < kLedsPerSide; y++) {
-    SendData(current_frame_[y][layer]);
+  for (uint8_t y{0u}; y < kLedsPerSide; y++) {
+    SendData(CurrentFrame()[y][layer]);
   }
   // toggle storage pin
   StorageOutput::Write(HIGH);
@@ -660,13 +643,9 @@ void LedCube<DataPin, ClockPin, StoragePin>::ShowNextFrame() {
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 void LedCube<DataPin, ClockPin, StoragePin>::SwitchBufferPointer() {
-  FramePointer tmp;
-
-  tmp = current_frame_;
-  current_frame_ = next_frame_;
-  next_frame_ = tmp;
+  current_frame_ = NextFrameIndex();
 }
 
 }  // namespace ledcube
 
-#endif
+#endif  // LEDCUBE_SRC_LEDCUBE_LEDCUBE_H_
