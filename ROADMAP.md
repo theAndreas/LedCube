@@ -1,152 +1,152 @@
 # Roadmap
 
-Wohin LedCube geht: was erledigt ist, was als Nächstes kommt, und die Ideen, die noch nicht
-entschieden sind. Jeder offene Punkt hat eine Id, damit ein Commit, ein Pull Request oder eine
-Diskussion ihn nennen kann. Die Meilensteine stehen in der Reihenfolge, in der sie angegangen
-werden; was nur „nice to have“ ist, steht unter den Ideen. Ein erledigter Punkt bleibt in der
-Liste seines Meilensteins, mit dem Commit oder PR, der ihn erledigt hat.
+Where LedCube is going: what is done, what comes next, and the ideas not yet decided. Every
+open item has an id, so that a commit, a pull request or a discussion can name it. The
+milestones are listed in the order in which they will be tackled; what is only "nice to have"
+is under the ideas. A finished item stays in its milestone's list, with the commit or PR that
+finished it.
 
-Die Quellen beziehen sich auf das Repo [AndreasBur/MaxMatrix](https://github.com/AndreasBur/MaxMatrix),
-Ordner `LED/LED Cube/`, falls nicht anders angegeben; was jede taugt, steht unter
-[Vorlagen](#vorlagen). Welche weiteren Projekte und Techniken es gibt und was davon in die Roadmap
-kam, steht in [docs/Research.md](docs/Research.md).
+Sources refer to the repo [AndreasBur/MaxMatrix](https://github.com/AndreasBur/MaxMatrix),
+folder `LED/LED Cube/`, unless stated otherwise; what each is worth is under
+[Reference projects](#reference-projects). Which other projects and techniques exist, and which
+of them went into the roadmap, is in [docs/Research.md](docs/Research.md).
 
-## Meilensteine
+## Milestones
 
-### M1 – Auf dem Template (in Arbeit)
+### M1 – On the template (in progress)
 
-LedCube auf [embedded-cpp-template](https://github.com/theAndreas/embedded-cpp-template), wie
-Utl dorthin kam (dessen M2): erst die Dateien, dann was die neuen Checks finden. Bis M1 erledigt
-ist, schlägt `make check` fehl.
+LedCube on [embedded-cpp-template](https://github.com/theAndreas/embedded-cpp-template), the way
+Utl got there (its M2): first the files, then what the new checks find. Until M1 is done,
+`make check` fails.
 
-| Id | Punkt | Status |
+| Id | Item | Status |
 |---|---|---|
-| T-1 | Arduino-Library-Layout: `src/LedCube.h` als Header, den ein Sketch einbindet, die Module in `src/ledcube/`, der Sketch als `examples/Demo`, die Eagle-Dateien in `hardware/`. Atmel-Studio-Projekt, kopierter Arduino-Core und Build-Artefakte (`.o`, `.a`, `.eep`, `.exe`) entfernt | erledigt |
-| T-2 | `copier copy --overwrite`, Template v0.5.0, `skeleton=false`; `test/mock` aus dem Skelett übernommen; `tools/project.sh`: `DATABASE_EXAMPLE=Demo`, simavr aus bis T-8 | erledigt |
-| T-3 | Das Repo und der Ordner heißen `LED-Cube`, cpplint nimmt die Header-Guards aber vom Ordnernamen, und das Template verlangt den Projektnamen `LedCube`. Repo umbenennen, oder die Guards anders lösen | offen |
-| T-4 | Dev Container baut hinter dem Firmen-Proxy nicht: der Download von arduino-cli bricht mit curl 60 ab (TLS). Site-Variante unter `.devcontainer/vector/` auf dem internen Basis-Image, wie `.devcontainer/README.md` sie beschreibt | offen |
-| T-5 | `make fmt` einmal über `src/` und `examples/`: Google-Stil, `const` rechts, Doxygen-Blöcke statt der Kopf- und Trennkommentare. Dazu Copyright und SPDX (GPL-3.0-or-later) statt „All rights reserved“; `digitalWriteFast.h` und die Font-Tabellen nur formatiert, ohne eigenen Kopf | erledigt |
-| T-6 | CodingStyle.md: die Klassen in den Namespace `ledcube` (F-9); `typedef enum` mit Präfix `LEDCUBE_` zu `enum class`; `byte`/`boolean` zu `uint8_t`/`bool`; `StandardTypes.h` (`stdReturnType`, `E_OK`) ablösen; Makros wie `B(...)` und `LEDCUBE_*`-Konstanten zu `constexpr`. Dazu `ledcube::Error` (`kNone`, `kOutOfRange`, `kWrongState`) mit `LEDCUBE_NODISCARD`, und Google-Namen: `Begin()`, `Update()`, `SetVoxel()`, … | erledigt |
-| T-7 | Host-Build: `digitalWriteFast.h` greift direkt auf AVR-Register zu und kompiliert nicht gegen `test/mock`. Die Pins hinter eine kleine Schnittstelle, damit `LedCube` auf dem Host testbar ist; erster GoogleTest in `test/` (ohne einen Test bricht CMake ab). Die Pins als Template-Parameter, `LedCube<13, 11, 12>`; auf dem AVR weiter `digitalWriteFast`, auf dem Host der Core, den der Mock aufzeichnet | erledigt |
-| T-8 | `examples/SelfCheck` für simavr schreiben, dann `SIMAVR_MCU` und `SELF_CHECK_EXAMPLE` in `tools/project.sh` wieder setzen | offen |
-| T-9 | Was die neuen Warnungen (`-Wconversion`, `-Wsign-conversion`, `-Wshadow`), clang-tidy und cppcheck finden: jeweils beheben oder NOLINT mit Grund | offen |
-| T-10 | `make docs`: alles, was ein Sketch nutzen kann, dokumentiert | offen |
-| T-11 | README: Hardware (Platinenvarianten 2x/3x 2891), Pinbelegung, Bauanleitung, Bilder, Tabelle Flash/RAM (`make sizes`) | offen |
-| T-12 | `make coverage` zählt bei einem Template nur die Funktionen, die ein Test instanziiert: `Transformation` und jede ungetestete Funktion von `LedCube` fehlen im Bericht, statt als Lücke zu erscheinen. Explizite Instanziierung im Test, etwa `template class LedCube<13, 11, 12>;`, damit jede Zeile zählt. Danach zählt `LedCube.h` 176 Zeilen statt 81 (43 % erreicht), `Transformation.h` 114 (0 %) | erledigt |
+| T-1 | Arduino library layout: `src/LedCube.h` as the header a sketch includes, the modules in `src/ledcube/`, the sketch as `examples/Demo`, the Eagle files in `hardware/`. Atmel Studio project, copied Arduino core and build artifacts (`.o`, `.a`, `.eep`, `.exe`) removed | done |
+| T-2 | `copier copy --overwrite`, template v0.5.0, `skeleton=false`; `test/mock` taken over from the skeleton; `tools/project.sh`: `DATABASE_EXAMPLE=Demo`, simavr off until T-8 | done |
+| T-3 | The repo and the folder are named `LED-Cube`, but cpplint takes the header guards from the folder name, and the template requires the project name `LedCube`. Rename the repo, or solve the guards another way | open |
+| T-4 | The dev container does not build behind the company proxy: the arduino-cli download aborts with curl 60 (TLS). A site variant under `.devcontainer/vector/` on the internal base image, as `.devcontainer/README.md` describes it | open |
+| T-5 | `make fmt` once over `src/` and `examples/`: Google style, `const` on the right, Doxygen blocks instead of the header and separator comments. Plus copyright and SPDX (GPL-3.0-or-later) instead of "All rights reserved"; `digitalWriteFast.h` and the font tables only formatted, without a header of their own | done |
+| T-6 | CodingStyle.md: the classes into the namespace `ledcube` (F-9); `typedef enum` with the prefix `LEDCUBE_` to `enum class`; `byte`/`boolean` to `uint8_t`/`bool`; replace `StandardTypes.h` (`stdReturnType`, `E_OK`); macros like `B(...)` and `LEDCUBE_*` constants to `constexpr`. Plus `ledcube::Error` (`kNone`, `kOutOfRange`, `kWrongState`) with `LEDCUBE_NODISCARD`, and Google names: `Begin()`, `Update()`, `SetVoxel()`, … | done |
+| T-7 | Host build: `digitalWriteFast.h` accesses AVR registers directly and does not compile against `test/mock`. The pins behind a small interface, so that `LedCube` can be tested on the host; a first GoogleTest in `test/` (without a test, CMake aborts). The pins as template parameters, `LedCube<13, 11, 12>`; on the AVR still `digitalWriteFast`, on the host the core that the mock records | done |
+| T-8 | Write `examples/SelfCheck` for simavr, then set `SIMAVR_MCU` and `SELF_CHECK_EXAMPLE` in `tools/project.sh` again | open |
+| T-9 | What the new warnings (`-Wconversion`, `-Wsign-conversion`, `-Wshadow`), clang-tidy and cppcheck find: fix each, or NOLINT with a reason | open |
+| T-10 | `make docs`: everything a sketch can use is documented | open |
+| T-11 | README: hardware (board variants 2x/3x 2891), pinout, build instructions, pictures, flash/RAM table (`make sizes`) | open |
+| T-12 | For a template, `make coverage` counts only the functions a test instantiates: `Transformation` and every untested function of `LedCube` are missing from the report instead of showing up as a gap. An explicit instantiation in the test, such as `template class LedCube<13, 11, 12>;`, so that every line counts. After that, `LedCube.h` counts 176 lines instead of 81 (43% reached), `Transformation.h` 114 (0%) | done |
 
-### M2 – Fehler im bestehenden Code
+### M2 – Bugs in the existing code
 
-Jeder zuerst als Test, der fehlschlägt (braucht T-7).
+Each one first as a failing test (needs T-7).
 
-| Id | Punkt | Status |
+| Id | Item | Status |
 |---|---|---|
-| B-1 | `start()`: `State == READY \|\| LEDCUBE_STATE_STOPPED` ist immer wahr; gemeint ist `\|\| State == LEDCUBE_STATE_STOPPED` | erledigt |
-| B-2 | Lesen und Schreiben auf verschiedenen Puffern: `get*()` liest `CurrentFrame`, `set*()` schreibt `NextFrame`. Nach dem Tausch enthält `NextFrame` den vorletzten Frame, inkrementelles Zeichnen verliert Änderungen. Semantik festlegen, etwa Kopieren beim Tausch oder ein explizites `beginFrame()` | offen |
-| B-3 | `Transformation::rotate()`, `mirror()`, `rotateWithShift()` deklariert, aber nicht implementiert: Linkerfehler beim Aufruf. Implementieren (G-4, G-5) oder entfernen | offen |
-| B-4 | `Begin()`: [LedCube.h:177](src/ledcube/LedCube.h#L177) ruft `ClearCube()` auf, bevor die Pins Ausgänge sind. Auf dem AVR schaltet ein Schreiben auf einen Eingang nur den Pull-up: das Löschen der Schieberegister kommt vermutlich nicht an, nach dem Einschalten zeigen sie Zufälliges. Pins zuerst als Ausgänge, dann löschen | offen |
+| B-1 | `start()`: `State == READY \|\| LEDCUBE_STATE_STOPPED` is always true; what is meant is `\|\| State == LEDCUBE_STATE_STOPPED` | done |
+| B-2 | Reading and writing on different buffers: `get*()` reads `CurrentFrame`, `set*()` writes `NextFrame`. After the swap, `NextFrame` holds the frame before last, and incremental drawing loses changes. Define the semantics, for example copying on the swap or an explicit `beginFrame()` | open |
+| B-3 | `Transformation::rotate()`, `mirror()`, `rotateWithShift()` declared but not implemented: a linker error when called. Implement them (G-4, G-5) or remove them | open |
+| B-4 | `Begin()`: [LedCube.h:177](src/ledcube/LedCube.h#L177) calls `ClearCube()` before the pins are outputs. On the AVR, writing to an input only switches the pull-up: the clearing probably does not reach the shift registers, and after power-on they show random content. Pins to outputs first, then clear | open |
 
-### M3 – Treiber
+### M3 – Driver
 
-| Id | Punkt | Quelle | Status |
+| Id | Item | Source | Status |
 |---|---|---|---|
-| D-1 | Multiplexing per Timer-ISR: `Update()` aus der Timer-ISR statt aus `loop()`, konstante Layer-Frequenz, kein Flackern bei langen Animationen. Mindestens 100 Hz pro Frame, also 800 Hz pro Layer: Timer1 CTC, Prescaler 8, `OCR1A = 2499` (Timer1 belegt dann `Servo`, das gehört in die Doku). Puffertausch per `volatile`-Flag nur beim Übergang von Layer 7 auf 0, danach den neuen Frame kopieren (löst B-2); die API meldet „Tausch offen“, statt zu warten (H-1). ISR-Kosten in simavr messen, bevor die Frequenz feststeht | Led_Cube_MK2 (`ISR(TIMER1_OVF_vect)`), led_cube_1.2, Kevin Darrah (über Bradnam, GPL3+), [avr-libc atomic](https://avrdudes.github.io/avr-libc/avr-libc-user-manual/group__util__atomic.html) | offen |
-| D-2 | Hardware-SPI: `SendData()` über SPI statt Bit-Banging, per Schalter `LEDCUBE_USE_SPI` (eine Variante in `tools/project.sh`). Pins prüfen: Uno MOSI 11 / SCK 13, Mega 51 / 52. Bei f_cpu/2 1,125 µs pro Byte, rund 10 µs für 9 Bytes, geschätzt 1–2 % CPU statt bis zu 37 % beim Bit-Banging. SPIF in der ISR pollen statt ein Interrupt pro Byte; D10 (SS, muss ohnehin Ausgang sein) als Latch-Pin | MaxMatrix (`MAXMATRIX_USE_SPI`), [Nick Gammon: SPI](http://www.gammon.com.au/spi), itsharryle/LED_CUBE | offen |
-| D-3 | Ghosting vermeiden: Layer- und Spaltenbytes latchen an derselben Flanke, der Layer-Transistor schaltet verzögert ab. Mit OE (D-6): austasten, schieben, latchen, einschalten. Ohne OE: doppelter Latch, erst Layer-Byte 0, dann die Daten (+10 µs pro ISR). Die Schiebezeit ist Totzeit genug, keine `nop`s | led_cube_1.2 (`nop`s), xythobuz, Kevin Darrah, [chris-labs](https://hackaday.io/project/2167/log/13782) | offen |
-| D-4 | Frame-Timing: `SetNextFrameTimeElapsed()` durch einen internen Frame-Timer (ms/Frame) ersetzen; eine Animation gibt nur die Frame-Dauer vor, Tempo und Haltezeit getrennt | RGBCubeMK4, Led_Cube_MK2 (`lat`-Flag), MD_Parola (`setSpeed`, `setPause`) | offen |
-| D-5 | Schutz: `Stop()`, jeder Fehlerpfad und ein hängender Refresh tasten aus, sonst bleibt ein Layer mit 100 % statt 1/8 Tastgrad an. Optional ein Budget leuchtender LEDs pro Layer per Popcount (74HC595: ±70 mA durch VCC/GND je Chip, also höchstens 8,75 mA pro LED bei 8 an) und ein Watchdog, zurückgesetzt aus `Update()` | [TI SN74HC595](https://www.ti.com/document-viewer/SN74HC595/datasheet/GUID-0D3ADCDD-E940-48DD-AE9D-3DAC1D42CB5E), FastLED `power_mgt` | offen |
-| D-6 | Hardware-Frage vor D-3 und I-2: Führt die Platine OE (und Q7S des letzten 595) heraus? Ein OE-Pin als optionaler Template-Parameter bringt dunkles Einschalten (B-4), Austasten, Helligkeit per PWM ohne CPU-Last und hardware-getimtes BAM; Q7S auf MISO prüft die ganze Kette beim Schieben | Kevin Darrah, [Recherche](docs/Research.md) | offen |
+| D-1 | Multiplexing by a timer ISR: `Update()` from the timer ISR instead of from `loop()`, a constant layer frequency, no flicker during long animations. At least 100 Hz per frame, that is 800 Hz per layer: Timer1 CTC, prescaler 8, `OCR1A = 2499` (Timer1 is then no longer free for `Servo`; that belongs in the docs). Buffer swap by a `volatile` flag only at the transition from layer 7 to 0, then copy the new frame (solves B-2); the API reports "swap pending" instead of waiting (H-1). Measure the ISR's cost in simavr before the frequency is fixed | Led_Cube_MK2 (`ISR(TIMER1_OVF_vect)`), led_cube_1.2, Kevin Darrah (via Bradnam, GPL3+), [avr-libc atomic](https://avrdudes.github.io/avr-libc/avr-libc-user-manual/group__util__atomic.html) | open |
+| D-2 | Hardware SPI: `SendData()` over SPI instead of bit-banging, by the switch `LEDCUBE_USE_SPI` (a variant in `tools/project.sh`). Check the pins: Uno MOSI 11 / SCK 13, Mega 51 / 52. At f_cpu/2, 1.125 µs per byte, about 10 µs for 9 bytes, an estimated 1–2% CPU instead of up to 37% with bit-banging. Poll SPIF in the ISR instead of one interrupt per byte; D10 (SS, which must be an output anyway) as the latch pin | MaxMatrix (`MAXMATRIX_USE_SPI`), [Nick Gammon: SPI](http://www.gammon.com.au/spi), itsharryle/LED_CUBE | open |
+| D-3 | Avoid ghosting: layer and column bytes latch on the same edge, and the layer transistor switches off with a delay. With OE (D-6): blank, shift, latch, enable. Without OE: a double latch, first layer byte 0, then the data (+10 µs per ISR). The shift time is dead time enough, no `nop`s | led_cube_1.2 (`nop`s), xythobuz, Kevin Darrah, [chris-labs](https://hackaday.io/project/2167/log/13782) | open |
+| D-4 | Frame timing: replace `SetNextFrameTimeElapsed()` by an internal frame timer (ms/frame); an animation only sets the frame duration, with speed and pause kept separate | RGBCubeMK4, Led_Cube_MK2 (`lat` flag), MD_Parola (`setSpeed`, `setPause`) | open |
+| D-5 | Protection: `Stop()`, every error path and a hanging refresh blank the cube, otherwise a layer stays on at 100% instead of a 1/8 duty cycle. Optionally a budget of lit LEDs per layer by popcount (74HC595: ±70 mA through VCC/GND per chip, so at most 8.75 mA per LED with 8 on) and a watchdog, reset from `Update()` | [TI SN74HC595](https://www.ti.com/document-viewer/SN74HC595/datasheet/GUID-0D3ADCDD-E940-48DD-AE9D-3DAC1D42CB5E), FastLED `power_mgt` | open |
+| D-6 | A hardware question before D-3 and I-2: does the board break out OE (and Q7S of the last 595)? An OE pin as an optional template parameter brings a dark power-on (B-4), blanking, brightness by PWM without CPU load, and hardware-timed BAM; Q7S on MISO checks the whole chain while shifting | Kevin Darrah, [Research](docs/Research.md) | open |
 
-### M4 – Grafik und Transformationen
+### M4 – Graphics and transformations
 
-| Id | Punkt | Quelle | Status |
+| Id | Item | Source | Status |
 |---|---|---|---|
-| G-1 | Primitive: 3D-Bresenham-Linie (höchstens 8 Schritte), Kreis, Rechteck, Box (gefüllt/Kanten) als `Box(start, end, style)`, Kugel. Zeilenweise als Bitmaske, da eine X-Zeile ein Byte ist: Quader `(0xFF << x0) & (0xFF >> (7 − x1))`, Kugel pro (y, z) ein x-Intervall, 64 Byte-Operationen statt 512 Voxeltests | ledcube8x8x8 (`line`, `cirp`, MIT), cube.cpp (`sphere`), Freetronics Cube4 (Box-Stile), MD_Cubo | offen |
-| G-2 | Ebenen: `SetPlane(axis, index)`, `ClearPlane()` | LEDcubeSoftware, Led_Cube_MK2 (`bouncePlane`), MD_Cubo (`fillPlane`, `copyPlane`) | offen |
-| G-3 | Ganzzahl-Mathematik ohne `float`: 8-Bit-Winkel (256 Schritte pro Umdrehung) mit Sinus-LUT in PROGMEM, 256 B als `int8_t` Q1.7 oder 65 B als Viertelwelle, `cos(a) = sin(a + 64)`. Statt einer Wurzel-LUT das Abstandsquadrat zur Mitte in halben Voxeln (3 bis 147, passt in `uint8_t`): Kugel `d2 <= r²`. Vorher nach M-3 ETL und Utl fragen | eigene Optimierung für die cube.cpp-Effekte, FastLED lib8tion (Konvention; Lizenz prüfen) | offen |
-| G-4 | Rotation 90/180/270°: `Rotate(axis, degrees)` (B-3). Um x eine Byte-Permutation `frame[y][z] → frame[z][7−y]`, um y oder z eine 8x8-Bit-Transposition | Hacker's Delight (Transposition) | offen |
-| G-5 | Spiegeln: `Mirror(axis)` (B-3). In x die Bits jedes Bytes umkehren, in y oder z Bytes tauschen | – | offen |
+| G-1 | Primitives: 3D Bresenham line (at most 8 steps), circle, rectangle, box (filled/edges) as `Box(start, end, style)`, sphere. Row by row as a bit mask, since an X row is one byte: cuboid `(0xFF << x0) & (0xFF >> (7 − x1))`, sphere one x interval per (y, z), 64 byte operations instead of 512 voxel tests | ledcube8x8x8 (`line`, `cirp`, MIT), cube.cpp (`sphere`), Freetronics Cube4 (box styles), MD_Cubo | open |
+| G-2 | Planes: `SetPlane(axis, index)`, `ClearPlane()` | LEDcubeSoftware, Led_Cube_MK2 (`bouncePlane`), MD_Cubo (`fillPlane`, `copyPlane`) | open |
+| G-3 | Integer math without `float`: 8-bit angles (256 steps per revolution) with a sine LUT in PROGMEM, 256 B as `int8_t` Q1.7 or 65 B as a quarter wave, `cos(a) = sin(a + 64)`. Instead of a square-root LUT, the squared distance to the center in half voxels (3 to 147, fits into `uint8_t`): sphere `d2 <= r²`. Check ETL and Utl first (M-3) | own optimization for the cube.cpp effects, FastLED lib8tion (convention; check the license) | open |
+| G-4 | Rotation by 90/180/270°: `Rotate(axis, degrees)` (B-3). About x a byte permutation `frame[y][z] → frame[z][7−y]`, about y or z an 8x8 bit transposition | Hacker's Delight (transposition) | open |
+| G-5 | Mirroring: `Mirror(axis)` (B-3). In x reverse the bits of each byte, in y or z swap bytes | – | open |
 
-### M5 – Animations-Framework
+### M5 – Animation framework
 
-| Id | Punkt | Quelle | Status |
+| Id | Item | Source | Status |
 |---|---|---|---|
-| A-1 | Basis `Animation` mit `Begin()`, `Update()` → fertig, optional Fade-In/-Out; nicht blockierend. Zeit (Tick) getrennt vom Zeichnen (Paint), damit Effekte mit einer Fake-Uhr auf dem Host testbar sind; Zustände `stopped`, `running`, `stopping` für einen sauberen Ausklang | RGBCubeMK4 (`Animation::animate`), [led-cube-engine](https://github.com/LimpSquid/led-cube-engine) (GPL-3.0, nur Architektur), MD_Parola (`displayAnimate()`) | offen |
-| A-2 | Sequencer/Playlist: Animationen nacheinander, Dauer oder Wiederholungen je Animation, Zufallsmodus. Effekte als PROGMEM-Tabelle `{Name, Init, Tick}`, Playlist `{Effekt, Dauer, Parameter}`, Zustand nur des aktiven Effekts in einem gemeinsamen Slot. Übergänge per 9-Bit-LFSR-Dissolve (jedes Voxel genau einmal, 2 B Zustand) und Maskenmischung `(a & m) \| (b & ~m)` | RGBCubeMK4, Led_Cube_MK2 (`switch(a)`), led-cube-engine (Registry, Playlists) | offen |
+| A-1 | A base `Animation` with `Begin()`, `Update()` → done, optional fade-in/-out; non-blocking. Time (tick) separate from drawing (paint), so that effects can be tested on the host with a fake clock; the states `stopped`, `running`, `stopping` for a clean finish | RGBCubeMK4 (`Animation::animate`), [led-cube-engine](https://github.com/LimpSquid/led-cube-engine) (GPL-3.0, architecture only), MD_Parola (`displayAnimate()`) | open |
+| A-2 | Sequencer/playlist: animations one after another, a duration or a number of repetitions per animation, a random mode. Effects as a PROGMEM table `{Name, Init, Tick}`, the playlist as `{Effect, Duration, Parameters}`, the state of the active effect only, in a shared slot. Transitions by a 9-bit LFSR dissolve (every voxel exactly once, 2 B of state) and mask blending `(a & m) \| (b & ~m)` | RGBCubeMK4, Led_Cube_MK2 (`switch(a)`), led-cube-engine (registry, playlists) | open |
 
-### M6 – Effekte
+### M6 – Effects
 
-| Id | Effekt | Kurzbeschreibung | Quelle | Status |
+| Id | Effect | Short description | Source | Status |
 |---|---|---|---|---|
-| E-1 | 3D-Sinuswelle | `z = sin(phase + √(x²+y²))`, Welle von der Mitte aus; der erste Effekt auf A-1 | cube.cpp `sine`, RGBCubeMK4 `SineWave` | offen |
-| E-2 | Cos-Fläche | `cos(x) + cos(y)`, wogende Fläche | cube.cpp `wave` | offen |
-| E-3 | Regen | zufällige Tropfen fallen nach unten | cube.cpp `rain`, RGBCubeMK4 `Raindrops`, LEDcubeSoftware `rainfall` | offen |
-| E-4 | Wachsende/hüpfende Box | Box wächst aus einer Ecke, springt umher | LEDcubeSoftware `growingBox`, `bouncingBox`, `outline_shrink` | offen |
-| E-5 | Ebene hüpft | Ebene läuft entlang X/Y/Z hin und her | Led_Cube_MK2 `bouncePlane` | offen |
-| E-6 | Pulsierender Würfel | Würfel wächst und schrumpft aus der Mitte | Led_Cube_MK2 `cubePulse` | offen |
-| E-7 | Helix/Spirale | rotierende Doppelhelix | Led_Cube_MK2 `helix`, cube.cpp `spiral`, RGBCubeMK4 `Spiral` | offen |
-| E-8 | Zufällig füllen/leeren | Voxel zufällig an/aus bis voll/leer | LEDcubeSoftware `randomFill`, cube.cpp `random_expand` | offen |
+| E-1 | 3D sine wave | `z = sin(phase + √(x²+y²))`, a wave from the center; the first effect on A-1 | cube.cpp `sine`, RGBCubeMK4 `SineWave` | open |
+| E-2 | Cosine surface | `cos(x) + cos(y)`, an undulating surface | cube.cpp `wave` | open |
+| E-3 | Rain | random drops fall down | cube.cpp `rain`, RGBCubeMK4 `Raindrops`, LEDcubeSoftware `rainfall` | open |
+| E-4 | Growing/bouncing box | a box grows from a corner, bounces around | LEDcubeSoftware `growingBox`, `bouncingBox`, `outline_shrink` | open |
+| E-5 | Bouncing plane | a plane moves back and forth along X/Y/Z | Led_Cube_MK2 `bouncePlane` | open |
+| E-6 | Pulsing cube | a cube grows and shrinks from the center | Led_Cube_MK2 `cubePulse` | open |
+| E-7 | Helix/spiral | a rotating double helix | Led_Cube_MK2 `helix`, cube.cpp `spiral`, RGBCubeMK4 `Spiral` | open |
+| E-8 | Random fill/clear | voxels randomly on/off until full/empty | LEDcubeSoftware `randomFill`, cube.cpp `random_expand` | open |
 
 ### M7 – Text
 
-| Id | Punkt | Quelle | Status |
+| Id | Item | Source | Status |
 |---|---|---|---|
-| X-1 | Text-Task, nicht blockierend: `setText()` und ein Task, der Zeichen für Zeichen einblendet | MaxMatrix `setTextWithShift`, `stringShiftTask` | offen |
-| X-2 | Proportional-Font: `SpriteTable` (Breite und Spalten, PROGMEM, Umlaute) | MaxMatrix | offen |
-| X-3 | Text fliegt nach vorne: Zeichen erscheint hinten und wird nach vorne geschoben | LEDcubeSoftware `textToFront`, led_cube_1.2 `cube_string_to_front` | offen |
-| X-4 | Laufband um den Würfel: Text läuft über alle vier Seitenflächen (`shiftCircle`) | LEDcubeSoftware `textBelt`, led_cube_1.2 `cube_string_belt` | offen |
+| X-1 | Text task, non-blocking: `setText()` and a task that brings in the text character by character | MaxMatrix `setTextWithShift`, `stringShiftTask` | open |
+| X-2 | Proportional font: `SpriteTable` (width and columns, PROGMEM, umlauts) | MaxMatrix | open |
+| X-3 | Text flies to the front: a character appears at the back and is pushed to the front | LEDcubeSoftware `textToFront`, led_cube_1.2 `cube_string_to_front` | open |
+| X-4 | A belt around the cube: text runs across all four side faces (`shiftCircle`) | LEDcubeSoftware `textBelt`, led_cube_1.2 `cube_string_belt` | open |
 
-## Ideen, noch nicht entschieden
+## Ideas, not yet decided
 
-| Id | Idee | Quelle |
+| Id | Idea | Source |
 |---|---|---|
-| I-1 | Montage-Ausrichtung: Abbildung logischer auf physische Koordinaten, wenn der Würfel gedreht oder gespiegelt verbaut ist. 48 Varianten (6 Achsenpermutationen mal 8 Spiegelungen) als Template-Parameter wie die Pins, ohne Laufzeitkosten, mit benannten Aliasen für übliche Bauweisen | MaxMatrix (`setModuleOrientation`), MD_MAX72XX (Hardware-Flags, `FC16_HW`), AlexGyver/LEDcube (`INVERT_X`, `INVERT_Y`) |
-| I-2 | Helligkeit: zuerst global über OE-PWM der 595 (0 % CPU, braucht OE an einem PWM-Pin, D-6), danach Software-BAM mit variablem Intervall. 4 Bit (16 Stufen) kosten doppelt gepuffert 512 B RAM und geschätzt 5,6 % CPU, 6 Bit sind die ISR-Grenze. Bit-Gewichte im Host-Test prüfen (Darrahs V7 gewichtet falsch) | RGBCubeMK4 (BAM), LED_Cube_MAX6966, Kevin Darrah (über Bradnam, GPL3+), [batsocks: BCM](http://www.batsocks.co.uk/readme/art_bcm_1.htm) |
-| I-3 | Rotation in 15°-Schritten, für flüssiges Drehen um Z. Für Geometrie das Modell drehen (Ecken mit dem Sinus aus G-3, Kanten neu zeichnen); für Voxel-Inhalte Paeths Drei-Scherungen-Verfahren, bijektiv ohne Löcher, Versätze für 24 Winkel in etwa 576 B PROGMEM statt 1,5 KiB Lookup | led_cube_1.2 (`rotate_15..75_deg`), [Paeth: Rotation by Shearing](https://ocf.berkeley.edu/~fricke/projects/israel/paeth/rotation_by_shearing.html) |
-| I-4 | Eingabe-Abstraktion: sechs Richtungen und zwei Tasten, aus entprellten Tastern, einem Joystick mit Totzone oder seriell/Bluetooth (TPM2-Befehle, I-7). Damit Animation weiterschalten und Spiele steuern (I-5) | Led_Cube_MK2 (`sw`), Adafruit 3D-Snake, Cornell ECE4760 |
-| I-5 | Weitere Effekte: seitliche Sinuswelle (`side_sine`), Platten-Moden (`plate_mode`), Snake (auch als Spiel), Feuerwerk/Explosion, Atom, Space Invaders/Walking Cube, Sterne/Funkeln. Game of Life 3D mit Bays' Regeln 4555 (überleben 4–5, geboren bei 5) oder 5766 (Bereich am Papier prüfen), nächste Generation im zweiten Puffer, Neustart bei Stillstand. Neu aus der Demoszene: Metaballs, Plasma, Wasseroberfläche (256 B), Lissajous- und Torusknoten-Spuren, 3D-Pipes, Labyrinth, Langton-Ameise, Warp-Sternenfeld. Spiele: 3D-Tetris (geschätzt 2–4 KB Flash), Tanks, Tunnel | cube.cpp, RGBCubeMK4, led_cube_1.2, xythobuz, [Bays](https://www.complex-systems.com/?p=1882), AlexGyver/LEDcube (MIT), itsharryle/LED_CUBE (MIT) |
-| I-6 | Uhr mit RTC DS1307 | Led_Cube_MK2_ClOCK |
-| I-7 | Frame-Streaming über UART mit TPM2 statt eines eigenen Protokolls: `0xC9`, Typ `0xDA` (Daten) oder `0xC0` (Befehl), 16-Bit-Länge, Nutzlast, `0x36`, optional Quittung `0xAC`. Nutzlast 64 Byte (eigenes Bitformat, ~167 fps bei 115200) oder 512 Byte (ein Kanal pro LED, per Schwelle zu Bits, Puffer bleibt 64 B). Jinx!, Glediator und PixelController senden TPM2 schon; 512 LEDs sind ein DMX-Universum, Art-Net nur über eine PC-Brücke. Steuerbefehle mit denselben Verben wie die API. Offen: verliert der UART bei 1 MBaud neben der ISR Bytes? | cube.cpp (`sendChars`), CubeApp, xythobuz, [TPM2](https://www.ledstyles.de/index.php/Thread/18969-tpm2-Protokoll-zur-Matrix-Lichtsteuerung/), [Jinx!](https://live-leds.de/?p=20), Freetronics Cube4 (Befehle wie die API) |
-| I-8 | PC-Simulator: dieselben Animationsklassen auf dem Host, gegen den Mock statt der Hardware, als `HOST_CODE` des Templates (`tools/project.sh`); löst `extras/CodeBlocksSim` ab. Im Browser per Emscripten mit exportiertem `step(ms)`, aufgerufen aus `requestAnimationFrame`: Weil nichts blockiert (H-1), braucht es kein Asyncify. 3D-Ansicht aus dem Wokwi-Bauteil oder ledcube-webgl; Quadrum als Editor prüfen | eigenes `LedCube_Cb`, xythobuz CubeControl, [fastled-wasm](https://github.com/jandelgado/fastled-wasm) (MIT), [wokwi/led-3d-cube](https://github.com/wokwi/led-3d-cube) (MIT), [ledcube-webgl](https://github.com/ultrafez/ledcube-webgl) (GPL-3.0), [Quadrum](https://github.com/geckoanton/Quadrum) (GPL-3.0) |
-| I-9 | Vorberechnete Animationen speichern und abspielen: als 64-Byte-Frames in PROGMEM, optional XOR-Delta zum Vorframe und Nullläufe-RLE (Kompression ungemessen), oder als mitgeschnittener TPM2-Strom (ein Parser mit I-7). Das interne EEPROM (1 KiB, ~16 Frames) nur für Einstellungen, extern ein I²C-EEPROM | xythobuz (`mem`, `memLayer`), [DMX4ALL App-Note](https://www.dmx4all.de/download/appnotes/appnote_importieren_von_jinx_scenen_mit_dmx_configurator_english.pdf) |
-| I-10 | Audio-Visualizer mit MSGEQ7: Spektrum- oder VU-Anzeige. Den MSGEQ7 als Zustandsmaschine über mehrere Ticks lesen (72 µs Strobe, 36 µs Einschwingen) statt mit `delayMicroseconds` (H-1). Ohne Zusatzchip ArduinoFHT (128 Punkte in 1,3 ms, 256 B RAM; Lizenz unklar, Sampling ohne Interrupt-Sperre nötig); arduinoFFT ist mit Gleitkomma zu langsam | xythobuz AudioFirmware, [ArduinoFHT](https://www.openmusiclabs.com/wiki/ArduinoFHT) |
-| I-11 | Selbsttest-Animation für die Lötstellen: Layer, Säulen und Ebenen je Achse einzeln, eine LED läuft alle Positionen ab, am Ende Voxel (0,0,0) und die +X-Achse, damit die Ausrichtung (I-1) sofort sichtbar ist. Ergänzt T-8, das die Firmware prüft | MD_MAX72XX (`control(TEST, ON)`), [Hackster 5x5x5](https://www.hackster.io/doug-domke/5x5x5-led-cube-3c2d5f) |
-| I-12 | Digitaler 3D-Sand mit Beschleunigungssensor: Körner fallen, wohin die Schwerkraft zeigt, aus rohen Beschleunigungswerten ohne `atan2`. Kornzahl als Template-Parameter (64 Körner geschätzt 384 B RAM). Dazu Schütteln zum Weiterschalten, Wasserwaage, Murmel-Labyrinth | [Adafruit_PixelDust](https://github.com/adafruit/Adafruit_PixelDust) (BSD, 2D), [3D Digital Sand](https://jpralves.net/post/2018/06/26/3d-digital-sand.html) |
-| I-13 | Strom sparen: `Sleep()` tastet aus, hält den Multiplex-Timer an und legt den ATmega328P in Power-down (~355 nA mit ADC aus), Aufwachen per Pin-Change. Nachtmodus mit der Uhr (I-6), automatische Helligkeit mit einem LDR (I-2) | [Nick Gammon: Power saving](https://www.gammon.com.au/power) |
-| I-14 | `Shift(axis, dir)` mit Wrap-around und einem Callback, der die neue Ebene liefert: Regen, Laufband (X-4), Sternenfeld und Tetris-Fall aus einer Funktion | MD_MAX72XX (Shift-Callbacks) |
+| I-1 | Mounting orientation: a mapping of logical to physical coordinates when the cube is built in rotated or mirrored. 48 variants (6 axis permutations times 8 mirrorings) as a template parameter like the pins, without runtime cost, with named aliases for common builds | MaxMatrix (`setModuleOrientation`), MD_MAX72XX (hardware flags, `FC16_HW`), AlexGyver/LEDcube (`INVERT_X`, `INVERT_Y`) |
+| I-2 | Brightness: first globally through PWM on the 595s' OE (0% CPU, needs OE on a PWM pin, D-6), then software BAM with a variable interval. 4 bits (16 levels) cost 512 B of RAM double-buffered and an estimated 5.6% CPU; 6 bits are the ISR's limit. Check the bit weights in a host test (Darrah's V7 weights them wrongly) | RGBCubeMK4 (BAM), LED_Cube_MAX6966, Kevin Darrah (via Bradnam, GPL3+), [batsocks: BCM](http://www.batsocks.co.uk/readme/art_bcm_1.htm) |
+| I-3 | Rotation in 15° steps, for a smooth rotation about Z. For geometry, rotate the model (corners with the sine of G-3, redraw the edges); for voxel content, Paeth's three-shear method, bijective without holes, with the offsets for 24 angles in about 576 B of PROGMEM instead of a 1.5 KiB lookup | led_cube_1.2 (`rotate_15..75_deg`), [Paeth: Rotation by Shearing](https://ocf.berkeley.edu/~fricke/projects/israel/paeth/rotation_by_shearing.html) |
+| I-4 | Input abstraction: six directions and two buttons, from debounced buttons, a joystick with a dead zone, or serial/Bluetooth (TPM2 commands, I-7). With it, switch to the next animation and control games (I-5) | Led_Cube_MK2 (`sw`), Adafruit 3D Snake, Cornell ECE4760 |
+| I-5 | More effects: a sideways sine wave (`side_sine`), plate modes (`plate_mode`), Snake (also as a game), fireworks/explosion, atom, Space Invaders/walking cube, stars/twinkle. 3D Game of Life with Bays' rules 4555 (survive at 4–5, born at 5) or 5766 (check the range against the paper), the next generation in the second buffer, a restart on standstill. New from the demoscene: metaballs, plasma, water surface (256 B), Lissajous and torus-knot trails, 3D pipes, maze, Langton's ant, warp starfield. Games: 3D Tetris (an estimated 2–4 KB of flash), tanks, tunnel | cube.cpp, RGBCubeMK4, led_cube_1.2, xythobuz, [Bays](https://www.complex-systems.com/?p=1882), AlexGyver/LEDcube (MIT), itsharryle/LED_CUBE (MIT) |
+| I-6 | A clock with a DS1307 RTC | Led_Cube_MK2_ClOCK |
+| I-7 | Frame streaming over the UART with TPM2 instead of a protocol of our own: `0xC9`, type `0xDA` (data) or `0xC0` (command), 16-bit length, payload, `0x36`, an optional acknowledgement `0xAC`. A payload of 64 bytes (own bit format, ~167 fps at 115200) or 512 bytes (one channel per LED, turned into bits by a threshold, the buffer stays 64 B). Jinx!, Glediator and PixelController send TPM2 already; 512 LEDs are one DMX universe, Art-Net only through a PC bridge. Control commands with the same verbs as the API. Open: does the UART lose bytes at 1 MBaud next to the ISR? | cube.cpp (`sendChars`), CubeApp, xythobuz, [TPM2](https://www.ledstyles.de/index.php/Thread/18969-tpm2-Protokoll-zur-Matrix-Lichtsteuerung/), [Jinx!](https://live-leds.de/?p=20), Freetronics Cube4 (commands like the API) |
+| I-8 | PC simulator: the same animation classes on the host, against the mock instead of the hardware, as the template's `HOST_CODE` (`tools/project.sh`); replaces `extras/CodeBlocksSim`. In the browser through Emscripten with an exported `step(ms)`, called from `requestAnimationFrame`: since nothing blocks (H-1), no Asyncify is needed. A 3D view from the Wokwi part or ledcube-webgl; evaluate Quadrum as an editor | own `LedCube_Cb`, xythobuz CubeControl, [fastled-wasm](https://github.com/jandelgado/fastled-wasm) (MIT), [wokwi/led-3d-cube](https://github.com/wokwi/led-3d-cube) (MIT), [ledcube-webgl](https://github.com/ultrafez/ledcube-webgl) (GPL-3.0), [Quadrum](https://github.com/geckoanton/Quadrum) (GPL-3.0) |
+| I-9 | Store and play back precomputed animations: as 64-byte frames in PROGMEM, optionally as an XOR delta to the previous frame with run-length encoding of zeros (compression not measured), or as a recorded TPM2 stream (one parser with I-7). The internal EEPROM (1 KiB, ~16 frames) only for settings, an external I²C EEPROM for more | xythobuz (`mem`, `memLayer`), [DMX4ALL App-Note](https://www.dmx4all.de/download/appnotes/appnote_importieren_von_jinx_scenen_mit_dmx_configurator_english.pdf) |
+| I-10 | Audio visualizer with an MSGEQ7: a spectrum or VU display. Read the MSGEQ7 as a state machine over several ticks (72 µs strobe, 36 µs settling) instead of with `delayMicroseconds` (H-1). Without an extra chip, ArduinoFHT (128 points in 1.3 ms, 256 B of RAM; license unclear, needs sampling that does not disable interrupts); arduinoFFT is too slow with floating point | xythobuz AudioFirmware, [ArduinoFHT](https://www.openmusiclabs.com/wiki/ArduinoFHT) |
+| I-11 | A self-test animation for the solder joints: layers, columns and planes per axis one at a time, one LED running through all positions, and at the end voxel (0,0,0) and the +X axis, so that the orientation (I-1) is visible at once. Complements T-8, which checks the firmware | MD_MAX72XX (`control(TEST, ON)`), [Hackster 5x5x5](https://www.hackster.io/doug-domke/5x5x5-led-cube-3c2d5f) |
+| I-12 | Digital 3D sand with an accelerometer: grains fall where gravity points, computed from raw acceleration values without `atan2`. The number of grains as a template parameter (64 grains an estimated 384 B of RAM). Plus shaking to switch to the next animation, a spirit level, a marble maze | [Adafruit_PixelDust](https://github.com/adafruit/Adafruit_PixelDust) (BSD, 2D), [3D Digital Sand](https://jpralves.net/post/2018/06/26/3d-digital-sand.html) |
+| I-13 | Power saving: `Sleep()` blanks the cube, stops the multiplexing timer and puts the ATmega328P into power-down (~355 nA with the ADC off), waking up on a pin change. A night mode with the clock (I-6), automatic brightness with an LDR (I-2) | [Nick Gammon: Power saving](https://www.gammon.com.au/power) |
+| I-14 | `Shift(axis, dir)` with wrap-around and a callback that supplies the new plane: rain, belt (X-4), starfield and Tetris fall from one function | MD_MAX72XX (shift callbacks) |
 
-## Entscheidungen
+## Decisions
 
-- **Auf dem Template**: Build mit arduino-cli und CMake, Checks und CI aus
-  embedded-cpp-template, aktuell gehalten mit `copier update`. Das Atmel-Studio-Projekt liegt
-  nur noch in der Git-Historie.
-- **Lizenz GPL-3.0-or-later**, der Default des Templates. Damit darf auch Code aus den
-  GPL-Vorlagen (LEDcubeSoftware, led_cube_1.2, xythobuz) übernommen werden, mit Herkunftsangabe;
-  Code aus ledcube8x8x8 (MIT) ebenso.
-- **Treiber**: der eigene `LedCube` bleibt; das ISR-Konzept kommt von Led_Cube_MK2.
-- **Animationen**: Architektur von RGBCubeMK4, Mathematik aus cube.cpp, Effekt-Ideen aus
-  LEDcubeSoftware und led_cube_1.2.
-- **Text**: von MaxMatrix (Task und Proportional-Font).
-- **PC-Anbindung**, später: Ideen von xythobuz.
+- **On the template**: build with arduino-cli and CMake, checks and CI from
+  embedded-cpp-template, kept up to date with `copier update`. The Atmel Studio project lives
+  on only in the git history.
+- **License GPL-3.0-or-later**, the template's default. It allows code from the GPL sources
+  (LEDcubeSoftware, led_cube_1.2, xythobuz) to be taken over too, with attribution; code from
+  ledcube8x8x8 (MIT) as well.
+- **Driver**: our own `LedCube` stays; the ISR concept comes from Led_Cube_MK2.
+- **Animations**: the architecture of RGBCubeMK4, the math of cube.cpp, effect ideas from
+  LEDcubeSoftware and led_cube_1.2.
+- **Text**: from MaxMatrix (task and proportional font).
+- **PC connection**, later: ideas from xythobuz.
 
-## Vorlagen
+## Reference projects
 
-| Projekt | Plattform | Lizenz | Was taugt es als Vorlage? |
+| Project | Platform | License | What is it good for as a model? |
 |---|---|---|---|
-| **MaxMatrix** (`MaxMatrix/async/orientation`) | Arduino, MAX7219 | eigenes | Coding-Style, nicht-blockierender Shift-Task (Zustandsmaschine), Proportional-Font `SpriteTable`, `USE_SPI`-Schalter. **Vorlage für API-Stil und Text.** |
-| **Led_Cube_MK2_all_arduino / _ClOCK** (Nick Schulze) | Arduino (ATmega328), Schieberegister | keine (Bitte um Namensnennung) | Hardware fast identisch: Layer-Byte und 8 Datenbytes per Bit-Banging, **Multiplexing in Timer1-ISR** mit konstanter Frequenz. ClOCK-Variante mit DS1307-RTC. **Vorlage für Treiber/ISR.** |
-| **RGBCubeMK4** (Nick Schulze) | chipKIT/PIC32, RGB, BAM | keine | Beste **Animations-Architektur**: jede Animation eine Klasse mit `animate()` → fertig, Fade-In/-Out, Sequencer. Effekte: SineWave, Raindrops, Snake, Spiral, Spin, Atom, Explosion, Flip, Arrows, Wisps, GameOfLife. RGB/BAM nicht direkt übertragbar. **Vorlage für `Animation`.** |
-| **cube / cubeflow** (Nick Schulze) | PC (Code::Blocks), sendet seriell | keine | Größter Satz **mathematischer Effekte**: `sine`, `side_sine`, `wave`, `plate_mode`, `sphere`, `fireworks`, `spiral`, `spin`, `spin_image`, `grow`, `rain`, `random_swap`, `snake`, `spell`, `atom`, `fade`, `random_expand`, `arrow`, BMP→Array. Float-Mathe, für AVR in LUTs umrechnen (G-3). **Vorlage für Effekt-Mathematik.** |
-| **CubeApp** (Nick Schulze) | Windows-App, seriell | keine | PC-Steuerung mit Sound. Nur als Idee für PC-Streaming. |
-| **LEDcubeSoftware_v1.0** | AVR, einfarbig 8x8x8 | GPL | Viele klassische Effekte (rainfall, wave3D, growingBox, bouncingBox, outline_shrink, randomFill, snake, laser, textBelt, textToFront, diagonalFill, dimmingCube), Zeichensatz, Transformationen. Blockierend. |
-| **led_cube_1.2** (fornax, leyanda.de) | AVR (avr-gcc), einfarbig 8x8x8 | GPL | Rotation in 15°-Schritten, Translation, `cube_invaders`, `cube_walking`, `cube_belt`/`string_belt`, `cube_explosion`, `cube_sonic`, `cube_stars`. ISR-Multiplexing. |
-| **xythobuz-LED-Cube** | ATmega32 + ATmega8, einfarbig 8x8x8 | GPL v3 | Komplettsystem: **serielles Upload-Protokoll**, Animationen im externen I²C-EEPROM, **Audio-Visualizer** (MSGEQ7), Snake-Spiel, Text, Selbsttest, Java3D-Editor *CubeControl*. |
-| **ledcube8x8x8-master** | STC 8051 (China-Bausatz) | MIT | Zeichenprimitive `point`, `line`, `cirp` (Kreis), `print`. Code mit Lizenzhinweis übernehmbar. |
-| **LED_Cube_MAX6966** | nur Eagle-Dateien | – | Alternative Hardware mit MAX6966 (PWM-Treiber) für Helligkeitsstufen. Nur bei einem Hardware-Redesign relevant. |
-| **font/** | Font-Header/ASM | – | Viele Schriftgrößen und -orientierungen; `8x8_horizontal_LSB_1` ist bereits im Projekt. |
-| **MD_Cubo** (MajicDesigns) | Arduino, verschiedene Würfel | LGPL-2.1 | Einzige Würfel-Bibliothek im Arduino Library Manager (ruht seit 2022): Form einer Arduino-Bibliothek, Doxygen-Doku, Ebenen-Primitive. Auf dem 328P teuer (virtuelles `setVoxel` mit 32-Bit-Farbe, `delay()` in `animate()`). **Konkurrent und Vorbild für die Form.** |
-| **itsharryle/LED_CUBE**, Fork **AlexGyver/LEDcube** | Arduino, 8x8x8 über SPI | MIT | **Exakt dieselbe Topologie** (Layer-Byte, dann 8 Zeilenbytes per SPI), nicht blockierende Effekte mit Tick-Zählern; AlexGyver ergänzt Snake, Tanks, Tunnel und `INVERT_X/Y`. Refresh aus `loop()`. **Vorlage für Effekte und Spiele, Code übernehmbar.** |
-| **LimpSquid/led-cube-engine** | PC/Embedded-Linux, C++17 | GPL-3.0 | Beste moderne **Effekt-Architektur**: Tick getrennt von Paint, Zustand `stopping`, Registry, Playlists mit Parametern, Mock-Display. Braucht Heap, STL, Exceptions: nur das Design übernehmen. |
-| **Freetronics Cube4** | Arduino Leonardo, 4x4x4 RGB | GPLv3 (Dateiköpfe) | Jeder API-Aufruf hat einen seriellen Textbefehl als Zwilling, Box-Stile, versteckte Staging-Ebene, `suspend()`/`resume()`. **Vorlage für Befehle (I-7).** |
-| **Kevin Darrah 8x8x8** (über John Bradnams Hackster-Kopie) | Arduino, 595, BAM | GPL3+ (Kopie; Original ungeprüft) | Bekannteste Vorlage für **BAM in einer Timer1-ISR** und für Austasten vor dem Latch. Stil kein Vorbild; V7 hat einen Gewichtsfehler und einen Latch-Bug (`PORTD &= 0<<latch_pin`). |
-| **CHR, Instructables 8x8x8** | AVR | angeblich CC BY-NC-SA | Meistkopiertes Vokabular aus Zeichenfunktionen und rund 30 Effekten. **Nur als Ideenquelle**, Lizenz nicht kompatibel. |
-| **MD_MAX72XX / MD_Parola** (MajicDesigns) | Arduino, MAX7219 | LGPL-2.1 | API-Ideen: Hardware-Varianten als Flags mit Aliasen (I-1), Shift mit Callbacks (I-14), gebündelte Updates, „oft aufrufen, `true` wenn fertig“ mit Tempo und Haltezeit (A-1, D-4). |
+| **MaxMatrix** (`MaxMatrix/async/orientation`) | Arduino, MAX7219 | own | Coding style, non-blocking shift task (state machine), proportional font `SpriteTable`, `USE_SPI` switch. **Model for the API style and for text.** |
+| **Led_Cube_MK2_all_arduino / _ClOCK** (Nick Schulze) | Arduino (ATmega328), shift registers | none (asks for attribution) | Almost identical hardware: layer byte and 8 data bytes by bit-banging, **multiplexing in a Timer1 ISR** at a constant frequency. The ClOCK variant with a DS1307 RTC. **Model for the driver/ISR.** |
+| **RGBCubeMK4** (Nick Schulze) | chipKIT/PIC32, RGB, BAM | none | The best **animation architecture**: every animation a class with `animate()` → done, fade-in/-out, sequencer. Effects: SineWave, Raindrops, Snake, Spiral, Spin, Atom, Explosion, Flip, Arrows, Wisps, GameOfLife. RGB/BAM not directly transferable. **Model for `Animation`.** |
+| **cube / cubeflow** (Nick Schulze) | PC (Code::Blocks), sends over serial | none | The largest set of **mathematical effects**: `sine`, `side_sine`, `wave`, `plate_mode`, `sphere`, `fireworks`, `spiral`, `spin`, `spin_image`, `grow`, `rain`, `random_swap`, `snake`, `spell`, `atom`, `fade`, `random_expand`, `arrow`, BMP→array. Float math, to be converted into LUTs for the AVR (G-3). **Model for the effect math.** |
+| **CubeApp** (Nick Schulze) | Windows app, serial | none | PC control with sound. Only as an idea for PC streaming. |
+| **LEDcubeSoftware_v1.0** | AVR, single-color 8x8x8 | GPL | Many classic effects (rainfall, wave3D, growingBox, bouncingBox, outline_shrink, randomFill, snake, laser, textBelt, textToFront, diagonalFill, dimmingCube), character set, transformations. Blocking. |
+| **led_cube_1.2** (fornax, leyanda.de) | AVR (avr-gcc), single-color 8x8x8 | GPL | Rotation in 15° steps, translation, `cube_invaders`, `cube_walking`, `cube_belt`/`string_belt`, `cube_explosion`, `cube_sonic`, `cube_stars`. ISR multiplexing. |
+| **xythobuz-LED-Cube** | ATmega32 + ATmega8, single-color 8x8x8 | GPL v3 | A complete system: **serial upload protocol**, animations in an external I²C EEPROM, **audio visualizer** (MSGEQ7), Snake game, text, self-test, the Java3D editor *CubeControl*. |
+| **ledcube8x8x8-master** | STC 8051 (Chinese kit) | MIT | Drawing primitives `point`, `line`, `cirp` (circle), `print`. Code can be taken over with the license notice. |
+| **LED_Cube_MAX6966** | Eagle files only | – | Alternative hardware with a MAX6966 (PWM driver) for brightness levels. Relevant only for a hardware redesign. |
+| **font/** | Font headers/ASM | – | Many font sizes and orientations; `8x8_horizontal_LSB_1` is already in the project. |
+| **MD_Cubo** (MajicDesigns) | Arduino, various cubes | LGPL-2.1 | The only cube library in the Arduino Library Manager (dormant since 2022): the shape of an Arduino library, Doxygen docs, plane primitives. Expensive on the 328P (virtual `setVoxel` with 32-bit color, `delay()` in `animate()`). **Competitor, and model for the form.** |
+| **itsharryle/LED_CUBE**, fork **AlexGyver/LEDcube** | Arduino, 8x8x8 over SPI | MIT | **Exactly the same topology** (layer byte, then 8 row bytes over SPI), non-blocking effects with tick counters; AlexGyver adds Snake, Tanks, Tunnel and `INVERT_X/Y`. Refresh from `loop()`. **Model for effects and games, code can be taken over.** |
+| **LimpSquid/led-cube-engine** | PC/embedded Linux, C++17 | GPL-3.0 | The best modern **effect architecture**: tick separate from paint, a `stopping` state, registry, playlists with parameters, a mock display. Needs heap, STL, exceptions: take over only the design. |
+| **Freetronics Cube4** | Arduino Leonardo, 4x4x4 RGB | GPLv3 (file headers) | Every API call has a serial text command as its twin, box styles, a hidden staging plane, `suspend()`/`resume()`. **Model for commands (I-7).** |
+| **Kevin Darrah 8x8x8** (via John Bradnam's Hackster copy) | Arduino, 595, BAM | GPL3+ (copy; original not checked) | The best-known model for **BAM in a Timer1 ISR** and for blanking before the latch. Its style is no model; V7 has a weighting error and a latch bug (`PORTD &= 0<<latch_pin`). |
+| **CHR, Instructables 8x8x8** | AVR | reportedly CC BY-NC-SA | The most-copied vocabulary of drawing functions and about 30 effects. **Only as a source of ideas**, the license is not compatible. |
+| **MD_MAX72XX / MD_Parola** (MajicDesigns) | Arduino, MAX7219 | LGPL-2.1 | API ideas: hardware variants as flags with aliases (I-1), shift with callbacks (I-14), batched updates, "call often, `true` when done" with speed and pause (A-1, D-4). |
