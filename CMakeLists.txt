@@ -46,7 +46,8 @@ list(FILTER test_sources EXCLUDE REGEX "/test/(mock|compile_fail)/")
 function(add_variant name)
   set(defines ${ARGN})
 
-  add_library(ledcube_${name} STATIC ${library_sources} test/mock/Arduino.cpp)
+  add_library(ledcube_${name} STATIC ${library_sources} test/mock/Arduino.cpp
+                                     test/mock/avr/io.cpp)
   target_include_directories(ledcube_${name} PUBLIC src test/mock)
   target_link_libraries(ledcube_${name} PUBLIC etl::etl)
   # The library tells the ETL ETL_NO_STL, as the AVR has no standard library; the host has one,

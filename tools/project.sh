@@ -114,7 +114,7 @@ SELF_CHECK_EXAMPLE=""
 
 # Brought in below TS-4: what the tests reach today, lines, branches and conditions, raised as
 # they reach more (ROADMAP.md M2 to M4 bring the tests of what is missed).
-COVERAGE_MINIMUM=(32 15 14)
+COVERAGE_MINIMUM=(44 17 16)
 
 # The libraries the library depends on, as library.properties pins them, for arduino-cli; the
 # tests on the host fetch the same versions through CMakeLists.txt.
