@@ -69,6 +69,7 @@ void loop() {
 
 void setChar(uint8_t Number) {
   for (uint8_t i = 0; i < 8; i++) {
-    Cube.SetVoxelsYFast(0, 7 - i, pgm_read_byte_near(&font[Number][i]));
+    Cube.SetVoxelsYFast(0, 7 - i,
+                        pgm_read_byte_near(&ledcube::kFont[Number][i]));
   }
 }

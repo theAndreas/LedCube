@@ -49,6 +49,9 @@ function(add_variant name)
   add_library(ledcube_${name} STATIC ${library_sources} test/mock/Arduino.cpp)
   target_include_directories(ledcube_${name} PUBLIC src test/mock)
   target_link_libraries(ledcube_${name} PUBLIC etl::etl)
+  # The library tells the ETL ETL_NO_STL, as the AVR has no standard library; the host has one,
+  # which GoogleTest includes, and two std::initializer_list would clash.
+  target_compile_definitions(ledcube_${name} PUBLIC ETL_FORCE_STD_INITIALIZER_LIST)
   target_compile_definitions(ledcube_${name} PUBLIC ${defines})
   target_compile_options(ledcube_${name} PRIVATE -std=gnu++11 ${CHECK_WARNINGS}
                                                   ${CHECK_INSTRUMENT})
