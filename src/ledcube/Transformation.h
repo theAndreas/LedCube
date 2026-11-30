@@ -18,14 +18,6 @@
 
 namespace ledcube {
 
-/*! \brief An angle to turn the cube by. */
-enum class RotationAngle : uint8_t {
-  kDegrees0,   /*!< Not at all. */
-  kDegrees90,  /*!< A quarter turn. */
-  kDegrees180, /*!< A half turn. */
-  kDegrees270  /*!< Three quarters of a turn. */
-};
-
 /*! \brief The direction to turn in, looking along the axis. */
 enum class RotationDirection : uint8_t {
   kClockwise,       /*!< Clockwise. */
@@ -54,11 +46,6 @@ class Transformation {
   ~Transformation();
 
   LEDCUBE_NODISCARD Error ShiftCircle(Axis, RotationDirection, uint8_t);
-  void Rotate(Axis axis, RotationAngle degrees);
-  void Mirror(Axis axis);
-  LEDCUBE_NODISCARD Error RotateWithShift(Axis axis,
-                                          RotationDirection direction,
-                                          uint8_t clock);
   void ShiftForward(bool = false);
   void ShiftBackward(bool = false);
   void ShiftUpward(bool = false);

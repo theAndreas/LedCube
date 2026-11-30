@@ -46,7 +46,7 @@ Each one first as a failing test (needs T-7).
 |---|---|---|
 | B-1 | `start()`: `State == READY \|\| LEDCUBE_STATE_STOPPED` is always true; what is meant is `\|\| State == LEDCUBE_STATE_STOPPED` | done |
 | B-2 | Reading and writing on different buffers: `get*()` reads `CurrentFrame`, `set*()` writes `NextFrame`. After the swap, `NextFrame` holds the frame before last, and incremental drawing loses changes. Define the semantics, for example copying on the swap or an explicit `beginFrame()` | open |
-| B-3 | `Transformation::rotate()`, `mirror()`, `rotateWithShift()` declared but not implemented: a linker error when called. Implement them (G-4, G-5) or remove them | open |
+| B-3 | `Transformation::rotate()`, `mirror()`, `rotateWithShift()` declared but not implemented: a linker error when called. Removed, with `RotationAngle`, which only `rotate()` took; G-4 and G-5 bring rotation and mirroring as features of their own | done |
 | B-4 | `Begin()`: [LedCube.h:177](src/ledcube/LedCube.h#L177) calls `ClearCube()` before the pins are outputs. On the AVR, writing to an input only switches the pull-up: the clearing probably does not reach the shift registers, and after power-on they show random content. Pins to outputs first, then clear | open |
 
 ### M3 – Driver
