@@ -1,3 +1,117 @@
 # LedCube
 
-Led Cube 8x8x8
+An Arduino library that drives an 8x8x8 LED cube of 74HC595 shift registers: a frame of 512
+voxels drawn by a sketch, shown layer by layer, and transformations that shift and turn it.
+
+## Installing
+
+LedCube needs [Utl](https://github.com/theAndreas/Utl), a small standard library for the AVR.
+Neither is in the Library Manager yet: clone both into the `libraries` folder of your sketchbook,
+Utl at the version LedCube is built against:
+
+```bash
+git clone --branch v0.1.0 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
+git clone https://github.com/theAndreas/LedCube ~/Arduino/libraries/LedCube
+```
+
+It is built and checked for the Arduino Uno (`arduino:avr:uno`). On a board with an ATmega328P,
+as the Uno and the Nano, it writes the pins through their port registers; on any other AVR it
+calls the core's `digitalWrite()`, which is slower.
+
+## Using it
+
+```cpp
+#include <LedCube.h>
+
+// The pins at SER, SRCLK and RCLK of the chain of 74HC595.
+ledcube::LedCube<13, 11, 12> cube;
+
+void setup() {
+  cube.Begin();
+  // None of these can fail: the cube is ready after Begin() and running after
+  // Start(), and the voxel lies within it.
+  ledcube::Discard(cube.Start());
+  ledcube::Discard(cube.SetVoxel(3, 4, 7));
+  ledcube::Discard(cube.SetNextFrameReady());
+  ledcube::Discard(cube.SetNextFrameTimeElapsed());
+}
+
+void loop() {
+  cube.Update();  // one layer per call
+  delay(1);
+}
+```
+
+### Two frames
+
+The cube holds two frames of 64 bytes each: the one it shows and the next one, which the sketch
+draws into. Every function that sets a voxel writes the next frame; every one that gets a voxel
+reads the shown one. Update() shows one layer of the shown frame per call, so that a frame takes
+eight calls; after the top layer it shows the next frame, once `SetNextFrameReady()` marked it
+drawn and `SetNextFrameTimeElapsed()` marked the shown frame's time over. The next frame then
+holds what was shown before; `CopyCurrentFrameToNextFrame()` starts it from the shown one
+instead.
+
+Each function that takes coordinates checks them and returns `ledcube::Error::kOutOfRange` beyond
+the cube; its twin ending in `Fast` does not check, for a loop whose bounds keep it within.
+
+### Transformations
+
+`ledcube::Transformation` shifts the voxels of a cube by one along an axis, dropping those at the
+edge or turning them around to the other, and turns the circles of its planes about an axis:
+
+```cpp
+ledcube::Transformation<decltype(cube)> transformation{cube};
+transformation.ShiftUpward(true);  // the top layer comes in at the bottom
+```
+
+### Fonts
+
+`ledcube::kFont` holds a glyph of 8x8 pixels for each character code, and
+`ledcube::kSpriteTable` a proportional font from the space on. Both lie in flash and are read
+with `pgm_read_byte()`.
+
+## Wiring
+
+The chain is nine 74HC595: one for the layers and one per row of a layer. For each layer,
+`Update()` shifts out nine bytes, the most significant bit first, and latches them with a pulse
+on RCLK: first the layer, its bit z set for the layer z, then the rows y = 0 to 7 of that layer,
+bit x for the voxel at x. So the byte of the layers ends in the 74HC595 farthest from SER, and
+the row y = 7 in the first. The Eagle files of two boards lie in [hardware/](hardware).
+
+## Flash and RAM
+
+What the examples take on the Uno:
+
+<!-- sizes -->
+| Example | Flash, default | RAM, default |
+|---|---|---|
+| Demo | 3886 | 145 |
+| SelfCheck | 5832 | 324 |
+<!-- /sizes -->
+
+## Developing
+
+The dev container in [.devcontainer/](.devcontainer/README.md) carries every tool. `make` lists
+every build and check, the same CI runs:
+
+```bash
+make setup    # the pinned Arduino core and Utl, once
+make lint     # the checks of seconds; make fmt formats
+make tests    # the tests on the host
+make check    # all of it, warnings as errors, as CI
+```
+
+The table of flash and RAM above is checked against the build: `make check` fails where it
+differs from what `make examples` measures, and `make sizes FIX=1` writes the measured table in.
+[examples/SelfCheck](examples/SelfCheck) runs in simavr what only the board shows. The plan lies
+in [ROADMAP.md](ROADMAP.md).
+
+The checks, the CI and the dev container come from the
+[template](https://github.com/theAndreas/embedded-cpp-template); `uv run copier update` brings
+its newest version. What is the project's own for them lies in `tools/project.sh` and
+`tools/project.mk`.
+
+## Licence
+
+GPL-3.0-or-later, see [LICENSE](LICENSE).
