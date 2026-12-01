@@ -620,18 +620,24 @@ TEST_F(TransformationTest, TurnsTheCircleOfEveryPlaneAboutY) {
 TEST_F(TransformationTest, RefusesAnAxisItDoesNotName) {
   Cube cube;
   Transformation<Cube> transformation{&cube};
+  // A value no enumerator names, which ShiftCircle() refuses (CodingStyle
+  // T-15); valid, as Axis has its underlying type, which the check ignores:
+  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
+  Axis const unnamed{static_cast<Axis>(3)};
 
-  EXPECT_EQ(transformation.ShiftCircle(static_cast<Axis>(3),
-                                       RotationDirection::kClockwise, 1),
-            Error::kOutOfRange);
+  EXPECT_EQ(
+      transformation.ShiftCircle(unnamed, RotationDirection::kClockwise, 1),
+      Error::kOutOfRange);
 }
 
 TEST_F(TransformationTest, RefusesADirectionItDoesNotName) {
   Cube cube;
   Transformation<Cube> transformation{&cube};
+  // As the axis above (CodingStyle T-15):
+  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
+  RotationDirection const unnamed{static_cast<RotationDirection>(2)};
 
-  EXPECT_EQ(transformation.ShiftCircle(Axis::kZ,
-                                       static_cast<RotationDirection>(2), 1),
+  EXPECT_EQ(transformation.ShiftCircle(Axis::kZ, unnamed, 1),
             Error::kOutOfRange);
 }
 
