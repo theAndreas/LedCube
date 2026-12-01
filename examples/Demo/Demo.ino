@@ -15,7 +15,7 @@
 void setChar(uint8_t);
 
 ledcube::LedCube<SER_74, SCK_74, RCK_74> Cube;
-ledcube::Transformation<decltype(Cube)> CubeTrans(&Cube);
+ledcube::Transformation<decltype(Cube)> CubeTrans{Cube};
 int Counter;
 uint8_t CharCounter = 0;
 

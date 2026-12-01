@@ -13,6 +13,7 @@
 #include <stdint.h>
 #include <utl/array.h>
 #include <utl/bit.h>
+#include <utl/reference_wrapper.h>
 
 #include "LedCube.h"
 #include "ledcube/Error.h"
@@ -31,7 +32,7 @@ enum class RotationDirection : uint8_t {
  *
  * \code{.cpp}
  * ledcube::LedCube<13, 11, 12> cube;
- * ledcube::Transformation<decltype(cube)> transformation(&cube);
+ * ledcube::Transformation<decltype(cube)> transformation{cube};
  * \endcode
  *
  * \tparam Cube The type of the cube, a `LedCube`.
@@ -40,11 +41,12 @@ template <typename Cube>
 class Transformation {
  public:
   /*!
-   * \brief Makes the transformations of `cube`.
+   * \brief Makes the transformations of `cube`, when compiling where `cube` is
+   *        a global one.
    *
    * \param[in] cube The cube to transform, which outlives this.
    */
-  explicit Transformation(Cube* cube) : cube_{cube} {}
+  explicit constexpr Transformation(Cube& cube) : cube_{cube} {}
 
   LEDCUBE_NODISCARD Error ShiftCircle(Axis axis, RotationDirection direction,
                                       uint8_t circle);
@@ -84,7 +86,7 @@ class Transformation {
   static PlaneVoxel CircleVoxel(uint8_t first, uint8_t index);
   static Point ToCube(Axis axis, PlaneVoxel voxel, uint8_t depth);
 
-  Cube* cube_;
+  utl::reference_wrapper<Cube> cube_;
 };
 
 // ToCube() takes the axes as the indices of x, y and z.
@@ -96,10 +98,11 @@ template <typename Cube>
 void Transformation<Cube>::ShiftForward(bool rotate) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-      uint8_t const row{cube_->GetVoxelsXFast(y, z)};
-      cube_->SetVoxelsXFast(y, z, utl::Bit<uint8_t>::ShiftDown(row, 1u));
+      uint8_t const row{cube_.get().GetVoxelsXFast(y, z)};
+      cube_.get().SetVoxelsXFast(y, z, utl::Bit<uint8_t>::ShiftDown(row, 1u));
       if (rotate) {
-        cube_->WriteVoxelFast(kLast, y, z, utl::Bit<uint8_t>::ReadBit(row, 0u));
+        cube_.get().WriteVoxelFast(kLast, y, z,
+                                   utl::Bit<uint8_t>::ReadBit(row, 0u));
       }
     }
   }
@@ -109,10 +112,11 @@ template <typename Cube>
 void Transformation<Cube>::ShiftBackward(bool rotate) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-      uint8_t const row{cube_->GetVoxelsXFast(y, z)};
-      cube_->SetVoxelsXFast(y, z, utl::Bit<uint8_t>::ShiftUp(row, 1u));
+      uint8_t const row{cube_.get().GetVoxelsXFast(y, z)};
+      cube_.get().SetVoxelsXFast(y, z, utl::Bit<uint8_t>::ShiftUp(row, 1u));
       if (rotate) {
-        cube_->WriteVoxelFast(0u, y, z, utl::Bit<uint8_t>::ReadBit(row, kLast));
+        cube_.get().WriteVoxelFast(0u, y, z,
+                                   utl::Bit<uint8_t>::ReadBit(row, kLast));
       }
     }
   }
@@ -121,48 +125,48 @@ void Transformation<Cube>::ShiftBackward(bool rotate) {
 template <typename Cube>
 void Transformation<Cube>::ShiftUpward(bool rotate) {
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    uint8_t const top{cube_->GetVoxelsXFast(y, kLast)};
+    uint8_t const top{cube_.get().GetVoxelsXFast(y, kLast)};
     for (uint8_t z{1u}; z < kLedsPerSide; z++) {
-      cube_->SetVoxelsXFast(
-          y, z, cube_->GetVoxelsXFast(y, static_cast<uint8_t>(z - 1u)));
+      cube_.get().SetVoxelsXFast(
+          y, z, cube_.get().GetVoxelsXFast(y, static_cast<uint8_t>(z - 1u)));
     }
-    cube_->SetVoxelsXFast(y, 0u, rotate ? top : uint8_t{0u});
+    cube_.get().SetVoxelsXFast(y, 0u, rotate ? top : uint8_t{0u});
   }
 }
 
 template <typename Cube>
 void Transformation<Cube>::ShiftDownward(bool rotate) {
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    uint8_t const bottom{cube_->GetVoxelsXFast(y, 0u)};
+    uint8_t const bottom{cube_.get().GetVoxelsXFast(y, 0u)};
     for (uint8_t z{0u}; z < kLast; z++) {
-      cube_->SetVoxelsXFast(
-          y, z, cube_->GetVoxelsXFast(y, static_cast<uint8_t>(z + 1u)));
+      cube_.get().SetVoxelsXFast(
+          y, z, cube_.get().GetVoxelsXFast(y, static_cast<uint8_t>(z + 1u)));
     }
-    cube_->SetVoxelsXFast(y, kLast, rotate ? bottom : uint8_t{0u});
+    cube_.get().SetVoxelsXFast(y, kLast, rotate ? bottom : uint8_t{0u});
   }
 }
 
 template <typename Cube>
 void Transformation<Cube>::ShiftLeft(bool rotate) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    uint8_t const left{cube_->GetVoxelsXFast(0u, z)};
+    uint8_t const left{cube_.get().GetVoxelsXFast(0u, z)};
     for (uint8_t y{0u}; y < kLast; y++) {
-      cube_->SetVoxelsXFast(
-          y, z, cube_->GetVoxelsXFast(static_cast<uint8_t>(y + 1u), z));
+      cube_.get().SetVoxelsXFast(
+          y, z, cube_.get().GetVoxelsXFast(static_cast<uint8_t>(y + 1u), z));
     }
-    cube_->SetVoxelsXFast(kLast, z, rotate ? left : uint8_t{0u});
+    cube_.get().SetVoxelsXFast(kLast, z, rotate ? left : uint8_t{0u});
   }
 }
 
 template <typename Cube>
 void Transformation<Cube>::ShiftRight(bool rotate) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    uint8_t const right{cube_->GetVoxelsXFast(kLast, z)};
+    uint8_t const right{cube_.get().GetVoxelsXFast(kLast, z)};
     for (uint8_t y{1u}; y < kLedsPerSide; y++) {
-      cube_->SetVoxelsXFast(
-          y, z, cube_->GetVoxelsXFast(static_cast<uint8_t>(y - 1u), z));
+      cube_.get().SetVoxelsXFast(
+          y, z, cube_.get().GetVoxelsXFast(static_cast<uint8_t>(y - 1u), z));
     }
-    cube_->SetVoxelsXFast(0u, z, rotate ? right : uint8_t{0u});
+    cube_.get().SetVoxelsXFast(0u, z, rotate ? right : uint8_t{0u});
   }
 }
 
@@ -201,9 +205,9 @@ Error Transformation<Cube>::ShiftCircle(Axis axis, RotationDirection direction,
       uint8_t const from{static_cast<uint8_t>((index + step) % length)};
       Point const source{ToCube(axis, CircleVoxel(first, from), depth)};
       Point const target{ToCube(axis, CircleVoxel(first, index), depth)};
-      bool const lit{cube_->GetVoxelFast(source[0], source[1], source[2]) !=
-                     0u};
-      cube_->WriteVoxelFast(target[0], target[1], target[2], lit);
+      bool const lit{
+          cube_.get().GetVoxelFast(source[0], source[1], source[2]) != 0u};
+      cube_.get().WriteVoxelFast(target[0], target[1], target[2], lit);
     }
   }
   return Error::kNone;

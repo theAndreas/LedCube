@@ -21,6 +21,12 @@ namespace {
 
 using Cube = LedCube<13, 11, 12>;
 
+// A cube of static storage, as a sketch's global one, and its transformations:
+// they compile only where the constructor is constexpr, as a global object's
+// has to be (CodingStyle M-5).
+Cube global_cube;
+constexpr Transformation<Cube> kGlobalTransformation{global_cube};
+
 class TransformationTest : public ::testing::Test {
  protected:
   void TearDown() override { mock_pins = MockPins{}; }
@@ -43,11 +49,23 @@ class TransformationTest : public ::testing::Test {
 
 TEST_F(TransformationTest, RefusesACircleBeyondTheCube) {
   Cube cube;
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   EXPECT_EQ(
       transformation.ShiftCircle(Axis::kZ, RotationDirection::kClockwise, 5),
       Error::kOutOfRange);
+}
+
+TEST_F(TransformationTest, TransformsTheCubeItIsMadeWithWhenCompiling) {
+  Start(global_cube);
+  global_cube.SetVoxelsXFast(1, 0, 0x08);
+  ShowNextFrame(global_cube);
+  Transformation<Cube> transformation{kGlobalTransformation};
+
+  transformation.ShiftForward();
+
+  ShowNextFrame(global_cube);
+  EXPECT_EQ(global_cube.GetVoxelsXFast(1, 0), 0x04);
 }
 
 TEST_F(TransformationTest, ShiftsTheLastRowDownward) {
@@ -55,7 +73,7 @@ TEST_F(TransformationTest, ShiftsTheLastRowDownward) {
   Start(cube);
   cube.SetVoxelsXFast(7, 1, 0x08);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftDownward();
 
@@ -69,7 +87,7 @@ TEST_F(TransformationTest, ShiftsAVoxelForward) {
   Start(cube);
   cube.SetVoxelsXFast(1, 0, 0x08);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftForward();
 
@@ -82,7 +100,7 @@ TEST_F(TransformationTest, DropsTheFrontVoxelShiftingForward) {
   Start(cube);
   cube.SetVoxelsXFast(1, 0, 0x01);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftForward();
 
@@ -95,7 +113,7 @@ TEST_F(TransformationTest, TurnsTheFrontVoxelToTheBackShiftingForward) {
   Start(cube);
   cube.SetVoxelsXFast(1, 0, 0x01);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftForward(true);
 
@@ -108,7 +126,7 @@ TEST_F(TransformationTest, ShiftsAVoxelBackward) {
   Start(cube);
   cube.SetVoxelsXFast(1, 0, 0x08);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftBackward();
 
@@ -121,7 +139,7 @@ TEST_F(TransformationTest, DropsTheBackVoxelShiftingBackward) {
   Start(cube);
   cube.SetVoxelsXFast(1, 0, 0x80);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftBackward();
 
@@ -134,7 +152,7 @@ TEST_F(TransformationTest, TurnsTheBackVoxelToTheFrontShiftingBackward) {
   Start(cube);
   cube.SetVoxelsXFast(1, 0, 0x80);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftBackward(true);
 
@@ -147,7 +165,7 @@ TEST_F(TransformationTest, ShiftsARowUpward) {
   Start(cube);
   cube.SetVoxelsXFast(1, 0, 0x08);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftUpward();
 
@@ -161,7 +179,7 @@ TEST_F(TransformationTest, DropsTheTopRowShiftingUpward) {
   Start(cube);
   cube.SetVoxelsXFast(1, 7, 0x08);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftUpward();
 
@@ -175,7 +193,7 @@ TEST_F(TransformationTest, TurnsTheTopRowToTheBottomShiftingUpward) {
   Start(cube);
   cube.SetVoxelsXFast(1, 7, 0x08);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftUpward(true);
 
@@ -188,7 +206,7 @@ TEST_F(TransformationTest, ShiftsARowDownward) {
   Start(cube);
   cube.SetVoxelsXFast(1, 1, 0x08);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftDownward();
 
@@ -202,7 +220,7 @@ TEST_F(TransformationTest, DropsTheBottomRowShiftingDownward) {
   Start(cube);
   cube.SetVoxelsXFast(1, 0, 0x08);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftDownward();
 
@@ -216,7 +234,7 @@ TEST_F(TransformationTest, TurnsTheBottomRowToTheTopShiftingDownward) {
   Start(cube);
   cube.SetVoxelsXFast(1, 0, 0x08);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftDownward(true);
 
@@ -229,7 +247,7 @@ TEST_F(TransformationTest, ShiftsARowLeft) {
   Start(cube);
   cube.SetVoxelsXFast(3, 0, 0x08);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftLeft();
 
@@ -243,7 +261,7 @@ TEST_F(TransformationTest, DropsTheLeftRowShiftingLeft) {
   Start(cube);
   cube.SetVoxelsXFast(0, 0, 0x08);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftLeft();
 
@@ -257,7 +275,7 @@ TEST_F(TransformationTest, TurnsTheLeftRowToTheRightShiftingLeft) {
   Start(cube);
   cube.SetVoxelsXFast(0, 0, 0x08);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftLeft(true);
 
@@ -270,7 +288,7 @@ TEST_F(TransformationTest, ShiftsARowRight) {
   Start(cube);
   cube.SetVoxelsXFast(3, 0, 0x08);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftRight();
 
@@ -284,7 +302,7 @@ TEST_F(TransformationTest, DropsTheRightRowShiftingRight) {
   Start(cube);
   cube.SetVoxelsXFast(7, 0, 0x08);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftRight();
 
@@ -298,7 +316,7 @@ TEST_F(TransformationTest, TurnsTheRightRowToTheLeftShiftingRight) {
   Start(cube);
   cube.SetVoxelsXFast(7, 0, 0x08);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   transformation.ShiftRight(true);
 
@@ -308,7 +326,7 @@ TEST_F(TransformationTest, TurnsTheRightRowToTheLeftShiftingRight) {
 
 TEST_F(TransformationTest, RefusesTheCircleZero) {
   Cube cube;
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   EXPECT_EQ(
       transformation.ShiftCircle(Axis::kZ, RotationDirection::kClockwise, 0),
@@ -320,7 +338,7 @@ TEST_F(TransformationTest, TurnsTheOuterCircleClockwiseAboutZ) {
   Start(cube);
   cube.SetVoxelFast(0, 3, 0);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   EXPECT_EQ(
       transformation.ShiftCircle(Axis::kZ, RotationDirection::kClockwise, 1),
@@ -336,7 +354,7 @@ TEST_F(TransformationTest, TurnsACornerClockwiseAboutZ) {
   Start(cube);
   cube.SetVoxelFast(0, 0, 0);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   EXPECT_EQ(
       transformation.ShiftCircle(Axis::kZ, RotationDirection::kClockwise, 1),
@@ -352,7 +370,7 @@ TEST_F(TransformationTest, TurnsTheOuterCircleCounterclockwiseAboutZ) {
   Start(cube);
   cube.SetVoxelFast(3, 0, 0);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   EXPECT_EQ(transformation.ShiftCircle(Axis::kZ,
                                        RotationDirection::kCounterclockwise, 1),
@@ -368,7 +386,7 @@ TEST_F(TransformationTest, TurnsACornerCounterclockwiseAboutZ) {
   Start(cube);
   cube.SetVoxelFast(0, 0, 0);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   EXPECT_EQ(transformation.ShiftCircle(Axis::kZ,
                                        RotationDirection::kCounterclockwise, 1),
@@ -384,7 +402,7 @@ TEST_F(TransformationTest, TurnsTheInnerCircleAboutZ) {
   Start(cube);
   cube.SetVoxelFast(3, 4, 0);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   EXPECT_EQ(
       transformation.ShiftCircle(Axis::kZ, RotationDirection::kClockwise, 4),
@@ -400,7 +418,7 @@ TEST_F(TransformationTest, TurnsTheCircleOfEveryLayerAboutZ) {
   Start(cube);
   cube.SetVoxelFast(0, 3, 7);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   EXPECT_EQ(
       transformation.ShiftCircle(Axis::kZ, RotationDirection::kClockwise, 1),
@@ -415,7 +433,7 @@ TEST_F(TransformationTest, TurnsTheOuterCircleClockwiseAboutX) {
   Start(cube);
   cube.SetVoxelFast(0, 0, 3);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   EXPECT_EQ(
       transformation.ShiftCircle(Axis::kX, RotationDirection::kClockwise, 1),
@@ -431,7 +449,7 @@ TEST_F(TransformationTest, TurnsACornerClockwiseAboutX) {
   Start(cube);
   cube.SetVoxelFast(0, 0, 0);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   EXPECT_EQ(
       transformation.ShiftCircle(Axis::kX, RotationDirection::kClockwise, 1),
@@ -447,7 +465,7 @@ TEST_F(TransformationTest, TurnsTheOuterCircleCounterclockwiseAboutX) {
   Start(cube);
   cube.SetVoxelFast(0, 3, 0);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   EXPECT_EQ(transformation.ShiftCircle(Axis::kX,
                                        RotationDirection::kCounterclockwise, 1),
@@ -463,7 +481,7 @@ TEST_F(TransformationTest, TurnsTheCircleOfEveryPlaneAboutX) {
   Start(cube);
   cube.SetVoxelFast(7, 0, 3);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   EXPECT_EQ(
       transformation.ShiftCircle(Axis::kX, RotationDirection::kClockwise, 1),
@@ -479,7 +497,7 @@ TEST_F(TransformationTest, TurnsTheOuterCircleClockwiseAboutY) {
   Start(cube);
   cube.SetVoxelFast(3, 0, 0);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   EXPECT_EQ(
       transformation.ShiftCircle(Axis::kY, RotationDirection::kClockwise, 1),
@@ -495,7 +513,7 @@ TEST_F(TransformationTest, TurnsACornerClockwiseAboutY) {
   Start(cube);
   cube.SetVoxelFast(0, 0, 0);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   EXPECT_EQ(
       transformation.ShiftCircle(Axis::kY, RotationDirection::kClockwise, 1),
@@ -511,7 +529,7 @@ TEST_F(TransformationTest, TurnsTheOuterCircleCounterclockwiseAboutY) {
   Start(cube);
   cube.SetVoxelFast(0, 0, 3);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   EXPECT_EQ(transformation.ShiftCircle(Axis::kY,
                                        RotationDirection::kCounterclockwise, 1),
@@ -527,7 +545,7 @@ TEST_F(TransformationTest, TurnsTheCircleOfEveryPlaneAboutY) {
   Start(cube);
   cube.SetVoxelFast(3, 7, 0);
   ShowNextFrame(cube);
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
 
   EXPECT_EQ(
       transformation.ShiftCircle(Axis::kY, RotationDirection::kClockwise, 1),
@@ -540,7 +558,7 @@ TEST_F(TransformationTest, TurnsTheCircleOfEveryPlaneAboutY) {
 
 TEST_F(TransformationTest, RefusesAnAxisItDoesNotName) {
   Cube cube;
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
   // A value no enumerator names, which ShiftCircle() refuses (CodingStyle
   // T-15); valid, as Axis has its underlying type, which the check ignores:
   // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
@@ -553,7 +571,7 @@ TEST_F(TransformationTest, RefusesAnAxisItDoesNotName) {
 
 TEST_F(TransformationTest, RefusesADirectionItDoesNotName) {
   Cube cube;
-  Transformation<Cube> transformation{&cube};
+  Transformation<Cube> transformation{cube};
   // As the axis above (CodingStyle T-15):
   // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
   RotationDirection const unnamed{static_cast<RotationDirection>(2)};
