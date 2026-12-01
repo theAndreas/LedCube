@@ -11,10 +11,10 @@
 #define LEDCUBE_SRC_LEDCUBE_BOARD_ATMEGA328POUTPUTPIN_H_
 
 #include <Arduino.h>
+#include <Utl.h>
 #include <avr/io.h>
 #include <stdint.h>
-
-#include "ledcube/Bit.h"
+#include <utl/bit.h>
 
 namespace ledcube {
 namespace internal {
@@ -37,7 +37,9 @@ class Atmega328pOutputPin {
  public:
   /*! \brief Makes the pin an output, the other pins of its port left as they
    *         were. */
-  static void Begin() { Bit<uint8_t>::SetBits(DirectionRegister(), kMask); }
+  static void Begin() {
+    utl::Bit<uint8_t>::SetBits(DirectionRegister(), kMask);
+  }
 
   /*!
    * \brief Sets the pin to `level`, the other pins of its port left as they
@@ -48,9 +50,9 @@ class Atmega328pOutputPin {
    */
   static void Write(uint8_t level) {
     if (level == LOW) {
-      Bit<uint8_t>::ClearBits(OutputRegister(), kMask);
+      utl::Bit<uint8_t>::ClearBits(OutputRegister(), kMask);
     } else {
-      Bit<uint8_t>::SetBits(OutputRegister(), kMask);
+      utl::Bit<uint8_t>::SetBits(OutputRegister(), kMask);
     }
   }
 
@@ -69,7 +71,7 @@ class Atmega328pOutputPin {
   static constexpr uint8_t kFirstPinOfPort{kOnPortD ? uint8_t{0u}
                                                     : kFirstPinBeyondPortD};
   static constexpr uint8_t kMask{
-      Bit<uint8_t>::ToMask(static_cast<uint8_t>(Pin - kFirstPinOfPort))};
+      utl::Bit<uint8_t>::ToMask(static_cast<uint8_t>(Pin - kFirstPinOfPort))};
 
   static uint8_t volatile& DirectionRegister() {
     if (kOnPortD) {

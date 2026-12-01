@@ -13,9 +13,9 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/bit.h>
 
 #include "Arduino.h"
-#include "ledcube/Bit.h"
 #include "ledcube/Error.h"
 #include "ledcube/OutputPin.h"
 #include "ledcube/attributes.h"
@@ -128,17 +128,18 @@ class LedCube {
   LEDCUBE_NODISCARD Error GetVoxel(uint8_t, uint8_t, uint8_t, bool*);
 
   void SetVoxelFast(uint8_t x, uint8_t y, uint8_t z) {
-    NextFrame()[y][z] = Bit<uint8_t>::SetBit(NextFrame()[y][z], x);
+    NextFrame()[y][z] = utl::Bit<uint8_t>::SetBit(NextFrame()[y][z], x);
   }
   void ClearVoxelFast(uint8_t x, uint8_t y, uint8_t z) {
-    NextFrame()[y][z] = Bit<uint8_t>::ClearBit(NextFrame()[y][z], x);
+    NextFrame()[y][z] = utl::Bit<uint8_t>::ClearBit(NextFrame()[y][z], x);
   }
   void WriteVoxelFast(uint8_t x, uint8_t y, uint8_t z, bool value) {
-    NextFrame()[y][z] = Bit<uint8_t>::WriteBit(NextFrame()[y][z], x, value);
+    NextFrame()[y][z] =
+        utl::Bit<uint8_t>::WriteBit(NextFrame()[y][z], x, value);
   }
   uint8_t GetVoxelFast(uint8_t x, uint8_t y, uint8_t z) {
-    return Bit<uint8_t>::ReadBit(CurrentFrame()[y][z], x) ? uint8_t{1u}
-                                                          : uint8_t{0u};
+    return utl::Bit<uint8_t>::ReadBit(CurrentFrame()[y][z], x) ? uint8_t{1u}
+                                                               : uint8_t{0u};
   }
 
   LEDCUBE_NODISCARD Error GetVoxelsX(uint8_t, uint8_t, uint8_t*);
@@ -491,8 +492,8 @@ uint8_t LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsYFast(uint8_t x,
                                                                uint8_t z) {
   uint8_t value{0u};
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    value = Bit<uint8_t>::WriteBit(
-        value, y, Bit<uint8_t>::ReadBit(CurrentFrame()[y][z], x));
+    value = utl::Bit<uint8_t>::WriteBit(
+        value, y, utl::Bit<uint8_t>::ReadBit(CurrentFrame()[y][z], x));
   }
   return value;
 }
@@ -511,7 +512,7 @@ void LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsYFast(uint8_t x,
                                                             uint8_t z,
                                                             uint8_t value) {
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    WriteVoxelFast(x, y, z, Bit<uint8_t>::ReadBit(value, y));
+    WriteVoxelFast(x, y, z, utl::Bit<uint8_t>::ReadBit(value, y));
   }
 }
 
@@ -528,8 +529,8 @@ uint8_t LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsZFast(uint8_t x,
                                                                uint8_t y) {
   uint8_t value{0u};
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    value = Bit<uint8_t>::WriteBit(
-        value, z, Bit<uint8_t>::ReadBit(CurrentFrame()[y][z], x));
+    value = utl::Bit<uint8_t>::WriteBit(
+        value, z, utl::Bit<uint8_t>::ReadBit(CurrentFrame()[y][z], x));
   }
   return value;
 }
@@ -548,7 +549,7 @@ void LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsZFast(uint8_t x,
                                                             uint8_t y,
                                                             uint8_t value) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    WriteVoxelFast(x, y, z, Bit<uint8_t>::ReadBit(value, z));
+    WriteVoxelFast(x, y, z, utl::Bit<uint8_t>::ReadBit(value, z));
   }
 }
 
@@ -592,7 +593,7 @@ void LedCube<DataPin, ClockPin, StoragePin>::SendData(uint8_t data) {
   // The most significant bit first.
   for (uint8_t position{kShiftRegisterWidth}; position > 0u; position--) {
     uint8_t const bit{static_cast<uint8_t>(position - 1u)};
-    DataOutput::Write(Bit<uint8_t>::ReadBit(data, bit) ? HIGH : LOW);
+    DataOutput::Write(utl::Bit<uint8_t>::ReadBit(data, bit) ? HIGH : LOW);
     ClockOutput::Write(HIGH);
     ClockOutput::Write(LOW);
   }
@@ -609,7 +610,7 @@ void LedCube<DataPin, ClockPin, StoragePin>::SendData(uint8_t data) {
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 void LedCube<DataPin, ClockPin, StoragePin>::ShowLayer(uint8_t layer) {
   /* put on given layer */
-  SendData(Bit<uint8_t>::ToMask(layer));
+  SendData(utl::Bit<uint8_t>::ToMask(layer));
   /* send the layer data to the shift registers */
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
     SendData(CurrentFrame()[y][layer]);

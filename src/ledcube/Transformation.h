@@ -12,9 +12,9 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/bit.h>
 
 #include "LedCube.h"
-#include "ledcube/Bit.h"
 #include "ledcube/Error.h"
 #include "ledcube/attributes.h"
 
@@ -97,9 +97,9 @@ void Transformation<Cube>::ShiftForward(bool rotate) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
       uint8_t const row{cube_->GetVoxelsXFast(y, z)};
-      cube_->SetVoxelsXFast(y, z, Bit<uint8_t>::ShiftDown(row, 1u));
+      cube_->SetVoxelsXFast(y, z, utl::Bit<uint8_t>::ShiftDown(row, 1u));
       if (rotate) {
-        cube_->WriteVoxelFast(kLast, y, z, Bit<uint8_t>::ReadBit(row, 0u));
+        cube_->WriteVoxelFast(kLast, y, z, utl::Bit<uint8_t>::ReadBit(row, 0u));
       }
     }
   }
@@ -110,9 +110,9 @@ void Transformation<Cube>::ShiftBackward(bool rotate) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
       uint8_t const row{cube_->GetVoxelsXFast(y, z)};
-      cube_->SetVoxelsXFast(y, z, Bit<uint8_t>::ShiftUp(row, 1u));
+      cube_->SetVoxelsXFast(y, z, utl::Bit<uint8_t>::ShiftUp(row, 1u));
       if (rotate) {
-        cube_->WriteVoxelFast(0u, y, z, Bit<uint8_t>::ReadBit(row, kLast));
+        cube_->WriteVoxelFast(0u, y, z, utl::Bit<uint8_t>::ReadBit(row, kLast));
       }
     }
   }
