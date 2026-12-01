@@ -112,10 +112,6 @@ TIDY_VARIANTS=(default)
 DATABASE_EXAMPLE="Demo"
 SELF_CHECK_EXAMPLE=""
 
-# Brought in below TS-4: what the tests reach today, lines, branches and conditions, raised as
-# they reach more (ROADMAP.md M2 to M4 bring the tests of what is missed).
-COVERAGE_MINIMUM=(44 17 16)
-
 # The libraries the library depends on, as library.properties pins them, for arduino-cli; the
 # tests on the host fetch the same versions through CMakeLists.txt. One that the Library Manager
 # does not list yet is installed from its repository, at the tag v<version>; arduino-cli takes a

@@ -136,6 +136,92 @@ TEST_F(LedCubeTest, RefusesToStartWhileRunning) {
   EXPECT_EQ(cube.Start(), Error::kWrongState);
 }
 
+TEST_F(LedCubeTest, HasNoStateBeforeBegin) {
+  Cube cube;
+
+  EXPECT_EQ(cube.state(), CubeState::kNone);
+}
+
+TEST_F(LedCubeTest, IsReadyAfterBegin) {
+  Cube cube;
+
+  cube.Begin();
+
+  EXPECT_EQ(cube.state(), CubeState::kReady);
+}
+
+TEST_F(LedCubeTest, IsRunningAfterStart) {
+  Cube cube;
+  cube.Begin();
+
+  ASSERT_EQ(cube.Start(), Error::kNone);
+
+  EXPECT_EQ(cube.state(), CubeState::kRunning);
+}
+
+TEST_F(LedCubeTest, IsStoppedAfterStop) {
+  Cube cube;
+  Start(cube);
+
+  ASSERT_EQ(cube.Stop(), Error::kNone);
+
+  EXPECT_EQ(cube.state(), CubeState::kStopped);
+}
+
+TEST_F(LedCubeTest, StartsAtTheFirstLayer) {
+  Cube cube;
+
+  Start(cube);
+
+  EXPECT_EQ(cube.current_layer(), 0);
+}
+
+TEST_F(LedCubeTest, CountsTheLayerOnEachTask) {
+  Cube cube;
+  Start(cube);
+
+  cube.Update();
+
+  EXPECT_EQ(cube.current_layer(), 1);
+}
+
+TEST_F(LedCubeTest, HasTheNextFrameNotReadyAtStart) {
+  Cube cube;
+
+  Start(cube);
+
+  EXPECT_FALSE(cube.next_frame_ready());
+  EXPECT_FALSE(cube.next_frame_time_elapsed());
+}
+
+TEST_F(LedCubeTest, MarksTheNextFrameReady) {
+  Cube cube;
+  Start(cube);
+
+  ASSERT_EQ(cube.SetNextFrameReady(), Error::kNone);
+
+  EXPECT_TRUE(cube.next_frame_ready());
+}
+
+TEST_F(LedCubeTest, MarksTheFrameTimeElapsed) {
+  Cube cube;
+  Start(cube);
+
+  ASSERT_EQ(cube.SetNextFrameTimeElapsed(), Error::kNone);
+
+  EXPECT_TRUE(cube.next_frame_time_elapsed());
+}
+
+TEST_F(LedCubeTest, ClearsBothMarksWhenItShowsTheNextFrame) {
+  Cube cube;
+  Start(cube);
+
+  ShowNextFrame(cube);
+
+  EXPECT_FALSE(cube.next_frame_ready());
+  EXPECT_FALSE(cube.next_frame_time_elapsed());
+}
+
 TEST_F(LedCubeTest, StartsAgainAfterStop) {
   Cube cube;
   cube.Begin();
