@@ -10,15 +10,9 @@
 #ifndef LEDCUBE_SRC_LEDCUBE_LEDCUBE_H_
 #define LEDCUBE_SRC_LEDCUBE_LEDCUBE_H_
 
-// The AVR has no standard library, so the ETL is told so before its first
-// header; a sketch that includes the ETL itself before this header defines it.
-#ifndef ETL_NO_STL
-#define ETL_NO_STL
-#endif
-
-#include <Embedded_Template_Library.h>
-#include <etl/array.h>
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/array.h>
 
 #include "Arduino.h"
 #include "ledcube/Bit.h"
@@ -74,8 +68,8 @@ class LedCube {
   using ClockOutput = ledcube::internal::OutputPin<ClockPin>;
   using StorageOutput = ledcube::internal::OutputPin<StoragePin>;
   // The voxels along x of a layer, by y; a frame is the layers, by z.
-  using Row = etl::array<uint8_t, kLedsPerSide>;
-  using Frame = etl::array<Row, kLedsPerSide>;
+  using Row = utl::array<uint8_t, kLedsPerSide>;
+  using Frame = utl::array<Row, kLedsPerSide>;
 
   // The two frames: the one shown and the one drawn into for after it.
   static constexpr uint8_t kFrames{2u};
@@ -85,7 +79,7 @@ class LedCube {
   CubeState state_{CubeState::kNone};
   // The index of the frame shown; the other is the next.
   uint8_t current_frame_{0u};
-  etl::array<Frame, kFrames> frames_{};
+  utl::array<Frame, kFrames> frames_{};
   bool next_frame_ready_{false};
   bool next_frame_time_elapsed_{false};
 

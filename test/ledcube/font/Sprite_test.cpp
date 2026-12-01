@@ -3,14 +3,14 @@
 
 #include "ledcube/font/Sprite.h"
 
-#include <etl/array.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
+#include <utl/array.h>
 
 namespace ledcube {
 namespace {
 
-using Sprite = etl::array<uint8_t, 7>;
+using Sprite = utl::array<uint8_t, 7>;
 
 TEST(SpriteTableTest, HasASpriteForEachCharacterFromTheSpace) {
   EXPECT_EQ(kSpriteTable.size(), 101u);

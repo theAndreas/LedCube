@@ -9,15 +9,9 @@
  * \brief kFont, a font of 8x8 pixels for every character code.
  */
 
-// The AVR has no standard library, so the ETL is told so before its first
-// header; a sketch that includes the ETL itself before this header defines it.
-#ifndef ETL_NO_STL
-#define ETL_NO_STL
-#endif
-
-#include <Embedded_Template_Library.h>
-#include <etl/array.h>
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/array.h>
 
 namespace ledcube {
 
@@ -31,7 +25,7 @@ namespace ledcube {
 // A declaration: its definition in the .cpp is constexpr, so it is
 // initialized at compile time (M-4).
 // NOLINTNEXTLINE(bugprone-dynamic-static-initializers)
-extern etl::array<etl::array<uint8_t, 8>, 256> const kFont;
+extern utl::array<utl::array<uint8_t, 8>, 256> const kFont;
 
 }  // namespace ledcube
 

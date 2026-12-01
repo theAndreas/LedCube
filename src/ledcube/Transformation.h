@@ -9,15 +9,9 @@
 #ifndef LEDCUBE_SRC_LEDCUBE_TRANSFORMATION_H_
 #define LEDCUBE_SRC_LEDCUBE_TRANSFORMATION_H_
 
-// The AVR has no standard library, so the ETL is told so before its first
-// header; a sketch that includes the ETL itself before this header defines it.
-#ifndef ETL_NO_STL
-#define ETL_NO_STL
-#endif
-
-#include <Embedded_Template_Library.h>
-#include <etl/array.h>
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/array.h>
 
 #include "LedCube.h"
 #include "ledcube/Bit.h"
@@ -73,7 +67,7 @@ class Transformation {
   static constexpr uint8_t kCircles{kLedsPerSide / 2u};
   // The last voxel along an axis, at the edge opposite the 0.
   static constexpr uint8_t kLast{kLedsPerSide - 1u};
-  using Point = etl::array<uint8_t, kAxes>;
+  using Point = utl::array<uint8_t, kAxes>;
 
   static constexpr bool IsNamed(Axis axis) {
     return static_cast<uint8_t>(axis) < kAxes;

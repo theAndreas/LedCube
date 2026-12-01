@@ -1,12 +1,12 @@
 #include "ledcube/font/Sprite.h"
 
 #include <avr/pgmspace.h>
-#include <etl/array.h>
 #include <stdint.h>
+#include <utl/array.h>
 
 namespace ledcube {
 
-constexpr etl::array<etl::array<uint8_t, 7>, 101> kSpriteTable PROGMEM{{
+constexpr utl::array<utl::array<uint8_t, 7>, 101> kSpriteTable PROGMEM{{
     // width,  height, Column1,    Column2,    Column 3,   Column 4,   Column 5,
     {{3, 8, 0x00, 0x00, 0x00, 0x00, 0x00}},  // space
     {{1, 8, 0x5F, 0x00, 0x00, 0x00, 0x00}},  // !

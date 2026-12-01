@@ -3,14 +3,14 @@
 
 #include "ledcube/font/8x8_horizontal_LSB_1.h"
 
-#include <etl/array.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
+#include <utl/array.h>
 
 namespace ledcube {
 namespace {
 
-using Glyph = etl::array<uint8_t, 8>;
+using Glyph = utl::array<uint8_t, 8>;
 
 TEST(FontTest, HasAGlyphForEveryCharacterCode) {
   EXPECT_EQ(kFont.size(), 256u);

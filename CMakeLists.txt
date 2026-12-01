@@ -18,17 +18,21 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(cmake/checks.cmake)
 
-# The ETL, in the version library.properties pins for a sketch, so that the tests compile the
-# library against the same. SYSTEM, as its headers are not the project's to warn about.
+# Utl, in the version library.properties pins for a sketch, so that the tests compile the
+# library against the same. Its headers alone: its own CMakeLists.txt builds its tests, against
+# a mock of its own, so SOURCE_SUBDIR names a folder it does not have, and FetchContent only
+# fetches. SYSTEM, as its headers are not the project's to warn about.
 file(STRINGS library.properties depends REGEX "^depends=")
-string(REGEX MATCH "Embedded Template Library ETL \\(=([0-9.]+)\\)" etl_depends "${depends}")
-if(NOT etl_depends)
-  message(FATAL_ERROR "library.properties pins no version of the ETL in its depends=.")
+string(REGEX MATCH "Utl \\(=([0-9.]+)\\)" utl_depends "${depends}")
+if(NOT utl_depends)
+  message(FATAL_ERROR "library.properties pins no version of Utl in its depends=.")
 endif()
 include(FetchContent)
-FetchContent_Declare(etl GIT_REPOSITORY https://github.com/ETLCPP/etl.git
-                         GIT_TAG ${CMAKE_MATCH_1} GIT_SHALLOW TRUE SYSTEM)
-FetchContent_MakeAvailable(etl)
+FetchContent_Declare(utl GIT_REPOSITORY https://github.com/theAndreas/Utl.git
+                         GIT_TAG v${CMAKE_MATCH_1} GIT_SHALLOW TRUE SOURCE_SUBDIR headers-only)
+FetchContent_MakeAvailable(utl)
+add_library(utl INTERFACE)
+target_include_directories(utl SYSTEM INTERFACE ${utl_SOURCE_DIR}/src)
 
 find_package(GTest REQUIRED)
 include(GoogleTest)
@@ -49,10 +53,7 @@ function(add_variant name)
   add_library(ledcube_${name} STATIC ${library_sources} test/mock/Arduino.cpp
                                      test/mock/avr/io.cpp)
   target_include_directories(ledcube_${name} PUBLIC src test/mock)
-  target_link_libraries(ledcube_${name} PUBLIC etl::etl)
-  # The library tells the ETL ETL_NO_STL, as the AVR has no standard library; the host has one,
-  # which GoogleTest includes, and two std::initializer_list would clash.
-  target_compile_definitions(ledcube_${name} PUBLIC ETL_FORCE_STD_INITIALIZER_LIST)
+  target_link_libraries(ledcube_${name} PUBLIC utl)
   target_compile_definitions(ledcube_${name} PUBLIC ${defines})
   target_compile_options(ledcube_${name} PRIVATE -std=gnu++11 ${CHECK_WARNINGS}
                                                   ${CHECK_INSTRUMENT})
@@ -73,4 +74,5 @@ endfunction()
 add_variant(default)
 
 add_compile_fail_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_fail STANDARDS gnu++11 c++17
-                       INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock)
+                       INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock
+                                ${utl_SOURCE_DIR}/src)
