@@ -6,6 +6,7 @@
 #include <gtest/gtest.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <utl/bit.h>
 
 #include <map>
 #include <vector>
@@ -46,12 +47,12 @@ class ShiftRegisterChain {
 
  private:
   void Apply(PinWrite write) {
-    bool const rising{write.level == HIGH && levels_[write.pin] == LOW};
+    bool const rising{(write.level == HIGH) && (levels_[write.pin] == LOW)};
     levels_[write.pin] = write.level;
-    if (rising && write.pin == kClockPin) {
+    if (rising && (write.pin == kClockPin)) {
       ShiftIn(levels_[kDataPin]);
     }
-    if (rising && write.pin == kStoragePin) {
+    if (rising && (write.pin == kStoragePin)) {
       latched_.push_back(shifted_);
       shifted_.clear();
       bit_count_ = 0;
@@ -59,12 +60,11 @@ class ShiftRegisterChain {
   }
 
   void ShiftIn(uint8_t level) {
-    if (bit_count_ % 8 == 0) {
+    if ((bit_count_ % 8) == 0) {
       shifted_.push_back(0);
     }
-    unsigned const bit{level == HIGH ? 1U : 0U};
-    unsigned const before{shifted_.back()};
-    shifted_.back() = static_cast<uint8_t>((before << 1U) | bit);
+    uint8_t const moved{utl::Bit<uint8_t>::ShiftUp(shifted_.back(), 1u)};
+    shifted_.back() = utl::Bit<uint8_t>::WriteBit(moved, 0u, level == HIGH);
     ++bit_count_;
   }
 

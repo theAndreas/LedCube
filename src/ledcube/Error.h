@@ -21,8 +21,7 @@ namespace ledcube {
  */
 enum class Error : uint8_t {
   kNone,       /*!< Nothing: the call did what it should. */
-  kOutOfRange, /*!< A coordinate or a circle lies beyond the cube, or an axis
-                    or a direction is none its enum names. */
+  kOutOfRange, /*!< A coordinate, circle, axis or direction out of range. */
   kWrongState  /*!< The state forbids the call, as Start() before Begin(). */
 };
 

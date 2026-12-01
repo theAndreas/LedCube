@@ -2,74 +2,73 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <Arduino.h>
+#include <avr/pgmspace.h>
 #include <stdint.h>
 
 #include "LedCube.h"
 #include "ledcube/attributes.h"
 #include "ledcube/font/8x8_horizontal_LSB_1.h"
 
-#define SER_74 13  // serial input
-#define RCK_74 12  // storage input
-#define SCK_74 11  // clock input
+// The pins of the chain of 74HC595; adapt them to the board.
+constexpr uint8_t kDataPin{13};     // SER, the serial input of the first
+constexpr uint8_t kClockPin{11};    // SRCLK, the shift clock of every one
+constexpr uint8_t kStoragePin{12};  // RCLK, the storage clock of every one
+// High while Update() shows a layer, to watch on a scope how long it takes.
+constexpr uint8_t kUpdatePin{7};
+// The calls of loop(), a millisecond each, between two turns of the circles.
+constexpr uint8_t kTicksPerTurn{200};
 
-void setChar(uint8_t);
+namespace {
 
-ledcube::LedCube<SER_74, SCK_74, RCK_74> Cube;
-ledcube::Transformation<decltype(Cube)> CubeTrans{Cube};
-int Counter;
-uint8_t CharCounter = 0;
+ledcube::LedCube<kDataPin, kClockPin, kStoragePin> cube;
+ledcube::Transformation<decltype(cube)> transformation{cube};
+uint8_t ticks{0};
+
+// Draws the glyph of `code` into the plane x = 0, its top row on the top
+// layer.
+void SetChar(uint8_t code) {
+  for (uint8_t row{0}; row < 8; row++) {
+    uint8_t const z{static_cast<uint8_t>(7 - row)};
+    cube.SetVoxelsYFast(0, z, pgm_read_byte_near(&ledcube::kFont[code][row]));
+  }
+}
+
+}  // namespace
 
 void setup() {
-  Cube.Begin();
-  pinMode(7, OUTPUT);
-  for (uint8_t x = 0; x < ledcube::kLedsPerSide; x++) {
-    for (uint8_t y = 0; y < ledcube::kLedsPerSide; y++) {
-      for (uint8_t z = 0; z < ledcube::kLedsPerSide; z++) {
-        // Cube.SetVoxel(x, y, z);
-      }
-    }
-  }
+  cube.Begin();
+  pinMode(kUpdatePin, OUTPUT);
 
   // None of these can fail: the cube is ready after Begin() and running after
   // Start(), and the rows lie within it.
-  ledcube::Discard(Cube.Start());
-  ledcube::Discard(Cube.SetNextFrameReady());
-  ledcube::Discard(Cube.SetNextFrameTimeElapsed());
-  ledcube::Discard(Cube.SetVoxelsX(1, 1, B01111110));
-  ledcube::Discard(Cube.SetVoxelsX(2, 7, B00111100));
-  ledcube::Discard(Cube.SetVoxelsX(3, 5, B00011000));
-  setChar(3);
+  ledcube::Discard(cube.Start());
+  ledcube::Discard(cube.SetNextFrameReady());
+  ledcube::Discard(cube.SetNextFrameTimeElapsed());
+  ledcube::Discard(cube.SetVoxelsX(1, 1, B01111110));
+  ledcube::Discard(cube.SetVoxelsX(2, 7, B00111100));
+  ledcube::Discard(cube.SetVoxelsX(3, 5, B00011000));
+  SetChar(3);
 }
 
 void loop() {
-  if (Counter == 200) {
-    // CubeTrans.ShiftBackward(&Cube, true);
-    // setChar(CharCounter);
+  if (ticks == kTicksPerTurn) {
     // None of these can fail: the cube runs since setup(), and the circles 1
     // to 4 are those of an 8x8x8 cube.
-    ledcube::Discard(Cube.SetNextFrameReady());
-    ledcube::Discard(Cube.SetNextFrameTimeElapsed());
-    ledcube::Discard(CubeTrans.ShiftCircle(
+    ledcube::Discard(cube.SetNextFrameReady());
+    ledcube::Discard(cube.SetNextFrameTimeElapsed());
+    ledcube::Discard(transformation.ShiftCircle(
         ledcube::Axis::kZ, ledcube::RotationDirection::kCounterclockwise, 1));
-    ledcube::Discard(CubeTrans.ShiftCircle(
+    ledcube::Discard(transformation.ShiftCircle(
         ledcube::Axis::kZ, ledcube::RotationDirection::kCounterclockwise, 2));
-    ledcube::Discard(CubeTrans.ShiftCircle(
+    ledcube::Discard(transformation.ShiftCircle(
         ledcube::Axis::kZ, ledcube::RotationDirection::kCounterclockwise, 3));
-    ledcube::Discard(CubeTrans.ShiftCircle(
+    ledcube::Discard(transformation.ShiftCircle(
         ledcube::Axis::kZ, ledcube::RotationDirection::kCounterclockwise, 4));
-    Counter = 0;
-    CharCounter++;
+    ticks = 0;
   }
-  Counter++;
+  ticks++;
   delay(1);
-  digitalWrite(7, HIGH);
-  Cube.Update();
-  digitalWrite(7, LOW);
-}
-
-void setChar(uint8_t Number) {
-  for (uint8_t i = 0; i < 8; i++) {
-    Cube.SetVoxelsYFast(0, 7 - i,
-                        pgm_read_byte_near(&ledcube::kFont[Number][i]));
-  }
+  digitalWrite(kUpdatePin, HIGH);
+  cube.Update();
+  digitalWrite(kUpdatePin, LOW);
 }
