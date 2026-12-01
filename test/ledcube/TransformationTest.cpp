@@ -489,5 +489,151 @@ TEST_F(TransformationTest, TurnsTheCircleOfEveryLayerAboutZ) {
   EXPECT_EQ(cube.GetVoxelFast(0, 2, 7), 1);
 }
 
+TEST_F(TransformationTest, TurnsTheOuterCircleClockwiseAboutX) {
+  Cube cube;
+  Start(cube);
+  cube.SetVoxelFast(0, 0, 3);
+  ShowNextFrame(cube);
+  Transformation<Cube> transformation{&cube};
+
+  EXPECT_EQ(
+      transformation.ShiftCircle(Axis::kX, RotationDirection::kClockwise, 1),
+      Error::kNone);
+
+  ShowNextFrame(cube);
+  EXPECT_EQ(cube.GetVoxelFast(0, 0, 2), 1);
+  EXPECT_EQ(cube.GetVoxelFast(0, 0, 3), 0);
+}
+
+TEST_F(TransformationTest, TurnsACornerClockwiseAboutX) {
+  Cube cube;
+  Start(cube);
+  cube.SetVoxelFast(0, 0, 0);
+  ShowNextFrame(cube);
+  Transformation<Cube> transformation{&cube};
+
+  EXPECT_EQ(
+      transformation.ShiftCircle(Axis::kX, RotationDirection::kClockwise, 1),
+      Error::kNone);
+
+  ShowNextFrame(cube);
+  EXPECT_EQ(cube.GetVoxelFast(0, 1, 0), 1);
+  EXPECT_EQ(cube.GetVoxelFast(0, 0, 0), 0);
+}
+
+TEST_F(TransformationTest, TurnsTheOuterCircleCounterclockwiseAboutX) {
+  Cube cube;
+  Start(cube);
+  cube.SetVoxelFast(0, 3, 0);
+  ShowNextFrame(cube);
+  Transformation<Cube> transformation{&cube};
+
+  EXPECT_EQ(transformation.ShiftCircle(Axis::kX,
+                                       RotationDirection::kCounterclockwise, 1),
+            Error::kNone);
+
+  ShowNextFrame(cube);
+  EXPECT_EQ(cube.GetVoxelFast(0, 2, 0), 1);
+  EXPECT_EQ(cube.GetVoxelFast(0, 3, 0), 0);
+}
+
+TEST_F(TransformationTest, TurnsTheCircleOfEveryPlaneAboutX) {
+  Cube cube;
+  Start(cube);
+  cube.SetVoxelFast(7, 0, 3);
+  ShowNextFrame(cube);
+  Transformation<Cube> transformation{&cube};
+
+  EXPECT_EQ(
+      transformation.ShiftCircle(Axis::kX, RotationDirection::kClockwise, 1),
+      Error::kNone);
+
+  ShowNextFrame(cube);
+  EXPECT_EQ(cube.GetVoxelFast(7, 0, 2), 1);
+  EXPECT_EQ(cube.GetVoxelFast(7, 0, 3), 0);
+}
+
+TEST_F(TransformationTest, TurnsTheOuterCircleClockwiseAboutY) {
+  Cube cube;
+  Start(cube);
+  cube.SetVoxelFast(3, 0, 0);
+  ShowNextFrame(cube);
+  Transformation<Cube> transformation{&cube};
+
+  EXPECT_EQ(
+      transformation.ShiftCircle(Axis::kY, RotationDirection::kClockwise, 1),
+      Error::kNone);
+
+  ShowNextFrame(cube);
+  EXPECT_EQ(cube.GetVoxelFast(2, 0, 0), 1);
+  EXPECT_EQ(cube.GetVoxelFast(3, 0, 0), 0);
+}
+
+TEST_F(TransformationTest, TurnsACornerClockwiseAboutY) {
+  Cube cube;
+  Start(cube);
+  cube.SetVoxelFast(0, 0, 0);
+  ShowNextFrame(cube);
+  Transformation<Cube> transformation{&cube};
+
+  EXPECT_EQ(
+      transformation.ShiftCircle(Axis::kY, RotationDirection::kClockwise, 1),
+      Error::kNone);
+
+  ShowNextFrame(cube);
+  EXPECT_EQ(cube.GetVoxelFast(0, 0, 1), 1);
+  EXPECT_EQ(cube.GetVoxelFast(0, 0, 0), 0);
+}
+
+TEST_F(TransformationTest, TurnsTheOuterCircleCounterclockwiseAboutY) {
+  Cube cube;
+  Start(cube);
+  cube.SetVoxelFast(0, 0, 3);
+  ShowNextFrame(cube);
+  Transformation<Cube> transformation{&cube};
+
+  EXPECT_EQ(transformation.ShiftCircle(Axis::kY,
+                                       RotationDirection::kCounterclockwise, 1),
+            Error::kNone);
+
+  ShowNextFrame(cube);
+  EXPECT_EQ(cube.GetVoxelFast(0, 0, 2), 1);
+  EXPECT_EQ(cube.GetVoxelFast(0, 0, 3), 0);
+}
+
+TEST_F(TransformationTest, TurnsTheCircleOfEveryPlaneAboutY) {
+  Cube cube;
+  Start(cube);
+  cube.SetVoxelFast(3, 7, 0);
+  ShowNextFrame(cube);
+  Transformation<Cube> transformation{&cube};
+
+  EXPECT_EQ(
+      transformation.ShiftCircle(Axis::kY, RotationDirection::kClockwise, 1),
+      Error::kNone);
+
+  ShowNextFrame(cube);
+  EXPECT_EQ(cube.GetVoxelFast(2, 7, 0), 1);
+  EXPECT_EQ(cube.GetVoxelFast(3, 7, 0), 0);
+}
+
+TEST_F(TransformationTest, RefusesAnAxisItDoesNotName) {
+  Cube cube;
+  Transformation<Cube> transformation{&cube};
+
+  EXPECT_EQ(transformation.ShiftCircle(static_cast<Axis>(3),
+                                       RotationDirection::kClockwise, 1),
+            Error::kOutOfRange);
+}
+
+TEST_F(TransformationTest, RefusesADirectionItDoesNotName) {
+  Cube cube;
+  Transformation<Cube> transformation{&cube};
+
+  EXPECT_EQ(transformation.ShiftCircle(Axis::kZ,
+                                       static_cast<RotationDirection>(2), 1),
+            Error::kOutOfRange);
+}
+
 }  // namespace
 }  // namespace ledcube

@@ -9,6 +9,14 @@
 #ifndef _TRANSFORMATION_H_
 #define _TRANSFORMATION_H_
 
+// The AVR has no standard library, so the ETL is told so before its first
+// header; a sketch that includes the ETL itself before this header defines it.
+#ifndef ETL_NO_STL
+#define ETL_NO_STL
+#endif
+
+#include <Embedded_Template_Library.h>
+#include <etl/array.h>
 #include <stdint.h>
 
 #include "Arduino.h"
@@ -45,7 +53,8 @@ class Transformation {
   Transformation(Cube* cube);
   ~Transformation();
 
-  LEDCUBE_NODISCARD Error ShiftCircle(Axis, RotationDirection, uint8_t);
+  LEDCUBE_NODISCARD Error ShiftCircle(Axis axis, RotationDirection direction,
+                                      uint8_t circle);
   void ShiftForward(bool = false);
   void ShiftBackward(bool = false);
   void ShiftUpward(bool = false);
@@ -55,7 +64,39 @@ class Transformation {
 
   void ShiftForwardFast(bool = false);
   void ShiftBackwardFast(bool = false);
+
+ private:
+  // A voxel of a plane, by its coordinates along the plane's two axes.
+  struct PlaneVoxel {
+    uint8_t u;
+    uint8_t v;
+  };
+
+  // The axes, which ToCube() takes by their values 0 to 2.
+  static constexpr uint8_t kAxes{3u};
+  static constexpr uint8_t kCircles{kLedsPerSide / 2u};
+  using Point = etl::array<uint8_t, kAxes>;
+
+  static constexpr bool IsNamed(Axis axis) {
+    return static_cast<uint8_t>(axis) < kAxes;
+  }
+  static constexpr bool IsNamed(RotationDirection direction) {
+    return (direction == RotationDirection::kClockwise) ||
+           (direction == RotationDirection::kCounterclockwise);
+  }
+  // The steps along an edge of the circle whose voxels start at `first`.
+  static constexpr uint8_t EdgeLength(uint8_t first) {
+    return static_cast<uint8_t>(kLedsPerSide - 1u - (2u * first));
+  }
+
+  static PlaneVoxel CircleVoxel(uint8_t first, uint8_t index);
+  static Point ToCube(Axis axis, PlaneVoxel voxel, uint8_t depth);
 };
+
+// ToCube() takes the axes as the indices of x, y and z.
+static_assert(static_cast<uint8_t>(Axis::kX) == 0u, "Axis: kX is 0");
+static_assert(static_cast<uint8_t>(Axis::kY) == 1u, "Axis: kY is 1");
+static_assert(static_cast<uint8_t>(Axis::kZ) == 2u, "Axis: kZ is 2");
 
 template <typename Cube>
 Transformation<Cube>::Transformation(Cube* cube) {
@@ -167,67 +208,82 @@ void Transformation<Cube>::ShiftBackwardFast(bool rotate) {
   }
 }
 
+/*!
+ * \brief Turns a circle of every plane across `axis` by one voxel.
+ *
+ * A circle is a ring of voxels around the axis: circle 1 the outermost, the
+ * edges of the plane, circle 4 the innermost, of 2 by 2 voxels. The planes
+ * across X are those of y and z, across Y of z and x, across Z of x and y, the
+ * plane's two axes in that order. It reads the frame shown and writes the
+ * next: there, only the voxels of the circle change.
+ *
+ * \param[in] axis The axis to turn about.
+ * \param[in] direction The direction, looking along the axis from its 0 on.
+ * \param[in] circle The circle, 1 to 4.
+ * \return Error::kNone, or Error::kOutOfRange if the circle is none of 1 to 4,
+ *         or the axis or the direction none its enum names.
+ */
 template <typename Cube>
 Error Transformation<Cube>::ShiftCircle(Axis axis, RotationDirection direction,
                                         uint8_t circle) {
-  uint8_t const leds = kLedsPerSide;
-
-  if (circle > 0 && circle <= leds / 2) {
-    circle--;
-    if (RotationDirection::kClockwise == direction) {
-      if (Axis::kZ == axis) {
-        for (uint8_t z = 0; z < leds; z++) {
-          /* shift front, right, back, left */
-          for (int8_t y = circle; y < leds - 1 - circle; y++) {
-            cube_->WriteVoxelFast(circle, y, z,
-                                  cube_->GetVoxelFast(circle, y + 1, z));
-          }
-          for (int8_t x = circle; x < leds - 1 - circle; x++) {
-            cube_->WriteVoxelFast(
-                x, leds - 1 - circle, z,
-                cube_->GetVoxelFast(x + 1, leds - 1 - circle, z));
-          }
-          for (int8_t y = leds - 1 - circle; y > circle; y--) {
-            cube_->WriteVoxelFast(
-                leds - 1 - circle, y, z,
-                cube_->GetVoxelFast(leds - 1 - circle, y - 1, z));
-          }
-          for (int8_t x = leds - 1 - circle; x > circle; x--) {
-            cube_->WriteVoxelFast(x, circle, z,
-                                  cube_->GetVoxelFast(x - 1, circle, z));
-          }
-        }
-      }
-    }
-    if (RotationDirection::kCounterclockwise == direction) {
-      if (Axis::kZ == axis) {
-        for (uint8_t z = 0; z < leds; z++) {
-          /* shift left, back, right, front */
-          for (int8_t x = circle; x < leds - 1 - circle; x++) {
-            cube_->WriteVoxelFast(x, circle, z,
-                                  cube_->GetVoxelFast(x + 1, circle, z));
-          }
-          for (int8_t y = circle; y < leds - 1 - circle; y++) {
-            cube_->WriteVoxelFast(
-                leds - 1 - circle, y, z,
-                cube_->GetVoxelFast(leds - 1 - circle, y + 1, z));
-          }
-          for (int8_t x = leds - 1 - circle; x > circle; x--) {
-            cube_->WriteVoxelFast(
-                x, leds - 1 - circle, z,
-                cube_->GetVoxelFast(x - 1, leds - 1 - circle, z));
-          }
-          for (int8_t y = leds - 1 - circle; y > circle; y--) {
-            cube_->WriteVoxelFast(circle, y, z,
-                                  cube_->GetVoxelFast(circle, y - 1, z));
-          }
-        }
-      }
-    }
-    return Error::kNone;
-  } else {
+  bool const named{IsNamed(axis) && IsNamed(direction)};
+  bool const inside{(circle > 0u) && (circle <= kCircles)};
+  if (!named || !inside) {
     return Error::kOutOfRange;
   }
+  uint8_t const first{static_cast<uint8_t>(circle - 1u)};
+  uint8_t const length{static_cast<uint8_t>(4u * EdgeLength(first))};
+  // Clockwise each voxel takes the state of the next along the circle,
+  // counterclockwise that of the one before.
+  bool const clockwise{direction == RotationDirection::kClockwise};
+  uint8_t const step{clockwise ? uint8_t{1u}
+                               : static_cast<uint8_t>(length - 1u)};
+  for (uint8_t depth{0u}; depth < kLedsPerSide; depth++) {
+    for (uint8_t index{0u}; index < length; index++) {
+      uint8_t const from{static_cast<uint8_t>((index + step) % length)};
+      Point const source{ToCube(axis, CircleVoxel(first, from), depth)};
+      Point const target{ToCube(axis, CircleVoxel(first, index), depth)};
+      bool const lit{cube_->GetVoxelFast(source[0], source[1], source[2]) !=
+                     0u};
+      cube_->WriteVoxelFast(target[0], target[1], target[2], lit);
+    }
+  }
+  return Error::kNone;
+}
+
+// The voxel at `index` along the circle whose voxels start at `first`: up its
+// first edge, along the far one, down the last and back along the near one.
+template <typename Cube>
+typename Transformation<Cube>::PlaneVoxel Transformation<Cube>::CircleVoxel(
+    uint8_t first, uint8_t index) {
+  uint8_t const edge_length{EdgeLength(first)};
+  uint8_t const last{static_cast<uint8_t>(first + edge_length)};
+  uint8_t const along{static_cast<uint8_t>(index % edge_length)};
+  uint8_t const up{static_cast<uint8_t>(first + along)};
+  uint8_t const down{static_cast<uint8_t>(last - along)};
+  switch (index / edge_length) {
+    case 0u:
+      return PlaneVoxel{first, up};
+    case 1u:
+      return PlaneVoxel{up, last};
+    case 2u:
+      return PlaneVoxel{last, down};
+    default:
+      return PlaneVoxel{down, first};
+  }
+}
+
+// The voxel of the cube at `voxel` of the plane at `depth` across `axis`: the
+// plane's two axes follow `axis` in the order x, y, z, x.
+template <typename Cube>
+typename Transformation<Cube>::Point Transformation<Cube>::ToCube(
+    Axis axis, PlaneVoxel voxel, uint8_t depth) {
+  uint8_t const across{static_cast<uint8_t>(axis)};
+  Point point{};
+  point[across] = depth;
+  point[(across + 1u) % kAxes] = voxel.u;
+  point[(across + 2u) % kAxes] = voxel.v;
+  return point;
 }
 
 }  // namespace ledcube

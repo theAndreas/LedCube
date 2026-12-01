@@ -70,6 +70,7 @@ Each one first as a failing test (needs T-7).
 | G-3 | Integer math without `float`: 8-bit angles (256 steps per revolution) with a sine LUT in PROGMEM, 256 B as `int8_t` Q1.7 or 65 B as a quarter wave, `cos(a) = sin(a + 64)`. Instead of a square-root LUT, the squared distance to the center in half voxels (3 to 147, fits into `uint8_t`): sphere `d2 <= r²`. Check ETL and Utl first (M-3) | own optimization for the cube.cpp effects, FastLED lib8tion (convention; check the license) | open |
 | G-4 | Rotation by 90/180/270°: `Rotate(axis, degrees)` (B-3). About x a byte permutation `frame[y][z] → frame[z][7−y]`, about y or z an 8x8 bit transposition | Hacker's Delight (transposition) | open |
 | G-5 | Mirroring: `Mirror(axis)` (B-3). In x reverse the bits of each byte, in y or z swap bytes | – | open |
+| G-6 | `ShiftCircle()` about every axis: it turned the circles about Z alone, and for X and Y did nothing and returned `kNone`. One loop walks a circle of a plane, which follows the axis in the order x, y, z; an axis or a direction no enum value names is `kOutOfRange` | – | done |
 
 ### M5 – Animation framework
 
