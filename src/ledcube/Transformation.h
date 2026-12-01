@@ -50,11 +50,59 @@ class Transformation {
 
   LEDCUBE_NODISCARD Error ShiftCircle(Axis axis, RotationDirection direction,
                                       uint8_t circle);
+  /*!
+   * \brief Moves every voxel one step along x, towards x = 0.
+   *
+   * It reads the shown frame and writes every voxel of the next.
+   *
+   * \param[in] rotate True to move the voxels shifted out at x = 0 in at x = 7;
+   *                   false to leave x = 7 dark.
+   */
   void ShiftForward(bool rotate = false);
+  /*!
+   * \brief Moves every voxel one step along x, towards x = 7.
+   *
+   * It reads the shown frame and writes every voxel of the next.
+   *
+   * \param[in] rotate True to move the voxels shifted out at x = 7 in at x = 0;
+   *                   false to leave x = 0 dark.
+   */
   void ShiftBackward(bool rotate = false);
+  /*!
+   * \brief Moves every voxel one layer up, towards z = 7.
+   *
+   * It reads the shown frame and writes every voxel of the next.
+   *
+   * \param[in] rotate True to move the voxels shifted out at z = 7 in at z = 0;
+   *                   false to leave z = 0 dark.
+   */
   void ShiftUpward(bool rotate = false);
+  /*!
+   * \brief Moves every voxel one layer down, towards z = 0.
+   *
+   * It reads the shown frame and writes every voxel of the next.
+   *
+   * \param[in] rotate True to move the voxels shifted out at z = 0 in at z = 7;
+   *                   false to leave z = 7 dark.
+   */
   void ShiftDownward(bool rotate = false);
+  /*!
+   * \brief Moves every voxel one step along y, towards y = 0.
+   *
+   * It reads the shown frame and writes every voxel of the next.
+   *
+   * \param[in] rotate True to move the voxels shifted out at y = 0 in at y = 7;
+   *                   false to leave y = 7 dark.
+   */
   void ShiftLeft(bool rotate = false);
+  /*!
+   * \brief Moves every voxel one step along y, towards y = 7.
+   *
+   * It reads the shown frame and writes every voxel of the next.
+   *
+   * \param[in] rotate True to move the voxels shifted out at y = 7 in at y = 0;
+   *                   false to leave y = 0 dark.
+   */
   void ShiftRight(bool rotate = false);
 
  private:
