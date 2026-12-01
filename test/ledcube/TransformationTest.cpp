@@ -560,8 +560,7 @@ TEST_F(TransformationTest, RefusesAnAxisItDoesNotName) {
   Cube cube;
   Transformation<Cube> transformation{cube};
   // A value no enumerator names, which ShiftCircle() refuses (CodingStyle
-  // T-15); valid, as Axis has its underlying type, which the check ignores:
-  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
+  // T-15).
   Axis const unnamed{static_cast<Axis>(3)};
 
   EXPECT_EQ(
@@ -572,8 +571,7 @@ TEST_F(TransformationTest, RefusesAnAxisItDoesNotName) {
 TEST_F(TransformationTest, RefusesADirectionItDoesNotName) {
   Cube cube;
   Transformation<Cube> transformation{cube};
-  // As the axis above (CodingStyle T-15):
-  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
+  // As the axis above (CodingStyle T-15).
   RotationDirection const unnamed{static_cast<RotationDirection>(2)};
 
   EXPECT_EQ(transformation.ShiftCircle(Axis::kZ, unnamed, 1),
