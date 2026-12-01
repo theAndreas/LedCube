@@ -1,3 +1,6 @@
+// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 #include "ledcube/font/8x8_horizontal_LSB_1.h"
 
 #include <avr/pgmspace.h>
