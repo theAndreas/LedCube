@@ -106,8 +106,8 @@ void Transformation<Cube>::ShiftUpward(bool rotate) {
 
 template <typename Cube>
 void Transformation<Cube>::ShiftDownward(bool rotate) {
-  for (uint8_t y = 0; y < kLedsPerSide - 1; y++) {
-    for (uint8_t z = 0; z < kLedsPerSide; z++) {
+  for (uint8_t y = 0; y < kLedsPerSide; y++) {
+    for (uint8_t z = 0; z < kLedsPerSide - 1; z++) {
       cube_->SetVoxelsXFast(y, z, cube_->GetVoxelsXFast(y, z + 1));
     }
     if (rotate)
