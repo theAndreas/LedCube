@@ -71,6 +71,7 @@ Each one first as a failing test (needs T-7).
 | G-4 | Rotation by 90/180/270°: `Rotate(axis, degrees)` (B-3). About x a byte permutation `frame[y][z] → frame[z][7−y]`, about y or z an 8x8 bit transposition | Hacker's Delight (transposition) | open |
 | G-5 | Mirroring: `Mirror(axis)` (B-3). In x reverse the bits of each byte, in y or z swap bytes | – | open |
 | G-6 | `ShiftCircle()` about every axis: it turned the circles about Z alone, and for X and Y did nothing and returned `kNone`. One loop walks a circle of a plane, which follows the axis in the order x, y, z; an axis or a direction no enum value names is `kOutOfRange` | – | done |
+| G-7 | One shift along x: `ShiftForward()` and `ShiftForwardFast()`, as `ShiftBackward()` and its twin, gave the same frame, the one by columns bit by bit, the other by shifting each row, a byte. The rows' way is left, under the plain names; the `Fast` ones are gone (a break for a sketch that calls them) | – | done |
 
 ### M5 – Animation framework
 

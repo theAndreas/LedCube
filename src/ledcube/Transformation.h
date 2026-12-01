@@ -61,9 +61,6 @@ class Transformation {
   void ShiftLeft(bool rotate = false);
   void ShiftRight(bool rotate = false);
 
-  void ShiftForwardFast(bool rotate = false);
-  void ShiftBackwardFast(bool rotate = false);
-
  private:
   // A voxel of a plane, by its coordinates along the plane's two axes.
   struct PlaneVoxel {
@@ -104,24 +101,26 @@ static_assert(static_cast<uint8_t>(Axis::kZ) == 2u, "Axis: kZ is 2");
 template <typename Cube>
 void Transformation<Cube>::ShiftForward(bool rotate) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    uint8_t const front{cube_->GetVoxelsYFast(0u, z)};
-    for (uint8_t x{0u}; x < kLast; x++) {
-      cube_->SetVoxelsYFast(
-          x, z, cube_->GetVoxelsYFast(static_cast<uint8_t>(x + 1u), z));
+    for (uint8_t y{0u}; y < kLedsPerSide; y++) {
+      uint8_t const row{cube_->GetVoxelsXFast(y, z)};
+      cube_->SetVoxelsXFast(y, z, Bit<uint8_t>::ShiftDown(row, 1u));
+      if (rotate) {
+        cube_->WriteVoxelFast(kLast, y, z, Bit<uint8_t>::ReadBit(row, 0u));
+      }
     }
-    cube_->SetVoxelsYFast(kLast, z, rotate ? front : uint8_t{0u});
   }
 }
 
 template <typename Cube>
 void Transformation<Cube>::ShiftBackward(bool rotate) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    uint8_t const back{cube_->GetVoxelsYFast(kLast, z)};
-    for (uint8_t x{1u}; x < kLedsPerSide; x++) {
-      cube_->SetVoxelsYFast(
-          x, z, cube_->GetVoxelsYFast(static_cast<uint8_t>(x - 1u), z));
+    for (uint8_t y{0u}; y < kLedsPerSide; y++) {
+      uint8_t const row{cube_->GetVoxelsXFast(y, z)};
+      cube_->SetVoxelsXFast(y, z, Bit<uint8_t>::ShiftUp(row, 1u));
+      if (rotate) {
+        cube_->WriteVoxelFast(0u, y, z, Bit<uint8_t>::ReadBit(row, kLast));
+      }
     }
-    cube_->SetVoxelsYFast(0u, z, rotate ? back : uint8_t{0u});
   }
 }
 
@@ -170,32 +169,6 @@ void Transformation<Cube>::ShiftRight(bool rotate) {
           y, z, cube_->GetVoxelsXFast(static_cast<uint8_t>(y - 1u), z));
     }
     cube_->SetVoxelsXFast(0u, z, rotate ? right : uint8_t{0u});
-  }
-}
-
-template <typename Cube>
-void Transformation<Cube>::ShiftForwardFast(bool rotate) {
-  for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-      uint8_t const row{cube_->GetVoxelsXFast(y, z)};
-      cube_->SetVoxelsXFast(y, z, Bit<uint8_t>::ShiftDown(row, 1u));
-      if (rotate) {
-        cube_->WriteVoxelFast(kLast, y, z, Bit<uint8_t>::ReadBit(row, 0u));
-      }
-    }
-  }
-}
-
-template <typename Cube>
-void Transformation<Cube>::ShiftBackwardFast(bool rotate) {
-  for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-      uint8_t const row{cube_->GetVoxelsXFast(y, z)};
-      cube_->SetVoxelsXFast(y, z, Bit<uint8_t>::ShiftUp(row, 1u));
-      if (rotate) {
-        cube_->WriteVoxelFast(0u, y, z, Bit<uint8_t>::ReadBit(row, kLast));
-      }
-    }
   }
 }
 
