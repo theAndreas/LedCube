@@ -91,7 +91,7 @@ NAMESPACE="ledcube"
 FQBN="arduino:avr:uno"
 ARDUINO_CORE=(arduino:avr@1.8.8)
 ARDUINO_BOARD_URLS=""
-SIMAVR_MCU=""  # no examples/SelfCheck yet (ROADMAP.md)
+SIMAVR_MCU="atmega328p"
 SIMAVR_FREQUENCY="16000000"
 
 # One build of each example, as avr-gcc builds it by default. A variant whose defines take
@@ -110,7 +110,7 @@ TIDY_VARIANTS=(default)
 
 # The only example yet; a SelfCheck for simavr is still to be written (ROADMAP.md).
 DATABASE_EXAMPLE="Demo"
-SELF_CHECK_EXAMPLE=""
+SELF_CHECK_EXAMPLE="SelfCheck"
 
 # The libraries the library depends on, as library.properties pins them, for arduino-cli; the
 # tests on the host fetch the same versions through CMakeLists.txt. One that the Library Manager
