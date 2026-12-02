@@ -137,9 +137,6 @@ class Transformation {
   static constexpr uint8_t kLast{kLedsPerSide - 1u};
   using Point = utl::array<uint8_t, kAxes>;
 
-  static constexpr bool IsNamed(Axis axis) {
-    return static_cast<uint8_t>(axis) < kAxes;
-  }
   static constexpr bool IsNamed(RotationDirection direction) {
     return (direction == RotationDirection::kClockwise) ||
            (direction == RotationDirection::kCounterclockwise);
@@ -293,7 +290,7 @@ Error Transformation<Cube>::ShiftCircle(Axis axis, RotationDirection direction,
   if (cube_.get().next_frame_ready()) {
     return Error::kWrongState;
   }
-  bool const named{IsNamed(axis) && IsNamed(direction)};
+  bool const named{internal::IsNamed(axis) && IsNamed(direction)};
   bool const inside{(circle > 0u) && (circle <= kCircles)};
   if (!named || !inside) {
     return Error::kOutOfRange;

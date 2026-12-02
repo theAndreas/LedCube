@@ -47,6 +47,15 @@ enum class Axis : uint8_t {
   kZ  /*!< Across the layers. */
 };
 
+namespace internal {
+
+// Whether an enumerator names `axis`: a value cast from a number may not.
+constexpr bool IsNamed(Axis axis) {
+  return static_cast<uint8_t>(axis) <= static_cast<uint8_t>(Axis::kZ);
+}
+
+}  // namespace internal
+
 /*!
  * \brief Drives an 8x8x8 LED cube through a chain of 74HC595 shift registers.
  *
@@ -104,6 +113,9 @@ class LedCube {
   static constexpr bool IsInside(uint8_t x, uint8_t y, uint8_t z) {
     return IsInside(x, y) && IsInside(z);
   }
+  static constexpr bool IsPlane(Axis axis, uint8_t index) {
+    return internal::IsNamed(axis) && IsInside(index);
+  }
   // Error::kWrongState while the next frame is marked ready, as Update() may
   // then copy into it at any time.
   Error PendingError() {
@@ -130,6 +142,7 @@ class LedCube {
   void SwitchBufferPointer();
   void ShowNextFrame();
   void EndRefresh();
+  void WritePlane(Axis axis, uint8_t index, bool lit);
 
  public:
   /*!
@@ -287,6 +300,9 @@ class LedCube {
     }
     return error;
   }
+
+  LEDCUBE_NODISCARD Error SetPlane(Axis axis, uint8_t index);
+  LEDCUBE_NODISCARD Error ClearPlane(Axis axis, uint8_t index);
 };
 
 /*!
@@ -719,6 +735,76 @@ void LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsZFast(uint8_t x,
                                                             uint8_t value) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     WriteVoxelFast(x, y, z, utl::Bit<uint8_t>::ReadBit(value, z));
+  }
+}
+
+/*!
+ * \brief Lights every voxel of the plane across `axis` at `index` in the next
+ *        frame.
+ *
+ * \code{.cpp}
+ * ledcube::Discard(cube.SetPlane(ledcube::Axis::kZ, 0));  // the bottom layer
+ * \endcode
+ *
+ * \param[in] axis The axis the plane lies across: across kZ it is a layer.
+ * \param[in] index Its coordinate along `axis`.
+ * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+ *         Update() may then copy into the next frame; else Error::kOutOfRange
+ *         if `index` lies beyond the cube, or no enumerator names `axis`.
+ */
+template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
+Error LedCube<DataPin, ClockPin, StoragePin>::SetPlane(Axis axis,
+                                                       uint8_t index) {
+  Error const error{AccessError(IsPlane(axis, index))};
+  if (error == Error::kNone) {
+    WritePlane(axis, index, true);
+  }
+  return error;
+}
+
+/*!
+ * \brief Darkens every voxel of the plane across `axis` at `index` in the next
+ *        frame.
+ *
+ * \param[in] axis The axis the plane lies across: across kZ it is a layer.
+ * \param[in] index Its coordinate along `axis`.
+ * \return As SetPlane().
+ */
+template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
+Error LedCube<DataPin, ClockPin, StoragePin>::ClearPlane(Axis axis,
+                                                         uint8_t index) {
+  Error const error{AccessError(IsPlane(axis, index))};
+  if (error == Error::kNone) {
+    WritePlane(axis, index, false);
+  }
+  return error;
+}
+
+// Lights or darkens the plane across `axis` at `index` of the next frame, a
+// named axis and an index within the cube. Across Y and Z the plane is whole
+// bytes of the frame, across X one bit of each.
+template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
+void LedCube<DataPin, ClockPin, StoragePin>::WritePlane(Axis axis,
+                                                        uint8_t index,
+                                                        bool lit) {
+  Frame& frame{NextFrame()};
+  uint8_t const voxels{lit ? kAllLit : uint8_t{0u}};
+  switch (axis) {
+    case Axis::kX:
+      for (Row& row : frame) {
+        for (uint8_t& along_x : row) {
+          along_x = utl::Bit<uint8_t>::WriteBit(along_x, index, lit);
+        }
+      }
+      break;
+    case Axis::kY:
+      frame[index].fill(voxels);
+      break;
+    default:  // Axis::kZ, as IsPlane() lets no other through.
+      for (Row& row : frame) {
+        row[index] = voxels;
+      }
+      break;
   }
 }
 
