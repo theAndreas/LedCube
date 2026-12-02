@@ -152,6 +152,12 @@ class Transformation {
 
   static PlaneVoxel CircleVoxel(uint8_t first, uint8_t index);
   static Point ToCube(Axis axis, PlaneVoxel voxel, uint8_t depth);
+  // The axis after `axis` in the order x, y, z, x, by a comparison: the AVR
+  // computes a % in a call of a division, some 200 cycles.
+  static constexpr uint8_t NextAxis(uint8_t axis) {
+    return ((axis + 1u) < kAxes) ? static_cast<uint8_t>(axis + 1u)
+                                 : uint8_t{0u};
+  }
   // Where a quarter turn takes `voxel` of a plane: clockwise each voxel moves
   // on as ShiftCircle() moves it, by an edge of its circle.
   static constexpr PlaneVoxel Turned(PlaneVoxel voxel, bool clockwise) {
@@ -456,10 +462,11 @@ template <typename Cube>
 typename Transformation<Cube>::Point Transformation<Cube>::ToCube(
     Axis axis, PlaneVoxel voxel, uint8_t depth) {
   uint8_t const across{static_cast<uint8_t>(axis)};
+  uint8_t const first{NextAxis(across)};
   Point point{};
   point[across] = depth;
-  point[(across + 1u) % kAxes] = voxel.u;
-  point[(across + 2u) % kAxes] = voxel.v;
+  point[first] = voxel.u;
+  point[NextAxis(first)] = voxel.v;
   return point;
 }
 
