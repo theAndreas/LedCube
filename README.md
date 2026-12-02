@@ -33,9 +33,11 @@ ISR(TIMER1_COMPA_vect) { cube.Update(); }
 void setup() {
   cube.Begin();
   // None of these can fail: the cube is ready after Begin() and running after
-  // Start(), and the voxel lies within it.
+  // Start(), no frame waits to be shown yet, and the voxel lies within it.
   ledcube::Discard(cube.Start());
-  ledcube::Discard(cube.SetVoxel(3, 4, 7));
+  ledcube::Discard(cube.Draw([](ledcube::Frame& frame) {
+    ledcube::Discard(frame.SetVoxel(3, 4, 7));
+  }));
   ledcube::Discard(cube.SetNextFrameReady());
   ledcube::Atmega328pTimer1::Begin();
 }
@@ -51,15 +53,15 @@ and 10, no longer work. On another board, a timer of its own calls `Update()` th
 ### Two frames
 
 The cube holds two frames of 64 bytes each: the one it shows and the next one, which the sketch
-draws into. Every function that sets or gets a voxel, and every transformation, works on the next
-frame, so that a sketch reads what it drew. Update() shows one layer of the shown frame per call, so
-that a frame takes eight calls, a refresh; after the top layer it shows the next frame, once
-`SetNextFrameReady()` marked it drawn and the shown frame has had the refreshes that
-`SetFrameDuration()` asks, each 10 ms from Timer1. The next frame then starts as a copy of the one
-now shown, so that a sketch draws on what it sees; `ClearVoxels()` starts it empty instead. Until it
-is shown, `next_frame_ready()` is true, and every function that draws or reads a voxel, and every
-transformation, returns `ledcube::Error::kWrongState`, as `Update()` may copy into the next frame at
-any time: a sketch draws again once it is false.
+draws on. `Draw()` lends the sketch the next frame, a `ledcube::Frame`, for one call of the function
+it is given, and every function that sets or gets a voxel, and every transformation, works on that
+frame. Update() shows one layer of the shown frame per call, so that a frame takes eight calls, a
+refresh; after the top layer it shows the next frame, once `SetNextFrameReady()` marked it drawn and
+the shown frame has had the refreshes that `SetFrameDuration()` asks, each 10 ms from Timer1. The
+next frame then starts as a copy of the one now shown, so that a sketch draws on what it sees;
+`ClearVoxels()` starts it empty instead. Until it is shown, `next_frame_ready()` is true, and
+`Draw()` returns `ledcube::Error::kWrongState` without calling the function, as `Update()` may copy
+into the next frame at any time: a sketch draws again once it is false.
 
 Each function that takes coordinates checks them and returns `ledcube::Error::kOutOfRange` beyond
 the cube; its twin ending in `Fast` does not check, for a loop whose bounds keep it within.
@@ -117,8 +119,8 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | RAM, default |
 |---|---|---|
-| Demo | 3610 | 143 |
-| SelfCheck | 6576 | 324 |
+| Demo | 3550 | 143 |
+| SelfCheck | 6602 | 324 |
 <!-- /sizes -->
 
 ## Developing

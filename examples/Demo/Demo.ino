@@ -34,13 +34,22 @@ namespace {
 
 ledcube::LedCube<kDataPin, kClockPin, kStoragePin> cube;
 
-// Draws the glyph of `code` into the plane x = 0, its top row on the top
-// layer.
-void SetChar(uint8_t code) {
+// Draws the glyph of `code` into the plane x = 0 of `frame`, its top row on
+// the top layer.
+void SetChar(ledcube::Frame& frame, uint8_t code) {
   for (uint8_t row{0}; row < 8; row++) {
     uint8_t const z{static_cast<uint8_t>(7 - row)};
-    cube.SetVoxelsYFast(0, z, pgm_read_byte_near(&ledcube::kFont[code][row]));
+    frame.SetVoxelsYFast(0, z, pgm_read_byte_near(&ledcube::kFont[code][row]));
   }
+}
+
+// Draws the first frame: three rows, and the glyph of the code 3.
+void DrawTheFirstFrame(ledcube::Frame& frame) {
+  // None of these can fail: the rows lie within the cube.
+  ledcube::Discard(frame.SetVoxelsX(1, 1, B01111110));
+  ledcube::Discard(frame.SetVoxelsX(2, 7, B00111100));
+  ledcube::Discard(frame.SetVoxelsX(3, 5, B00011000));
+  SetChar(frame, 3);
 }
 
 // Turns the four circles of every layer by a voxel, counterclockwise.
@@ -74,13 +83,9 @@ void setup() {
   }
 
   // None of these can fail: the cube is ready after Begin() and running after
-  // Start(), the rows lie within it, and they are drawn before the frame is
-  // marked ready.
+  // Start(), and no frame waits to be shown before the first is marked ready.
   ledcube::Discard(cube.Start());
-  ledcube::Discard(cube.SetVoxelsX(1, 1, B01111110));
-  ledcube::Discard(cube.SetVoxelsX(2, 7, B00111100));
-  ledcube::Discard(cube.SetVoxelsX(3, 5, B00011000));
-  SetChar(3);
+  ledcube::Discard(cube.Draw(DrawTheFirstFrame));
   ledcube::Discard(cube.SetNextFrameReady());
   cube.SetFrameDuration(kRefreshesPerTurn);
   ledcube::Atmega328pTimer1::Begin();
