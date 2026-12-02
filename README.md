@@ -77,7 +77,27 @@ The chain is nine 74HC595: one for the layers and one per row of a layer. For ea
 `Update()` shifts out nine bytes, the most significant bit first, and latches them with a pulse
 on RCLK: first the layer, its bit z set for the layer z, then the rows y = 0 to 7 of that layer,
 bit x for the voxel at x. So the byte of the layers ends in the 74HC595 farthest from SER, and
-the row y = 7 in the first. The Eagle files of two boards lie in [hardware/](hardware).
+the row y = 7 in the first.
+
+### The boards
+
+[hardware/](hardware) holds the Eagle files of two boards, each with three 74HC595 chained on
+the board. `595_3x2891` drives 24 columns, three rows of a layer, through three UDN2981 source
+drivers. `595_2x2891` drives 16 columns, two rows, through two UDN2981, and the eight layers
+through eight BSS84 at the outputs of its third 74HC595. A cube takes the 3x board twice and the
+2x board once, in this order from SER:
+
+| In the chain | Board | Its three 74HC595 hold |
+|---|---|---|
+| First | `595_3x2891` | the rows y = 7, 6 and 5 |
+| Second | `595_3x2891` | the rows y = 4, 3 and 2 |
+| Last | `595_2x2891` | the rows y = 1 and 0, and the layers |
+
+Each board takes SRCLK, RCLK, GND and SER at pins 1 to 4 of its connector SV5, and its supply
+at JP1. The schematic leaves the serial output of its last 74HC595 (QH', pin 9) open: a wire
+from it to SER of the next board makes the chain. OE of every 74HC595 is tied to ground and
+SRCLR to VCC, so the outputs are always on: the cube shows what the registers hold at power-on
+until `Begin()` clears them, and a brightness below full can come from software alone.
 
 ## Flash and RAM
 
