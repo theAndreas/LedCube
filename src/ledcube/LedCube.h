@@ -17,13 +17,12 @@
 
 #include "Arduino.h"
 #include "ledcube/Error.h"
+#include "ledcube/Frame.h"  // IWYU pragma: export
 #include "ledcube/OutputPin.h"
 #include "ledcube/attributes.h"
 
 namespace ledcube {
 
-/*! \brief The LEDs along each edge of the cube. */
-constexpr uint8_t kLedsPerSide{8};
 /*! \brief The layers of the cube, one above the other. */
 constexpr uint8_t kLayers{kLedsPerSide};
 /*! \brief The 74HC595 in the chain: one for the layers, one per row. */
@@ -39,22 +38,6 @@ enum class CubeState : uint8_t {
   kRunning, /*!< After Start(): Update() shows the frame. */
   kStopped  /*!< After Stop(): Update() shows nothing. */
 };
-
-/*! \brief An axis of the cube. */
-enum class Axis : uint8_t {
-  kX, /*!< Within a row, the bits of a byte of the frame. */
-  kY, /*!< Across the rows of a layer. */
-  kZ  /*!< Across the layers. */
-};
-
-namespace internal {
-
-// Whether an enumerator names `axis`: a value cast from a number may not.
-constexpr bool IsNamed(Axis axis) {
-  return static_cast<uint8_t>(axis) <= static_cast<uint8_t>(Axis::kZ);
-}
-
-}  // namespace internal
 
 /*!
  * \brief Drives an 8x8x8 LED cube through a chain of 74HC595 shift registers.
@@ -76,13 +59,10 @@ class LedCube {
   using DataOutput = ledcube::internal::OutputPin<DataPin>;
   using ClockOutput = ledcube::internal::OutputPin<ClockPin>;
   using StorageOutput = ledcube::internal::OutputPin<StoragePin>;
-  // The voxels along x of a layer, by y; a frame is the layers, by z.
-  using Row = utl::array<uint8_t, kLedsPerSide>;
-  using Frame = utl::array<Row, kLedsPerSide>;
+  using Frame = ledcube::internal::Frame;
 
   // The two frames: the one shown and the one drawn into for after it.
   static constexpr uint8_t kFrames{2u};
-  static constexpr uint8_t kAllLit{0xFFu};
   static constexpr uint8_t kMaxRefreshes{0xFFu};
 
   // Update() may run in a timer's interrupt and the rest in the sketch: what
@@ -104,30 +84,10 @@ class LedCube {
   // alone counts them.
   uint8_t refreshes_shown_{0u};
 
-  static constexpr bool IsInside(uint8_t coordinate) {
-    return coordinate < kLedsPerSide;
-  }
-  static constexpr bool IsInside(uint8_t first, uint8_t second) {
-    return IsInside(first) && IsInside(second);
-  }
-  static constexpr bool IsInside(uint8_t x, uint8_t y, uint8_t z) {
-    return IsInside(x, y) && IsInside(z);
-  }
-  static constexpr bool IsPlane(Axis axis, uint8_t index) {
-    return internal::IsNamed(axis) && IsInside(index);
-  }
   // Error::kWrongState while the next frame is marked ready, as Update() may
   // then copy into it at any time.
   Error PendingError() {
     return next_frame_ready() ? Error::kWrongState : Error::kNone;
-  }
-  // As PendingError(), else Error::kOutOfRange unless `inside`.
-  Error AccessError(bool inside) {
-    Error const pending{PendingError()};
-    if (pending != Error::kNone) {
-      return pending;
-    }
-    return inside ? Error::kNone : Error::kOutOfRange;
   }
 
   Frame& CurrentFrame() & { return frames_[current_frame_]; }
@@ -142,7 +102,6 @@ class LedCube {
   void SwitchBufferPointer();
   void ShowNextFrame();
   void EndRefresh();
-  void WritePlane(Axis axis, uint8_t index, bool lit);
 
  public:
   /*!
@@ -192,10 +151,70 @@ class LedCube {
   LEDCUBE_NODISCARD Error Stop();
   void Update();
 
-  LEDCUBE_NODISCARD Error SetVoxel(uint8_t, uint8_t, uint8_t);
-  LEDCUBE_NODISCARD Error ClearVoxel(uint8_t, uint8_t, uint8_t);
-  LEDCUBE_NODISCARD Error WriteVoxel(uint8_t, uint8_t, uint8_t, bool);
-  LEDCUBE_NODISCARD Error GetVoxel(uint8_t, uint8_t, uint8_t, bool*);
+  /*!
+   * \brief Lights the voxel at `x`, `y` and `z` in the next frame.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+   *         Update() may then copy into the next frame; else Error::kOutOfRange
+   *         if a coordinate lies beyond the cube.
+   */
+  LEDCUBE_NODISCARD Error SetVoxel(uint8_t x, uint8_t y, uint8_t z) {
+    Error const pending{PendingError()};
+    return (pending == Error::kNone) ? NextFrame().SetVoxel(x, y, z) : pending;
+  }
+  /*!
+   * \brief Darkens the voxel at `x`, `y` and `z` in the next frame.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+   *         Update() may then copy into the next frame; else Error::kOutOfRange
+   *         if a coordinate lies beyond the cube.
+   */
+  LEDCUBE_NODISCARD Error ClearVoxel(uint8_t x, uint8_t y, uint8_t z) {
+    Error const pending{PendingError()};
+    return (pending == Error::kNone) ? NextFrame().ClearVoxel(x, y, z)
+                                     : pending;
+  }
+  /*!
+   * \brief Lights or darkens the voxel at `x`, `y` and `z` in the next frame.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \param[in] value True to light it, false to darken it.
+   * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+   *         Update() may then copy into the next frame; else Error::kOutOfRange
+   *         if a coordinate lies beyond the cube.
+   */
+  LEDCUBE_NODISCARD Error WriteVoxel(uint8_t x, uint8_t y, uint8_t z,
+                                     bool value) {
+    Error const pending{PendingError()};
+    return (pending == Error::kNone) ? NextFrame().WriteVoxel(x, y, z, value)
+                                     : pending;
+  }
+  /*!
+   * \brief Reads whether the voxel at `x`, `y` and `z` of the next frame is
+   *        lit.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \param[out] value True if it is lit; left as it is on an error.
+   * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+   *         Update() may then copy into the next frame; else Error::kOutOfRange
+   *         if a coordinate lies beyond the cube.
+   */
+  LEDCUBE_NODISCARD Error GetVoxel(uint8_t x, uint8_t y, uint8_t z,
+                                   bool* value) {
+    Error const pending{PendingError()};
+    return (pending == Error::kNone) ? NextFrame().GetVoxel(x, y, z, value)
+                                     : pending;
+  }
 
   /*!
    * \brief Lights the voxel at `x`, `y` and `z` in the next frame, unchecked.
@@ -212,7 +231,7 @@ class LedCube {
    *      any time.
    */
   void SetVoxelFast(uint8_t x, uint8_t y, uint8_t z) {
-    NextFrame()[y][z] = utl::Bit<uint8_t>::SetBit(NextFrame()[y][z], x);
+    NextFrame().SetVoxelFast(x, y, z);
   }
   /*!
    * \brief Darkens the voxel at `x`, `y` and `z` in the next frame, unchecked.
@@ -223,7 +242,7 @@ class LedCube {
    * \pre As SetVoxelFast().
    */
   void ClearVoxelFast(uint8_t x, uint8_t y, uint8_t z) {
-    NextFrame()[y][z] = utl::Bit<uint8_t>::ClearBit(NextFrame()[y][z], x);
+    NextFrame().ClearVoxelFast(x, y, z);
   }
   /*!
    * \brief Lights or darkens the voxel at `x`, `y` and `z` in the next frame,
@@ -236,8 +255,7 @@ class LedCube {
    * \pre As SetVoxelFast().
    */
   void WriteVoxelFast(uint8_t x, uint8_t y, uint8_t z, bool value) {
-    NextFrame()[y][z] =
-        utl::Bit<uint8_t>::WriteBit(NextFrame()[y][z], x, value);
+    NextFrame().WriteVoxelFast(x, y, z, value);
   }
   /*!
    * \brief Returns whether the voxel at `x`, `y` and `z` of the next frame is
@@ -253,23 +271,181 @@ class LedCube {
    *      any time.
    */
   uint8_t GetVoxelFast(uint8_t x, uint8_t y, uint8_t z) {
-    return utl::Bit<uint8_t>::ReadBit(NextFrame()[y][z], x) ? uint8_t{1u}
-                                                            : uint8_t{0u};
+    return NextFrame().GetVoxelFast(x, y, z);
   }
 
-  LEDCUBE_NODISCARD Error GetVoxelsX(uint8_t, uint8_t, uint8_t*);
-  LEDCUBE_NODISCARD Error SetVoxelsX(uint8_t, uint8_t, uint8_t);
-  LEDCUBE_NODISCARD Error GetVoxelsY(uint8_t, uint8_t, uint8_t*);
-  LEDCUBE_NODISCARD Error SetVoxelsY(uint8_t, uint8_t, uint8_t);
-  LEDCUBE_NODISCARD Error GetVoxelsZ(uint8_t, uint8_t, uint8_t*);
-  LEDCUBE_NODISCARD Error SetVoxelsZ(uint8_t, uint8_t, uint8_t);
+  /*!
+   * \brief Reads the voxels along x at `y` and `z` of the next frame.
+   *
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \param[out] value The voxels, a bit each, the voxel at x = 0 in bit 0, set
+   *                   where lit; left as it is on an error.
+   * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+   *         Update() may then copy into the next frame; else Error::kOutOfRange
+   *         if a coordinate lies beyond the cube.
+   */
+  LEDCUBE_NODISCARD Error GetVoxelsX(uint8_t y, uint8_t z, uint8_t* value) {
+    Error const pending{PendingError()};
+    return (pending == Error::kNone) ? NextFrame().GetVoxelsX(y, z, value)
+                                     : pending;
+  }
+  /*!
+   * \brief Writes the voxels along x at `y` and `z` of the next frame.
+   *
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \param[in] value The voxels, a bit each, the voxel at x = 0 in bit 0, set
+   *                  to light it.
+   * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+   *         Update() may then copy into the next frame; else Error::kOutOfRange
+   *         if a coordinate lies beyond the cube.
+   */
+  LEDCUBE_NODISCARD Error SetVoxelsX(uint8_t y, uint8_t z, uint8_t value) {
+    Error const pending{PendingError()};
+    return (pending == Error::kNone) ? NextFrame().SetVoxelsX(y, z, value)
+                                     : pending;
+  }
+  /*!
+   * \brief Reads the voxels along y at `x` and `z` of the next frame.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \param[out] value The voxels, a bit each, the voxel at y = 0 in bit 0, set
+   *                   where lit; left as it is on an error.
+   * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+   *         Update() may then copy into the next frame; else Error::kOutOfRange
+   *         if a coordinate lies beyond the cube.
+   */
+  LEDCUBE_NODISCARD Error GetVoxelsY(uint8_t x, uint8_t z, uint8_t* value) {
+    Error const pending{PendingError()};
+    return (pending == Error::kNone) ? NextFrame().GetVoxelsY(x, z, value)
+                                     : pending;
+  }
+  /*!
+   * \brief Writes the voxels along y at `x` and `z` of the next frame.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \param[in] value The voxels, a bit each, the voxel at y = 0 in bit 0, set
+   *                  to light it.
+   * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+   *         Update() may then copy into the next frame; else Error::kOutOfRange
+   *         if a coordinate lies beyond the cube.
+   */
+  LEDCUBE_NODISCARD Error SetVoxelsY(uint8_t x, uint8_t z, uint8_t value) {
+    Error const pending{PendingError()};
+    return (pending == Error::kNone) ? NextFrame().SetVoxelsY(x, z, value)
+                                     : pending;
+  }
+  /*!
+   * \brief Reads the voxels along z at `x` and `y` of the next frame.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \param[out] value The voxels, a bit each, the voxel at z = 0 in bit 0, set
+   *                   where lit; left as it is on an error.
+   * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+   *         Update() may then copy into the next frame; else Error::kOutOfRange
+   *         if a coordinate lies beyond the cube.
+   */
+  LEDCUBE_NODISCARD Error GetVoxelsZ(uint8_t x, uint8_t y, uint8_t* value) {
+    Error const pending{PendingError()};
+    return (pending == Error::kNone) ? NextFrame().GetVoxelsZ(x, y, value)
+                                     : pending;
+  }
+  /*!
+   * \brief Writes the voxels along z at `x` and `y` of the next frame.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \param[in] value The voxels, a bit each, the voxel at z = 0 in bit 0, set
+   *                  to light it.
+   * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+   *         Update() may then copy into the next frame; else Error::kOutOfRange
+   *         if a coordinate lies beyond the cube.
+   */
+  LEDCUBE_NODISCARD Error SetVoxelsZ(uint8_t x, uint8_t y, uint8_t value) {
+    Error const pending{PendingError()};
+    return (pending == Error::kNone) ? NextFrame().SetVoxelsZ(x, y, value)
+                                     : pending;
+  }
 
-  uint8_t GetVoxelsXFast(uint8_t, uint8_t);
-  void SetVoxelsXFast(uint8_t, uint8_t, uint8_t);
-  uint8_t GetVoxelsYFast(uint8_t, uint8_t);
-  void SetVoxelsYFast(uint8_t, uint8_t, uint8_t);
-  uint8_t GetVoxelsZFast(uint8_t, uint8_t);
-  void SetVoxelsZFast(uint8_t, uint8_t, uint8_t);
+  /*!
+   * \brief Returns the voxels along x at `y` and `z` of the next frame,
+   *        unchecked.
+   *
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \return The voxels, a bit each, the voxel at x = 0 in bit 0, set where lit.
+   * \pre As GetVoxelFast().
+   */
+  uint8_t GetVoxelsXFast(uint8_t y, uint8_t z) {
+    return NextFrame().GetVoxelsXFast(y, z);
+  }
+  /*!
+   * \brief Writes the voxels along x at `y` and `z` of the next frame,
+   *        unchecked.
+   *
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \param[in] value The voxels, a bit each, the voxel at x = 0 in bit 0, set
+   *                  to light it.
+   * \pre As SetVoxelFast().
+   */
+  void SetVoxelsXFast(uint8_t y, uint8_t z, uint8_t value) {
+    NextFrame().SetVoxelsXFast(y, z, value);
+  }
+  /*!
+   * \brief Returns the voxels along y at `x` and `z` of the next frame,
+   *        unchecked.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \return The voxels, a bit each, the voxel at y = 0 in bit 0, set where lit.
+   * \pre As GetVoxelFast().
+   */
+  uint8_t GetVoxelsYFast(uint8_t x, uint8_t z) {
+    return NextFrame().GetVoxelsYFast(x, z);
+  }
+  /*!
+   * \brief Writes the voxels along y at `x` and `z` of the next frame,
+   *        unchecked.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \param[in] value The voxels, a bit each, the voxel at y = 0 in bit 0, set
+   *                  to light it.
+   * \pre As SetVoxelFast().
+   */
+  void SetVoxelsYFast(uint8_t x, uint8_t z, uint8_t value) {
+    NextFrame().SetVoxelsYFast(x, z, value);
+  }
+  /*!
+   * \brief Returns the voxels along z at `x` and `y` of the next frame,
+   *        unchecked.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \return The voxels, a bit each, the voxel at z = 0 in bit 0, set where lit.
+   * \pre As GetVoxelFast().
+   */
+  uint8_t GetVoxelsZFast(uint8_t x, uint8_t y) {
+    return NextFrame().GetVoxelsZFast(x, y);
+  }
+  /*!
+   * \brief Writes the voxels along z at `x` and `y` of the next frame,
+   *        unchecked.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \param[in] value The voxels, a bit each, the voxel at z = 0 in bit 0, set
+   *                  to light it.
+   * \pre As SetVoxelFast().
+   */
+  void SetVoxelsZFast(uint8_t x, uint8_t y, uint8_t value) {
+    NextFrame().SetVoxelsZFast(x, y, value);
+  }
 
   /*!
    * \brief Darkens every voxel of the next frame.
@@ -280,11 +456,10 @@ class LedCube {
   LEDCUBE_NODISCARD Error ClearVoxels() {
     Error const error{PendingError()};
     if (error == Error::kNone) {
-      NextFrame() = Frame{};
+      NextFrame().ClearVoxels();
     }
     return error;
   }
-
   /*!
    * \brief Lights every voxel of the next frame.
    *
@@ -294,15 +469,43 @@ class LedCube {
   LEDCUBE_NODISCARD Error SetVoxels() {
     Error const error{PendingError()};
     if (error == Error::kNone) {
-      for (Row& row : NextFrame()) {
-        row.fill(kAllLit);
-      }
+      NextFrame().SetVoxels();
     }
     return error;
   }
 
-  LEDCUBE_NODISCARD Error SetPlane(Axis axis, uint8_t index);
-  LEDCUBE_NODISCARD Error ClearPlane(Axis axis, uint8_t index);
+  /*!
+   * \brief Lights every voxel of the plane across `axis` at `index` in the next
+   *        frame.
+   *
+   * \code{.cpp}
+   * ledcube::Discard(cube.SetPlane(ledcube::Axis::kZ, 0));  // the bottom layer
+   * \endcode
+   *
+   * \param[in] axis The axis the plane lies across: across kZ it is a layer.
+   * \param[in] index Its coordinate along `axis`.
+   * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+   *         Update() may then copy into the next frame; else Error::kOutOfRange
+   *         if `index` lies beyond the cube, or no enumerator names `axis`.
+   */
+  LEDCUBE_NODISCARD Error SetPlane(Axis axis, uint8_t index) {
+    Error const pending{PendingError()};
+    return (pending == Error::kNone) ? NextFrame().SetPlane(axis, index)
+                                     : pending;
+  }
+  /*!
+   * \brief Darkens every voxel of the plane across `axis` at `index` in the
+   *        next frame.
+   *
+   * \param[in] axis The axis the plane lies across: across kZ it is a layer.
+   * \param[in] index Its coordinate along `axis`.
+   * \return As SetPlane().
+   */
+  LEDCUBE_NODISCARD Error ClearPlane(Axis axis, uint8_t index) {
+    Error const pending{PendingError()};
+    return (pending == Error::kNone) ? NextFrame().ClearPlane(axis, index)
+                                     : pending;
+  }
 };
 
 /*!
@@ -423,392 +626,6 @@ void LedCube<DataPin, ClockPin, StoragePin>::ClearCube() {
 }
 
 /*!
- * \brief Lights the voxel at `x`, `y` and `z` in the next frame.
- *
- * \param[in] x X-axis coordinate.
- * \param[in] y Y-axis coordinate.
- * \param[in] z Z-axis coordinate.
- * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
- *         Update() may then copy into the next frame; else Error::kOutOfRange
- *         if a coordinate lies beyond the cube.
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxel(uint8_t x, uint8_t y,
-                                                       uint8_t z) {
-  Error const error{AccessError(IsInside(x, y, z))};
-  if (error == Error::kNone) {
-    SetVoxelFast(x, y, z);
-  }
-  return error;
-}
-
-/*!
- * \brief Darkens the voxel at `x`, `y` and `z` in the next frame.
- *
- * \param[in] x X-axis coordinate.
- * \param[in] y Y-axis coordinate.
- * \param[in] z Z-axis coordinate.
- * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
- *         Update() may then copy into the next frame; else Error::kOutOfRange
- *         if a coordinate lies beyond the cube.
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-Error LedCube<DataPin, ClockPin, StoragePin>::ClearVoxel(uint8_t x, uint8_t y,
-                                                         uint8_t z) {
-  Error const error{AccessError(IsInside(x, y, z))};
-  if (error == Error::kNone) {
-    ClearVoxelFast(x, y, z);
-  }
-  return error;
-}
-
-/*!
- * \brief Lights or darkens the voxel at `x`, `y` and `z` in the next frame.
- *
- * \param[in] x X-axis coordinate.
- * \param[in] y Y-axis coordinate.
- * \param[in] z Z-axis coordinate.
- * \param[in] value True to light it, false to darken it.
- * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
- *         Update() may then copy into the next frame; else Error::kOutOfRange
- *         if a coordinate lies beyond the cube.
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-Error LedCube<DataPin, ClockPin, StoragePin>::WriteVoxel(uint8_t x, uint8_t y,
-                                                         uint8_t z,
-                                                         bool value) {
-  Error const error{AccessError(IsInside(x, y, z))};
-  if (error == Error::kNone) {
-    WriteVoxelFast(x, y, z, value);
-  }
-  return error;
-}
-
-/*!
- * \brief Reads whether the voxel at `x`, `y` and `z` of the next frame is lit.
- *
- * \param[in] x X-axis coordinate.
- * \param[in] y Y-axis coordinate.
- * \param[in] z Z-axis coordinate.
- * \param[out] value True if it is lit; left as it is on an error.
- * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
- *         Update() may then copy into the next frame; else Error::kOutOfRange
- *         if a coordinate lies beyond the cube.
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxel(uint8_t x, uint8_t y,
-                                                       uint8_t z, bool* value) {
-  Error const error{AccessError(IsInside(x, y, z))};
-  if (error == Error::kNone) {
-    *value = GetVoxelFast(x, y, z) != 0u;
-  }
-  return error;
-}
-
-/*!
- * \brief Reads the voxels along x at `y` and `z` of the next frame.
- *
- * \param[in] y Y-axis coordinate.
- * \param[in] z Z-axis coordinate.
- * \param[out] value The voxels, a bit each, the voxel at x = 0 in bit 0, set
- *                   where lit; left as it is on an error.
- * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
- *         Update() may then copy into the next frame; else Error::kOutOfRange
- *         if a coordinate lies beyond the cube.
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsX(uint8_t y, uint8_t z,
-                                                         uint8_t* value) {
-  Error const error{AccessError(IsInside(y, z))};
-  if (error == Error::kNone) {
-    *value = GetVoxelsXFast(y, z);
-  }
-  return error;
-}
-
-/*!
- * \brief Writes the voxels along x at `y` and `z` of the next frame.
- *
- * \param[in] y Y-axis coordinate.
- * \param[in] z Z-axis coordinate.
- * \param[in] value The voxels, a bit each, the voxel at x = 0 in bit 0, set to
- *                  light it.
- * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
- *         Update() may then copy into the next frame; else Error::kOutOfRange
- *         if a coordinate lies beyond the cube.
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsX(uint8_t y, uint8_t z,
-                                                         uint8_t value) {
-  Error const error{AccessError(IsInside(y, z))};
-  if (error == Error::kNone) {
-    SetVoxelsXFast(y, z, value);
-  }
-  return error;
-}
-
-/*!
- * \brief Reads the voxels along y at `x` and `z` of the next frame.
- *
- * \param[in] x X-axis coordinate.
- * \param[in] z Z-axis coordinate.
- * \param[out] value The voxels, a bit each, the voxel at y = 0 in bit 0, set
- *                   where lit; left as it is on an error.
- * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
- *         Update() may then copy into the next frame; else Error::kOutOfRange
- *         if a coordinate lies beyond the cube.
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsY(uint8_t x, uint8_t z,
-                                                         uint8_t* value) {
-  Error const error{AccessError(IsInside(x, z))};
-  if (error == Error::kNone) {
-    *value = GetVoxelsYFast(x, z);
-  }
-  return error;
-}
-
-/*!
- * \brief Writes the voxels along y at `x` and `z` of the next frame.
- *
- * \param[in] x X-axis coordinate.
- * \param[in] z Z-axis coordinate.
- * \param[in] value The voxels, a bit each, the voxel at y = 0 in bit 0, set to
- *                  light it.
- * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
- *         Update() may then copy into the next frame; else Error::kOutOfRange
- *         if a coordinate lies beyond the cube.
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsY(uint8_t x, uint8_t z,
-                                                         uint8_t value) {
-  Error const error{AccessError(IsInside(x, z))};
-  if (error == Error::kNone) {
-    SetVoxelsYFast(x, z, value);
-  }
-  return error;
-}
-
-/*!
- * \brief Reads the voxels along z at `x` and `y` of the next frame.
- *
- * \param[in] x X-axis coordinate.
- * \param[in] y Y-axis coordinate.
- * \param[out] value The voxels, a bit each, the voxel at z = 0 in bit 0, set
- *                   where lit; left as it is on an error.
- * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
- *         Update() may then copy into the next frame; else Error::kOutOfRange
- *         if a coordinate lies beyond the cube.
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsZ(uint8_t x, uint8_t y,
-                                                         uint8_t* value) {
-  Error const error{AccessError(IsInside(x, y))};
-  if (error == Error::kNone) {
-    *value = GetVoxelsZFast(x, y);
-  }
-  return error;
-}
-
-/*!
- * \brief Writes the voxels along z at `x` and `y` of the next frame.
- *
- * \param[in] x X-axis coordinate.
- * \param[in] y Y-axis coordinate.
- * \param[in] value The voxels, a bit each, the voxel at z = 0 in bit 0, set to
- *                  light it.
- * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
- *         Update() may then copy into the next frame; else Error::kOutOfRange
- *         if a coordinate lies beyond the cube.
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsZ(uint8_t x, uint8_t y,
-                                                         uint8_t value) {
-  Error const error{AccessError(IsInside(x, y))};
-  if (error == Error::kNone) {
-    SetVoxelsZFast(x, y, value);
-  }
-  return error;
-}
-
-/*!
- * \brief Returns the voxels along x at `y` and `z` of the next frame,
- *        unchecked.
- *
- * \param[in] y Y-axis coordinate.
- * \param[in] z Z-axis coordinate.
- * \return The voxels, a bit each, the voxel at x = 0 in bit 0, set where lit.
- * \pre As GetVoxelFast().
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-uint8_t LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsXFast(uint8_t y,
-                                                               uint8_t z) {
-  return NextFrame()[y][z];
-}
-
-/*!
- * \brief Writes the voxels along x at `y` and `z` of the next frame, unchecked.
- *
- * \param[in] y Y-axis coordinate.
- * \param[in] z Z-axis coordinate.
- * \param[in] value The voxels, a bit each, the voxel at x = 0 in bit 0, set to
- *                  light it.
- * \pre As SetVoxelFast().
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-void LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsXFast(uint8_t y,
-                                                            uint8_t z,
-                                                            uint8_t value) {
-  NextFrame()[y][z] = value;
-}
-
-/*!
- * \brief Returns the voxels along y at `x` and `z` of the next frame,
- *        unchecked.
- *
- * \param[in] x X-axis coordinate.
- * \param[in] z Z-axis coordinate.
- * \return The voxels, a bit each, the voxel at y = 0 in bit 0, set where lit.
- * \pre As GetVoxelFast().
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-uint8_t LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsYFast(uint8_t x,
-                                                               uint8_t z) {
-  uint8_t value{0u};
-  for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    value = utl::Bit<uint8_t>::WriteBit(
-        value, y, utl::Bit<uint8_t>::ReadBit(NextFrame()[y][z], x));
-  }
-  return value;
-}
-
-/*!
- * \brief Writes the voxels along y at `x` and `z` of the next frame, unchecked.
- *
- * \param[in] x X-axis coordinate.
- * \param[in] z Z-axis coordinate.
- * \param[in] value The voxels, a bit each, the voxel at y = 0 in bit 0, set to
- *                  light it.
- * \pre As SetVoxelFast().
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-void LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsYFast(uint8_t x,
-                                                            uint8_t z,
-                                                            uint8_t value) {
-  for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    WriteVoxelFast(x, y, z, utl::Bit<uint8_t>::ReadBit(value, y));
-  }
-}
-
-/*!
- * \brief Returns the voxels along z at `x` and `y` of the next frame,
- *        unchecked.
- *
- * \param[in] x X-axis coordinate.
- * \param[in] y Y-axis coordinate.
- * \return The voxels, a bit each, the voxel at z = 0 in bit 0, set where lit.
- * \pre As GetVoxelFast().
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-uint8_t LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsZFast(uint8_t x,
-                                                               uint8_t y) {
-  uint8_t value{0u};
-  for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    value = utl::Bit<uint8_t>::WriteBit(
-        value, z, utl::Bit<uint8_t>::ReadBit(NextFrame()[y][z], x));
-  }
-  return value;
-}
-
-/*!
- * \brief Writes the voxels along z at `x` and `y` of the next frame, unchecked.
- *
- * \param[in] x X-axis coordinate.
- * \param[in] y Y-axis coordinate.
- * \param[in] value The voxels, a bit each, the voxel at z = 0 in bit 0, set to
- *                  light it.
- * \pre As SetVoxelFast().
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-void LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsZFast(uint8_t x,
-                                                            uint8_t y,
-                                                            uint8_t value) {
-  for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    WriteVoxelFast(x, y, z, utl::Bit<uint8_t>::ReadBit(value, z));
-  }
-}
-
-/*!
- * \brief Lights every voxel of the plane across `axis` at `index` in the next
- *        frame.
- *
- * \code{.cpp}
- * ledcube::Discard(cube.SetPlane(ledcube::Axis::kZ, 0));  // the bottom layer
- * \endcode
- *
- * \param[in] axis The axis the plane lies across: across kZ it is a layer.
- * \param[in] index Its coordinate along `axis`.
- * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
- *         Update() may then copy into the next frame; else Error::kOutOfRange
- *         if `index` lies beyond the cube, or no enumerator names `axis`.
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-Error LedCube<DataPin, ClockPin, StoragePin>::SetPlane(Axis axis,
-                                                       uint8_t index) {
-  Error const error{AccessError(IsPlane(axis, index))};
-  if (error == Error::kNone) {
-    WritePlane(axis, index, true);
-  }
-  return error;
-}
-
-/*!
- * \brief Darkens every voxel of the plane across `axis` at `index` in the next
- *        frame.
- *
- * \param[in] axis The axis the plane lies across: across kZ it is a layer.
- * \param[in] index Its coordinate along `axis`.
- * \return As SetPlane().
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-Error LedCube<DataPin, ClockPin, StoragePin>::ClearPlane(Axis axis,
-                                                         uint8_t index) {
-  Error const error{AccessError(IsPlane(axis, index))};
-  if (error == Error::kNone) {
-    WritePlane(axis, index, false);
-  }
-  return error;
-}
-
-// Lights or darkens the plane across `axis` at `index` of the next frame, a
-// named axis and an index within the cube. Across Y and Z the plane is whole
-// bytes of the frame, across X one bit of each.
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-void LedCube<DataPin, ClockPin, StoragePin>::WritePlane(Axis axis,
-                                                        uint8_t index,
-                                                        bool lit) {
-  Frame& frame{NextFrame()};
-  uint8_t const voxels{lit ? kAllLit : uint8_t{0u}};
-  switch (axis) {
-    case Axis::kX:
-      for (Row& row : frame) {
-        for (uint8_t& along_x : row) {
-          along_x = utl::Bit<uint8_t>::WriteBit(along_x, index, lit);
-        }
-      }
-      break;
-    case Axis::kY:
-      frame[index].fill(voxels);
-      break;
-    default:  // Axis::kZ, as IsPlane() lets no other through.
-      for (Row& row : frame) {
-        row[index] = voxels;
-      }
-      break;
-  }
-}
-
-/*!
  * \brief Marks the next frame as drawn, ready to show.
  *
  * Update() shows it after the top layer of the shown frame, once the shown
@@ -864,7 +681,7 @@ void LedCube<DataPin, ClockPin, StoragePin>::ShowLayer(uint8_t layer) {
   // Taken once: through CurrentFrame() the AVR finds the frame anew per row.
   Frame const& shown{CurrentFrame()};
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    SendData(shown[y][layer]);
+    SendData(shown.GetVoxelsXFast(y, layer));
   }
   // toggle storage pin
   StorageOutput::Write(HIGH);
