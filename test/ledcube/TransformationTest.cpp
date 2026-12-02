@@ -45,6 +45,13 @@ class TransformationTest : public ::testing::Test {
       cube.Update();
     }
   }
+
+  // Starts the cube and marks its next frame ready, which Update() has not
+  // shown yet: until it does, it may copy into the next frame at any time.
+  static void MarkTheNextFrameReady(Cube& cube) {
+    Start(cube);
+    ASSERT_EQ(cube.SetNextFrameReady(), Error::kNone);
+  }
 };
 
 TEST_F(TransformationTest, RefusesACircleBeyondTheCube) {
@@ -62,7 +69,7 @@ TEST_F(TransformationTest, TransformsTheCubeItIsMadeWithWhenCompiling) {
   ShowNextFrame(global_cube);
   Transformation<Cube> transformation{kGlobalTransformation};
 
-  transformation.ShiftForward();
+  EXPECT_EQ(transformation.ShiftForward(), Error::kNone);
 
   ShowNextFrame(global_cube);
   EXPECT_EQ(global_cube.GetVoxelsXFast(1, 0), 0x04);
@@ -75,7 +82,7 @@ TEST_F(TransformationTest, ShiftsTheLastRowDownward) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftDownward();
+  EXPECT_EQ(transformation.ShiftDownward(), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(7, 0), 0x08);
@@ -89,7 +96,7 @@ TEST_F(TransformationTest, ShiftsAVoxelForward) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftForward();
+  EXPECT_EQ(transformation.ShiftForward(), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0x04);
@@ -102,7 +109,7 @@ TEST_F(TransformationTest, DropsTheFrontVoxelShiftingForward) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftForward();
+  EXPECT_EQ(transformation.ShiftForward(), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0x00);
@@ -115,7 +122,7 @@ TEST_F(TransformationTest, TurnsTheFrontVoxelToTheBackShiftingForward) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftForward(true);
+  EXPECT_EQ(transformation.ShiftForward(true), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0x80);
@@ -128,7 +135,7 @@ TEST_F(TransformationTest, ShiftsAVoxelBackward) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftBackward();
+  EXPECT_EQ(transformation.ShiftBackward(), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0x10);
@@ -141,7 +148,7 @@ TEST_F(TransformationTest, DropsTheBackVoxelShiftingBackward) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftBackward();
+  EXPECT_EQ(transformation.ShiftBackward(), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0x00);
@@ -154,7 +161,7 @@ TEST_F(TransformationTest, TurnsTheBackVoxelToTheFrontShiftingBackward) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftBackward(true);
+  EXPECT_EQ(transformation.ShiftBackward(true), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0x01);
@@ -167,7 +174,7 @@ TEST_F(TransformationTest, ShiftsARowUpward) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftUpward();
+  EXPECT_EQ(transformation.ShiftUpward(), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(1, 1), 0x08);
@@ -180,8 +187,8 @@ TEST_F(TransformationTest, ShiftsTwiceBeforeAFrameIsShown) {
   cube.SetVoxelsXFast(1, 0, 0x08);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftUpward();
-  transformation.ShiftUpward();
+  EXPECT_EQ(transformation.ShiftUpward(), Error::kNone);
+  EXPECT_EQ(transformation.ShiftUpward(), Error::kNone);
 
   EXPECT_EQ(cube.GetVoxelsXFast(1, 2), 0x08);
   EXPECT_EQ(cube.GetVoxelsXFast(1, 1), 0x00);
@@ -194,7 +201,7 @@ TEST_F(TransformationTest, DropsTheTopRowShiftingUpward) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftUpward();
+  EXPECT_EQ(transformation.ShiftUpward(), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0x00);
@@ -208,7 +215,7 @@ TEST_F(TransformationTest, TurnsTheTopRowToTheBottomShiftingUpward) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftUpward(true);
+  EXPECT_EQ(transformation.ShiftUpward(true), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0x08);
@@ -221,7 +228,7 @@ TEST_F(TransformationTest, ShiftsARowDownward) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftDownward();
+  EXPECT_EQ(transformation.ShiftDownward(), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0x08);
@@ -235,7 +242,7 @@ TEST_F(TransformationTest, DropsTheBottomRowShiftingDownward) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftDownward();
+  EXPECT_EQ(transformation.ShiftDownward(), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0x00);
@@ -249,7 +256,7 @@ TEST_F(TransformationTest, TurnsTheBottomRowToTheTopShiftingDownward) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftDownward(true);
+  EXPECT_EQ(transformation.ShiftDownward(true), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(1, 7), 0x08);
@@ -262,7 +269,7 @@ TEST_F(TransformationTest, ShiftsARowLeft) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftLeft();
+  EXPECT_EQ(transformation.ShiftLeft(), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(2, 0), 0x08);
@@ -276,7 +283,7 @@ TEST_F(TransformationTest, DropsTheLeftRowShiftingLeft) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftLeft();
+  EXPECT_EQ(transformation.ShiftLeft(), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(0, 0), 0x00);
@@ -290,7 +297,7 @@ TEST_F(TransformationTest, TurnsTheLeftRowToTheRightShiftingLeft) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftLeft(true);
+  EXPECT_EQ(transformation.ShiftLeft(true), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(7, 0), 0x08);
@@ -303,7 +310,7 @@ TEST_F(TransformationTest, ShiftsARowRight) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftRight();
+  EXPECT_EQ(transformation.ShiftRight(), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(4, 0), 0x08);
@@ -318,7 +325,7 @@ TEST_F(TransformationTest, DropsTheRightRowShiftingRight) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftRight();
+  EXPECT_EQ(transformation.ShiftRight(), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(0, 0), 0x00);
@@ -332,7 +339,7 @@ TEST_F(TransformationTest, TurnsTheRightRowToTheLeftShiftingRight) {
   ShowNextFrame(cube);
   Transformation<Cube> transformation{cube};
 
-  transformation.ShiftRight(true);
+  EXPECT_EQ(transformation.ShiftRight(true), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(0, 0), 0x08);
@@ -607,6 +614,85 @@ TEST_F(TransformationTest, RefusesADirectionItDoesNotName) {
 
   EXPECT_EQ(transformation.ShiftCircle(Axis::kZ, unnamed, 1),
             Error::kOutOfRange);
+}
+
+TEST_F(TransformationTest, RefusesToShiftForwardWhileTheNextFrameIsReady) {
+  Cube cube;
+  cube.SetVoxelsXFast(1, 1, 0x08);
+  MarkTheNextFrameReady(cube);
+  Transformation<Cube> transformation{cube};
+
+  EXPECT_EQ(transformation.ShiftForward(), Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(1, 1), 0x08);
+}
+
+TEST_F(TransformationTest, RefusesToShiftBackwardWhileTheNextFrameIsReady) {
+  Cube cube;
+  cube.SetVoxelsXFast(1, 1, 0x08);
+  MarkTheNextFrameReady(cube);
+  Transformation<Cube> transformation{cube};
+
+  EXPECT_EQ(transformation.ShiftBackward(), Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(1, 1), 0x08);
+}
+
+TEST_F(TransformationTest, RefusesToShiftUpwardWhileTheNextFrameIsReady) {
+  Cube cube;
+  cube.SetVoxelsXFast(1, 1, 0x08);
+  MarkTheNextFrameReady(cube);
+  Transformation<Cube> transformation{cube};
+
+  EXPECT_EQ(transformation.ShiftUpward(), Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(1, 1), 0x08);
+}
+
+TEST_F(TransformationTest, RefusesToShiftDownwardWhileTheNextFrameIsReady) {
+  Cube cube;
+  cube.SetVoxelsXFast(1, 1, 0x08);
+  MarkTheNextFrameReady(cube);
+  Transformation<Cube> transformation{cube};
+
+  EXPECT_EQ(transformation.ShiftDownward(), Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(1, 1), 0x08);
+}
+
+TEST_F(TransformationTest, RefusesToShiftLeftWhileTheNextFrameIsReady) {
+  Cube cube;
+  cube.SetVoxelsXFast(1, 1, 0x08);
+  MarkTheNextFrameReady(cube);
+  Transformation<Cube> transformation{cube};
+
+  EXPECT_EQ(transformation.ShiftLeft(), Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(1, 1), 0x08);
+}
+
+TEST_F(TransformationTest, RefusesToShiftRightWhileTheNextFrameIsReady) {
+  Cube cube;
+  cube.SetVoxelsXFast(1, 1, 0x08);
+  MarkTheNextFrameReady(cube);
+  Transformation<Cube> transformation{cube};
+
+  EXPECT_EQ(transformation.ShiftRight(), Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(1, 1), 0x08);
+}
+
+TEST_F(TransformationTest, RefusesToTurnACircleWhileTheNextFrameIsReady) {
+  Cube cube;
+  cube.SetVoxelFast(0, 3, 0);
+  MarkTheNextFrameReady(cube);
+  Transformation<Cube> transformation{cube};
+
+  EXPECT_EQ(
+      transformation.ShiftCircle(Axis::kZ, RotationDirection::kClockwise, 1),
+      Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelFast(0, 3, 0), 1);
 }
 
 }  // namespace

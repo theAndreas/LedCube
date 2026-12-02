@@ -75,13 +75,20 @@ class LedCube {
   static constexpr uint8_t kFrames{2u};
   static constexpr uint8_t kAllLit{0xFFu};
 
-  uint8_t current_layer_{0u};
-  CubeState state_{CubeState::kNone};
+  // Update() may run in a timer's interrupt and the rest in the sketch: what
+  // both write, or one writes and the other reads, is volatile, a byte, which
+  // the AVR reads and writes at once (CodingStyle H-6). The frames and
+  // current_frame_ are not: the sketch draws the next frame only while
+  // next_frame_ready_ is false, and Update() swaps and copies only while it is
+  // true, so that the flag hands them over, and __atomic_signal_fence() keeps
+  // the compiler to that order, as Utl's spsc_queue does.
+  uint8_t volatile current_layer_{0u};
+  CubeState volatile state_{CubeState::kNone};
   // The index of the frame shown; the other is the next.
   uint8_t current_frame_{0u};
   utl::array<Frame, kFrames> frames_{};
-  bool next_frame_ready_{false};
-  bool next_frame_time_elapsed_{false};
+  bool volatile next_frame_ready_{false};
+  bool volatile next_frame_time_elapsed_{false};
 
   static constexpr bool IsInside(uint8_t coordinate) {
     return coordinate < kLedsPerSide;
@@ -91,6 +98,19 @@ class LedCube {
   }
   static constexpr bool IsInside(uint8_t x, uint8_t y, uint8_t z) {
     return IsInside(x, y) && IsInside(z);
+  }
+  // Error::kWrongState while the next frame is marked ready, as Update() may
+  // then copy into it at any time.
+  Error PendingError() {
+    return next_frame_ready() ? Error::kWrongState : Error::kNone;
+  }
+  // As PendingError(), else Error::kOutOfRange unless `inside`.
+  Error AccessError(bool inside) {
+    Error const pending{PendingError()};
+    if (pending != Error::kNone) {
+      return pending;
+    }
+    return inside ? Error::kNone : Error::kOutOfRange;
   }
 
   Frame& CurrentFrame() & { return frames_[current_frame_]; }
@@ -117,8 +137,19 @@ class LedCube {
   /*! \brief Returns the state, as Begin(), Start() and Stop() set it. */
   CubeState state() { return state_; }
 
-  /*! \brief Returns whether the next frame is marked ready, until shown. */
-  bool next_frame_ready() { return next_frame_ready_; }
+  /*!
+   * \brief Returns whether the next frame is marked ready, until Update() shows
+   *        it.
+   *
+   * While it is, Update() may swap the frames at any time, as from a timer's
+   * interrupt: a sketch draws the next frame only once this is false.
+   */
+  bool next_frame_ready() {
+    bool const ready{next_frame_ready_};
+    // What Update() copied into the next frame is there once the flag says so.
+    __atomic_signal_fence(__ATOMIC_ACQUIRE);
+    return ready;
+  }
 
   /*! \brief Returns whether the shown frame's time is marked elapsed. */
   bool next_frame_time_elapsed() { return next_frame_time_elapsed_; }
@@ -147,6 +178,8 @@ class LedCube {
    * \param[in] z Z-axis coordinate.
    * \pre Each coordinate is below kLedsPerSide; beyond, it writes outside the
    *      frame, which is undefined.
+   * \pre next_frame_ready() is false: else Update() may copy into the frame at
+   *      any time.
    */
   void SetVoxelFast(uint8_t x, uint8_t y, uint8_t z) {
     NextFrame()[y][z] = utl::Bit<uint8_t>::SetBit(NextFrame()[y][z], x);
@@ -186,6 +219,8 @@ class LedCube {
    * \return 1 if it is lit, 0 if not.
    * \pre Each coordinate is below kLedsPerSide; beyond, it reads outside the
    *      frame, which is undefined.
+   * \pre next_frame_ready() is false: else Update() may copy into the frame at
+   *      any time.
    */
   uint8_t GetVoxelFast(uint8_t x, uint8_t y, uint8_t z) {
     return utl::Bit<uint8_t>::ReadBit(NextFrame()[y][z], x) ? uint8_t{1u}
@@ -206,14 +241,34 @@ class LedCube {
   uint8_t GetVoxelsZFast(uint8_t, uint8_t);
   void SetVoxelsZFast(uint8_t, uint8_t, uint8_t);
 
-  /*! \brief Darkens every voxel of the next frame. */
-  void ClearVoxels() { NextFrame() = Frame{}; }
-
-  /*! \brief Lights every voxel of the next frame. */
-  void SetVoxels() {
-    for (Row& row : NextFrame()) {
-      row.fill(kAllLit);
+  /*!
+   * \brief Darkens every voxel of the next frame.
+   *
+   * \return Error::kNone, or Error::kWrongState while next_frame_ready(), as
+   *         Update() may then copy into the next frame.
+   */
+  LEDCUBE_NODISCARD Error ClearVoxels() {
+    Error const error{PendingError()};
+    if (error == Error::kNone) {
+      NextFrame() = Frame{};
     }
+    return error;
+  }
+
+  /*!
+   * \brief Lights every voxel of the next frame.
+   *
+   * \return Error::kNone, or Error::kWrongState while next_frame_ready(), as
+   *         Update() may then copy into the next frame.
+   */
+  LEDCUBE_NODISCARD Error SetVoxels() {
+    Error const error{PendingError()};
+    if (error == Error::kNone) {
+      for (Row& row : NextFrame()) {
+        row.fill(kAllLit);
+      }
+    }
+    return error;
   }
 };
 
@@ -270,25 +325,31 @@ Error LedCube<DataPin, ClockPin, StoragePin>::Stop() {
 /*!
  * \brief Shows the next layer of the shown frame.
  *
- * Called often and at a steady pace, as from `loop()`: each call shifts out
- * one layer and its 64 voxels, so that a frame takes 8 calls. After the top
- * layer it shows the next frame, if SetNextFrameReady() and
- * SetNextFrameTimeElapsed() marked it so. Does nothing unless the cube runs.
+ * Called at a steady pace, best from a timer's interrupt:
+ * each call shifts out one layer and its 64 voxels, so that a frame takes 8
+ * calls. After the top layer it shows the next frame, if SetNextFrameReady()
+ * and SetNextFrameTimeElapsed() marked it so. Does nothing unless the cube
+ * runs.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 void LedCube<DataPin, ClockPin, StoragePin>::Update() {
   if (state_ == CubeState::kRunning) {
-    if (current_layer_ >= kLayers) {
-      current_layer_ = 0;
-      /* is next frame ready to show? */
-      if (next_frame_ready_ && next_frame_time_elapsed_) {
+    uint8_t layer{current_layer_};
+    if (layer >= kLayers) {
+      layer = 0u;
+      bool const due{next_frame_ready_ && next_frame_time_elapsed_};
+      if (due) {
+        // The next frame is drawn once the flags say so, not before.
+        __atomic_signal_fence(__ATOMIC_ACQUIRE);
         ShowNextFrame();
+        // Swapped and copied before the flag hands the next frame back.
+        __atomic_signal_fence(__ATOMIC_RELEASE);
         next_frame_ready_ = false;
         next_frame_time_elapsed_ = false;
       }
     }
-    ShowLayer(current_layer_);
-    current_layer_++;
+    ShowLayer(layer);
+    current_layer_ = static_cast<uint8_t>(layer + 1u);
   }
 }
 
@@ -315,17 +376,18 @@ void LedCube<DataPin, ClockPin, StoragePin>::ClearCube() {
  * \param[in] x X-axis coordinate.
  * \param[in] y Y-axis coordinate.
  * \param[in] z Z-axis coordinate.
- * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
- *         cube.
+ * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+ *         Update() may then copy into the next frame; else Error::kOutOfRange
+ *         if a coordinate lies beyond the cube.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxel(uint8_t x, uint8_t y,
                                                        uint8_t z) {
-  if (!IsInside(x, y, z)) {
-    return Error::kOutOfRange;
+  Error const error{AccessError(IsInside(x, y, z))};
+  if (error == Error::kNone) {
+    SetVoxelFast(x, y, z);
   }
-  SetVoxelFast(x, y, z);
-  return Error::kNone;
+  return error;
 }
 
 /*!
@@ -334,17 +396,18 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxel(uint8_t x, uint8_t y,
  * \param[in] x X-axis coordinate.
  * \param[in] y Y-axis coordinate.
  * \param[in] z Z-axis coordinate.
- * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
- *         cube.
+ * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+ *         Update() may then copy into the next frame; else Error::kOutOfRange
+ *         if a coordinate lies beyond the cube.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::ClearVoxel(uint8_t x, uint8_t y,
                                                          uint8_t z) {
-  if (!IsInside(x, y, z)) {
-    return Error::kOutOfRange;
+  Error const error{AccessError(IsInside(x, y, z))};
+  if (error == Error::kNone) {
+    ClearVoxelFast(x, y, z);
   }
-  ClearVoxelFast(x, y, z);
-  return Error::kNone;
+  return error;
 }
 
 /*!
@@ -354,18 +417,19 @@ Error LedCube<DataPin, ClockPin, StoragePin>::ClearVoxel(uint8_t x, uint8_t y,
  * \param[in] y Y-axis coordinate.
  * \param[in] z Z-axis coordinate.
  * \param[in] value True to light it, false to darken it.
- * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
- *         cube.
+ * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+ *         Update() may then copy into the next frame; else Error::kOutOfRange
+ *         if a coordinate lies beyond the cube.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::WriteVoxel(uint8_t x, uint8_t y,
                                                          uint8_t z,
                                                          bool value) {
-  if (!IsInside(x, y, z)) {
-    return Error::kOutOfRange;
+  Error const error{AccessError(IsInside(x, y, z))};
+  if (error == Error::kNone) {
+    WriteVoxelFast(x, y, z, value);
   }
-  WriteVoxelFast(x, y, z, value);
-  return Error::kNone;
+  return error;
 }
 
 /*!
@@ -375,17 +439,18 @@ Error LedCube<DataPin, ClockPin, StoragePin>::WriteVoxel(uint8_t x, uint8_t y,
  * \param[in] y Y-axis coordinate.
  * \param[in] z Z-axis coordinate.
  * \param[out] value True if it is lit; left as it is on an error.
- * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
- *         cube.
+ * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+ *         Update() may then copy into the next frame; else Error::kOutOfRange
+ *         if a coordinate lies beyond the cube.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxel(uint8_t x, uint8_t y,
                                                        uint8_t z, bool* value) {
-  if (!IsInside(x, y, z)) {
-    return Error::kOutOfRange;
+  Error const error{AccessError(IsInside(x, y, z))};
+  if (error == Error::kNone) {
+    *value = GetVoxelFast(x, y, z) != 0u;
   }
-  *value = GetVoxelFast(x, y, z) != 0u;
-  return Error::kNone;
+  return error;
 }
 
 /*!
@@ -395,17 +460,18 @@ Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxel(uint8_t x, uint8_t y,
  * \param[in] z Z-axis coordinate.
  * \param[out] value The voxels, a bit each, the voxel at x = 0 in bit 0, set
  *                   where lit; left as it is on an error.
- * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
- *         cube.
+ * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+ *         Update() may then copy into the next frame; else Error::kOutOfRange
+ *         if a coordinate lies beyond the cube.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsX(uint8_t y, uint8_t z,
                                                          uint8_t* value) {
-  if (!IsInside(y, z)) {
-    return Error::kOutOfRange;
+  Error const error{AccessError(IsInside(y, z))};
+  if (error == Error::kNone) {
+    *value = GetVoxelsXFast(y, z);
   }
-  *value = GetVoxelsXFast(y, z);
-  return Error::kNone;
+  return error;
 }
 
 /*!
@@ -415,17 +481,18 @@ Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsX(uint8_t y, uint8_t z,
  * \param[in] z Z-axis coordinate.
  * \param[in] value The voxels, a bit each, the voxel at x = 0 in bit 0, set to
  *                  light it.
- * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
- *         cube.
+ * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+ *         Update() may then copy into the next frame; else Error::kOutOfRange
+ *         if a coordinate lies beyond the cube.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsX(uint8_t y, uint8_t z,
                                                          uint8_t value) {
-  if (!IsInside(y, z)) {
-    return Error::kOutOfRange;
+  Error const error{AccessError(IsInside(y, z))};
+  if (error == Error::kNone) {
+    SetVoxelsXFast(y, z, value);
   }
-  SetVoxelsXFast(y, z, value);
-  return Error::kNone;
+  return error;
 }
 
 /*!
@@ -435,17 +502,18 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsX(uint8_t y, uint8_t z,
  * \param[in] z Z-axis coordinate.
  * \param[out] value The voxels, a bit each, the voxel at y = 0 in bit 0, set
  *                   where lit; left as it is on an error.
- * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
- *         cube.
+ * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+ *         Update() may then copy into the next frame; else Error::kOutOfRange
+ *         if a coordinate lies beyond the cube.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsY(uint8_t x, uint8_t z,
                                                          uint8_t* value) {
-  if (!IsInside(x, z)) {
-    return Error::kOutOfRange;
+  Error const error{AccessError(IsInside(x, z))};
+  if (error == Error::kNone) {
+    *value = GetVoxelsYFast(x, z);
   }
-  *value = GetVoxelsYFast(x, z);
-  return Error::kNone;
+  return error;
 }
 
 /*!
@@ -455,17 +523,18 @@ Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsY(uint8_t x, uint8_t z,
  * \param[in] z Z-axis coordinate.
  * \param[in] value The voxels, a bit each, the voxel at y = 0 in bit 0, set to
  *                  light it.
- * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
- *         cube.
+ * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+ *         Update() may then copy into the next frame; else Error::kOutOfRange
+ *         if a coordinate lies beyond the cube.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsY(uint8_t x, uint8_t z,
                                                          uint8_t value) {
-  if (!IsInside(x, z)) {
-    return Error::kOutOfRange;
+  Error const error{AccessError(IsInside(x, z))};
+  if (error == Error::kNone) {
+    SetVoxelsYFast(x, z, value);
   }
-  SetVoxelsYFast(x, z, value);
-  return Error::kNone;
+  return error;
 }
 
 /*!
@@ -475,17 +544,18 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsY(uint8_t x, uint8_t z,
  * \param[in] y Y-axis coordinate.
  * \param[out] value The voxels, a bit each, the voxel at z = 0 in bit 0, set
  *                   where lit; left as it is on an error.
- * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
- *         cube.
+ * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+ *         Update() may then copy into the next frame; else Error::kOutOfRange
+ *         if a coordinate lies beyond the cube.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsZ(uint8_t x, uint8_t y,
                                                          uint8_t* value) {
-  if (!IsInside(x, y)) {
-    return Error::kOutOfRange;
+  Error const error{AccessError(IsInside(x, y))};
+  if (error == Error::kNone) {
+    *value = GetVoxelsZFast(x, y);
   }
-  *value = GetVoxelsZFast(x, y);
-  return Error::kNone;
+  return error;
 }
 
 /*!
@@ -495,17 +565,18 @@ Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsZ(uint8_t x, uint8_t y,
  * \param[in] y Y-axis coordinate.
  * \param[in] value The voxels, a bit each, the voxel at z = 0 in bit 0, set to
  *                  light it.
- * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
- *         cube.
+ * \return Error::kNone; Error::kWrongState while next_frame_ready(), as
+ *         Update() may then copy into the next frame; else Error::kOutOfRange
+ *         if a coordinate lies beyond the cube.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsZ(uint8_t x, uint8_t y,
                                                          uint8_t value) {
-  if (!IsInside(x, y)) {
-    return Error::kOutOfRange;
+  Error const error{AccessError(IsInside(x, y))};
+  if (error == Error::kNone) {
+    SetVoxelsZFast(x, y, value);
   }
-  SetVoxelsZFast(x, y, value);
-  return Error::kNone;
+  return error;
 }
 
 /*!
@@ -628,6 +699,8 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetNextFrameReady() {
   if (state_ != CubeState::kRunning) {
     return Error::kWrongState;
   }
+  // The frame is drawn before the flag hands it over.
+  __atomic_signal_fence(__ATOMIC_RELEASE);
   next_frame_ready_ = true;
   return Error::kNone;
 }

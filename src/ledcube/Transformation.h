@@ -57,8 +57,11 @@ class Transformation {
    *
    * \param[in] rotate True to move the voxels shifted out at x = 0 in at x = 7;
    *                   false to leave x = 7 dark.
+   * \return Error::kNone, or Error::kWrongState while the cube's
+   *         next_frame_ready(), as its Update() may then copy into the next
+   *         frame.
    */
-  void ShiftForward(bool rotate = false);
+  LEDCUBE_NODISCARD Error ShiftForward(bool rotate = false);
   /*!
    * \brief Moves every voxel one step along x, towards x = 7.
    *
@@ -66,8 +69,11 @@ class Transformation {
    *
    * \param[in] rotate True to move the voxels shifted out at x = 7 in at x = 0;
    *                   false to leave x = 0 dark.
+   * \return Error::kNone, or Error::kWrongState while the cube's
+   *         next_frame_ready(), as its Update() may then copy into the next
+   *         frame.
    */
-  void ShiftBackward(bool rotate = false);
+  LEDCUBE_NODISCARD Error ShiftBackward(bool rotate = false);
   /*!
    * \brief Moves every voxel one layer up, towards z = 7.
    *
@@ -75,8 +81,11 @@ class Transformation {
    *
    * \param[in] rotate True to move the voxels shifted out at z = 7 in at z = 0;
    *                   false to leave z = 0 dark.
+   * \return Error::kNone, or Error::kWrongState while the cube's
+   *         next_frame_ready(), as its Update() may then copy into the next
+   *         frame.
    */
-  void ShiftUpward(bool rotate = false);
+  LEDCUBE_NODISCARD Error ShiftUpward(bool rotate = false);
   /*!
    * \brief Moves every voxel one layer down, towards z = 0.
    *
@@ -84,8 +93,11 @@ class Transformation {
    *
    * \param[in] rotate True to move the voxels shifted out at z = 0 in at z = 7;
    *                   false to leave z = 7 dark.
+   * \return Error::kNone, or Error::kWrongState while the cube's
+   *         next_frame_ready(), as its Update() may then copy into the next
+   *         frame.
    */
-  void ShiftDownward(bool rotate = false);
+  LEDCUBE_NODISCARD Error ShiftDownward(bool rotate = false);
   /*!
    * \brief Moves every voxel one step along y, towards y = 0.
    *
@@ -93,8 +105,11 @@ class Transformation {
    *
    * \param[in] rotate True to move the voxels shifted out at y = 0 in at y = 7;
    *                   false to leave y = 7 dark.
+   * \return Error::kNone, or Error::kWrongState while the cube's
+   *         next_frame_ready(), as its Update() may then copy into the next
+   *         frame.
    */
-  void ShiftLeft(bool rotate = false);
+  LEDCUBE_NODISCARD Error ShiftLeft(bool rotate = false);
   /*!
    * \brief Moves every voxel one step along y, towards y = 7.
    *
@@ -102,8 +117,11 @@ class Transformation {
    *
    * \param[in] rotate True to move the voxels shifted out at y = 7 in at y = 0;
    *                   false to leave y = 0 dark.
+   * \return Error::kNone, or Error::kWrongState while the cube's
+   *         next_frame_ready(), as its Update() may then copy into the next
+   *         frame.
    */
-  void ShiftRight(bool rotate = false);
+  LEDCUBE_NODISCARD Error ShiftRight(bool rotate = false);
 
  private:
   // A voxel of a plane, by its coordinates along the plane's two axes.
@@ -151,7 +169,10 @@ static_assert(static_cast<uint8_t>(Axis::kY) == 1u, "Axis: kY is 1");
 static_assert(static_cast<uint8_t>(Axis::kZ) == 2u, "Axis: kZ is 2");
 
 template <typename Cube>
-void Transformation<Cube>::ShiftForward(bool rotate) {
+Error Transformation<Cube>::ShiftForward(bool rotate) {
+  if (cube_.get().next_frame_ready()) {
+    return Error::kWrongState;
+  }
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
       uint8_t const row{cube_.get().GetVoxelsXFast(y, z)};
@@ -162,10 +183,14 @@ void Transformation<Cube>::ShiftForward(bool rotate) {
       }
     }
   }
+  return Error::kNone;
 }
 
 template <typename Cube>
-void Transformation<Cube>::ShiftBackward(bool rotate) {
+Error Transformation<Cube>::ShiftBackward(bool rotate) {
+  if (cube_.get().next_frame_ready()) {
+    return Error::kWrongState;
+  }
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
       uint8_t const row{cube_.get().GetVoxelsXFast(y, z)};
@@ -176,10 +201,14 @@ void Transformation<Cube>::ShiftBackward(bool rotate) {
       }
     }
   }
+  return Error::kNone;
 }
 
 template <typename Cube>
-void Transformation<Cube>::ShiftUpward(bool rotate) {
+Error Transformation<Cube>::ShiftUpward(bool rotate) {
+  if (cube_.get().next_frame_ready()) {
+    return Error::kWrongState;
+  }
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
     uint8_t const top{cube_.get().GetVoxelsXFast(y, kLast)};
     // From the top down, so that each layer is read before it is written.
@@ -189,10 +218,14 @@ void Transformation<Cube>::ShiftUpward(bool rotate) {
     }
     cube_.get().SetVoxelsXFast(y, 0u, rotate ? top : uint8_t{0u});
   }
+  return Error::kNone;
 }
 
 template <typename Cube>
-void Transformation<Cube>::ShiftDownward(bool rotate) {
+Error Transformation<Cube>::ShiftDownward(bool rotate) {
+  if (cube_.get().next_frame_ready()) {
+    return Error::kWrongState;
+  }
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
     uint8_t const bottom{cube_.get().GetVoxelsXFast(y, 0u)};
     for (uint8_t z{0u}; z < kLast; z++) {
@@ -201,10 +234,14 @@ void Transformation<Cube>::ShiftDownward(bool rotate) {
     }
     cube_.get().SetVoxelsXFast(y, kLast, rotate ? bottom : uint8_t{0u});
   }
+  return Error::kNone;
 }
 
 template <typename Cube>
-void Transformation<Cube>::ShiftLeft(bool rotate) {
+Error Transformation<Cube>::ShiftLeft(bool rotate) {
+  if (cube_.get().next_frame_ready()) {
+    return Error::kWrongState;
+  }
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     uint8_t const left{cube_.get().GetVoxelsXFast(0u, z)};
     for (uint8_t y{0u}; y < kLast; y++) {
@@ -213,10 +250,14 @@ void Transformation<Cube>::ShiftLeft(bool rotate) {
     }
     cube_.get().SetVoxelsXFast(kLast, z, rotate ? left : uint8_t{0u});
   }
+  return Error::kNone;
 }
 
 template <typename Cube>
-void Transformation<Cube>::ShiftRight(bool rotate) {
+Error Transformation<Cube>::ShiftRight(bool rotate) {
+  if (cube_.get().next_frame_ready()) {
+    return Error::kWrongState;
+  }
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     uint8_t const right{cube_.get().GetVoxelsXFast(kLast, z)};
     // From y = 7 down, so that each row is read before it is written.
@@ -226,6 +267,7 @@ void Transformation<Cube>::ShiftRight(bool rotate) {
     }
     cube_.get().SetVoxelsXFast(0u, z, rotate ? right : uint8_t{0u});
   }
+  return Error::kNone;
 }
 
 /*!
@@ -240,12 +282,17 @@ void Transformation<Cube>::ShiftRight(bool rotate) {
  * \param[in] axis The axis to turn about.
  * \param[in] direction The direction, looking along the axis from its 0 on.
  * \param[in] circle The circle, 1 to 4.
- * \return Error::kNone, or Error::kOutOfRange if the circle is none of 1 to 4,
- *         or the axis or the direction none its enum names.
+ * \return Error::kNone; Error::kWrongState while the cube's next_frame_ready(),
+ *         as its Update() may then copy into the next frame; else
+ *         Error::kOutOfRange if the circle is none of 1 to 4, or the axis or
+ *         the direction none its enum names.
  */
 template <typename Cube>
 Error Transformation<Cube>::ShiftCircle(Axis axis, RotationDirection direction,
                                         uint8_t circle) {
+  if (cube_.get().next_frame_ready()) {
+    return Error::kWrongState;
+  }
   bool const named{IsNamed(axis) && IsNamed(direction)};
   bool const inside{(circle > 0u) && (circle <= kCircles)};
   if (!named || !inside) {
