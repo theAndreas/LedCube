@@ -12,8 +12,10 @@
 #include <avr/interrupt.h>
 #include <avr/io.h>
 #include <avr/pgmspace.h>
+#include <avr/sfr_defs.h>
 #include <avr/sleep.h>
 #include <stdint.h>
+#include <util/atomic.h>
 #include <utl/bit.h>
 
 #include "ledcube/attributes.h"
@@ -29,6 +31,12 @@ constexpr uint8_t kClockPin{11};
 constexpr uint8_t kStoragePin{12};
 constexpr uint8_t kChainPins{0x38u};
 constexpr uint8_t kClockPins{0x18u};
+
+// Timer1 without a prescaler counts each cycle of the CPU.
+constexpr uint8_t kCountEachCycle{_BV(CS10)};
+// At 800 Hz per layer, as ROADMAP D-1 plans, the timer's interrupt comes every
+// 20000 cycles; Update() takes a tenth of them at most.
+constexpr uint16_t kUpdateBudget{2000u};
 
 using Cube = ledcube::LedCube<kDataPin, kClockPin, kStoragePin>;
 
@@ -54,6 +62,24 @@ void ShowNextFrame() {
   for (uint8_t i{0}; i < 9; i++) {
     cube.Update();
   }
+}
+
+// Runs the tasks up to the one that shows the next frame.
+void RunToTheNextFrame() {
+  while (cube.current_layer() < ledcube::kLayers) {
+    cube.Update();
+  }
+}
+
+// The cycles of one Update(), counted by Timer1 with the interrupts off.
+uint16_t CyclesOfUpdate() {
+  uint16_t cycles{0};
+  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+    TCNT1 = 0u;
+    cube.Update();
+    cycles = TCNT1;
+  }
+  return cycles;
 }
 
 }  // namespace
@@ -99,6 +125,19 @@ void setup() {
   bool const moved{(cube.GetVoxelFast(0, 0, 2) == 1u) &&
                    (cube.GetVoxelFast(0, 0, 3) == 0u)};
   Check(moved, F("ShiftCircle turns a circle about X"));
+
+  // The core sets Timer1 to a PWM of 8 bits; a count of each cycle is normal
+  // mode, with no prescaler.
+  TCCR1A = 0u;
+  TCCR1B = kCountEachCycle;
+  // The dearest task: a full frame, which it swaps in and copies.
+  cube.SetVoxels();
+  // Neither can fail: the cube runs since setup() started it.
+  ledcube::Discard(cube.SetNextFrameReady());
+  ledcube::Discard(cube.SetNextFrameTimeElapsed());
+  RunToTheNextFrame();
+  Check(CyclesOfUpdate() <= kUpdateBudget,
+        F("Update shows a layer and swaps the frames in 2000 cycles"));
 
   Serial.print(F("failed: "));
   Serial.println(failed);
