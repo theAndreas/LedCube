@@ -37,7 +37,6 @@ void setup() {
   ledcube::Discard(cube.Start());
   ledcube::Discard(cube.SetVoxel(3, 4, 7));
   ledcube::Discard(cube.SetNextFrameReady());
-  ledcube::Discard(cube.SetNextFrameTimeElapsed());
   ledcube::Atmega328pTimer1::Begin();
 }
 
@@ -53,14 +52,14 @@ and 10, no longer work. On another board, a timer of its own calls `Update()` th
 
 The cube holds two frames of 64 bytes each: the one it shows and the next one, which the sketch
 draws into. Every function that sets or gets a voxel, and every transformation, works on the next
-frame, so that a sketch reads what it drew. Update() shows one layer of the shown frame per call,
-so that a frame takes eight calls; after the top layer it shows the next frame, once
-`SetNextFrameReady()` marked it drawn and `SetNextFrameTimeElapsed()` marked the shown frame's
-time over. The next frame then starts as a copy of the one now shown, so that a sketch draws on
-what it sees; `ClearVoxels()` starts it empty instead. Until it is shown, `next_frame_ready()` is
-true, and every function that draws or reads a voxel, and every transformation, returns
-`ledcube::Error::kWrongState`, as `Update()` may copy into the next frame at any time: a sketch
-draws again once it is false.
+frame, so that a sketch reads what it drew. Update() shows one layer of the shown frame per call, so
+that a frame takes eight calls, a refresh; after the top layer it shows the next frame, once
+`SetNextFrameReady()` marked it drawn and the shown frame has had the refreshes that
+`SetFrameDuration()` asks, each 10 ms from Timer1. The next frame then starts as a copy of the one
+now shown, so that a sketch draws on what it sees; `ClearVoxels()` starts it empty instead. Until it
+is shown, `next_frame_ready()` is true, and every function that draws or reads a voxel, and every
+transformation, returns `ledcube::Error::kWrongState`, as `Update()` may copy into the next frame at
+any time: a sketch draws again once it is false.
 
 Each function that takes coordinates checks them and returns `ledcube::Error::kOutOfRange` beyond
 the cube; its twin ending in `Fast` does not check, for a loop whose bounds keep it within.
@@ -118,8 +117,8 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | RAM, default |
 |---|---|---|
-| Demo | 3988 | 148 |
-| SelfCheck | 6656 | 325 |
+| Demo | 3902 | 145 |
+| SelfCheck | 6632 | 326 |
 <!-- /sizes -->
 
 ## Developing

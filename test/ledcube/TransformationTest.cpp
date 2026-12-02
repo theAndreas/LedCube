@@ -36,11 +36,10 @@ class TransformationTest : public ::testing::Test {
     ASSERT_EQ(cube.Start(), Error::kNone);
   }
 
-  // Shows the frame drawn since the last: marks it ready and its time
-  // elapsed, and runs the tasks of the eight layers and the one that swaps.
+  // Shows the frame drawn since the last: marks it ready, and runs the tasks
+  // of the eight layers and the one that swaps.
   static void ShowNextFrame(Cube& cube) {
     ASSERT_EQ(cube.SetNextFrameReady(), Error::kNone);
-    ASSERT_EQ(cube.SetNextFrameTimeElapsed(), Error::kNone);
     for (uint8_t i{0}; i < 9; ++i) {
       cube.Update();
     }

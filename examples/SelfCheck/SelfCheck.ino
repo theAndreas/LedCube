@@ -55,12 +55,11 @@ void Check(bool passed, __FlashStringHelper const* what) {
   Serial.println(what);
 }
 
-// Shows the frame drawn since the last: marks it ready and its time elapsed,
-// and runs the tasks of the eight layers and the one that swaps the frames.
+// Shows the frame drawn since the last: marks it ready, and runs the tasks of
+// the eight layers and the one that swaps the frames.
 void ShowNextFrame() {
-  // Neither can fail: the cube runs since setup() started it.
+  // Cannot fail: the cube runs since setup() started it.
   ledcube::Discard(cube.SetNextFrameReady());
-  ledcube::Discard(cube.SetNextFrameTimeElapsed());
   for (uint8_t i{0}; i < 9; i++) {
     cube.Update();
   }
@@ -143,7 +142,6 @@ void setup() {
   // ShowNextFrame() above showed the frame it marked ready.
   ledcube::Discard(cube.SetVoxels());
   ledcube::Discard(cube.SetNextFrameReady());
-  ledcube::Discard(cube.SetNextFrameTimeElapsed());
   RunToTheNextFrame();
   Check(CyclesOfUpdate() <= kUpdateBudget,
         F("Update shows a layer and swaps the frames in 2000 cycles"));
@@ -157,10 +155,9 @@ void setup() {
   bool const at_800_hz{(counted >= 79u) && (counted <= 81u)};
   Check(at_800_hz, F("Timer1 interrupts 800 times a second"));
 
-  // Neither can fail: the cube runs since setup() started it. A frame takes 8
+  // Cannot fail: the cube runs since setup() started it. A frame takes 8
   // interrupts, 10 ms; after 20 the interrupt has shown it.
   ledcube::Discard(cube.SetNextFrameReady());
-  ledcube::Discard(cube.SetNextFrameTimeElapsed());
   delay(20);
   Check(!cube.next_frame_ready(), F("Timer1's interrupt shows the next frame"));
 
