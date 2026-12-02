@@ -227,17 +227,20 @@ class LedCube {
 };
 
 /*!
- * \brief Makes the pins of the chain outputs and the cube ready to Start().
+ * \brief Makes the pins of the chain outputs, clears the shift registers and
+ *        makes the cube ready to Start().
  *
- * Called once, in `setup()`.
+ * Called once, in `setup()`. Until then, the 74HC595 show what they held at
+ * power-on.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 void LedCube<DataPin, ClockPin, StoragePin>::Begin() {
   state_ = CubeState::kInit;
-  ClearCube();
+  // A write to a pin that is still an input only switches its pull-up.
   DataOutput::Begin();
   ClockOutput::Begin();
   StorageOutput::Begin();
+  ClearCube();
   state_ = CubeState::kReady;
 }
 

@@ -45,6 +45,7 @@
 struct PinWrite {
   uint8_t pin;
   uint8_t level;
+  uint8_t mode;  // what pinMode() had set the pin to, INPUT as after reset
 };
 
 // What the sketch would have done to the pins.
