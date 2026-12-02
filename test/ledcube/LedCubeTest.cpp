@@ -34,7 +34,8 @@ using Bytes = std::vector<uint8_t>;
 // each rising edge of the clock it shifts in the level of the data pin, and on
 // each rising edge of the storage pin it takes over the bytes shifted in since
 // the edge before. Each byte is assembled from its most significant bit, in the
-// order the bytes were shifted in.
+// order the bytes were shifted in. A write to a pin that is not an output
+// switches its pull-up on the AVR and drives no edge, so the chain ignores it.
 class ShiftRegisterChain {
  public:
   explicit ShiftRegisterChain(std::vector<PinWrite> const& writes) {
@@ -47,6 +48,9 @@ class ShiftRegisterChain {
 
  private:
   void Apply(PinWrite write) {
+    if (write.mode != OUTPUT) {
+      return;
+    }
     bool const rising{(write.level == HIGH) && (levels_[write.pin] == LOW)};
     levels_[write.pin] = write.level;
     if (rising && (write.pin == kClockPin)) {
@@ -113,6 +117,15 @@ TEST_F(LedCubeTest, SetsItsPinsAsOutputsOnBegin) {
   EXPECT_EQ(mock_pins.modes[kDataPin], OUTPUT);
   EXPECT_EQ(mock_pins.modes[kClockPin], OUTPUT);
   EXPECT_EQ(mock_pins.modes[kStoragePin], OUTPUT);
+}
+
+TEST_F(LedCubeTest, ClearsTheShiftRegistersOnBegin) {
+  Cube cube;
+
+  cube.Begin();
+
+  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                            0x00, 0x00, 0x00}}));
 }
 
 TEST_F(LedCubeTest, StartsAfterBegin) {
