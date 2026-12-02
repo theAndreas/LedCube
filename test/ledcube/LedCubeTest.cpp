@@ -829,5 +829,109 @@ TEST_F(LedCubeTest, CountsTheRefreshesBeyondTheLongestDuration) {
                                             0x00, 0x00, 0x00}}));
 }
 
+TEST_F(LedCubeTest, SetsAPlaneAcrossX) {
+  Cube cube;
+
+  EXPECT_EQ(cube.SetPlane(Axis::kX, 7), Error::kNone);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(0, 0), 0x80);
+  EXPECT_EQ(cube.GetVoxelsXFast(7, 7), 0x80);
+}
+
+TEST_F(LedCubeTest, SetsAPlaneAcrossY) {
+  Cube cube;
+
+  EXPECT_EQ(cube.SetPlane(Axis::kY, 2), Error::kNone);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(2, 0), 0xFF);
+  EXPECT_EQ(cube.GetVoxelsXFast(2, 7), 0xFF);
+  EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0x00);
+  EXPECT_EQ(cube.GetVoxelsXFast(3, 7), 0x00);
+}
+
+TEST_F(LedCubeTest, SetsAPlaneAcrossZ) {
+  Cube cube;
+
+  EXPECT_EQ(cube.SetPlane(Axis::kZ, 0), Error::kNone);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(0, 0), 0xFF);
+  EXPECT_EQ(cube.GetVoxelsXFast(7, 0), 0xFF);
+  EXPECT_EQ(cube.GetVoxelsXFast(0, 1), 0x00);
+}
+
+TEST_F(LedCubeTest, ClearsAPlaneAcrossX) {
+  Cube cube;
+  ASSERT_EQ(cube.SetVoxels(), Error::kNone);
+
+  EXPECT_EQ(cube.ClearPlane(Axis::kX, 0), Error::kNone);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(0, 0), 0xFE);
+  EXPECT_EQ(cube.GetVoxelsXFast(7, 7), 0xFE);
+}
+
+TEST_F(LedCubeTest, ClearsAPlaneAcrossY) {
+  Cube cube;
+  ASSERT_EQ(cube.SetVoxels(), Error::kNone);
+
+  EXPECT_EQ(cube.ClearPlane(Axis::kY, 7), Error::kNone);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(7, 0), 0x00);
+  EXPECT_EQ(cube.GetVoxelsXFast(7, 7), 0x00);
+  EXPECT_EQ(cube.GetVoxelsXFast(6, 0), 0xFF);
+}
+
+TEST_F(LedCubeTest, ClearsAPlaneAcrossZ) {
+  Cube cube;
+  ASSERT_EQ(cube.SetVoxels(), Error::kNone);
+
+  EXPECT_EQ(cube.ClearPlane(Axis::kZ, 4), Error::kNone);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(0, 4), 0x00);
+  EXPECT_EQ(cube.GetVoxelsXFast(7, 4), 0x00);
+  EXPECT_EQ(cube.GetVoxelsXFast(0, 3), 0xFF);
+  EXPECT_EQ(cube.GetVoxelsXFast(0, 5), 0xFF);
+}
+
+TEST_F(LedCubeTest, RefusesToSetAPlaneBeyondTheCube) {
+  Cube cube;
+
+  EXPECT_EQ(cube.SetPlane(Axis::kZ, 8), Error::kOutOfRange);
+}
+
+TEST_F(LedCubeTest, RefusesToClearAPlaneBeyondTheCube) {
+  Cube cube;
+
+  EXPECT_EQ(cube.ClearPlane(Axis::kX, 8), Error::kOutOfRange);
+}
+
+TEST_F(LedCubeTest, RefusesAPlaneAcrossAnAxisItDoesNotName) {
+  Cube cube;
+  // A value no enumerator names, which SetPlane() refuses (CodingStyle T-15).
+  Axis const unnamed{static_cast<Axis>(3)};
+
+  EXPECT_EQ(cube.SetPlane(unnamed, 0), Error::kOutOfRange);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(0, 0), 0x00);
+}
+
+TEST_F(LedCubeTest, RefusesToSetAPlaneWhileTheNextFrameIsReady) {
+  Cube cube;
+  MarkTheNextFrameReady(cube);
+
+  EXPECT_EQ(cube.SetPlane(Axis::kZ, 0), Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(0, 0), 0x00);
+}
+
+TEST_F(LedCubeTest, RefusesToClearAPlaneWhileTheNextFrameIsReady) {
+  Cube cube;
+  cube.SetVoxelsXFast(0, 0, 0xFF);
+  MarkTheNextFrameReady(cube);
+
+  EXPECT_EQ(cube.ClearPlane(Axis::kZ, 0), Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(0, 0), 0xFF);
+}
+
 }  // namespace
 }  // namespace ledcube
