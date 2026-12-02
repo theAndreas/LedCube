@@ -22,5 +22,8 @@
 #include "ledcube/Animation.h"       // IWYU pragma: export
 #include "ledcube/LedCube.h"         // IWYU pragma: export
 #include "ledcube/Transformation.h"  // IWYU pragma: export
+#ifdef __AVR_ATmega328P__
+#include "ledcube/board/Atmega328pTimer1.h"  // IWYU pragma: export
+#endif
 
 #endif  // LEDCUBE_SRC_LEDCUBE_H_

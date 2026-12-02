@@ -22,9 +22,13 @@ calls the core's `digitalWrite()`, which is slower.
 
 ```cpp
 #include <LedCube.h>
+#include <avr/interrupt.h>
 
 // The pins at SER, SRCLK and RCLK of the chain of 74HC595.
 ledcube::LedCube<13, 11, 12> cube;
+
+// One layer per call, 800 times a second: 100 frames a second.
+ISR(TIMER1_COMPA_vect) { cube.Update(); }
 
 void setup() {
   cube.Begin();
@@ -34,13 +38,16 @@ void setup() {
   ledcube::Discard(cube.SetVoxel(3, 4, 7));
   ledcube::Discard(cube.SetNextFrameReady());
   ledcube::Discard(cube.SetNextFrameTimeElapsed());
+  ledcube::Atmega328pTimer1::Begin();
 }
 
-void loop() {
-  cube.Update();  // one layer per call
-  delay(1);
-}
+void loop() {}
 ```
+
+`ledcube::Atmega328pTimer1` starts Timer1 of the ATmega328P, as on the Uno and the Nano, so that
+its interrupt comes 800 times a second; the sketch calls `Update()` from it, which takes 80 to
+110 µs a call on the Uno. Timer1 is then taken: the Servo library, and `analogWrite()` on pins 9
+and 10, no longer work. On another board, a timer of its own calls `Update()` the same way.
 
 ### Two frames
 
@@ -50,7 +57,10 @@ frame, so that a sketch reads what it drew. Update() shows one layer of the show
 so that a frame takes eight calls; after the top layer it shows the next frame, once
 `SetNextFrameReady()` marked it drawn and `SetNextFrameTimeElapsed()` marked the shown frame's
 time over. The next frame then starts as a copy of the one now shown, so that a sketch draws on
-what it sees; `ClearVoxels()` starts it empty instead.
+what it sees; `ClearVoxels()` starts it empty instead. Until it is shown, `next_frame_ready()` is
+true, and every function that draws or reads a voxel, and every transformation, returns
+`ledcube::Error::kWrongState`, as `Update()` may copy into the next frame at any time: a sketch
+draws again once it is false.
 
 Each function that takes coordinates checks them and returns `ledcube::Error::kOutOfRange` beyond
 the cube; its twin ending in `Fast` does not check, for a loop whose bounds keep it within.
@@ -62,7 +72,9 @@ edge or turning them around to the other, and turns the circles of its planes ab
 
 ```cpp
 ledcube::Transformation<decltype(cube)> transformation{cube};
-transformation.ShiftUpward(true);  // the top layer comes in at the bottom
+// The top layer comes in at the bottom; kWrongState while the frame drawn
+// before waits to be shown.
+ledcube::Error const error{transformation.ShiftUpward(true)};
 ```
 
 ### Fonts
@@ -106,8 +118,8 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | RAM, default |
 |---|---|---|
-| Demo | 4086 | 145 |
-| SelfCheck | 5954 | 324 |
+| Demo | 3988 | 148 |
+| SelfCheck | 6656 | 325 |
 <!-- /sizes -->
 
 ## Developing

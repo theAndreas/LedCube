@@ -12,8 +12,10 @@
 #include <avr/interrupt.h>
 #include <avr/io.h>
 #include <avr/pgmspace.h>
+#include <avr/sfr_defs.h>
 #include <avr/sleep.h>
 #include <stdint.h>
+#include <util/atomic.h>
 #include <utl/bit.h>
 
 #include "ledcube/attributes.h"
@@ -30,9 +32,17 @@ constexpr uint8_t kStoragePin{12};
 constexpr uint8_t kChainPins{0x38u};
 constexpr uint8_t kClockPins{0x18u};
 
+// Timer1 without a prescaler counts each cycle of the CPU.
+constexpr uint8_t kCountEachCycle{_BV(CS10)};
+// At 800 Hz per layer, as ROADMAP D-1 plans, the timer's interrupt comes every
+// 20000 cycles; Update() takes a tenth of them at most.
+constexpr uint16_t kUpdateBudget{2000u};
+
 using Cube = ledcube::LedCube<kDataPin, kClockPin, kStoragePin>;
 
 Cube cube;
+// The interrupts of Timer1 since the check that counts them set it to 0.
+uint8_t volatile interrupts_counted{0};
 ledcube::Transformation<Cube> transformation{cube};
 uint8_t failed{0};
 
@@ -56,7 +66,31 @@ void ShowNextFrame() {
   }
 }
 
+// Runs the tasks up to the one that shows the next frame.
+void RunToTheNextFrame() {
+  while (cube.current_layer() < ledcube::kLayers) {
+    cube.Update();
+  }
+}
+
+// The cycles of one Update(), counted by Timer1 with the interrupts off.
+uint16_t CyclesOfUpdate() {
+  uint16_t cycles{0};
+  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+    TCNT1 = 0u;
+    cube.Update();
+    cycles = TCNT1;
+  }
+  return cycles;
+}
+
 }  // namespace
+
+// Timer1's interrupt, once Atmega328pTimer1::Begin() started it, as a sketch's.
+ISR(TIMER1_COMPA_vect) {
+  interrupts_counted = static_cast<uint8_t>(interrupts_counted + 1u);
+  cube.Update();
+}
 
 void setup() {
   Serial.begin(115200);
@@ -99,6 +133,36 @@ void setup() {
   bool const moved{(cube.GetVoxelFast(0, 0, 2) == 1u) &&
                    (cube.GetVoxelFast(0, 0, 3) == 0u)};
   Check(moved, F("ShiftCircle turns a circle about X"));
+
+  // The core sets Timer1 to a PWM of 8 bits; a count of each cycle is normal
+  // mode, with no prescaler.
+  TCCR1A = 0u;
+  TCCR1B = kCountEachCycle;
+  // The dearest task: a full frame, which it swaps in and copies. None of
+  // these can fail: the cube runs since setup() started it, and
+  // ShowNextFrame() above showed the frame it marked ready.
+  ledcube::Discard(cube.SetVoxels());
+  ledcube::Discard(cube.SetNextFrameReady());
+  ledcube::Discard(cube.SetNextFrameTimeElapsed());
+  RunToTheNextFrame();
+  Check(CyclesOfUpdate() <= kUpdateBudget,
+        F("Update shows a layer and swaps the frames in 2000 cycles"));
+
+  // From here on Timer1's interrupt calls Update(), as a sketch's does: 80
+  // times in 100 ms, one more or less as the count starts in between two.
+  ledcube::Atmega328pTimer1::Begin();
+  interrupts_counted = 0u;
+  delay(100);
+  uint8_t const counted{interrupts_counted};
+  bool const at_800_hz{(counted >= 79u) && (counted <= 81u)};
+  Check(at_800_hz, F("Timer1 interrupts 800 times a second"));
+
+  // Neither can fail: the cube runs since setup() started it. A frame takes 8
+  // interrupts, 10 ms; after 20 the interrupt has shown it.
+  ledcube::Discard(cube.SetNextFrameReady());
+  ledcube::Discard(cube.SetNextFrameTimeElapsed());
+  delay(20);
+  Check(!cube.next_frame_ready(), F("Timer1's interrupt shows the next frame"));
 
   Serial.print(F("failed: "));
   Serial.println(failed);
