@@ -235,6 +235,18 @@ TEST_F(LedCubeTest, ClearsBothMarksWhenItShowsTheNextFrame) {
   EXPECT_FALSE(cube.next_frame_time_elapsed());
 }
 
+TEST_F(LedCubeTest, DrawsTheNextFrameOnTheShownOne) {
+  Cube cube;
+  Start(cube);
+  ASSERT_EQ(cube.SetVoxel(3, 1, 0), Error::kNone);
+  ShowNextFrame(cube);
+  ASSERT_EQ(cube.SetVoxel(5, 1, 0), Error::kNone);
+
+  ShowNextFrame(cube);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0x28);
+}
+
 TEST_F(LedCubeTest, StartsAgainAfterStop) {
   Cube cube;
   cube.Begin();
@@ -396,11 +408,9 @@ TEST_F(LedCubeTest, RefusesToWriteAVoxelBeyondTheCube) {
   EXPECT_EQ(cube.WriteVoxel(0, 0, 8, true), Error::kOutOfRange);
 }
 
-TEST_F(LedCubeTest, GetsAVoxelOfTheShownFrame) {
+TEST_F(LedCubeTest, GetsAVoxelItDrew) {
   Cube cube;
-  Start(cube);
   ASSERT_EQ(cube.SetVoxel(3, 1, 0), Error::kNone);
-  ShowNextFrame(cube);
   bool on{false};
 
   EXPECT_EQ(cube.GetVoxel(3, 1, 0, &on), Error::kNone);
@@ -410,9 +420,7 @@ TEST_F(LedCubeTest, GetsAVoxelOfTheShownFrame) {
 
 TEST_F(LedCubeTest, GetsAVoxelThatIsOff) {
   Cube cube;
-  Start(cube);
   ASSERT_EQ(cube.SetVoxel(3, 1, 0), Error::kNone);
-  ShowNextFrame(cube);
   bool on{true};
 
   EXPECT_EQ(cube.GetVoxel(2, 1, 0, &on), Error::kNone);
@@ -445,9 +453,7 @@ TEST_F(LedCubeTest, RefusesToSetVoxelsAlongXBeyondTheCube) {
 
 TEST_F(LedCubeTest, GetsTheVoxelsAlongX) {
   Cube cube;
-  Start(cube);
   cube.SetVoxelsXFast(1, 0, 0xA5);
-  ShowNextFrame(cube);
   uint8_t voxels{0};
 
   EXPECT_EQ(cube.GetVoxelsX(1, 0, &voxels), Error::kNone);
@@ -482,10 +488,8 @@ TEST_F(LedCubeTest, RefusesToSetVoxelsAlongYBeyondTheCube) {
 
 TEST_F(LedCubeTest, GetsTheVoxelsAlongY) {
   Cube cube;
-  Start(cube);
   cube.SetVoxelsXFast(0, 0, 0x08);
   cube.SetVoxelsXFast(7, 0, 0x08);
-  ShowNextFrame(cube);
   uint8_t voxels{0};
 
   EXPECT_EQ(cube.GetVoxelsY(3, 0, &voxels), Error::kNone);
@@ -520,10 +524,8 @@ TEST_F(LedCubeTest, RefusesToSetVoxelsAlongZBeyondTheCube) {
 
 TEST_F(LedCubeTest, GetsTheVoxelsAlongZ) {
   Cube cube;
-  Start(cube);
   cube.SetVoxelsXFast(1, 0, 0x08);
   cube.SetVoxelsXFast(1, 7, 0x08);
-  ShowNextFrame(cube);
   uint8_t voxels{0};
 
   EXPECT_EQ(cube.GetVoxelsZ(3, 1, &voxels), Error::kNone);
@@ -571,9 +573,7 @@ TEST_F(LedCubeTest, WritesAVoxelWithoutACheck) {
 
 TEST_F(LedCubeTest, GetsAVoxelWithoutACheck) {
   Cube cube;
-  Start(cube);
   cube.SetVoxelsXFast(1, 0, 0x08);
-  ShowNextFrame(cube);
 
   EXPECT_EQ(cube.GetVoxelFast(3, 1, 0), 1);
   EXPECT_EQ(cube.GetVoxelFast(2, 1, 0), 0);
@@ -620,18 +620,6 @@ TEST_F(LedCubeTest, ClearsEveryVoxel) {
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(0, 0), 0x00);
   EXPECT_EQ(cube.GetVoxelsXFast(7, 7), 0x00);
-}
-
-TEST_F(LedCubeTest, CopiesTheShownFrameToTheNext) {
-  Cube cube;
-  Start(cube);
-  cube.SetVoxelFast(3, 1, 0);
-  ShowNextFrame(cube);
-
-  cube.CopyCurrentFrameToNextFrame();
-
-  ShowNextFrame(cube);
-  EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0x08);
 }
 
 }  // namespace

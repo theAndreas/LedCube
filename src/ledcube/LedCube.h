@@ -177,7 +177,7 @@ class LedCube {
         utl::Bit<uint8_t>::WriteBit(NextFrame()[y][z], x, value);
   }
   /*!
-   * \brief Returns whether the voxel at `x`, `y` and `z` of the shown frame is
+   * \brief Returns whether the voxel at `x`, `y` and `z` of the next frame is
    *        lit, unchecked.
    *
    * \param[in] x X-axis coordinate.
@@ -188,8 +188,8 @@ class LedCube {
    *      frame, which is undefined.
    */
   uint8_t GetVoxelFast(uint8_t x, uint8_t y, uint8_t z) {
-    return utl::Bit<uint8_t>::ReadBit(CurrentFrame()[y][z], x) ? uint8_t{1u}
-                                                               : uint8_t{0u};
+    return utl::Bit<uint8_t>::ReadBit(NextFrame()[y][z], x) ? uint8_t{1u}
+                                                            : uint8_t{0u};
   }
 
   LEDCUBE_NODISCARD Error GetVoxelsX(uint8_t, uint8_t, uint8_t*);
@@ -215,15 +215,6 @@ class LedCube {
       row.fill(kAllLit);
     }
   }
-
-  /*!
-   * \brief Copies the shown frame into the next one.
-   *
-   * The next frame holds what was shown before the last one, as the two
-   * frames take turns; a sketch that changes the shown frame by a few voxels
-   * copies it first, then draws the change.
-   */
-  void CopyCurrentFrameToNextFrame() { NextFrame() = CurrentFrame(); }
 };
 
 /*!
@@ -378,7 +369,7 @@ Error LedCube<DataPin, ClockPin, StoragePin>::WriteVoxel(uint8_t x, uint8_t y,
 }
 
 /*!
- * \brief Reads whether the voxel at `x`, `y` and `z` of the shown frame is lit.
+ * \brief Reads whether the voxel at `x`, `y` and `z` of the next frame is lit.
  *
  * \param[in] x X-axis coordinate.
  * \param[in] y Y-axis coordinate.
@@ -398,7 +389,7 @@ Error LedCube<DataPin, ClockPin, StoragePin>::GetVoxel(uint8_t x, uint8_t y,
 }
 
 /*!
- * \brief Reads the voxels along x at `y` and `z` of the shown frame.
+ * \brief Reads the voxels along x at `y` and `z` of the next frame.
  *
  * \param[in] y Y-axis coordinate.
  * \param[in] z Z-axis coordinate.
@@ -438,7 +429,7 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsX(uint8_t y, uint8_t z,
 }
 
 /*!
- * \brief Reads the voxels along y at `x` and `z` of the shown frame.
+ * \brief Reads the voxels along y at `x` and `z` of the next frame.
  *
  * \param[in] x X-axis coordinate.
  * \param[in] z Z-axis coordinate.
@@ -478,7 +469,7 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsY(uint8_t x, uint8_t z,
 }
 
 /*!
- * \brief Reads the voxels along z at `x` and `y` of the shown frame.
+ * \brief Reads the voxels along z at `x` and `y` of the next frame.
  *
  * \param[in] x X-axis coordinate.
  * \param[in] y Y-axis coordinate.
@@ -518,7 +509,7 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsZ(uint8_t x, uint8_t y,
 }
 
 /*!
- * \brief Returns the voxels along x at `y` and `z` of the shown frame,
+ * \brief Returns the voxels along x at `y` and `z` of the next frame,
  *        unchecked.
  *
  * \param[in] y Y-axis coordinate.
@@ -529,7 +520,7 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsZ(uint8_t x, uint8_t y,
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 uint8_t LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsXFast(uint8_t y,
                                                                uint8_t z) {
-  return CurrentFrame()[y][z];
+  return NextFrame()[y][z];
 }
 
 /*!
@@ -549,7 +540,7 @@ void LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsXFast(uint8_t y,
 }
 
 /*!
- * \brief Returns the voxels along y at `x` and `z` of the shown frame,
+ * \brief Returns the voxels along y at `x` and `z` of the next frame,
  *        unchecked.
  *
  * \param[in] x X-axis coordinate.
@@ -563,7 +554,7 @@ uint8_t LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsYFast(uint8_t x,
   uint8_t value{0u};
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
     value = utl::Bit<uint8_t>::WriteBit(
-        value, y, utl::Bit<uint8_t>::ReadBit(CurrentFrame()[y][z], x));
+        value, y, utl::Bit<uint8_t>::ReadBit(NextFrame()[y][z], x));
   }
   return value;
 }
@@ -587,7 +578,7 @@ void LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsYFast(uint8_t x,
 }
 
 /*!
- * \brief Returns the voxels along z at `x` and `y` of the shown frame,
+ * \brief Returns the voxels along z at `x` and `y` of the next frame,
  *        unchecked.
  *
  * \param[in] x X-axis coordinate.
@@ -601,7 +592,7 @@ uint8_t LedCube<DataPin, ClockPin, StoragePin>::GetVoxelsZFast(uint8_t x,
   uint8_t value{0u};
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     value = utl::Bit<uint8_t>::WriteBit(
-        value, z, utl::Bit<uint8_t>::ReadBit(CurrentFrame()[y][z], x));
+        value, z, utl::Bit<uint8_t>::ReadBit(NextFrame()[y][z], x));
   }
   return value;
 }
@@ -698,14 +689,14 @@ void LedCube<DataPin, ClockPin, StoragePin>::ShowLayer(uint8_t layer) {
 }
 
 /*!
- * \brief Show next frame on the cube.
+ * \brief Shows the next frame and starts the one after it as a copy of it.
  *
- * This function activates the next frame only if next frame is ready function
- * is called from timer interrupt normally.
+ * A sketch draws the frame after on what it sees, not on the frame before.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 void LedCube<DataPin, ClockPin, StoragePin>::ShowNextFrame() {
   SwitchBufferPointer();
+  NextFrame() = CurrentFrame();
 }
 
 /*!
