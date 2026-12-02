@@ -75,13 +75,20 @@ class LedCube {
   static constexpr uint8_t kFrames{2u};
   static constexpr uint8_t kAllLit{0xFFu};
 
-  uint8_t current_layer_{0u};
-  CubeState state_{CubeState::kNone};
+  // Update() may run in a timer's interrupt and the rest in the sketch: what
+  // both write, or one writes and the other reads, is volatile, a byte, which
+  // the AVR reads and writes at once (CodingStyle H-6). The frames and
+  // current_frame_ are not: the sketch draws the next frame only while
+  // next_frame_ready_ is false, and Update() swaps and copies only while it is
+  // true, so that the flag hands them over, and __atomic_signal_fence() keeps
+  // the compiler to that order, as Utl's spsc_queue does.
+  uint8_t volatile current_layer_{0u};
+  CubeState volatile state_{CubeState::kNone};
   // The index of the frame shown; the other is the next.
   uint8_t current_frame_{0u};
   utl::array<Frame, kFrames> frames_{};
-  bool next_frame_ready_{false};
-  bool next_frame_time_elapsed_{false};
+  bool volatile next_frame_ready_{false};
+  bool volatile next_frame_time_elapsed_{false};
 
   static constexpr bool IsInside(uint8_t coordinate) {
     return coordinate < kLedsPerSide;
@@ -117,8 +124,19 @@ class LedCube {
   /*! \brief Returns the state, as Begin(), Start() and Stop() set it. */
   CubeState state() { return state_; }
 
-  /*! \brief Returns whether the next frame is marked ready, until shown. */
-  bool next_frame_ready() { return next_frame_ready_; }
+  /*!
+   * \brief Returns whether the next frame is marked ready, until Update() shows
+   *        it.
+   *
+   * While it is, Update() may swap the frames at any time, as from a timer's
+   * interrupt: a sketch draws the next frame only once this is false.
+   */
+  bool next_frame_ready() {
+    bool const ready{next_frame_ready_};
+    // What Update() copied into the next frame is there once the flag says so.
+    __atomic_signal_fence(__ATOMIC_ACQUIRE);
+    return ready;
+  }
 
   /*! \brief Returns whether the shown frame's time is marked elapsed. */
   bool next_frame_time_elapsed() { return next_frame_time_elapsed_; }
@@ -270,25 +288,31 @@ Error LedCube<DataPin, ClockPin, StoragePin>::Stop() {
 /*!
  * \brief Shows the next layer of the shown frame.
  *
- * Called often and at a steady pace, as from `loop()`: each call shifts out
- * one layer and its 64 voxels, so that a frame takes 8 calls. After the top
- * layer it shows the next frame, if SetNextFrameReady() and
- * SetNextFrameTimeElapsed() marked it so. Does nothing unless the cube runs.
+ * Called at a steady pace, best from a timer's interrupt:
+ * each call shifts out one layer and its 64 voxels, so that a frame takes 8
+ * calls. After the top layer it shows the next frame, if SetNextFrameReady()
+ * and SetNextFrameTimeElapsed() marked it so. Does nothing unless the cube
+ * runs.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 void LedCube<DataPin, ClockPin, StoragePin>::Update() {
   if (state_ == CubeState::kRunning) {
-    if (current_layer_ >= kLayers) {
-      current_layer_ = 0;
-      /* is next frame ready to show? */
-      if (next_frame_ready_ && next_frame_time_elapsed_) {
+    uint8_t layer{current_layer_};
+    if (layer >= kLayers) {
+      layer = 0u;
+      bool const due{next_frame_ready_ && next_frame_time_elapsed_};
+      if (due) {
+        // The next frame is drawn once the flags say so, not before.
+        __atomic_signal_fence(__ATOMIC_ACQUIRE);
         ShowNextFrame();
+        // Swapped and copied before the flag hands the next frame back.
+        __atomic_signal_fence(__ATOMIC_RELEASE);
         next_frame_ready_ = false;
         next_frame_time_elapsed_ = false;
       }
     }
-    ShowLayer(current_layer_);
-    current_layer_++;
+    ShowLayer(layer);
+    current_layer_ = static_cast<uint8_t>(layer + 1u);
   }
 }
 
@@ -628,6 +652,8 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetNextFrameReady() {
   if (state_ != CubeState::kRunning) {
     return Error::kWrongState;
   }
+  // The frame is drawn before the flag hands it over.
+  __atomic_signal_fence(__ATOMIC_RELEASE);
   next_frame_ready_ = true;
   return Error::kNone;
 }
