@@ -119,6 +119,40 @@ class LedCube {
     return ready;
   }
 
+  /*!
+   * \brief Calls `drawing` with the next frame, to draw on, unless a frame
+   *        waits to be shown.
+   *
+   * The next frame starts as a copy of the one shown. Within `drawing` it is
+   * the sketch's alone, so that the unchecked functions of Frame, those
+   * ending in `Fast`, need no check of their own:
+   *
+   * \code{.cpp}
+   * ledcube::Error const error{cube.Draw([](ledcube::Frame& frame) {
+   *   frame.SetVoxelFast(3, 4, 7);
+   *   ledcube::Discard(frame.SetPlane(ledcube::Axis::kZ, 0));
+   * })};
+   * ledcube::Discard(cube.SetNextFrameReady());  // drawn: show it
+   * \endcode
+   *
+   * \tparam Drawing A function, or a lambda, that takes a `Frame&`.
+   * \param[in] drawing What draws the frame; called once, or not at all.
+   * \return Error::kNone, or Error::kWrongState while next_frame_ready(),
+   *         without calling `drawing`, as Update() may then copy into the next
+   *         frame at any time.
+   * \warning The frame is the next one while `drawing` runs, not after: a
+   *          reference kept beyond it may refer to the frame shown after the
+   *          next swap.
+   */
+  template <typename Drawing>
+  LEDCUBE_NODISCARD Error Draw(Drawing const& drawing) {
+    Error const pending{PendingError()};
+    if (pending == Error::kNone) {
+      drawing(NextFrame());
+    }
+    return pending;
+  }
+
   LEDCUBE_NODISCARD Error SetNextFrameReady();
 
   /*!

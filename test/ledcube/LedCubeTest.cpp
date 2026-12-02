@@ -735,5 +735,46 @@ TEST_F(LedCubeTest, RefusesToClearAPlaneWhileTheNextFrameIsReady) {
   EXPECT_EQ(cube.GetVoxelsXFast(0, 0), 0xFF);
 }
 
+TEST_F(LedCubeTest, DrawsIntoTheNextFrame) {
+  Cube cube;
+  Start(cube);
+
+  EXPECT_EQ(cube.Draw([](Frame& frame) { frame.SetVoxelFast(3, 1, 0); }),
+            Error::kNone);
+
+  ASSERT_EQ(cube.SetNextFrameReady(), Error::kNone);
+  RunTasks(cube, 8);
+  ForgetWrites();
+  cube.Update();
+  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x01, 0x00, 0x08, 0x00, 0x00, 0x00,
+                                            0x00, 0x00, 0x00}}));
+}
+
+TEST_F(LedCubeTest, DrawsOnACopyOfTheShownFrame) {
+  Cube cube;
+  Start(cube);
+  ASSERT_EQ(cube.Draw([](Frame& frame) { frame.SetVoxelFast(3, 1, 0); }),
+            Error::kNone);
+  ShowNextFrame(cube);
+  uint8_t voxels{0};
+
+  EXPECT_EQ(cube.Draw([&voxels](Frame& frame) {
+    voxels = frame.GetVoxelsXFast(1, 0);
+  }),
+            Error::kNone);
+
+  EXPECT_EQ(voxels, 0x08);
+}
+
+TEST_F(LedCubeTest, RefusesToDrawWhileTheNextFrameIsReady) {
+  Cube cube;
+  MarkTheNextFrameReady(cube);
+  bool drawn{false};
+
+  EXPECT_EQ(cube.Draw([&drawn](Frame&) { drawn = true; }), Error::kWrongState);
+
+  EXPECT_FALSE(drawn);
+}
+
 }  // namespace
 }  // namespace ledcube
