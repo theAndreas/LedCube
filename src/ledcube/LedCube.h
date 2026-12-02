@@ -90,7 +90,6 @@ class LedCube {
     return static_cast<uint8_t>(kFrames - 1u - current_frame_);
   }
 
-  void SwitchBufferPointer();
   void ShowNextFrame();
   void EndRefresh();
 
@@ -621,18 +620,8 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetNextFrameReady() {
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 void LedCube<DataPin, ClockPin, StoragePin>::ShowNextFrame() {
-  SwitchBufferPointer();
-  NextFrame() = CurrentFrame();
-}
-
-/*!
- * \brief Switch the two frame buffers.
- *
- * This function switches the two frame buffers CubeBuffer1 and CubeBuffer2.
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-void LedCube<DataPin, ClockPin, StoragePin>::SwitchBufferPointer() {
   current_frame_ = NextFrameIndex();
+  NextFrame() = CurrentFrame();
 }
 
 }  // namespace ledcube
