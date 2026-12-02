@@ -357,6 +357,29 @@ TEST_F(LedCubeTest, RefusesToStopBeforeStart) {
   EXPECT_EQ(cube.Stop(), Error::kWrongState);
 }
 
+TEST_F(LedCubeTest, DarkensTheCubeOnStop) {
+  Cube cube;
+  Start(cube);
+  ASSERT_EQ(cube.SetVoxels(), Error::kNone);
+  ShowNextFrame(cube);
+  ForgetWrites();
+
+  ASSERT_EQ(cube.Stop(), Error::kNone);
+
+  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                            0x00, 0x00, 0x00}}));
+}
+
+TEST_F(LedCubeTest, ShiftsNothingWhenItRefusesToStop) {
+  Cube cube;
+  cube.Begin();
+  ForgetWrites();
+
+  ASSERT_EQ(cube.Stop(), Error::kWrongState);
+
+  EXPECT_TRUE(mock_pins.writes.empty());
+}
+
 TEST_F(LedCubeTest, RefusesToMarkTheNextFrameReadyBeforeStart) {
   Cube cube;
   cube.Begin();

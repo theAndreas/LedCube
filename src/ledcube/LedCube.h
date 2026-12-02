@@ -308,15 +308,20 @@ Error LedCube<DataPin, ClockPin, StoragePin>::Start() {
 }
 
 /*!
- * \brief Stops the cube: from then on, Update() does nothing.
+ * \brief Stops the cube and darkens it: from then on, Update() does nothing.
+ *
+ * It clears the shift registers, as the layer shown last would stay lit
+ * otherwise, all the time instead of an eighth of it.
  *
  * \return Error::kNone, or Error::kWrongState unless the cube runs.
- * \note The layer shown last stays lit, as nothing clears the shift registers.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 Error LedCube<DataPin, ClockPin, StoragePin>::Stop() {
   if (state_ == CubeState::kRunning) {
+    // First, so that an Update() from an interrupt no longer shifts while
+    // the chain is cleared.
     state_ = CubeState::kStopped;
+    ClearCube();
     return Error::kNone;
   }
   return Error::kWrongState;
