@@ -3,7 +3,7 @@
 
 /*!
  * \file
- * \brief The geometry of the cube, and a frame of its 512 voxels.
+ * \brief The geometry of the cube, and Frame, its 512 voxels.
  */
 
 #ifndef LEDCUBE_SRC_LEDCUBE_FRAME_H_
@@ -12,7 +12,6 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/array.h>
-#include <utl/bit.h>
 
 #include "ledcube/Error.h"
 #include "ledcube/attributes.h"
@@ -36,107 +35,258 @@ constexpr bool IsNamed(Axis axis) {
   return static_cast<uint8_t>(axis) <= static_cast<uint8_t>(Axis::kZ);
 }
 
-// The 512 voxels of a frame, a bit each: the voxels along x of a row are a
-// byte, bit x the voxel at x, by y and z. LedCube keeps two, the one shown
-// and the next, and gives a sketch the next one through functions of its own
-// names, which check first that no frame waits to be shown; their
-// documentation is LedCube's. Here, a checked function returns
-// Error::kOutOfRange for a coordinate beyond the cube and leaves the frame and
-// its out parameter as they were; one ending in Fast does not check, and a
-// coordinate beyond the cube reads or writes outside the frame, which is
-// undefined.
+}  // namespace internal
+
+/*!
+ * \brief The 512 voxels of a frame of the cube, a bit each.
+ *
+ * A sketch draws a frame in LedCube::Draw(), which hands it the frame to show
+ * next. The voxels along x of a row are a byte, bit x the voxel at x; a
+ * function that reads or writes several voxels along an axis takes them as
+ * such a byte, the voxel at 0 in bit 0, set where lit.
+ *
+ * A function that takes coordinates checks them and returns
+ * Error::kOutOfRange beyond the cube, leaving the frame and what it would
+ * read into as they were; its twin ending in `Fast` does not check, for a loop
+ * whose bounds keep it within the cube.
+ */
 class Frame {
  public:
-  LEDCUBE_NODISCARD Error SetVoxel(uint8_t x, uint8_t y, uint8_t z) {
-    Error const error{RangeError(IsInside(x, y, z))};
-    if (error == Error::kNone) {
-      SetVoxelFast(x, y, z);
-    }
-    return error;
-  }
-  LEDCUBE_NODISCARD Error ClearVoxel(uint8_t x, uint8_t y, uint8_t z) {
-    Error const error{RangeError(IsInside(x, y, z))};
-    if (error == Error::kNone) {
-      ClearVoxelFast(x, y, z);
-    }
-    return error;
-  }
+  /*!
+   * \brief Lights the voxel at `x`, `y` and `z`.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
+   *         cube.
+   */
+  LEDCUBE_NODISCARD Error SetVoxel(uint8_t x, uint8_t y, uint8_t z);
+  /*!
+   * \brief Darkens the voxel at `x`, `y` and `z`.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
+   *         cube.
+   */
+  LEDCUBE_NODISCARD Error ClearVoxel(uint8_t x, uint8_t y, uint8_t z);
+  /*!
+   * \brief Lights or darkens the voxel at `x`, `y` and `z`.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \param[in] value True to light it, false to darken it.
+   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
+   *         cube.
+   */
   LEDCUBE_NODISCARD Error WriteVoxel(uint8_t x, uint8_t y, uint8_t z,
-                                     bool value) {
-    Error const error{RangeError(IsInside(x, y, z))};
-    if (error == Error::kNone) {
-      WriteVoxelFast(x, y, z, value);
-    }
-    return error;
-  }
+                                     bool value);
+  /*!
+   * \brief Reads whether the voxel at `x`, `y` and `z` is lit.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \param[out] value True if it is lit; left as it is on an error.
+   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
+   *         cube.
+   */
   LEDCUBE_NODISCARD Error GetVoxel(uint8_t x, uint8_t y, uint8_t z,
-                                   bool* value) const {
-    Error const error{RangeError(IsInside(x, y, z))};
-    if (error == Error::kNone) {
-      *value = GetVoxelFast(x, y, z) != 0u;
-    }
-    return error;
-  }
+                                   bool* value) const;
 
-  void SetVoxelFast(uint8_t x, uint8_t y, uint8_t z) {
-    voxels_[y][z] = utl::Bit<uint8_t>::SetBit(voxels_[y][z], x);
-  }
-  void ClearVoxelFast(uint8_t x, uint8_t y, uint8_t z) {
-    voxels_[y][z] = utl::Bit<uint8_t>::ClearBit(voxels_[y][z], x);
-  }
-  void WriteVoxelFast(uint8_t x, uint8_t y, uint8_t z, bool value) {
-    voxels_[y][z] = utl::Bit<uint8_t>::WriteBit(voxels_[y][z], x, value);
-  }
-  // 1 if the voxel is lit, 0 if not.
-  uint8_t GetVoxelFast(uint8_t x, uint8_t y, uint8_t z) const {
-    return utl::Bit<uint8_t>::ReadBit(voxels_[y][z], x) ? uint8_t{1u}
-                                                        : uint8_t{0u};
-  }
+  /*!
+   * \brief Lights the voxel at `x`, `y` and `z`, unchecked.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \pre Each coordinate is below kLedsPerSide; beyond, it reads or writes
+   *      outside the frame, which is undefined.
+   */
+  void SetVoxelFast(uint8_t x, uint8_t y, uint8_t z);
+  /*!
+   * \brief Darkens the voxel at `x`, `y` and `z`, unchecked.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \pre As SetVoxelFast().
+   */
+  void ClearVoxelFast(uint8_t x, uint8_t y, uint8_t z);
+  /*!
+   * \brief Lights or darkens the voxel at `x`, `y` and `z`, unchecked.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \param[in] value True to light it, false to darken it.
+   * \pre As SetVoxelFast().
+   */
+  void WriteVoxelFast(uint8_t x, uint8_t y, uint8_t z, bool value);
+  /*!
+   * \brief Returns whether the voxel at `x`, `y` and `z` is lit, unchecked.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \return 1 if it is lit, 0 if not.
+   * \pre As SetVoxelFast().
+   */
+  uint8_t GetVoxelFast(uint8_t x, uint8_t y, uint8_t z) const;
 
-  // The voxels along an axis are a byte, the voxel at 0 in bit 0, set where
-  // lit.
+  /*!
+   * \brief Reads the voxels along x at `y` and `z`.
+   *
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \param[out] value The voxels, a bit each; left as it is on an error.
+   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
+   *         cube.
+   */
   LEDCUBE_NODISCARD Error GetVoxelsX(uint8_t y, uint8_t z,
                                      uint8_t* value) const;
+  /*!
+   * \brief Writes the voxels along x at `y` and `z`.
+   *
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \param[in] value The voxels, a bit each, set to light it.
+   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
+   *         cube.
+   */
   LEDCUBE_NODISCARD Error SetVoxelsX(uint8_t y, uint8_t z, uint8_t value);
+  /*!
+   * \brief Reads the voxels along y at `x` and `z`.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \param[out] value The voxels, a bit each; left as it is on an error.
+   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
+   *         cube.
+   */
   LEDCUBE_NODISCARD Error GetVoxelsY(uint8_t x, uint8_t z,
                                      uint8_t* value) const;
+  /*!
+   * \brief Writes the voxels along y at `x` and `z`.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \param[in] value The voxels, a bit each, set to light it.
+   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
+   *         cube.
+   */
   LEDCUBE_NODISCARD Error SetVoxelsY(uint8_t x, uint8_t z, uint8_t value);
+  /*!
+   * \brief Reads the voxels along z at `x` and `y`.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \param[out] value The voxels, a bit each; left as it is on an error.
+   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
+   *         cube.
+   */
   LEDCUBE_NODISCARD Error GetVoxelsZ(uint8_t x, uint8_t y,
                                      uint8_t* value) const;
+  /*!
+   * \brief Writes the voxels along z at `x` and `y`.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \param[in] value The voxels, a bit each, set to light it.
+   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
+   *         cube.
+   */
   LEDCUBE_NODISCARD Error SetVoxelsZ(uint8_t x, uint8_t y, uint8_t value);
 
-  uint8_t GetVoxelsXFast(uint8_t y, uint8_t z) const { return voxels_[y][z]; }
-  void SetVoxelsXFast(uint8_t y, uint8_t z, uint8_t value) {
-    voxels_[y][z] = value;
-  }
+  /*!
+   * \brief Returns the voxels along x at `y` and `z`, unchecked.
+   *
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \return The voxels, a bit each, set where lit.
+   * \pre As SetVoxelFast().
+   */
+  uint8_t GetVoxelsXFast(uint8_t y, uint8_t z) const;
+  /*!
+   * \brief Writes the voxels along x at `y` and `z`, unchecked.
+   *
+   * \param[in] y Y-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \param[in] value The voxels, a bit each, set to light it.
+   * \pre As SetVoxelFast().
+   */
+  void SetVoxelsXFast(uint8_t y, uint8_t z, uint8_t value);
+  /*!
+   * \brief Returns the voxels along y at `x` and `z`, unchecked.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \return The voxels, a bit each, set where lit.
+   * \pre As SetVoxelFast().
+   */
   uint8_t GetVoxelsYFast(uint8_t x, uint8_t z) const;
+  /*!
+   * \brief Writes the voxels along y at `x` and `z`, unchecked.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] z Z-axis coordinate.
+   * \param[in] value The voxels, a bit each, set to light it.
+   * \pre As SetVoxelFast().
+   */
   void SetVoxelsYFast(uint8_t x, uint8_t z, uint8_t value);
+  /*!
+   * \brief Returns the voxels along z at `x` and `y`, unchecked.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \return The voxels, a bit each, set where lit.
+   * \pre As SetVoxelFast().
+   */
   uint8_t GetVoxelsZFast(uint8_t x, uint8_t y) const;
+  /*!
+   * \brief Writes the voxels along z at `x` and `y`, unchecked.
+   *
+   * \param[in] x X-axis coordinate.
+   * \param[in] y Y-axis coordinate.
+   * \param[in] value The voxels, a bit each, set to light it.
+   * \pre As SetVoxelFast().
+   */
   void SetVoxelsZFast(uint8_t x, uint8_t y, uint8_t value);
 
-  void ClearVoxels() { voxels_ = Voxels{}; }
-  void SetVoxels() {
-    for (Row& row : voxels_) {
-      row.fill(kAllLit);
-    }
-  }
+  /*!
+   * \brief Darkens every voxel.
+   */
+  void ClearVoxels();
+  /*!
+   * \brief Lights every voxel.
+   */
+  void SetVoxels();
 
-  // The plane across `axis` at `index`: across Z a layer. Error::kOutOfRange
-  // as well where no enumerator names `axis`.
-  LEDCUBE_NODISCARD Error SetPlane(Axis axis, uint8_t index) {
-    Error const error{RangeError(IsPlane(axis, index))};
-    if (error == Error::kNone) {
-      WritePlane(axis, index, true);
-    }
-    return error;
-  }
-  LEDCUBE_NODISCARD Error ClearPlane(Axis axis, uint8_t index) {
-    Error const error{RangeError(IsPlane(axis, index))};
-    if (error == Error::kNone) {
-      WritePlane(axis, index, false);
-    }
-    return error;
-  }
+  /*!
+   * \brief Lights every voxel of the plane across `axis` at `index`.
+   *
+   * \code{.cpp}
+   * ledcube::Discard(frame.SetPlane(ledcube::Axis::kZ, 0));  // the bottom
+   * layer
+   * \endcode
+   *
+   * \param[in] axis The axis the plane lies across: across kZ it is a layer.
+   * \param[in] index Its coordinate along `axis`.
+   * \return Error::kNone, or Error::kOutOfRange if `index` lies beyond the
+   *         cube, or no enumerator names `axis`.
+   */
+  LEDCUBE_NODISCARD Error SetPlane(Axis axis, uint8_t index);
+  /*!
+   * \brief Darkens every voxel of the plane across `axis` at `index`.
+   *
+   * \param[in] axis The axis the plane lies across: across kZ it is a layer.
+   * \param[in] index Its coordinate along `axis`.
+   * \return As SetPlane().
+   */
+  LEDCUBE_NODISCARD Error ClearPlane(Axis axis, uint8_t index);
 
  private:
   // The voxels along x of a layer, by y; the frame is the layers, by z.
@@ -155,7 +305,7 @@ class Frame {
     return IsInside(x, y) && IsInside(z);
   }
   static constexpr bool IsPlane(Axis axis, uint8_t index) {
-    return IsNamed(axis) && IsInside(index);
+    return internal::IsNamed(axis) && IsInside(index);
   }
   static constexpr Error RangeError(bool inside) {
     return inside ? Error::kNone : Error::kOutOfRange;
@@ -166,108 +316,6 @@ class Frame {
   Voxels voxels_{};
 };
 
-inline Error Frame::GetVoxelsX(uint8_t y, uint8_t z, uint8_t* value) const {
-  Error const error{RangeError(IsInside(y, z))};
-  if (error == Error::kNone) {
-    *value = GetVoxelsXFast(y, z);
-  }
-  return error;
-}
-
-inline Error Frame::SetVoxelsX(uint8_t y, uint8_t z, uint8_t value) {
-  Error const error{RangeError(IsInside(y, z))};
-  if (error == Error::kNone) {
-    SetVoxelsXFast(y, z, value);
-  }
-  return error;
-}
-
-inline Error Frame::GetVoxelsY(uint8_t x, uint8_t z, uint8_t* value) const {
-  Error const error{RangeError(IsInside(x, z))};
-  if (error == Error::kNone) {
-    *value = GetVoxelsYFast(x, z);
-  }
-  return error;
-}
-
-inline Error Frame::SetVoxelsY(uint8_t x, uint8_t z, uint8_t value) {
-  Error const error{RangeError(IsInside(x, z))};
-  if (error == Error::kNone) {
-    SetVoxelsYFast(x, z, value);
-  }
-  return error;
-}
-
-inline Error Frame::GetVoxelsZ(uint8_t x, uint8_t y, uint8_t* value) const {
-  Error const error{RangeError(IsInside(x, y))};
-  if (error == Error::kNone) {
-    *value = GetVoxelsZFast(x, y);
-  }
-  return error;
-}
-
-inline Error Frame::SetVoxelsZ(uint8_t x, uint8_t y, uint8_t value) {
-  Error const error{RangeError(IsInside(x, y))};
-  if (error == Error::kNone) {
-    SetVoxelsZFast(x, y, value);
-  }
-  return error;
-}
-
-inline uint8_t Frame::GetVoxelsYFast(uint8_t x, uint8_t z) const {
-  uint8_t value{0u};
-  for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    value = utl::Bit<uint8_t>::WriteBit(
-        value, y, utl::Bit<uint8_t>::ReadBit(voxels_[y][z], x));
-  }
-  return value;
-}
-
-inline void Frame::SetVoxelsYFast(uint8_t x, uint8_t z, uint8_t value) {
-  for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    WriteVoxelFast(x, y, z, utl::Bit<uint8_t>::ReadBit(value, y));
-  }
-}
-
-inline uint8_t Frame::GetVoxelsZFast(uint8_t x, uint8_t y) const {
-  uint8_t value{0u};
-  for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    value = utl::Bit<uint8_t>::WriteBit(
-        value, z, utl::Bit<uint8_t>::ReadBit(voxels_[y][z], x));
-  }
-  return value;
-}
-
-inline void Frame::SetVoxelsZFast(uint8_t x, uint8_t y, uint8_t value) {
-  for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    WriteVoxelFast(x, y, z, utl::Bit<uint8_t>::ReadBit(value, z));
-  }
-}
-
-// Across Y and Z the plane is whole bytes of the frame, across X one bit of
-// each. A named axis and an index within the cube, as IsPlane() lets through.
-inline void Frame::WritePlane(Axis axis, uint8_t index, bool lit) {
-  uint8_t const voxels{lit ? kAllLit : uint8_t{0u}};
-  switch (axis) {
-    case Axis::kX:
-      for (Row& row : voxels_) {
-        for (uint8_t& along_x : row) {
-          along_x = utl::Bit<uint8_t>::WriteBit(along_x, index, lit);
-        }
-      }
-      break;
-    case Axis::kY:
-      voxels_[index].fill(voxels);
-      break;
-    default:  // Axis::kZ, as IsPlane() lets no other through.
-      for (Row& row : voxels_) {
-        row[index] = voxels;
-      }
-      break;
-  }
-}
-
-}  // namespace internal
 }  // namespace ledcube
 
 #endif  // LEDCUBE_SRC_LEDCUBE_FRAME_H_

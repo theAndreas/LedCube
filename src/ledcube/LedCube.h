@@ -53,7 +53,7 @@ class LedCube {
  private:
   using Chain =
       ledcube::internal::ShiftRegisterChain<DataPin, ClockPin, StoragePin>;
-  using Frame = ledcube::internal::Frame;
+  using Frame = ledcube::Frame;
 
   // The two frames: the one shown and the one drawn into for after it.
   static constexpr uint8_t kFrames{2u};

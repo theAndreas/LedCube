@@ -8,7 +8,7 @@
 
 #include "ledcube/Error.h"
 
-namespace ledcube::internal {
+namespace ledcube {
 namespace {
 
 TEST(FrameTest, SetsAVoxel) {
@@ -343,4 +343,4 @@ TEST(FrameTest, RefusesAPlaneAcrossAnAxisItDoesNotName) {
 }
 
 }  // namespace
-}  // namespace ledcube::internal
+}  // namespace ledcube
