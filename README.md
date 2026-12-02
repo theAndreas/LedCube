@@ -22,9 +22,13 @@ calls the core's `digitalWrite()`, which is slower.
 
 ```cpp
 #include <LedCube.h>
+#include <avr/interrupt.h>
 
 // The pins at SER, SRCLK and RCLK of the chain of 74HC595.
 ledcube::LedCube<13, 11, 12> cube;
+
+// One layer per call, 800 times a second: 100 frames a second.
+ISR(TIMER1_COMPA_vect) { cube.Update(); }
 
 void setup() {
   cube.Begin();
@@ -34,13 +38,16 @@ void setup() {
   ledcube::Discard(cube.SetVoxel(3, 4, 7));
   ledcube::Discard(cube.SetNextFrameReady());
   ledcube::Discard(cube.SetNextFrameTimeElapsed());
+  ledcube::Atmega328pTimer1::Begin();
 }
 
-void loop() {
-  cube.Update();  // one layer per call
-  delay(1);
-}
+void loop() {}
 ```
+
+`ledcube::Atmega328pTimer1` starts Timer1 of the ATmega328P, as on the Uno and the Nano, so that
+its interrupt comes 800 times a second; the sketch calls `Update()` from it, which takes 80 to
+110 µs a call on the Uno. Timer1 is then taken: the Servo library, and `analogWrite()` on pins 9
+and 10, no longer work. On another board, a timer of its own calls `Update()` the same way.
 
 ### Two frames
 
@@ -91,8 +98,8 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | RAM, default |
 |---|---|---|
-| Demo | 4192 | 145 |
-| SelfCheck | 6190 | 324 |
+| Demo | 4278 | 148 |
+| SelfCheck | 6656 | 325 |
 <!-- /sizes -->
 
 ## Developing

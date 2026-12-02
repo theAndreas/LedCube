@@ -41,6 +41,8 @@ constexpr uint16_t kUpdateBudget{2000u};
 using Cube = ledcube::LedCube<kDataPin, kClockPin, kStoragePin>;
 
 Cube cube;
+// The interrupts of Timer1 since the check that counts them set it to 0.
+uint8_t volatile interrupts_counted{0};
 ledcube::Transformation<Cube> transformation{cube};
 uint8_t failed{0};
 
@@ -83,6 +85,12 @@ uint16_t CyclesOfUpdate() {
 }
 
 }  // namespace
+
+// Timer1's interrupt, once Atmega328pTimer1::Begin() started it, as a sketch's.
+ISR(TIMER1_COMPA_vect) {
+  interrupts_counted = static_cast<uint8_t>(interrupts_counted + 1u);
+  cube.Update();
+}
 
 void setup() {
   Serial.begin(115200);
@@ -139,6 +147,22 @@ void setup() {
   RunToTheNextFrame();
   Check(CyclesOfUpdate() <= kUpdateBudget,
         F("Update shows a layer and swaps the frames in 2000 cycles"));
+
+  // From here on Timer1's interrupt calls Update(), as a sketch's does: 80
+  // times in 100 ms, one more or less as the count starts in between two.
+  ledcube::Atmega328pTimer1::Begin();
+  interrupts_counted = 0u;
+  delay(100);
+  uint8_t const counted{interrupts_counted};
+  bool const at_800_hz{(counted >= 79u) && (counted <= 81u)};
+  Check(at_800_hz, F("Timer1 interrupts 800 times a second"));
+
+  // Neither can fail: the cube runs since setup() started it. A frame takes 8
+  // interrupts, 10 ms; after 20 the interrupt has shown it.
+  ledcube::Discard(cube.SetNextFrameReady());
+  ledcube::Discard(cube.SetNextFrameTimeElapsed());
+  delay(20);
+  Check(!cube.next_frame_ready(), F("Timer1's interrupt shows the next frame"));
 
   Serial.print(F("failed: "));
   Serial.println(failed);

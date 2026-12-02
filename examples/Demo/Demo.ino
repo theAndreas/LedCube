@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <Arduino.h>
+#include <avr/interrupt.h>
 #include <avr/pgmspace.h>
 #include <stdint.h>
 
@@ -13,16 +14,17 @@
 constexpr uint8_t kDataPin{13};     // SER, the serial input of the first
 constexpr uint8_t kClockPin{11};    // SRCLK, the shift clock of every one
 constexpr uint8_t kStoragePin{12};  // RCLK, the storage clock of every one
-// High while Update() shows a layer, to watch on a scope how long it takes.
+// High while Update() shows a layer, to watch on a scope how long it takes
+// and that it comes 800 times a second.
 constexpr uint8_t kUpdatePin{7};
-// The calls of loop(), a millisecond each, between two turns of the circles.
-constexpr uint8_t kTicksPerTurn{200};
+// The milliseconds between two turns of the circles.
+constexpr uint32_t kMillisecondsPerTurn{200u};
 
 namespace {
 
 ledcube::LedCube<kDataPin, kClockPin, kStoragePin> cube;
 ledcube::Transformation<decltype(cube)> transformation{cube};
-uint8_t ticks{0};
+uint32_t last_turn{0u};
 
 // Draws the glyph of `code` into the plane x = 0, its top row on the top
 // layer.
@@ -34,6 +36,13 @@ void SetChar(uint8_t code) {
 }
 
 }  // namespace
+
+// Timer1's interrupt, 800 times a second: a layer each, 100 frames a second.
+ISR(TIMER1_COMPA_vect) {
+  digitalWrite(kUpdatePin, HIGH);
+  cube.Update();
+  digitalWrite(kUpdatePin, LOW);
+}
 
 void setup() {
   cube.Begin();
@@ -49,13 +58,17 @@ void setup() {
   SetChar(3);
   ledcube::Discard(cube.SetNextFrameReady());
   ledcube::Discard(cube.SetNextFrameTimeElapsed());
+  ledcube::Atmega328pTimer1::Begin();
 }
 
 void loop() {
-  if (ticks == kTicksPerTurn) {
+  uint32_t const now{millis()};
+  bool const due{(now - last_turn) >= kMillisecondsPerTurn};
+  // The frame of the last turn waits to be shown for 10 ms at most, as
+  // Update() shows 100 frames a second; the turn waits for it.
+  if (due && !cube.next_frame_ready()) {
     // None of these can fail: the cube runs since setup(), the circles 1 to 4
-    // are those of an 8x8x8 cube, and the frame marked ready a turn ago is
-    // shown, as the 200 calls of Update() of a turn are 25 frames.
+    // are those of an 8x8x8 cube, and the frame of the last turn is shown.
     ledcube::Discard(transformation.ShiftCircle(
         ledcube::Axis::kZ, ledcube::RotationDirection::kCounterclockwise, 1));
     ledcube::Discard(transformation.ShiftCircle(
@@ -66,11 +79,6 @@ void loop() {
         ledcube::Axis::kZ, ledcube::RotationDirection::kCounterclockwise, 4));
     ledcube::Discard(cube.SetNextFrameReady());
     ledcube::Discard(cube.SetNextFrameTimeElapsed());
-    ticks = 0;
+    last_turn = now;
   }
-  ticks++;
-  delay(1);
-  digitalWrite(kUpdatePin, HIGH);
-  cube.Update();
-  digitalWrite(kUpdatePin, LOW);
 }
