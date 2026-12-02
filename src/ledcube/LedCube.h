@@ -74,6 +74,7 @@ class LedCube {
   // The two frames: the one shown and the one drawn into for after it.
   static constexpr uint8_t kFrames{2u};
   static constexpr uint8_t kAllLit{0xFFu};
+  static constexpr uint8_t kMaxRefreshes{0xFFu};
 
   // Update() may run in a timer's interrupt and the rest in the sketch: what
   // both write, or one writes and the other reads, is volatile, a byte, which
@@ -88,7 +89,11 @@ class LedCube {
   uint8_t current_frame_{0u};
   utl::array<Frame, kFrames> frames_{};
   bool volatile next_frame_ready_{false};
-  bool volatile next_frame_time_elapsed_{false};
+  // The refreshes a frame is shown at least, as SetFrameDuration() sets them.
+  uint8_t volatile frame_duration_{0u};
+  // The refreshes the shown frame has had, up to kMaxRefreshes; Update()
+  // alone counts them.
+  uint8_t refreshes_shown_{0u};
 
   static constexpr bool IsInside(uint8_t coordinate) {
     return coordinate < kLedsPerSide;
@@ -124,6 +129,7 @@ class LedCube {
   void SendData(uint8_t data);
   void SwitchBufferPointer();
   void ShowNextFrame();
+  void EndRefresh();
 
  public:
   /*!
@@ -151,11 +157,22 @@ class LedCube {
     return ready;
   }
 
-  /*! \brief Returns whether the shown frame's time is marked elapsed. */
-  bool next_frame_time_elapsed() { return next_frame_time_elapsed_; }
-
   LEDCUBE_NODISCARD Error SetNextFrameReady();
-  LEDCUBE_NODISCARD Error SetNextFrameTimeElapsed();
+
+  /*!
+   * \brief Sets how many refreshes Update() shows a frame at least, before the
+   *        next one marked ready.
+   *
+   * A refresh is the 8 calls of Update() of a frame: 10 ms when
+   * Atmega328pTimer1 calls it, so that 20 shows each frame for 200 ms at
+   * least. 0 and 1 both show it for one refresh at least, as Update() swaps
+   * the frames only after the top layer. The refreshes of the shown frame
+   * count from when it was shown, so that a frame marked ready after them is
+   * shown after the refresh it was marked in.
+   *
+   * \param[in] refreshes The refreshes, up to 255: 2.55 s at 10 ms each.
+   */
+  void SetFrameDuration(uint8_t refreshes) { frame_duration_ = refreshes; }
 
   void Begin();
   LEDCUBE_NODISCARD Error Start();
@@ -332,9 +349,9 @@ Error LedCube<DataPin, ClockPin, StoragePin>::Stop() {
  *
  * Called at a steady pace, best from a timer's interrupt:
  * each call shifts out one layer and its 64 voxels, so that a frame takes 8
- * calls. After the top layer it shows the next frame, if SetNextFrameReady()
- * and SetNextFrameTimeElapsed() marked it so. Does nothing unless the cube
- * runs.
+ * calls, a refresh. After the top layer it shows the next frame, if
+ * SetNextFrameReady() marked it so and the shown frame has had the refreshes
+ * SetFrameDuration() asks. Does nothing unless the cube runs.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 void LedCube<DataPin, ClockPin, StoragePin>::Update() {
@@ -342,19 +359,33 @@ void LedCube<DataPin, ClockPin, StoragePin>::Update() {
     uint8_t layer{current_layer_};
     if (layer >= kLayers) {
       layer = 0u;
-      bool const due{next_frame_ready_ && next_frame_time_elapsed_};
-      if (due) {
-        // The next frame is drawn once the flags say so, not before.
-        __atomic_signal_fence(__ATOMIC_ACQUIRE);
-        ShowNextFrame();
-        // Swapped and copied before the flag hands the next frame back.
-        __atomic_signal_fence(__ATOMIC_RELEASE);
-        next_frame_ready_ = false;
-        next_frame_time_elapsed_ = false;
-      }
+      EndRefresh();
     }
     ShowLayer(layer);
     current_layer_ = static_cast<uint8_t>(layer + 1u);
+  }
+}
+
+/*!
+ * \brief Counts the refresh of the shown frame that ended, and shows the next
+ *        frame if it is marked ready and the shown one has had its refreshes.
+ */
+template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
+void LedCube<DataPin, ClockPin, StoragePin>::EndRefresh() {
+  // Held at the most, so that a frame shown longer than the longest duration
+  // does not count from 0 again.
+  if (refreshes_shown_ < kMaxRefreshes) {
+    refreshes_shown_ = static_cast<uint8_t>(refreshes_shown_ + 1u);
+  }
+  bool const due{next_frame_ready_ && (refreshes_shown_ >= frame_duration_)};
+  if (due) {
+    // The next frame is drawn once the flag says so, not before.
+    __atomic_signal_fence(__ATOMIC_ACQUIRE);
+    ShowNextFrame();
+    // Swapped and copied before the flag hands the next frame back.
+    __atomic_signal_fence(__ATOMIC_RELEASE);
+    next_frame_ready_ = false;
+    refreshes_shown_ = 0u;
   }
 }
 
@@ -694,8 +725,8 @@ void LedCube<DataPin, ClockPin, StoragePin>::SetVoxelsZFast(uint8_t x,
 /*!
  * \brief Marks the next frame as drawn, ready to show.
  *
- * Update() shows it after the top layer of the shown frame, once
- * SetNextFrameTimeElapsed() marked the shown frame's time elapsed as well.
+ * Update() shows it after the top layer of the shown frame, once the shown
+ * frame has had the refreshes SetFrameDuration() asks.
  *
  * \return Error::kNone, or Error::kWrongState unless the cube runs.
  */
@@ -707,23 +738,6 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetNextFrameReady() {
   // The frame is drawn before the flag hands it over.
   __atomic_signal_fence(__ATOMIC_RELEASE);
   next_frame_ready_ = true;
-  return Error::kNone;
-}
-
-/*!
- * \brief Marks the time of the shown frame as elapsed.
- *
- * Update() shows the next frame after the top layer of the shown one, once
- * SetNextFrameReady() marked it drawn as well.
- *
- * \return Error::kNone, or Error::kWrongState unless the cube runs.
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-Error LedCube<DataPin, ClockPin, StoragePin>::SetNextFrameTimeElapsed() {
-  if (state_ != CubeState::kRunning) {
-    return Error::kWrongState;
-  }
-  next_frame_time_elapsed_ = true;
   return Error::kNone;
 }
 

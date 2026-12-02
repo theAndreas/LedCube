@@ -25,14 +25,14 @@ constexpr bool kMeasureUpdate{false};
 constexpr uint8_t kMeasurePin{7};
 // Pin 7 of the Uno is bit 7 of port D.
 constexpr uint8_t kMeasureMask{utl::Bit<uint8_t>::ToMask(PD7)};
-// The milliseconds between two turns of the circles.
-constexpr uint32_t kMillisecondsPerTurn{200u};
+// The refreshes each turn of the circles is shown: 200 ms at the 100 refreshes
+// a second that Timer1 gives.
+constexpr uint8_t kRefreshesPerTurn{20u};
 
 namespace {
 
 ledcube::LedCube<kDataPin, kClockPin, kStoragePin> cube;
 ledcube::Transformation<decltype(cube)> transformation{cube};
-uint32_t last_turn{0u};
 
 // Draws the glyph of `code` into the plane x = 0, its top row on the top
 // layer.
@@ -71,16 +71,14 @@ void setup() {
   ledcube::Discard(cube.SetVoxelsX(3, 5, B00011000));
   SetChar(3);
   ledcube::Discard(cube.SetNextFrameReady());
-  ledcube::Discard(cube.SetNextFrameTimeElapsed());
+  cube.SetFrameDuration(kRefreshesPerTurn);
   ledcube::Atmega328pTimer1::Begin();
 }
 
 void loop() {
-  uint32_t const now{millis()};
-  bool const due{(now - last_turn) >= kMillisecondsPerTurn};
-  // The frame of the last turn waits to be shown for 10 ms at most, as
-  // Update() shows 100 frames a second; the turn waits for it.
-  if (due && !cube.next_frame_ready()) {
+  // The frame of the last turn is shown once the one before it has had the
+  // refreshes of a turn; the next turn is drawn as soon as it is.
+  if (!cube.next_frame_ready()) {
     // None of these can fail: the cube runs since setup(), the circles 1 to 4
     // are those of an 8x8x8 cube, and the frame of the last turn is shown.
     ledcube::Discard(transformation.ShiftCircle(
@@ -92,7 +90,5 @@ void loop() {
     ledcube::Discard(transformation.ShiftCircle(
         ledcube::Axis::kZ, ledcube::RotationDirection::kCounterclockwise, 4));
     ledcube::Discard(cube.SetNextFrameReady());
-    ledcube::Discard(cube.SetNextFrameTimeElapsed());
-    last_turn = now;
   }
 }
