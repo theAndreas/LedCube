@@ -43,7 +43,6 @@ using Cube = ledcube::LedCube<kDataPin, kClockPin, kStoragePin>;
 Cube cube;
 // The interrupts of Timer1 since the check that counts them set it to 0.
 uint8_t volatile interrupts_counted{0};
-ledcube::Transformation<Cube> transformation{cube};
 uint8_t failed{0};
 
 // Prints "pass" or "FAIL" and what was checked, and counts a failure.
@@ -115,22 +114,36 @@ void setup() {
   Check(utl::Bit<uint8_t>::ReadBitGroup(PORTB, kClockPins) == 0u,
         F("Update leaves both clocks low"));
 
-  // Neither can fail: the voxels lie within the cube.
+  // None of these can fail: no frame waits to be shown until ShowNextFrame()
+  // marks one ready, and shows it, and the voxels lie within the cube.
   uint8_t const volatile x{3};
-  ledcube::Discard(cube.SetVoxel(x, 1, 0));
+  ledcube::Discard(cube.Draw([&x](ledcube::Frame& frame) {
+    ledcube::Discard(frame.SetVoxel(x, 1, 0));
+  }));
   ShowNextFrame();
   bool lit{false};
-  ledcube::Discard(cube.GetVoxel(x, 1, 0, &lit));
+  ledcube::Discard(cube.Draw([&x, &lit](ledcube::Frame& frame) {
+    ledcube::Discard(frame.GetVoxel(x, 1, 0, &lit));
+  }));
   Check(lit, F("LedCube shows the voxel it is given"));
 
-  cube.SetVoxelFast(0, 0, 3);
+  // Cannot fail: no frame waits to be shown.
+  ledcube::Discard(
+      cube.Draw([](ledcube::Frame& frame) { frame.SetVoxelFast(0, 0, 3); }));
   ShowNextFrame();
-  // Cannot fail: the axis, the direction and the circle are named.
-  ledcube::Discard(transformation.ShiftCircle(
-      ledcube::Axis::kX, ledcube::RotationDirection::kClockwise, 1));
+  // Neither can fail: ShowNextFrame() above showed the frame it marked ready,
+  // and the axis, the direction and the circle are named.
+  ledcube::Discard(cube.Draw([](ledcube::Frame& frame) {
+    ledcube::Discard(ledcube::ShiftCircle(
+        frame, ledcube::Axis::kX, ledcube::RotationDirection::kClockwise, 1));
+  }));
   ShowNextFrame();
-  bool const moved{(cube.GetVoxelFast(0, 0, 2) == 1u) &&
-                   (cube.GetVoxelFast(0, 0, 3) == 0u)};
+  bool moved{false};
+  // Cannot fail: ShowNextFrame() above showed the frame it marked ready.
+  ledcube::Discard(cube.Draw([&moved](ledcube::Frame& frame) {
+    moved = (frame.GetVoxelFast(0, 0, 2) == 1u) &&
+            (frame.GetVoxelFast(0, 0, 3) == 0u);
+  }));
   Check(moved, F("ShiftCircle turns a circle about X"));
 
   // The core sets Timer1 to a PWM of 8 bits; a count of each cycle is normal
@@ -140,7 +153,7 @@ void setup() {
   // The dearest task: a full frame, which it swaps in and copies. None of
   // these can fail: the cube runs since setup() started it, and
   // ShowNextFrame() above showed the frame it marked ready.
-  ledcube::Discard(cube.SetVoxels());
+  ledcube::Discard(cube.Draw([](ledcube::Frame& frame) { frame.SetVoxels(); }));
   ledcube::Discard(cube.SetNextFrameReady());
   RunToTheNextFrame();
   Check(CyclesOfUpdate() <= kUpdateBudget,

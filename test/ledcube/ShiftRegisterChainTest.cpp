@@ -1,0 +1,85 @@
+// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include "ledcube/ShiftRegisterChain.h"
+
+#include <gtest/gtest.h>
+#include <stdint.h>
+
+#include <vector>
+
+#include "Arduino.h"
+#include "ledcube/Frame.h"
+#include "test/ledcube/Hc595Chain.h"
+
+namespace ledcube::internal {
+
+// Every member, not only those a test calls: gcov counts a member of a
+// template only where it is instantiated (ROADMAP T-12).
+template class ShiftRegisterChain<13, 11, 12>;
+
+namespace {
+
+constexpr uint8_t kDataPin{13};
+constexpr uint8_t kClockPin{11};
+constexpr uint8_t kStoragePin{12};
+
+using Chain = ShiftRegisterChain<kDataPin, kClockPin, kStoragePin>;
+
+class ShiftRegisterChainTest : public ::testing::Test {
+ protected:
+  void TearDown() override { mock_pins = MockPins{}; }
+
+  // What the shift registers took over since the last ForgetWrites().
+  static std::vector<Bytes> Latched() {
+    return Hc595Chain<kDataPin, kClockPin, kStoragePin>{mock_pins.writes}
+        .latched();
+  }
+
+  static void ForgetWrites() { mock_pins.writes.clear(); }
+};
+
+TEST_F(ShiftRegisterChainTest, MakesItsPinsOutputsOnBegin) {
+  Chain::Begin();
+
+  EXPECT_EQ(mock_pins.modes[kDataPin], OUTPUT);
+  EXPECT_EQ(mock_pins.modes[kClockPin], OUTPUT);
+  EXPECT_EQ(mock_pins.modes[kStoragePin], OUTPUT);
+}
+
+TEST_F(ShiftRegisterChainTest, ClearsEveryRegisterOnBegin) {
+  Chain::Begin();
+
+  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                            0x00, 0x00, 0x00}}));
+}
+
+TEST_F(ShiftRegisterChainTest, ClearsEveryRegister) {
+  Chain::Begin();
+  Frame frame;
+  frame.SetVoxels();
+  Chain::ShowLayer(frame, 0);
+  ForgetWrites();
+
+  Chain::Clear();
+
+  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                            0x00, 0x00, 0x00}}));
+}
+
+TEST_F(ShiftRegisterChainTest, ShowsTheBitOfTheLayerThenItsRows) {
+  Chain::Begin();
+  Frame frame;
+  frame.SetVoxelsXFast(0, 5, 0x03);
+  frame.SetVoxelsXFast(7, 5, 0x80);
+  frame.SetVoxelsXFast(3, 4, 0xFF);
+  ForgetWrites();
+
+  Chain::ShowLayer(frame, 5);
+
+  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x20, 0x03, 0x00, 0x00, 0x00, 0x00,
+                                            0x00, 0x00, 0x80}}));
+}
+
+}  // namespace
+}  // namespace ledcube::internal
