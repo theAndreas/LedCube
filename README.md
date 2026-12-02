@@ -67,7 +67,8 @@ the cube; its twin ending in `Fast` does not check, for a loop whose bounds keep
 ### Transformations
 
 `ledcube::Transformation` shifts the voxels of a cube by one along an axis, dropping those at the
-edge or turning them around to the other, and turns the circles of its planes about an axis:
+edge or turning them around to the other, turns the circles of its planes about an axis, turns the
+whole cube a quarter about an axis, and mirrors it across one:
 
 ```cpp
 ledcube::Transformation<decltype(cube)> transformation{cube};

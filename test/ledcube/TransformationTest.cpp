@@ -694,5 +694,189 @@ TEST_F(TransformationTest, RefusesToTurnACircleWhileTheNextFrameIsReady) {
   EXPECT_EQ(cube.GetVoxelFast(0, 3, 0), 1);
 }
 
+TEST_F(TransformationTest, RotatesAboutZClockwise) {
+  Cube cube;
+  cube.SetVoxelFast(0, 3, 4);
+  Transformation<Cube> transformation{cube};
+
+  EXPECT_EQ(transformation.Rotate(Axis::kZ, RotationDirection::kClockwise),
+            Error::kNone);
+
+  EXPECT_EQ(cube.GetVoxelFast(4, 0, 4), 1);
+  EXPECT_EQ(cube.GetVoxelFast(0, 3, 4), 0);
+}
+
+TEST_F(TransformationTest, RotatesAboutZCounterclockwise) {
+  Cube cube;
+  cube.SetVoxelFast(0, 3, 4);
+  Transformation<Cube> transformation{cube};
+
+  EXPECT_EQ(
+      transformation.Rotate(Axis::kZ, RotationDirection::kCounterclockwise),
+      Error::kNone);
+
+  EXPECT_EQ(cube.GetVoxelFast(3, 7, 4), 1);
+  EXPECT_EQ(cube.GetVoxelFast(0, 3, 4), 0);
+}
+
+TEST_F(TransformationTest, RotatesAboutXClockwise) {
+  Cube cube;
+  cube.SetVoxelFast(5, 0, 3);
+  Transformation<Cube> transformation{cube};
+
+  EXPECT_EQ(transformation.Rotate(Axis::kX, RotationDirection::kClockwise),
+            Error::kNone);
+
+  EXPECT_EQ(cube.GetVoxelFast(5, 4, 0), 1);
+  EXPECT_EQ(cube.GetVoxelFast(5, 0, 3), 0);
+}
+
+TEST_F(TransformationTest, RotatesAboutYClockwise) {
+  Cube cube;
+  cube.SetVoxelFast(3, 6, 0);
+  Transformation<Cube> transformation{cube};
+
+  EXPECT_EQ(transformation.Rotate(Axis::kY, RotationDirection::kClockwise),
+            Error::kNone);
+
+  EXPECT_EQ(cube.GetVoxelFast(0, 6, 4), 1);
+  EXPECT_EQ(cube.GetVoxelFast(3, 6, 0), 0);
+}
+
+TEST_F(TransformationTest, KeepsEveryVoxelLitWhenItRotates) {
+  Cube cube;
+  ASSERT_EQ(cube.SetVoxels(), Error::kNone);
+  Transformation<Cube> transformation{cube};
+
+  EXPECT_EQ(transformation.Rotate(Axis::kY, RotationDirection::kClockwise),
+            Error::kNone);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(0, 0), 0xFF);
+  EXPECT_EQ(cube.GetVoxelsXFast(7, 7), 0xFF);
+}
+
+TEST_F(TransformationTest, GivesTheFrameBackAfterFourQuarterTurns) {
+  Cube cube;
+  cube.SetVoxelsXFast(1, 2, 0x35);
+  cube.SetVoxelsXFast(6, 7, 0x81);
+  Transformation<Cube> transformation{cube};
+  ASSERT_EQ(transformation.Rotate(Axis::kX, RotationDirection::kClockwise),
+            Error::kNone);
+  ASSERT_EQ(transformation.Rotate(Axis::kX, RotationDirection::kClockwise),
+            Error::kNone);
+  ASSERT_EQ(transformation.Rotate(Axis::kX, RotationDirection::kClockwise),
+            Error::kNone);
+
+  EXPECT_EQ(transformation.Rotate(Axis::kX, RotationDirection::kClockwise),
+            Error::kNone);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(1, 2), 0x35);
+  EXPECT_EQ(cube.GetVoxelsXFast(6, 7), 0x81);
+}
+
+TEST_F(TransformationTest, RefusesToRotateAboutAnAxisItDoesNotName) {
+  Cube cube;
+  cube.SetVoxelFast(0, 3, 4);
+  Transformation<Cube> transformation{cube};
+  // A value no enumerator names, which Rotate() refuses (CodingStyle T-15).
+  Axis const unnamed{static_cast<Axis>(3)};
+
+  EXPECT_EQ(transformation.Rotate(unnamed, RotationDirection::kClockwise),
+            Error::kOutOfRange);
+
+  EXPECT_EQ(cube.GetVoxelFast(0, 3, 4), 1);
+}
+
+TEST_F(TransformationTest, RefusesToRotateInADirectionItDoesNotName) {
+  Cube cube;
+  cube.SetVoxelFast(0, 3, 4);
+  Transformation<Cube> transformation{cube};
+  // A value no enumerator names, which Rotate() refuses (CodingStyle T-15).
+  RotationDirection const unnamed{static_cast<RotationDirection>(2)};
+
+  EXPECT_EQ(transformation.Rotate(Axis::kZ, unnamed), Error::kOutOfRange);
+
+  EXPECT_EQ(cube.GetVoxelFast(0, 3, 4), 1);
+}
+
+TEST_F(TransformationTest, RefusesToRotateWhileTheNextFrameIsReady) {
+  Cube cube;
+  cube.SetVoxelFast(0, 3, 4);
+  MarkTheNextFrameReady(cube);
+  Transformation<Cube> transformation{cube};
+
+  EXPECT_EQ(transformation.Rotate(Axis::kZ, RotationDirection::kClockwise),
+            Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelFast(0, 3, 4), 1);
+}
+
+TEST_F(TransformationTest, MirrorsAcrossX) {
+  Cube cube;
+  cube.SetVoxelFast(1, 2, 3);
+  Transformation<Cube> transformation{cube};
+
+  EXPECT_EQ(transformation.Mirror(Axis::kX), Error::kNone);
+
+  EXPECT_EQ(cube.GetVoxelFast(6, 2, 3), 1);
+  EXPECT_EQ(cube.GetVoxelFast(1, 2, 3), 0);
+}
+
+TEST_F(TransformationTest, MirrorsAcrossY) {
+  Cube cube;
+  cube.SetVoxelFast(1, 2, 3);
+  Transformation<Cube> transformation{cube};
+
+  EXPECT_EQ(transformation.Mirror(Axis::kY), Error::kNone);
+
+  EXPECT_EQ(cube.GetVoxelFast(1, 5, 3), 1);
+  EXPECT_EQ(cube.GetVoxelFast(1, 2, 3), 0);
+}
+
+TEST_F(TransformationTest, MirrorsAcrossZ) {
+  Cube cube;
+  cube.SetVoxelFast(1, 2, 3);
+  Transformation<Cube> transformation{cube};
+
+  EXPECT_EQ(transformation.Mirror(Axis::kZ), Error::kNone);
+
+  EXPECT_EQ(cube.GetVoxelFast(1, 2, 4), 1);
+  EXPECT_EQ(cube.GetVoxelFast(1, 2, 3), 0);
+}
+
+TEST_F(TransformationTest, MirrorsTheVoxelsAtTheFarEdgeAsWell) {
+  Cube cube;
+  cube.SetVoxelFast(7, 0, 0);
+  Transformation<Cube> transformation{cube};
+
+  EXPECT_EQ(transformation.Mirror(Axis::kX), Error::kNone);
+
+  EXPECT_EQ(cube.GetVoxelFast(0, 0, 0), 1);
+  EXPECT_EQ(cube.GetVoxelFast(7, 0, 0), 0);
+}
+
+TEST_F(TransformationTest, RefusesToMirrorAcrossAnAxisItDoesNotName) {
+  Cube cube;
+  cube.SetVoxelFast(1, 2, 3);
+  Transformation<Cube> transformation{cube};
+  // A value no enumerator names, which Mirror() refuses (CodingStyle T-15).
+  Axis const unnamed{static_cast<Axis>(3)};
+
+  EXPECT_EQ(transformation.Mirror(unnamed), Error::kOutOfRange);
+
+  EXPECT_EQ(cube.GetVoxelFast(1, 2, 3), 1);
+}
+
+TEST_F(TransformationTest, RefusesToMirrorWhileTheNextFrameIsReady) {
+  Cube cube;
+  cube.SetVoxelFast(1, 2, 3);
+  MarkTheNextFrameReady(cube);
+  Transformation<Cube> transformation{cube};
+
+  EXPECT_EQ(transformation.Mirror(Axis::kZ), Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelFast(1, 2, 3), 1);
+}
+
 }  // namespace
 }  // namespace ledcube
