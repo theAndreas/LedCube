@@ -13,22 +13,17 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/array.h>
-#include <utl/bit.h>
 
 #include "Arduino.h"
 #include "ledcube/Error.h"
-#include "ledcube/Frame.h"  // IWYU pragma: export
-#include "ledcube/OutputPin.h"
+#include "ledcube/Frame.h"               // IWYU pragma: export
+#include "ledcube/ShiftRegisterChain.h"  // IWYU pragma: export
 #include "ledcube/attributes.h"
 
 namespace ledcube {
 
 /*! \brief The layers of the cube, one above the other. */
 constexpr uint8_t kLayers{kLedsPerSide};
-/*! \brief The 74HC595 in the chain: one for the layers, one per row. */
-constexpr uint8_t kShiftRegisters{9};
-/*! \brief The outputs of a 74HC595. */
-constexpr uint8_t kShiftRegisterWidth{8};
 
 /*! \brief The state of a LedCube, which Begin(), Start() and Stop() change. */
 enum class CubeState : uint8_t {
@@ -56,9 +51,8 @@ enum class CubeState : uint8_t {
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 class LedCube {
  private:
-  using DataOutput = ledcube::internal::OutputPin<DataPin>;
-  using ClockOutput = ledcube::internal::OutputPin<ClockPin>;
-  using StorageOutput = ledcube::internal::OutputPin<StoragePin>;
+  using Chain =
+      ledcube::internal::ShiftRegisterChain<DataPin, ClockPin, StoragePin>;
   using Frame = ledcube::internal::Frame;
 
   // The two frames: the one shown and the one drawn into for after it.
@@ -96,9 +90,6 @@ class LedCube {
     return static_cast<uint8_t>(kFrames - 1u - current_frame_);
   }
 
-  void ClearCube();
-  void ShowLayer(uint8_t);
-  void SendData(uint8_t data);
   void SwitchBufferPointer();
   void ShowNextFrame();
   void EndRefresh();
@@ -518,11 +509,7 @@ class LedCube {
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 void LedCube<DataPin, ClockPin, StoragePin>::Begin() {
   state_ = CubeState::kInit;
-  // A write to a pin that is still an input only switches its pull-up.
-  DataOutput::Begin();
-  ClockOutput::Begin();
-  StorageOutput::Begin();
-  ClearCube();
+  Chain::Begin();
   state_ = CubeState::kReady;
 }
 
@@ -557,7 +544,7 @@ Error LedCube<DataPin, ClockPin, StoragePin>::Stop() {
     // First, so that an Update() from an interrupt no longer shifts while
     // the chain is cleared.
     state_ = CubeState::kStopped;
-    ClearCube();
+    Chain::Clear();
     return Error::kNone;
   }
   return Error::kWrongState;
@@ -580,7 +567,7 @@ void LedCube<DataPin, ClockPin, StoragePin>::Update() {
       layer = 0u;
       EndRefresh();
     }
-    ShowLayer(layer);
+    Chain::ShowLayer(CurrentFrame(), layer);
     current_layer_ = static_cast<uint8_t>(layer + 1u);
   }
 }
@@ -609,23 +596,6 @@ void LedCube<DataPin, ClockPin, StoragePin>::EndRefresh() {
 }
 
 /*!
- * \brief Clear all LEDs on the cube.
- *
- * This function initializes the shift registers with zero.
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-void LedCube<DataPin, ClockPin, StoragePin>::ClearCube() {
-  DataOutput::Write(LOW);
-
-  for (uint8_t i{0u}; i < (kShiftRegisters * kShiftRegisterWidth); i++) {
-    ClockOutput::Write(HIGH);
-    ClockOutput::Write(LOW);
-  }
-  StorageOutput::Write(HIGH);
-  StorageOutput::Write(LOW);
-}
-
-/*!
  * \brief Marks the next frame as drawn, ready to show.
  *
  * Update() shows it after the top layer of the shown frame, once the shown
@@ -642,50 +612,6 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetNextFrameReady() {
   __atomic_signal_fence(__ATOMIC_RELEASE);
   next_frame_ready_ = true;
   return Error::kNone;
-}
-
-/*!
- * \brief Send data to shift registers.
- *
- * This function shifts the given data to the shift registers 74HC595.
- *
- * \param[in] data Data (Byte) to send.
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-void LedCube<DataPin, ClockPin, StoragePin>::SendData(uint8_t data) {
-  // The most significant bit first. Always that bit, the rest moved up after
-  // it: a bit by a number that changes takes the AVR a loop of shifts.
-  constexpr uint8_t kFirstBit{kShiftRegisterWidth - 1u};
-  uint8_t rest{data};
-  for (uint8_t sent{0u}; sent < kShiftRegisterWidth; sent++) {
-    DataOutput::Write(utl::Bit<uint8_t>::ReadBit(rest, kFirstBit) ? HIGH : LOW);
-    ClockOutput::Write(HIGH);
-    ClockOutput::Write(LOW);
-    rest = utl::Bit<uint8_t>::ShiftUp(rest, 1u);
-  }
-}
-
-/*!
- * \brief Show a given layer on the cube.
- *
- * This function shows a given layer on the cube.
- *
- * \param[in] layer Layer which should be shown on the cube.
- * \pre `layer` < kLayers, as Update() ensures.
- */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-void LedCube<DataPin, ClockPin, StoragePin>::ShowLayer(uint8_t layer) {
-  /* put on given layer */
-  SendData(utl::Bit<uint8_t>::ToMask(layer));
-  /* send the layer data to the shift registers */
-  // Taken once: through CurrentFrame() the AVR finds the frame anew per row.
-  Frame const& shown{CurrentFrame()};
-  for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    SendData(shown.GetVoxelsXFast(y, layer));
-  }
-  // toggle storage pin
-  StorageOutput::Write(HIGH);
-  StorageOutput::Write(LOW);
 }
 
 /*!

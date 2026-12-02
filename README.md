@@ -118,8 +118,8 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | RAM, default |
 |---|---|---|
-| Demo | 3752 | 145 |
-| SelfCheck | 6606 | 326 |
+| Demo | 3762 | 145 |
+| SelfCheck | 6616 | 326 |
 <!-- /sizes -->
 
 ## Developing
