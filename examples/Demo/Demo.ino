@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <Arduino.h>
+#include <Utl.h>
 #include <avr/interrupt.h>
+#include <avr/io.h>
 #include <avr/pgmspace.h>
 #include <stdint.h>
+#include <utl/bit.h>
 
 #include "LedCube.h"
 #include "ledcube/attributes.h"
@@ -14,9 +17,14 @@
 constexpr uint8_t kDataPin{13};     // SER, the serial input of the first
 constexpr uint8_t kClockPin{11};    // SRCLK, the shift clock of every one
 constexpr uint8_t kStoragePin{12};  // RCLK, the storage clock of every one
-// High while Update() shows a layer, to watch on a scope how long it takes
-// and that it comes 800 times a second.
-constexpr uint8_t kUpdatePin{7};
+// True to watch Update() on a scope at pin 7: high while it shows a layer, so
+// that a pulse is as long as Update() takes and the pulses come 800 times a
+// second. Written through the port register, 2 cycles, as digitalWrite()
+// would lengthen the pulse by its own microseconds; false leaves the pin alone.
+constexpr bool kMeasureUpdate{false};
+constexpr uint8_t kMeasurePin{7};
+// Pin 7 of the Uno is bit 7 of port D.
+constexpr uint8_t kMeasureMask{utl::Bit<uint8_t>::ToMask(PD7)};
 // The milliseconds between two turns of the circles.
 constexpr uint32_t kMillisecondsPerTurn{200u};
 
@@ -39,14 +47,20 @@ void SetChar(uint8_t code) {
 
 // Timer1's interrupt, 800 times a second: a layer each, 100 frames a second.
 ISR(TIMER1_COMPA_vect) {
-  digitalWrite(kUpdatePin, HIGH);
+  if (kMeasureUpdate) {
+    utl::Bit<uint8_t>::SetBits(PORTD, kMeasureMask);
+  }
   cube.Update();
-  digitalWrite(kUpdatePin, LOW);
+  if (kMeasureUpdate) {
+    utl::Bit<uint8_t>::ClearBits(PORTD, kMeasureMask);
+  }
 }
 
 void setup() {
   cube.Begin();
-  pinMode(kUpdatePin, OUTPUT);
+  if (kMeasureUpdate) {
+    pinMode(kMeasurePin, OUTPUT);
+  }
 
   // None of these can fail: the cube is ready after Begin() and running after
   // Start(), the rows lie within it, and they are drawn before the frame is
