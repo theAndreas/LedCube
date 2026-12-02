@@ -53,7 +53,7 @@ class Transformation {
   /*!
    * \brief Moves every voxel one step along x, towards x = 0.
    *
-   * It reads the shown frame and writes every voxel of the next.
+   * It works on the next frame, as drawn so far.
    *
    * \param[in] rotate True to move the voxels shifted out at x = 0 in at x = 7;
    *                   false to leave x = 7 dark.
@@ -62,7 +62,7 @@ class Transformation {
   /*!
    * \brief Moves every voxel one step along x, towards x = 7.
    *
-   * It reads the shown frame and writes every voxel of the next.
+   * It works on the next frame, as drawn so far.
    *
    * \param[in] rotate True to move the voxels shifted out at x = 7 in at x = 0;
    *                   false to leave x = 0 dark.
@@ -71,7 +71,7 @@ class Transformation {
   /*!
    * \brief Moves every voxel one layer up, towards z = 7.
    *
-   * It reads the shown frame and writes every voxel of the next.
+   * It works on the next frame, as drawn so far.
    *
    * \param[in] rotate True to move the voxels shifted out at z = 7 in at z = 0;
    *                   false to leave z = 0 dark.
@@ -80,7 +80,7 @@ class Transformation {
   /*!
    * \brief Moves every voxel one layer down, towards z = 0.
    *
-   * It reads the shown frame and writes every voxel of the next.
+   * It works on the next frame, as drawn so far.
    *
    * \param[in] rotate True to move the voxels shifted out at z = 0 in at z = 7;
    *                   false to leave z = 7 dark.
@@ -89,7 +89,7 @@ class Transformation {
   /*!
    * \brief Moves every voxel one step along y, towards y = 0.
    *
-   * It reads the shown frame and writes every voxel of the next.
+   * It works on the next frame, as drawn so far.
    *
    * \param[in] rotate True to move the voxels shifted out at y = 0 in at y = 7;
    *                   false to leave y = 7 dark.
@@ -98,7 +98,7 @@ class Transformation {
   /*!
    * \brief Moves every voxel one step along y, towards y = 7.
    *
-   * It reads the shown frame and writes every voxel of the next.
+   * It works on the next frame, as drawn so far.
    *
    * \param[in] rotate True to move the voxels shifted out at y = 7 in at y = 0;
    *                   false to leave y = 0 dark.
@@ -133,6 +133,14 @@ class Transformation {
 
   static PlaneVoxel CircleVoxel(uint8_t first, uint8_t index);
   static Point ToCube(Axis axis, PlaneVoxel voxel, uint8_t depth);
+
+  bool IsLit(Point point) {
+    return cube_.get().GetVoxelFast(point[0], point[1], point[2]) != 0u;
+  }
+  void Light(Point point, bool lit) {
+    cube_.get().WriteVoxelFast(point[0], point[1], point[2], lit);
+  }
+  void TurnCircle(Axis axis, uint8_t first, bool clockwise, uint8_t depth);
 
   utl::reference_wrapper<Cube> cube_;
 };
@@ -174,7 +182,8 @@ template <typename Cube>
 void Transformation<Cube>::ShiftUpward(bool rotate) {
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
     uint8_t const top{cube_.get().GetVoxelsXFast(y, kLast)};
-    for (uint8_t z{1u}; z < kLedsPerSide; z++) {
+    // From the top down, so that each layer is read before it is written.
+    for (uint8_t z{kLast}; z > 0u; z--) {
       cube_.get().SetVoxelsXFast(
           y, z, cube_.get().GetVoxelsXFast(y, static_cast<uint8_t>(z - 1u)));
     }
@@ -210,7 +219,8 @@ template <typename Cube>
 void Transformation<Cube>::ShiftRight(bool rotate) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     uint8_t const right{cube_.get().GetVoxelsXFast(kLast, z)};
-    for (uint8_t y{1u}; y < kLedsPerSide; y++) {
+    // From y = 7 down, so that each row is read before it is written.
+    for (uint8_t y{kLast}; y > 0u; y--) {
       cube_.get().SetVoxelsXFast(
           y, z, cube_.get().GetVoxelsXFast(static_cast<uint8_t>(y - 1u), z));
     }
@@ -224,8 +234,8 @@ void Transformation<Cube>::ShiftRight(bool rotate) {
  * A circle is a ring of voxels around the axis: circle 1 the outermost, the
  * edges of the plane, circle 4 the innermost, of 2 by 2 voxels. The planes
  * across X are those of y and z, across Y of z and x, across Z of x and y, the
- * plane's two axes in that order. It reads the frame shown and writes the
- * next: there, only the voxels of the circle change.
+ * plane's two axes in that order. It works on the next frame, as drawn so far,
+ * and changes only the voxels of the circle.
  *
  * \param[in] axis The axis to turn about.
  * \param[in] direction The direction, looking along the axis from its 0 on.
@@ -242,23 +252,35 @@ Error Transformation<Cube>::ShiftCircle(Axis axis, RotationDirection direction,
     return Error::kOutOfRange;
   }
   uint8_t const first{static_cast<uint8_t>(circle - 1u)};
+  bool const clockwise{direction == RotationDirection::kClockwise};
+  for (uint8_t depth{0u}; depth < kLedsPerSide; depth++) {
+    TurnCircle(axis, first, clockwise, depth);
+  }
+  return Error::kNone;
+}
+
+// Turns the circle whose voxels start at `first`, of the plane at `depth`
+// across `axis`, in place: the state of its first voxel is kept, each voxel
+// then takes the state of the one that follows it in the turn, and the last
+// the kept one. A step of 1 or of the length less 1 meets every voxel once.
+template <typename Cube>
+void Transformation<Cube>::TurnCircle(Axis axis, uint8_t first, bool clockwise,
+                                      uint8_t depth) {
   uint8_t const length{static_cast<uint8_t>(4u * EdgeLength(first))};
   // Clockwise each voxel takes the state of the next along the circle,
   // counterclockwise that of the one before.
-  bool const clockwise{direction == RotationDirection::kClockwise};
   uint8_t const step{clockwise ? uint8_t{1u}
                                : static_cast<uint8_t>(length - 1u)};
-  for (uint8_t depth{0u}; depth < kLedsPerSide; depth++) {
-    for (uint8_t index{0u}; index < length; index++) {
-      uint8_t const from{static_cast<uint8_t>((index + step) % length)};
-      Point const source{ToCube(axis, CircleVoxel(first, from), depth)};
-      Point const target{ToCube(axis, CircleVoxel(first, index), depth)};
-      bool const lit{
-          cube_.get().GetVoxelFast(source[0], source[1], source[2]) != 0u};
-      cube_.get().WriteVoxelFast(target[0], target[1], target[2], lit);
-    }
+  Point target{ToCube(axis, CircleVoxel(first, 0u), depth)};
+  bool const kept{IsLit(target)};
+  uint8_t index{0u};
+  for (uint8_t moved{1u}; moved < length; moved++) {
+    index = static_cast<uint8_t>((index + step) % length);
+    Point const source{ToCube(axis, CircleVoxel(first, index), depth)};
+    Light(target, IsLit(source));
+    target = source;
   }
-  return Error::kNone;
+  Light(target, kept);
 }
 
 // The voxel at `index` along the circle whose voxels start at `first`: up its
