@@ -50,6 +50,8 @@ class Transformation {
 
   LEDCUBE_NODISCARD Error ShiftCircle(Axis axis, RotationDirection direction,
                                       uint8_t circle);
+  LEDCUBE_NODISCARD Error Rotate(Axis axis, RotationDirection direction);
+  LEDCUBE_NODISCARD Error Mirror(Axis axis);
   /*!
    * \brief Moves every voxel one step along x, towards x = 0.
    *
@@ -136,6 +138,8 @@ class Transformation {
   // The last voxel along an axis, at the edge opposite the 0.
   static constexpr uint8_t kLast{kLedsPerSide - 1u};
   using Point = utl::array<uint8_t, kAxes>;
+  // A copy of a frame, its voxels along x by y and z, as the cube keeps them.
+  using FrameCopy = utl::array<utl::array<uint8_t, kLedsPerSide>, kLedsPerSide>;
 
   static constexpr bool IsNamed(RotationDirection direction) {
     return (direction == RotationDirection::kClockwise) ||
@@ -148,6 +152,22 @@ class Transformation {
 
   static PlaneVoxel CircleVoxel(uint8_t first, uint8_t index);
   static Point ToCube(Axis axis, PlaneVoxel voxel, uint8_t depth);
+  // The axis after `axis` in the order x, y, z, x, by a comparison: the AVR
+  // computes a % in a call of a division, some 200 cycles.
+  static constexpr uint8_t NextAxis(uint8_t axis) {
+    return ((axis + 1u) < kAxes) ? static_cast<uint8_t>(axis + 1u)
+                                 : uint8_t{0u};
+  }
+  // Where a quarter turn takes `voxel` of a plane: clockwise each voxel moves
+  // on as ShiftCircle() moves it, by an edge of its circle.
+  static constexpr PlaneVoxel Turned(PlaneVoxel voxel, bool clockwise) {
+    return clockwise
+               ? PlaneVoxel{static_cast<uint8_t>(kLast - voxel.v), voxel.u}
+               : PlaneVoxel{voxel.v, static_cast<uint8_t>(kLast - voxel.u)};
+  }
+  static bool IsLitIn(FrameCopy const& frame, Point point) {
+    return utl::Bit<uint8_t>::ReadBit(frame[point[1]][point[2]], point[0]);
+  }
 
   bool IsLit(Point point) {
     return cube_.get().GetVoxelFast(point[0], point[1], point[2]) != 0u;
@@ -156,6 +176,7 @@ class Transformation {
     cube_.get().WriteVoxelFast(point[0], point[1], point[2], lit);
   }
   void TurnCircle(Axis axis, uint8_t first, bool clockwise, uint8_t depth);
+  FrameCopy Copy();
 
   utl::reference_wrapper<Cube> cube_;
 };
@@ -327,6 +348,92 @@ void Transformation<Cube>::TurnCircle(Axis axis, uint8_t first, bool clockwise,
   Light(target, kept);
 }
 
+/*!
+ * \brief Turns the cube a quarter about `axis`.
+ *
+ * Each voxel moves on in the direction ShiftCircle() moves it, by an edge of
+ * its circle: a quarter turn of every circle of every plane across `axis`. It
+ * works on the next frame, as drawn so far, through a copy of it, 64 bytes of
+ * the stack. Two calls turn it by a half.
+ *
+ * \param[in] axis The axis to turn about.
+ * \param[in] direction The direction, looking along the axis from its 0 on.
+ * \return Error::kNone; Error::kWrongState while the cube's next_frame_ready(),
+ *         as its Update() may then copy into the next frame; else
+ *         Error::kOutOfRange if no enumerator names the axis or the direction.
+ */
+template <typename Cube>
+Error Transformation<Cube>::Rotate(Axis axis, RotationDirection direction) {
+  if (cube_.get().next_frame_ready()) {
+    return Error::kWrongState;
+  }
+  bool const named{internal::IsNamed(axis) && IsNamed(direction)};
+  if (!named) {
+    return Error::kOutOfRange;
+  }
+  FrameCopy const before{Copy()};
+  bool const clockwise{direction == RotationDirection::kClockwise};
+  // A quarter turn moves every voxel to another, so that each is written once.
+  for (uint8_t depth{0u}; depth < kLedsPerSide; depth++) {
+    for (uint8_t u{0u}; u < kLedsPerSide; u++) {
+      for (uint8_t v{0u}; v < kLedsPerSide; v++) {
+        PlaneVoxel const from{u, v};
+        Point const source{ToCube(axis, from, depth)};
+        Point const target{ToCube(axis, Turned(from, clockwise), depth)};
+        Light(target, IsLitIn(before, source));
+      }
+    }
+  }
+  return Error::kNone;
+}
+
+/*!
+ * \brief Mirrors the cube across `axis`: the voxel at 0 along it changes places
+ *        with the one at 7, the one at 1 with the one at 6, and so on.
+ *
+ * It works on the next frame, as drawn so far.
+ *
+ * \param[in] axis The axis to mirror along.
+ * \return Error::kNone; Error::kWrongState while the cube's next_frame_ready(),
+ *         as its Update() may then copy into the next frame; else
+ *         Error::kOutOfRange if no enumerator names the axis.
+ */
+template <typename Cube>
+Error Transformation<Cube>::Mirror(Axis axis) {
+  if (cube_.get().next_frame_ready()) {
+    return Error::kWrongState;
+  }
+  if (!internal::IsNamed(axis)) {
+    return Error::kOutOfRange;
+  }
+  // The planes of the near half change places with those of the far half.
+  for (uint8_t depth{0u}; depth < (kLedsPerSide / 2u); depth++) {
+    uint8_t const opposite{static_cast<uint8_t>(kLast - depth)};
+    for (uint8_t u{0u}; u < kLedsPerSide; u++) {
+      for (uint8_t v{0u}; v < kLedsPerSide; v++) {
+        Point const near{ToCube(axis, PlaneVoxel{u, v}, depth)};
+        Point const far{ToCube(axis, PlaneVoxel{u, v}, opposite)};
+        bool const near_lit{IsLit(near)};
+        Light(near, IsLit(far));
+        Light(far, near_lit);
+      }
+    }
+  }
+  return Error::kNone;
+}
+
+// The next frame of the cube, as it is drawn so far.
+template <typename Cube>
+typename Transformation<Cube>::FrameCopy Transformation<Cube>::Copy() {
+  FrameCopy copy{};
+  for (uint8_t y{0u}; y < kLedsPerSide; y++) {
+    for (uint8_t z{0u}; z < kLedsPerSide; z++) {
+      copy[y][z] = cube_.get().GetVoxelsXFast(y, z);
+    }
+  }
+  return copy;
+}
+
 // The voxel at `index` along the circle whose voxels start at `first`: up its
 // first edge, along the far one, down the last and back along the near one.
 template <typename Cube>
@@ -355,10 +462,11 @@ template <typename Cube>
 typename Transformation<Cube>::Point Transformation<Cube>::ToCube(
     Axis axis, PlaneVoxel voxel, uint8_t depth) {
   uint8_t const across{static_cast<uint8_t>(axis)};
+  uint8_t const first{NextAxis(across)};
   Point point{};
   point[across] = depth;
-  point[(across + 1u) % kAxes] = voxel.u;
-  point[(across + 2u) % kAxes] = voxel.v;
+  point[first] = voxel.u;
+  point[NextAxis(first)] = voxel.v;
   return point;
 }
 
