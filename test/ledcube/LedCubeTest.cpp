@@ -107,6 +107,13 @@ class LedCubeTest : public ::testing::Test {
     ASSERT_EQ(cube.SetNextFrameTimeElapsed(), Error::kNone);
     RunTasks(cube, 9);
   }
+
+  // Starts the cube and marks its next frame ready, which Update() has not
+  // shown yet: until it does, it may copy into the next frame at any time.
+  static void MarkTheNextFrameReady(Cube& cube) {
+    Start(cube);
+    ASSERT_EQ(cube.SetNextFrameReady(), Error::kNone);
+  }
 };
 
 TEST_F(LedCubeTest, SetsItsPinsAsOutputsOnBegin) {
@@ -367,7 +374,7 @@ TEST_F(LedCubeTest, RefusesToMarkTheFrameTimeElapsedBeforeStart) {
 TEST_F(LedCubeTest, ClearsAVoxel) {
   Cube cube;
   Start(cube);
-  cube.SetVoxels();
+  ASSERT_EQ(cube.SetVoxels(), Error::kNone);
 
   EXPECT_EQ(cube.ClearVoxel(3, 1, 0), Error::kNone);
 
@@ -394,7 +401,7 @@ TEST_F(LedCubeTest, WritesAVoxelOn) {
 TEST_F(LedCubeTest, WritesAVoxelOff) {
   Cube cube;
   Start(cube);
-  cube.SetVoxels();
+  ASSERT_EQ(cube.SetVoxels(), Error::kNone);
 
   EXPECT_EQ(cube.WriteVoxel(3, 1, 0, false), Error::kNone);
 
@@ -553,7 +560,7 @@ TEST_F(LedCubeTest, SetsAVoxelWithoutACheck) {
 TEST_F(LedCubeTest, ClearsAVoxelWithoutACheck) {
   Cube cube;
   Start(cube);
-  cube.SetVoxels();
+  ASSERT_EQ(cube.SetVoxels(), Error::kNone);
 
   cube.ClearVoxelFast(3, 1, 0);
 
@@ -603,7 +610,7 @@ TEST_F(LedCubeTest, SetsEveryVoxel) {
   Cube cube;
   Start(cube);
 
-  cube.SetVoxels();
+  EXPECT_EQ(cube.SetVoxels(), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(0, 0), 0xFF);
@@ -613,13 +620,140 @@ TEST_F(LedCubeTest, SetsEveryVoxel) {
 TEST_F(LedCubeTest, ClearsEveryVoxel) {
   Cube cube;
   Start(cube);
-  cube.SetVoxels();
+  ASSERT_EQ(cube.SetVoxels(), Error::kNone);
 
-  cube.ClearVoxels();
+  EXPECT_EQ(cube.ClearVoxels(), Error::kNone);
 
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(0, 0), 0x00);
   EXPECT_EQ(cube.GetVoxelsXFast(7, 7), 0x00);
+}
+
+TEST_F(LedCubeTest, RefusesToSetAVoxelWhileTheNextFrameIsReady) {
+  Cube cube;
+  MarkTheNextFrameReady(cube);
+
+  EXPECT_EQ(cube.SetVoxel(3, 1, 0), Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0x00);
+}
+
+TEST_F(LedCubeTest, RefusesToClearAVoxelWhileTheNextFrameIsReady) {
+  Cube cube;
+  cube.SetVoxelsXFast(1, 0, 0xFF);
+  MarkTheNextFrameReady(cube);
+
+  EXPECT_EQ(cube.ClearVoxel(3, 1, 0), Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0xFF);
+}
+
+TEST_F(LedCubeTest, RefusesToWriteAVoxelWhileTheNextFrameIsReady) {
+  Cube cube;
+  MarkTheNextFrameReady(cube);
+
+  EXPECT_EQ(cube.WriteVoxel(3, 1, 0, true), Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0x00);
+}
+
+TEST_F(LedCubeTest, RefusesToGetAVoxelWhileTheNextFrameIsReady) {
+  Cube cube;
+  cube.SetVoxelFast(3, 1, 0);
+  MarkTheNextFrameReady(cube);
+  bool on{false};
+
+  EXPECT_EQ(cube.GetVoxel(3, 1, 0, &on), Error::kWrongState);
+
+  EXPECT_FALSE(on);
+}
+
+TEST_F(LedCubeTest, RefusesToSetVoxelsAlongXWhileTheNextFrameIsReady) {
+  Cube cube;
+  MarkTheNextFrameReady(cube);
+
+  EXPECT_EQ(cube.SetVoxelsX(1, 0, 0xA5), Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0x00);
+}
+
+TEST_F(LedCubeTest, RefusesToSetVoxelsAlongYWhileTheNextFrameIsReady) {
+  Cube cube;
+  MarkTheNextFrameReady(cube);
+
+  EXPECT_EQ(cube.SetVoxelsY(3, 0, 0x81), Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelsYFast(3, 0), 0x00);
+}
+
+TEST_F(LedCubeTest, RefusesToSetVoxelsAlongZWhileTheNextFrameIsReady) {
+  Cube cube;
+  MarkTheNextFrameReady(cube);
+
+  EXPECT_EQ(cube.SetVoxelsZ(3, 1, 0x81), Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelsZFast(3, 1), 0x00);
+}
+
+TEST_F(LedCubeTest, RefusesToGetVoxelsAlongXWhileTheNextFrameIsReady) {
+  Cube cube;
+  cube.SetVoxelsXFast(1, 0, 0xA5);
+  MarkTheNextFrameReady(cube);
+  uint8_t voxels{0};
+
+  EXPECT_EQ(cube.GetVoxelsX(1, 0, &voxels), Error::kWrongState);
+
+  EXPECT_EQ(voxels, 0x00);
+}
+
+TEST_F(LedCubeTest, RefusesToGetVoxelsAlongYWhileTheNextFrameIsReady) {
+  Cube cube;
+  cube.SetVoxelsYFast(3, 0, 0x81);
+  MarkTheNextFrameReady(cube);
+  uint8_t voxels{0};
+
+  EXPECT_EQ(cube.GetVoxelsY(3, 0, &voxels), Error::kWrongState);
+
+  EXPECT_EQ(voxels, 0x00);
+}
+
+TEST_F(LedCubeTest, RefusesToGetVoxelsAlongZWhileTheNextFrameIsReady) {
+  Cube cube;
+  cube.SetVoxelsZFast(3, 1, 0x81);
+  MarkTheNextFrameReady(cube);
+  uint8_t voxels{0};
+
+  EXPECT_EQ(cube.GetVoxelsZ(3, 1, &voxels), Error::kWrongState);
+
+  EXPECT_EQ(voxels, 0x00);
+}
+
+TEST_F(LedCubeTest, RefusesToSetEveryVoxelWhileTheNextFrameIsReady) {
+  Cube cube;
+  MarkTheNextFrameReady(cube);
+
+  EXPECT_EQ(cube.SetVoxels(), Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(0, 0), 0x00);
+}
+
+TEST_F(LedCubeTest, RefusesToClearEveryVoxelWhileTheNextFrameIsReady) {
+  Cube cube;
+  cube.SetVoxelsXFast(0, 0, 0xFF);
+  MarkTheNextFrameReady(cube);
+
+  EXPECT_EQ(cube.ClearVoxels(), Error::kWrongState);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(0, 0), 0xFF);
+}
+
+TEST_F(LedCubeTest, DrawsAgainOnceTheNextFrameIsShown) {
+  Cube cube;
+  MarkTheNextFrameReady(cube);
+  ASSERT_EQ(cube.SetNextFrameTimeElapsed(), Error::kNone);
+  RunTasks(cube, 9);
+
+  EXPECT_EQ(cube.SetVoxel(3, 1, 0), Error::kNone);
 }
 
 }  // namespace

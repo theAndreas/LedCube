@@ -40,22 +40,22 @@ void setup() {
   pinMode(kUpdatePin, OUTPUT);
 
   // None of these can fail: the cube is ready after Begin() and running after
-  // Start(), and the rows lie within it.
+  // Start(), the rows lie within it, and they are drawn before the frame is
+  // marked ready.
   ledcube::Discard(cube.Start());
-  ledcube::Discard(cube.SetNextFrameReady());
-  ledcube::Discard(cube.SetNextFrameTimeElapsed());
   ledcube::Discard(cube.SetVoxelsX(1, 1, B01111110));
   ledcube::Discard(cube.SetVoxelsX(2, 7, B00111100));
   ledcube::Discard(cube.SetVoxelsX(3, 5, B00011000));
   SetChar(3);
+  ledcube::Discard(cube.SetNextFrameReady());
+  ledcube::Discard(cube.SetNextFrameTimeElapsed());
 }
 
 void loop() {
   if (ticks == kTicksPerTurn) {
-    // None of these can fail: the cube runs since setup(), and the circles 1
-    // to 4 are those of an 8x8x8 cube.
-    ledcube::Discard(cube.SetNextFrameReady());
-    ledcube::Discard(cube.SetNextFrameTimeElapsed());
+    // None of these can fail: the cube runs since setup(), the circles 1 to 4
+    // are those of an 8x8x8 cube, and the frame marked ready a turn ago is
+    // shown, as the 200 calls of Update() of a turn are 25 frames.
     ledcube::Discard(transformation.ShiftCircle(
         ledcube::Axis::kZ, ledcube::RotationDirection::kCounterclockwise, 1));
     ledcube::Discard(transformation.ShiftCircle(
@@ -64,6 +64,8 @@ void loop() {
         ledcube::Axis::kZ, ledcube::RotationDirection::kCounterclockwise, 3));
     ledcube::Discard(transformation.ShiftCircle(
         ledcube::Axis::kZ, ledcube::RotationDirection::kCounterclockwise, 4));
+    ledcube::Discard(cube.SetNextFrameReady());
+    ledcube::Discard(cube.SetNextFrameTimeElapsed());
     ticks = 0;
   }
   ticks++;

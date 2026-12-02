@@ -130,9 +130,10 @@ void setup() {
   // mode, with no prescaler.
   TCCR1A = 0u;
   TCCR1B = kCountEachCycle;
-  // The dearest task: a full frame, which it swaps in and copies.
-  cube.SetVoxels();
-  // Neither can fail: the cube runs since setup() started it.
+  // The dearest task: a full frame, which it swaps in and copies. None of
+  // these can fail: the cube runs since setup() started it, and
+  // ShowNextFrame() above showed the frame it marked ready.
+  ledcube::Discard(cube.SetVoxels());
   ledcube::Discard(cube.SetNextFrameReady());
   ledcube::Discard(cube.SetNextFrameTimeElapsed());
   RunToTheNextFrame();

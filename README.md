@@ -50,7 +50,10 @@ frame, so that a sketch reads what it drew. Update() shows one layer of the show
 so that a frame takes eight calls; after the top layer it shows the next frame, once
 `SetNextFrameReady()` marked it drawn and `SetNextFrameTimeElapsed()` marked the shown frame's
 time over. The next frame then starts as a copy of the one now shown, so that a sketch draws on
-what it sees; `ClearVoxels()` starts it empty instead.
+what it sees; `ClearVoxels()` starts it empty instead. Until it is shown, `next_frame_ready()` is
+true, and every function that draws or reads a voxel, and every transformation, returns
+`ledcube::Error::kWrongState`, as `Update()` may copy into the next frame at any time: a sketch
+draws again once it is false.
 
 Each function that takes coordinates checks them and returns `ledcube::Error::kOutOfRange` beyond
 the cube; its twin ending in `Fast` does not check, for a loop whose bounds keep it within.
@@ -62,7 +65,9 @@ edge or turning them around to the other, and turns the circles of its planes ab
 
 ```cpp
 ledcube::Transformation<decltype(cube)> transformation{cube};
-transformation.ShiftUpward(true);  // the top layer comes in at the bottom
+// The top layer comes in at the bottom; kWrongState while the frame drawn
+// before waits to be shown.
+ledcube::Error const error{transformation.ShiftUpward(true)};
 ```
 
 ### Fonts
@@ -86,8 +91,8 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | RAM, default |
 |---|---|---|
-| Demo | 4088 | 145 |
-| SelfCheck | 6148 | 324 |
+| Demo | 4192 | 145 |
+| SelfCheck | 6190 | 324 |
 <!-- /sizes -->
 
 ## Developing
