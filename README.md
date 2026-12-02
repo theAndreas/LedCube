@@ -49,8 +49,8 @@ draws into. Every function that sets a voxel writes the next frame; every one th
 reads the shown one. Update() shows one layer of the shown frame per call, so that a frame takes
 eight calls; after the top layer it shows the next frame, once `SetNextFrameReady()` marked it
 drawn and `SetNextFrameTimeElapsed()` marked the shown frame's time over. The next frame then
-holds what was shown before; `CopyCurrentFrameToNextFrame()` starts it from the shown one
-instead.
+starts as a copy of the one now shown, so that a sketch draws on what it sees; `ClearVoxels()`
+starts it empty instead.
 
 Each function that takes coordinates checks them and returns `ledcube::Error::kOutOfRange` beyond
 the cube; its twin ending in `Fast` does not check, for a loop whose bounds keep it within.
@@ -86,8 +86,8 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | RAM, default |
 |---|---|---|
-| Demo | 3886 | 145 |
-| SelfCheck | 5832 | 324 |
+| Demo | 3920 | 145 |
+| SelfCheck | 5866 | 324 |
 <!-- /sizes -->
 
 ## Developing

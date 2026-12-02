@@ -215,15 +215,6 @@ class LedCube {
       row.fill(kAllLit);
     }
   }
-
-  /*!
-   * \brief Copies the shown frame into the next one.
-   *
-   * The next frame holds what was shown before the last one, as the two
-   * frames take turns; a sketch that changes the shown frame by a few voxels
-   * copies it first, then draws the change.
-   */
-  void CopyCurrentFrameToNextFrame() { NextFrame() = CurrentFrame(); }
 };
 
 /*!
@@ -695,14 +686,14 @@ void LedCube<DataPin, ClockPin, StoragePin>::ShowLayer(uint8_t layer) {
 }
 
 /*!
- * \brief Show next frame on the cube.
+ * \brief Shows the next frame and starts the one after it as a copy of it.
  *
- * This function activates the next frame only if next frame is ready function
- * is called from timer interrupt normally.
+ * A sketch draws the frame after on what it sees, not on the frame before.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 void LedCube<DataPin, ClockPin, StoragePin>::ShowNextFrame() {
   SwitchBufferPointer();
+  NextFrame() = CurrentFrame();
 }
 
 /*!

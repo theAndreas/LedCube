@@ -222,6 +222,18 @@ TEST_F(LedCubeTest, ClearsBothMarksWhenItShowsTheNextFrame) {
   EXPECT_FALSE(cube.next_frame_time_elapsed());
 }
 
+TEST_F(LedCubeTest, DrawsTheNextFrameOnTheShownOne) {
+  Cube cube;
+  Start(cube);
+  ASSERT_EQ(cube.SetVoxel(3, 1, 0), Error::kNone);
+  ShowNextFrame(cube);
+  ASSERT_EQ(cube.SetVoxel(5, 1, 0), Error::kNone);
+
+  ShowNextFrame(cube);
+
+  EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0x28);
+}
+
 TEST_F(LedCubeTest, StartsAgainAfterStop) {
   Cube cube;
   cube.Begin();
@@ -607,18 +619,6 @@ TEST_F(LedCubeTest, ClearsEveryVoxel) {
   ShowNextFrame(cube);
   EXPECT_EQ(cube.GetVoxelsXFast(0, 0), 0x00);
   EXPECT_EQ(cube.GetVoxelsXFast(7, 7), 0x00);
-}
-
-TEST_F(LedCubeTest, CopiesTheShownFrameToTheNext) {
-  Cube cube;
-  Start(cube);
-  cube.SetVoxelFast(3, 1, 0);
-  ShowNextFrame(cube);
-
-  cube.CopyCurrentFrameToNextFrame();
-
-  ShowNextFrame(cube);
-  EXPECT_EQ(cube.GetVoxelsXFast(1, 0), 0x08);
 }
 
 }  // namespace
