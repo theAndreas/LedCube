@@ -10,6 +10,7 @@
 #include <utl/bit.h>
 
 #include "LedCube.h"
+#include "ledcube/Error.h"
 #include "ledcube/attributes.h"
 #include "ledcube/font/8x8_horizontal_LSB_1.h"
 
@@ -32,7 +33,6 @@ constexpr uint8_t kRefreshesPerTurn{20u};
 namespace {
 
 ledcube::LedCube<kDataPin, kClockPin, kStoragePin> cube;
-ledcube::Transformation<decltype(cube)> transformation{cube};
 
 // Draws the glyph of `code` into the plane x = 0, its top row on the top
 // layer.
@@ -40,6 +40,17 @@ void SetChar(uint8_t code) {
   for (uint8_t row{0}; row < 8; row++) {
     uint8_t const z{static_cast<uint8_t>(7 - row)};
     cube.SetVoxelsYFast(0, z, pgm_read_byte_near(&ledcube::kFont[code][row]));
+  }
+}
+
+// Turns the four circles of every layer by a voxel, counterclockwise.
+void TurnTheCircles(ledcube::Frame& frame) {
+  constexpr uint8_t kCircles{4};
+  for (uint8_t circle{1}; circle <= kCircles; circle++) {
+    // Cannot fail: the circles 1 to 4 are those of an 8x8x8 cube.
+    ledcube::Discard(ledcube::ShiftCircle(
+        frame, ledcube::Axis::kZ, ledcube::RotationDirection::kCounterclockwise,
+        circle));
   }
 }
 
@@ -76,19 +87,11 @@ void setup() {
 }
 
 void loop() {
-  // The frame of the last turn is shown once the one before it has had the
-  // refreshes of a turn; the next turn is drawn as soon as it is.
-  if (!cube.next_frame_ready()) {
-    // None of these can fail: the cube runs since setup(), the circles 1 to 4
-    // are those of an 8x8x8 cube, and the frame of the last turn is shown.
-    ledcube::Discard(transformation.ShiftCircle(
-        ledcube::Axis::kZ, ledcube::RotationDirection::kCounterclockwise, 1));
-    ledcube::Discard(transformation.ShiftCircle(
-        ledcube::Axis::kZ, ledcube::RotationDirection::kCounterclockwise, 2));
-    ledcube::Discard(transformation.ShiftCircle(
-        ledcube::Axis::kZ, ledcube::RotationDirection::kCounterclockwise, 3));
-    ledcube::Discard(transformation.ShiftCircle(
-        ledcube::Axis::kZ, ledcube::RotationDirection::kCounterclockwise, 4));
+  // Refused while the frame of the last turn waits to be shown, until the one
+  // before it has had the refreshes of a turn; then the next turn is drawn.
+  ledcube::Error const drawn{cube.Draw(TurnTheCircles)};
+  if (drawn == ledcube::Error::kNone) {
+    // Cannot fail: the cube runs since setup().
     ledcube::Discard(cube.SetNextFrameReady());
   }
 }

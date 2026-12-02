@@ -43,7 +43,6 @@ using Cube = ledcube::LedCube<kDataPin, kClockPin, kStoragePin>;
 Cube cube;
 // The interrupts of Timer1 since the check that counts them set it to 0.
 uint8_t volatile interrupts_counted{0};
-ledcube::Transformation<Cube> transformation{cube};
 uint8_t failed{0};
 
 // Prints "pass" or "FAIL" and what was checked, and counts a failure.
@@ -125,9 +124,12 @@ void setup() {
 
   cube.SetVoxelFast(0, 0, 3);
   ShowNextFrame();
-  // Cannot fail: the axis, the direction and the circle are named.
-  ledcube::Discard(transformation.ShiftCircle(
-      ledcube::Axis::kX, ledcube::RotationDirection::kClockwise, 1));
+  // Neither can fail: ShowNextFrame() above showed the frame it marked ready,
+  // and the axis, the direction and the circle are named.
+  ledcube::Discard(cube.Draw([](ledcube::Frame& frame) {
+    ledcube::Discard(ledcube::ShiftCircle(
+        frame, ledcube::Axis::kX, ledcube::RotationDirection::kClockwise, 1));
+  }));
   ShowNextFrame();
   bool const moved{(cube.GetVoxelFast(0, 0, 2) == 1u) &&
                    (cube.GetVoxelFast(0, 0, 3) == 0u)};

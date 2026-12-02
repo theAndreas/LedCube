@@ -66,15 +66,14 @@ the cube; its twin ending in `Fast` does not check, for a loop whose bounds keep
 
 ### Transformations
 
-`ledcube::Transformation` shifts the voxels of a cube by one along an axis, dropping those at the
-edge or turning them around to the other, turns the circles of its planes about an axis, turns the
-whole cube a quarter about an axis, and mirrors it across one:
+The functions of `ledcube/transform.h` work on a frame: they shift its voxels by one along an axis,
+dropping those at the edge or turning them around to the other, turn the circles of its planes about
+an axis, turn the whole frame a quarter about an axis, and mirror it across one:
 
 ```cpp
-ledcube::Transformation<decltype(cube)> transformation{cube};
-// The top layer comes in at the bottom; kWrongState while the frame drawn
-// before waits to be shown.
-ledcube::Error const error{transformation.ShiftUpward(true)};
+ledcube::Error const error{cube.Draw([](ledcube::Frame& frame) {
+  ledcube::ShiftUpward(frame, true);  // the top layer comes in at the bottom
+})};  // kWrongState while the frame drawn before waits to be shown
 ```
 
 ### Fonts
@@ -118,8 +117,8 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | RAM, default |
 |---|---|---|
-| Demo | 3762 | 145 |
-| SelfCheck | 6616 | 326 |
+| Demo | 3610 | 143 |
+| SelfCheck | 6576 | 324 |
 <!-- /sizes -->
 
 ## Developing
