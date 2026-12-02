@@ -658,12 +658,15 @@ Error LedCube<DataPin, ClockPin, StoragePin>::SetNextFrameTimeElapsed() {
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 void LedCube<DataPin, ClockPin, StoragePin>::SendData(uint8_t data) {
-  // The most significant bit first.
-  for (uint8_t position{kShiftRegisterWidth}; position > 0u; position--) {
-    uint8_t const bit{static_cast<uint8_t>(position - 1u)};
-    DataOutput::Write(utl::Bit<uint8_t>::ReadBit(data, bit) ? HIGH : LOW);
+  // The most significant bit first. Always that bit, the rest moved up after
+  // it: a bit by a number that changes takes the AVR a loop of shifts.
+  constexpr uint8_t kFirstBit{kShiftRegisterWidth - 1u};
+  uint8_t rest{data};
+  for (uint8_t sent{0u}; sent < kShiftRegisterWidth; sent++) {
+    DataOutput::Write(utl::Bit<uint8_t>::ReadBit(rest, kFirstBit) ? HIGH : LOW);
     ClockOutput::Write(HIGH);
     ClockOutput::Write(LOW);
+    rest = utl::Bit<uint8_t>::ShiftUp(rest, 1u);
   }
 }
 
@@ -680,8 +683,10 @@ void LedCube<DataPin, ClockPin, StoragePin>::ShowLayer(uint8_t layer) {
   /* put on given layer */
   SendData(utl::Bit<uint8_t>::ToMask(layer));
   /* send the layer data to the shift registers */
+  // Taken once: through CurrentFrame() the AVR finds the frame anew per row.
+  Frame const& shown{CurrentFrame()};
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    SendData(CurrentFrame()[y][layer]);
+    SendData(shown[y][layer]);
   }
   // toggle storage pin
   StorageOutput::Write(HIGH);
