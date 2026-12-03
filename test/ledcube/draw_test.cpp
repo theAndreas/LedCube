@@ -503,5 +503,237 @@ TEST(DrawLineTest, RefusesAnEndBeyondTheCubeAlongZ) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00);
 }
 
+// A circle about the cube's central axis, in the plane given: within the
+// plane, a coordinate lies 2 * c - 7 half voxels from the center.
+
+constexpr Plane kLayerThree{Axis::kZ, 3};
+
+TEST(DrawCircleTest, LightsEachRowOfALayerWithinTheRadius) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, kLayerThree, 7, CircleStyle::kFilled),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 3), 0x00);
+  EXPECT_EQ(frame.GetVoxelsXFast(1, 3), 0x3C);
+  EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x7E);
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x7E);
+  EXPECT_EQ(frame.GetVoxelsXFast(4, 3), 0x7E);
+  EXPECT_EQ(frame.GetVoxelsXFast(5, 3), 0x7E);
+  EXPECT_EQ(frame.GetVoxelsXFast(6, 3), 0x3C);
+  EXPECT_EQ(frame.GetVoxelsXFast(7, 3), 0x00);
+}
+
+TEST(DrawCircleTest, LightsNothingBeyondItsPlane) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, kLayerThree, 7, CircleStyle::kFilled),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 4), 0x00);
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 2), 0x00);
+}
+
+TEST(DrawCircleTest, LightsACircleAcrossX) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, Plane{Axis::kX, 2}, 7, CircleStyle::kFilled),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x04);
+  EXPECT_EQ(frame.GetVoxelsXFast(1, 3), 0x04);
+  EXPECT_EQ(frame.GetVoxelsXFast(6, 4), 0x04);
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 3), 0x00);
+  EXPECT_EQ(frame.GetVoxelsXFast(7, 4), 0x00);
+  EXPECT_EQ(frame.GetVoxelsXFast(1, 1), 0x00);
+  EXPECT_EQ(frame.GetVoxelsXFast(6, 6), 0x00);
+}
+
+TEST(DrawCircleTest, LightsACircleAcrossY) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, Plane{Axis::kY, 5}, 7, CircleStyle::kFilled),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(5, 3), 0x7E);
+  EXPECT_EQ(frame.GetVoxelsXFast(5, 6), 0x3C);
+  EXPECT_EQ(frame.GetVoxelsXFast(5, 0), 0x00);
+  EXPECT_EQ(frame.GetVoxelsXFast(5, 7), 0x00);
+  EXPECT_EQ(frame.GetVoxelsXFast(4, 3), 0x00);
+}
+
+TEST(DrawCircleTest, LightsACircleInTheLastPlane) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, Plane{Axis::kZ, 7}, 7, CircleStyle::kFilled),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 7), 0x7E);
+}
+
+TEST(DrawCircleTest, LightsNothingWithARadiusOfZero) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, kLayerThree, 0, CircleStyle::kFilled),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
+}
+
+TEST(DrawCircleTest, LightsNothingWithARadiusOfOne) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, kLayerThree, 1, CircleStyle::kFilled),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
+}
+
+TEST(DrawCircleTest, LightsTheFourVoxelsAroundTheCenterWithARadiusOfTwo) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, kLayerThree, 2, CircleStyle::kFilled),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x18);
+  EXPECT_EQ(frame.GetVoxelsXFast(4, 3), 0x18);
+  EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x00);
+}
+
+TEST(DrawCircleTest, LeavesTheCornersOfThePlaneOutWithARadiusOfNine) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, Plane{Axis::kZ, 0}, 9, CircleStyle::kFilled),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x7E);
+  EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0x7E);
+}
+
+TEST(DrawCircleTest, FillsThePlaneWithARadiusOfTen) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, Plane{Axis::kZ, 0}, 10, CircleStyle::kFilled),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFF);
+  EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0xFF);
+}
+
+TEST(DrawCircleTest, FillsThePlaneWithTheGreatestRadius) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, Plane{Axis::kZ, 0}, 255, CircleStyle::kFilled),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFF);
+}
+
+TEST(DrawCircleTest, LightsTheRingButNotTheInside) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, kLayerThree, 7, CircleStyle::kRing),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x42);
+  EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x42);
+  EXPECT_EQ(frame.GetVoxelsXFast(1, 3), 0x3C);
+  EXPECT_EQ(frame.GetVoxelsXFast(5, 3), 0x42);
+  EXPECT_EQ(frame.GetVoxelsXFast(6, 3), 0x3C);
+}
+
+TEST(DrawCircleTest, LightsTheFourVoxelsAroundTheCenterAsTheRingOfTwo) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, kLayerThree, 2, CircleStyle::kRing),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x18);
+}
+
+TEST(DrawCircleTest, LightsNothingAsTheRingOfOne) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, kLayerThree, 1, CircleStyle::kRing),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
+}
+
+TEST(DrawCircleTest, LightsTheCornersAndTheirNeighboursAsTheRingOfTen) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, Plane{Axis::kZ, 0}, 10, CircleStyle::kRing),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xC3);
+}
+
+TEST(DrawCircleTest, LightsTheCornersAloneAsTheRingOfEleven) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, Plane{Axis::kZ, 0}, 11, CircleStyle::kRing),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x81);
+  EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0x81);
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x00);
+}
+
+TEST(DrawCircleTest, LightsNothingAsTheRingOfTwelve) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, Plane{Axis::kZ, 0}, 12, CircleStyle::kRing),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00);
+}
+
+TEST(DrawCircleTest, LightsNothingAsTheRingOfTheGreatestRadius) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, Plane{Axis::kZ, 0}, 255, CircleStyle::kRing),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00);
+}
+
+TEST(DrawCircleTest, KeepsTheVoxelsLitBefore) {
+  Frame frame;
+  frame.SetVoxelsXFast(3, 3, 0x18);
+  frame.SetVoxelsXFast(0, 3, 0x01);
+
+  EXPECT_EQ(DrawCircle(frame, kLayerThree, 7, CircleStyle::kRing),
+            Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x5A);
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 3), 0x01);
+}
+
+TEST(DrawCircleTest, RefusesAnAxisNoEnumeratorNames) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, Plane{static_cast<Axis>(3), 3}, 7,
+                       CircleStyle::kFilled),
+            Error::kOutOfRange);
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
+}
+
+TEST(DrawCircleTest, RefusesAPlaneBeyondTheCube) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, Plane{Axis::kZ, 8}, 7, CircleStyle::kFilled),
+            Error::kOutOfRange);
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
+}
+
+TEST(DrawCircleTest, RefusesAStyleNoEnumeratorNames) {
+  Frame frame;
+
+  EXPECT_EQ(DrawCircle(frame, kLayerThree, 7, static_cast<CircleStyle>(2)),
+            Error::kOutOfRange);
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
+}
+
 }  // namespace
 }  // namespace ledcube
