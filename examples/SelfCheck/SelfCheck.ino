@@ -176,6 +176,17 @@ void setup() {
   }));
   Check(played, F("Player draws the animation it started"));
 
+  // 400 ms after its start, the column (3, 3) is at the top and (5, 1) at the
+  // bottom, by two entries of the table of distances in flash.
+  uint32_t const volatile elapsed{400u};
+  ledcube::SineWave wave;
+  wave.Tick(uint32_t{elapsed});
+  ledcube::Frame waved;
+  wave.Draw(waved);
+  bool const crest{waved.GetVoxelsZFast(3, 3) == 0x80u};
+  bool const trough{waved.GetVoxelsZFast(5, 1) == 0x01u};
+  Check(crest && trough, F("SineWave reads its distances from flash"));
+
   // The core sets Timer1 to a PWM of 8 bits; a count of each cycle is normal
   // mode, with no prescaler.
   TCCR1A = 0u;
