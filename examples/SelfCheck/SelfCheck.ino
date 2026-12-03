@@ -103,6 +103,9 @@ void setup() {
   uint8_t const volatile sprite{0x41 - 0x20};
   Check(pgm_read_byte(&ledcube::kSpriteTable[sprite][2]) == 0x7E,
         F("kSpriteTable reads a column of 'A' from flash"));
+  uint8_t const volatile seven_eighths{224};
+  Check(ledcube::Sine(seven_eighths) == -90,
+        F("Sine reads its table from flash"));
 
   cube.Begin();
   Check(utl::Bit<uint8_t>::ReadBitGroup(DDRB, kChainPins) == kChainPins,

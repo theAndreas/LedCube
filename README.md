@@ -78,6 +78,19 @@ ledcube::Error const error{cube.Draw([](ledcube::Frame& frame) {
 })};  // kWrongState while the frame drawn before waits to be shown
 ```
 
+### Integer math
+
+Animations need a sine and a distance, but the Uno has no floating point unit. `ledcube::Sine()`
+and `ledcube::Cosine()` take an angle in 256ths of a turn, a `uint8_t` that wraps around by itself,
+and return the value times 127, from a table of 65 bytes in flash.
+`ledcube::SquaredDistanceToCenter()` gives the squared distance of a voxel to the center of the
+cube in half voxels, 3 to 147, so that a sphere needs no square root:
+
+```cpp
+uint8_t const height{static_cast<uint8_t>((ledcube::Sine(phase) + 127) / 32)};  // 0 to 7
+bool const inside{ledcube::SquaredDistanceToCenter(x, y, z) <= (5 * 5)};  // a sphere
+```
+
 ### Fonts
 
 `ledcube::kFont` holds a glyph of 8x8 pixels for each character code, and
@@ -123,7 +136,7 @@ What the examples take on the Uno:
 | Example | Flash, default | RAM, default |
 |---|---|---|
 | Demo | 3558 | 143 |
-| SelfCheck | 6610 | 324 |
+| SelfCheck | 6756 | 324 |
 <!-- /sizes -->
 
 ## Developing
