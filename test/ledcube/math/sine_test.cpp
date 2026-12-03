@@ -1,0 +1,75 @@
+// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include "ledcube/math/sine.h"
+
+#include <gtest/gtest.h>
+#include <stdint.h>
+
+#include <ostream>
+#include <string>
+
+namespace ledcube {
+namespace {
+
+// An angle in 256ths of a turn and its sine or cosine times 127, rounded.
+struct AngleCase {
+  char const* name;
+  uint8_t angle;
+  int8_t expected;
+};
+
+// The case's name, which ctest shows: GoogleTest would print the struct's
+// bytes, its pointer to the name among them, which differ from run to run.
+void PrintTo(AngleCase const& sample, std::ostream* out) {
+  *out << sample.name;
+}
+
+std::string NameOf(::testing::TestParamInfo<AngleCase> const& info) {
+  return info.param.name;
+}
+
+class SineTest : public ::testing::TestWithParam<AngleCase> {};
+
+TEST_P(SineTest, ReturnsTheSineOfTheAngle) {
+  AngleCase const& sample{GetParam()};
+
+  EXPECT_EQ(Sine(sample.angle), sample.expected);
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    Angles, SineTest,
+    ::testing::Values(AngleCase{"Zero", 0, 0}, AngleCase{"OneStep", 1, 3},
+                      AngleCase{"AnEighth", 32, 90},
+                      AngleCase{"OneStepBeforeAQuarter", 63, 127},
+                      AngleCase{"AQuarter", 64, 127},
+                      AngleCase{"OneStepBeyondAQuarter", 65, 127},
+                      AngleCase{"ThreeEighths", 96, 90},
+                      AngleCase{"OneStepBeforeAHalf", 127, 3},
+                      AngleCase{"AHalf", 128, 0},
+                      AngleCase{"OneStepBeyondAHalf", 129, -3},
+                      AngleCase{"FiveEighths", 160, -90},
+                      AngleCase{"ThreeQuarters", 192, -127},
+                      AngleCase{"SevenEighths", 224, -90},
+                      AngleCase{"TheLastStep", 255, -3}),
+    NameOf);
+
+class CosineTest : public ::testing::TestWithParam<AngleCase> {};
+
+TEST_P(CosineTest, ReturnsTheCosineOfTheAngle) {
+  AngleCase const& sample{GetParam()};
+
+  EXPECT_EQ(Cosine(sample.angle), sample.expected);
+}
+
+INSTANTIATE_TEST_SUITE_P(Angles, CosineTest,
+                         ::testing::Values(AngleCase{"Zero", 0, 127},
+                                           AngleCase{"AnEighth", 32, 90},
+                                           AngleCase{"AQuarter", 64, 0},
+                                           AngleCase{"AHalf", 128, -127},
+                                           AngleCase{"ThreeQuarters", 192, 0},
+                                           AngleCase{"TheLastStep", 255, 127}),
+                         NameOf);
+
+}  // namespace
+}  // namespace ledcube
