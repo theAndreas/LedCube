@@ -132,7 +132,7 @@ class LedCube {
    * \code{.cpp}
    * ledcube::Error const error{cube.Draw([](ledcube::Frame& frame) {
    *   frame.SetVoxelFast(3, 4, 7);
-   *   ledcube::Discard(frame.SetPlane(ledcube::Axis::kZ, 0));
+   *   ledcube::Discard(frame.SetPlane(ledcube::Plane{ledcube::Axis::kZ, 0}));
    * })};
    * ledcube::Discard(cube.SetNextFrameReady());  // drawn: show it
    * \endcode

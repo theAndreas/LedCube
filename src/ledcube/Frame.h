@@ -299,27 +299,25 @@ class Frame {
   void SetVoxels();
 
   /*!
-   * \brief Lights every voxel of the plane across `axis` at `index`.
+   * \brief Lights every voxel of `plane`.
    *
    * \code{.cpp}
-   * ledcube::Discard(frame.SetPlane(ledcube::Axis::kZ, 0));  // the bottom
-   * layer
+   * // The bottom layer.
+   * ledcube::Discard(frame.SetPlane(ledcube::Plane{ledcube::Axis::kZ, 0}));
    * \endcode
    *
-   * \param[in] axis The axis the plane lies across: across kZ it is a layer.
-   * \param[in] index Its coordinate along `axis`.
-   * \return Error::kNone, or Error::kOutOfRange if `index` lies beyond the
-   *         cube, or no enumerator names `axis`.
+   * \param[in] plane The plane to light.
+   * \return Error::kNone, or Error::kOutOfRange if the plane lies beyond the
+   *         cube, or no enumerator names its axis.
    */
-  LEDCUBE_NODISCARD Error SetPlane(Axis axis, uint8_t index);
+  LEDCUBE_NODISCARD Error SetPlane(Plane plane);
   /*!
-   * \brief Darkens every voxel of the plane across `axis` at `index`.
+   * \brief Darkens every voxel of `plane`.
    *
-   * \param[in] axis The axis the plane lies across: across kZ it is a layer.
-   * \param[in] index Its coordinate along `axis`.
+   * \param[in] plane The plane to darken.
    * \return As SetPlane().
    */
-  LEDCUBE_NODISCARD Error ClearPlane(Axis axis, uint8_t index);
+  LEDCUBE_NODISCARD Error ClearPlane(Plane plane);
 
  private:
   // The voxels along x of a layer, by y; the frame is the layers, by z.
@@ -332,14 +330,11 @@ class Frame {
   static constexpr bool IsInside(uint8_t x, uint8_t y, uint8_t z) {
     return internal::IsInside(Voxel{x, y, z});
   }
-  static constexpr bool IsPlane(Axis axis, uint8_t index) {
-    return internal::IsInside(Plane{axis, index});
-  }
   static constexpr Error RangeError(bool inside) {
     return inside ? Error::kNone : Error::kOutOfRange;
   }
 
-  void WritePlane(Axis axis, uint8_t index, bool lit);
+  void WritePlane(Plane plane, bool lit);
 
   Voxels voxels_{};
 };

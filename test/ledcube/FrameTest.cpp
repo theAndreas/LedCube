@@ -260,7 +260,7 @@ TEST(FrameTest, ClearsEveryVoxel) {
 TEST(FrameTest, SetsAPlaneAcrossX) {
   Frame frame;
 
-  EXPECT_EQ(frame.SetPlane(Axis::kX, 7), Error::kNone);
+  EXPECT_EQ(frame.SetPlane(Plane{Axis::kX, 7}), Error::kNone);
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x80);
   EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0x80);
@@ -269,7 +269,7 @@ TEST(FrameTest, SetsAPlaneAcrossX) {
 TEST(FrameTest, SetsAPlaneAcrossY) {
   Frame frame;
 
-  EXPECT_EQ(frame.SetPlane(Axis::kY, 2), Error::kNone);
+  EXPECT_EQ(frame.SetPlane(Plane{Axis::kY, 2}), Error::kNone);
 
   EXPECT_EQ(frame.GetVoxelsXFast(2, 0), 0xFF);
   EXPECT_EQ(frame.GetVoxelsXFast(2, 7), 0xFF);
@@ -280,7 +280,7 @@ TEST(FrameTest, SetsAPlaneAcrossY) {
 TEST(FrameTest, SetsAPlaneAcrossZ) {
   Frame frame;
 
-  EXPECT_EQ(frame.SetPlane(Axis::kZ, 0), Error::kNone);
+  EXPECT_EQ(frame.SetPlane(Plane{Axis::kZ, 0}), Error::kNone);
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFF);
   EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0xFF);
@@ -291,7 +291,7 @@ TEST(FrameTest, ClearsAPlaneAcrossX) {
   Frame frame;
   frame.SetVoxels();
 
-  EXPECT_EQ(frame.ClearPlane(Axis::kX, 0), Error::kNone);
+  EXPECT_EQ(frame.ClearPlane(Plane{Axis::kX, 0}), Error::kNone);
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFE);
   EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0xFE);
@@ -301,7 +301,7 @@ TEST(FrameTest, ClearsAPlaneAcrossY) {
   Frame frame;
   frame.SetVoxels();
 
-  EXPECT_EQ(frame.ClearPlane(Axis::kY, 7), Error::kNone);
+  EXPECT_EQ(frame.ClearPlane(Plane{Axis::kY, 7}), Error::kNone);
 
   EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0x00);
   EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0x00);
@@ -312,7 +312,7 @@ TEST(FrameTest, ClearsAPlaneAcrossZ) {
   Frame frame;
   frame.SetVoxels();
 
-  EXPECT_EQ(frame.ClearPlane(Axis::kZ, 4), Error::kNone);
+  EXPECT_EQ(frame.ClearPlane(Plane{Axis::kZ, 4}), Error::kNone);
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 4), 0x00);
   EXPECT_EQ(frame.GetVoxelsXFast(7, 4), 0x00);
@@ -323,23 +323,37 @@ TEST(FrameTest, ClearsAPlaneAcrossZ) {
 TEST(FrameTest, RefusesToSetAPlaneBeyondTheCube) {
   Frame frame;
 
-  EXPECT_EQ(frame.SetPlane(Axis::kZ, 8), Error::kOutOfRange);
+  EXPECT_EQ(frame.SetPlane(Plane{Axis::kZ, 8}), Error::kOutOfRange);
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 7), 0x00);
 }
 
 TEST(FrameTest, RefusesToClearAPlaneBeyondTheCube) {
   Frame frame;
+  frame.SetVoxels();
 
-  EXPECT_EQ(frame.ClearPlane(Axis::kX, 8), Error::kOutOfRange);
+  EXPECT_EQ(frame.ClearPlane(Plane{Axis::kX, 8}), Error::kOutOfRange);
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFF);
 }
 
-TEST(FrameTest, RefusesAPlaneAcrossAnAxisItDoesNotName) {
+TEST(FrameTest, RefusesToSetAPlaneAcrossAnAxisItDoesNotName) {
   Frame frame;
   // A value no enumerator names, which SetPlane() refuses (CodingStyle T-15).
   Axis const unnamed{static_cast<Axis>(3)};
 
-  EXPECT_EQ(frame.SetPlane(unnamed, 0), Error::kOutOfRange);
+  EXPECT_EQ(frame.SetPlane(Plane{unnamed, 0}), Error::kOutOfRange);
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00);
+}
+
+TEST(FrameTest, RefusesToClearAPlaneAcrossAnAxisItDoesNotName) {
+  Frame frame;
+  frame.SetVoxels();
+  // A value no enumerator names, which ClearPlane() refuses (CodingStyle T-15).
+  Axis const unnamed{static_cast<Axis>(3)};
+
+  EXPECT_EQ(frame.ClearPlane(Plane{unnamed, 0}), Error::kOutOfRange);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFF);
 }
 
 }  // namespace
