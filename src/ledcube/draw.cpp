@@ -13,7 +13,6 @@
 namespace ledcube {
 namespace {
 
-constexpr uint8_t kLast{kLedsPerSide - 1u};
 constexpr uint8_t kAllLit{0xFFu};
 
 // The coordinates a box takes along an axis, from `first` to `last`.
@@ -24,14 +23,6 @@ struct Span {
 
 constexpr Span SpanOf(uint8_t one, uint8_t other) {
   return (one <= other) ? Span{one, other} : Span{other, one};
-}
-
-constexpr bool IsInside(uint8_t coordinate) {
-  return coordinate < kLedsPerSide;
-}
-
-constexpr bool IsInside(Voxel voxel) {
-  return IsInside(voxel.x) && IsInside(voxel.y) && IsInside(voxel.z);
 }
 
 constexpr bool IsNamed(BoxStyle style) {
@@ -46,7 +37,7 @@ constexpr bool IsEnd(Span span, uint8_t coordinate) {
 uint8_t RowMask(Span x) {
   uint8_t const from_first{utl::Bit<uint8_t>::ShiftUp(kAllLit, x.first)};
   uint8_t const to_last{utl::Bit<uint8_t>::ShiftDown(
-      kAllLit, static_cast<uint8_t>(kLast - x.last))};
+      kAllLit, static_cast<uint8_t>(kLastCoordinate - x.last))};
   return utl::Bit<uint8_t>::ReadBitGroup(from_first, to_last);
 }
 
@@ -97,7 +88,8 @@ uint8_t FacesAt(Span y, uint8_t along_y, Span z, uint8_t along_z) {
 }  // namespace
 
 Error DrawBox(Frame& frame, Voxel corner, Voxel opposite, BoxStyle style) {
-  bool const valid{IsInside(corner) && IsInside(opposite) && IsNamed(style)};
+  bool const valid{internal::IsInside(corner) && internal::IsInside(opposite) &&
+                   IsNamed(style)};
   if (!valid) {
     return Error::kOutOfRange;
   }

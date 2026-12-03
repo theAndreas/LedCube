@@ -24,7 +24,7 @@ namespace internal {
 // number, -7 to 7.
 constexpr int8_t HalfVoxelsFromCenter(uint8_t coordinate) {
   return static_cast<int8_t>((2 * static_cast<int16_t>(coordinate)) -
-                             (kLedsPerSide - 1));
+                             kLastCoordinate);
 }
 
 // At most 128 * 128 within the int of 16 bits, whatever the coordinate.

@@ -23,8 +23,6 @@ struct PlaneVoxel {
 // The axes, which ToCube() takes by their values 0 to 2.
 constexpr uint8_t kAxes{3u};
 constexpr uint8_t kCircles{kLedsPerSide / 2u};
-// The last voxel along an axis, at the edge opposite the 0.
-constexpr uint8_t kLast{kLedsPerSide - 1u};
 using Point = utl::array<uint8_t, kAxes>;
 
 // ToCube() takes the axes as the indices of x, y and z.
@@ -39,7 +37,7 @@ constexpr bool IsNamed(RotationDirection direction) {
 
 // The steps along an edge of the circle whose voxels start at `first`.
 constexpr uint8_t EdgeLength(uint8_t first) {
-  return static_cast<uint8_t>(kLedsPerSide - 1u - (2u * first));
+  return static_cast<uint8_t>(kLastCoordinate - (2u * first));
 }
 
 // The axis after `axis` in the order x, y, z, x, by a comparison: the AVR
@@ -51,8 +49,11 @@ constexpr uint8_t NextAxis(uint8_t axis) {
 // Where a quarter turn takes `voxel` of a plane: clockwise each voxel moves
 // on as ShiftCircle() moves it, by an edge of its circle.
 constexpr PlaneVoxel Turned(PlaneVoxel voxel, bool clockwise) {
-  return clockwise ? PlaneVoxel{static_cast<uint8_t>(kLast - voxel.v), voxel.u}
-                   : PlaneVoxel{voxel.v, static_cast<uint8_t>(kLast - voxel.u)};
+  return clockwise
+             ? PlaneVoxel{static_cast<uint8_t>(kLastCoordinate - voxel.v),
+                          voxel.u}
+             : PlaneVoxel{voxel.v,
+                          static_cast<uint8_t>(kLastCoordinate - voxel.u)};
 }
 
 // The voxel at `index` along the circle whose voxels start at `first`: up its
@@ -134,7 +135,8 @@ void ShiftForward(Frame& frame, bool rotate) {
       uint8_t const row{frame.GetVoxelsXFast(y, z)};
       frame.SetVoxelsXFast(y, z, utl::Bit<uint8_t>::ShiftDown(row, 1u));
       if (rotate) {
-        frame.WriteVoxelFast(kLast, y, z, utl::Bit<uint8_t>::ReadBit(row, 0u));
+        frame.WriteVoxelFast(kLastCoordinate, y, z,
+                             utl::Bit<uint8_t>::ReadBit(row, 0u));
       }
     }
   }
@@ -146,7 +148,8 @@ void ShiftBackward(Frame& frame, bool rotate) {
       uint8_t const row{frame.GetVoxelsXFast(y, z)};
       frame.SetVoxelsXFast(y, z, utl::Bit<uint8_t>::ShiftUp(row, 1u));
       if (rotate) {
-        frame.WriteVoxelFast(0u, y, z, utl::Bit<uint8_t>::ReadBit(row, kLast));
+        frame.WriteVoxelFast(0u, y, z,
+                             utl::Bit<uint8_t>::ReadBit(row, kLastCoordinate));
       }
     }
   }
@@ -154,9 +157,9 @@ void ShiftBackward(Frame& frame, bool rotate) {
 
 void ShiftUpward(Frame& frame, bool rotate) {
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    uint8_t const top{frame.GetVoxelsXFast(y, kLast)};
+    uint8_t const top{frame.GetVoxelsXFast(y, kLastCoordinate)};
     // From the top down, so that each layer is read before it is written.
-    for (uint8_t z{kLast}; z > 0u; z--) {
+    for (uint8_t z{kLastCoordinate}; z > 0u; z--) {
       frame.SetVoxelsXFast(
           y, z, frame.GetVoxelsXFast(y, static_cast<uint8_t>(z - 1u)));
     }
@@ -167,30 +170,30 @@ void ShiftUpward(Frame& frame, bool rotate) {
 void ShiftDownward(Frame& frame, bool rotate) {
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
     uint8_t const bottom{frame.GetVoxelsXFast(y, 0u)};
-    for (uint8_t z{0u}; z < kLast; z++) {
+    for (uint8_t z{0u}; z < kLastCoordinate; z++) {
       frame.SetVoxelsXFast(
           y, z, frame.GetVoxelsXFast(y, static_cast<uint8_t>(z + 1u)));
     }
-    frame.SetVoxelsXFast(y, kLast, rotate ? bottom : uint8_t{0u});
+    frame.SetVoxelsXFast(y, kLastCoordinate, rotate ? bottom : uint8_t{0u});
   }
 }
 
 void ShiftLeft(Frame& frame, bool rotate) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     uint8_t const left{frame.GetVoxelsXFast(0u, z)};
-    for (uint8_t y{0u}; y < kLast; y++) {
+    for (uint8_t y{0u}; y < kLastCoordinate; y++) {
       frame.SetVoxelsXFast(
           y, z, frame.GetVoxelsXFast(static_cast<uint8_t>(y + 1u), z));
     }
-    frame.SetVoxelsXFast(kLast, z, rotate ? left : uint8_t{0u});
+    frame.SetVoxelsXFast(kLastCoordinate, z, rotate ? left : uint8_t{0u});
   }
 }
 
 void ShiftRight(Frame& frame, bool rotate) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    uint8_t const right{frame.GetVoxelsXFast(kLast, z)};
+    uint8_t const right{frame.GetVoxelsXFast(kLastCoordinate, z)};
     // From y = 7 down, so that each row is read before it is written.
-    for (uint8_t y{kLast}; y > 0u; y--) {
+    for (uint8_t y{kLastCoordinate}; y > 0u; y--) {
       frame.SetVoxelsXFast(
           y, z, frame.GetVoxelsXFast(static_cast<uint8_t>(y - 1u), z));
     }
@@ -240,7 +243,7 @@ Error Mirror(Frame& frame, Axis axis) {
   }
   // The planes of the near half change places with those of the far half.
   for (uint8_t depth{0u}; depth < (kLedsPerSide / 2u); depth++) {
-    uint8_t const opposite{static_cast<uint8_t>(kLast - depth)};
+    uint8_t const opposite{static_cast<uint8_t>(kLastCoordinate - depth)};
     for (uint8_t u{0u}; u < kLedsPerSide; u++) {
       for (uint8_t v{0u}; v < kLedsPerSide; v++) {
         Point const near{ToCube(axis, PlaneVoxel{u, v}, depth)};
