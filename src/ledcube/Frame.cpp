@@ -154,27 +154,29 @@ void Frame::SetVoxels() {
   }
 }
 
-Error Frame::SetPlane(Axis axis, uint8_t index) {
-  Error const error{RangeError(IsPlane(axis, index))};
+Error Frame::SetPlane(Plane plane) {
+  Error const error{RangeError(internal::IsInside(plane))};
   if (error == Error::kNone) {
-    WritePlane(axis, index, true);
+    WritePlane(plane, true);
   }
   return error;
 }
 
-Error Frame::ClearPlane(Axis axis, uint8_t index) {
-  Error const error{RangeError(IsPlane(axis, index))};
+Error Frame::ClearPlane(Plane plane) {
+  Error const error{RangeError(internal::IsInside(plane))};
   if (error == Error::kNone) {
-    WritePlane(axis, index, false);
+    WritePlane(plane, false);
   }
   return error;
 }
 
 // Across Y and Z the plane is whole bytes of the frame, across X one bit of
-// each. A named axis and an index within the cube, as IsPlane() lets through.
-void Frame::WritePlane(Axis axis, uint8_t index, bool lit) {
+// each. A named axis and an index within the cube, as internal::IsInside()
+// lets through.
+void Frame::WritePlane(Plane plane, bool lit) {
   uint8_t const voxels{lit ? internal::kRowLit : uint8_t{0u}};
-  switch (axis) {
+  uint8_t const index{plane.index};
+  switch (plane.axis) {
     case Axis::kX:
       for (Row& row : voxels_) {
         for (uint8_t& along_x : row) {
@@ -185,7 +187,7 @@ void Frame::WritePlane(Axis axis, uint8_t index, bool lit) {
     case Axis::kY:
       voxels_[index].fill(voxels);
       break;
-    default:  // Axis::kZ, as IsPlane() lets no other through.
+    default:  // Axis::kZ, as internal::IsInside() lets no other through.
       for (Row& row : voxels_) {
         row[index] = voxels;
       }
