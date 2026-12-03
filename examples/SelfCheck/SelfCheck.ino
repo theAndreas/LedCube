@@ -21,8 +21,8 @@
 #include <utl/flash_span.h>
 
 #include "ledcube/attributes.h"
-#include "ledcube/font/8x8_horizontal_LSB_1.h"
-#include "ledcube/font/Sprite.h"
+#include "ledcube/font/FontPc8x8.h"
+#include "ledcube/font/FontSprite5x8.h"
 
 namespace {
 
@@ -137,14 +137,14 @@ void setup() {
 
   // volatile, so that the board reads the tables, not the compiler.
   uint8_t const volatile letter{0x41};
-  Check(pgm_read_byte(&ledcube::kFont[letter][1]) == 0x1E,
-        F("kFont reads a row of 'A' from flash"));
+  Check(pgm_read_byte(&ledcube::kFontPc8x8[letter][1]) == 0x1E,
+        F("kFontPc8x8 reads a row of 'A' from flash"));
   uint8_t const volatile last{0xFE};
-  Check(pgm_read_byte(&ledcube::kFont[last][2]) == 0x3C,
-        F("kFont reads a row of its last glyph but one from flash"));
+  Check(pgm_read_byte(&ledcube::kFontPc8x8[last][2]) == 0x3C,
+        F("kFontPc8x8 reads a row of its last glyph but one from flash"));
   uint8_t const volatile sprite{0x41 - 0x20};
-  Check(pgm_read_byte(&ledcube::kSpriteTable[sprite][2]) == 0x7E,
-        F("kSpriteTable reads a column of 'A' from flash"));
+  Check(pgm_read_byte(&ledcube::kFontSprite5x8[sprite][2]) == 0x7E,
+        F("kFontSprite5x8 reads a column of 'A' from flash"));
   uint8_t const volatile seven_eighths{224};
   Check(ledcube::Sine(seven_eighths) == -90,
         F("Sine reads its table from flash"));

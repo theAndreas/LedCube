@@ -12,7 +12,7 @@
 #include "LedCube.h"
 #include "ledcube/Error.h"
 #include "ledcube/attributes.h"
-#include "ledcube/font/8x8_horizontal_LSB_1.h"
+#include "ledcube/font/FontPc8x8.h"
 
 // The pins of the chain of 74HC595; adapt them to the board.
 constexpr uint8_t kDataPin{13};     // SER, the serial input of the first
@@ -39,7 +39,8 @@ ledcube::LedCube<kDataPin, kClockPin, kStoragePin> cube;
 void SetChar(ledcube::Frame& frame, uint8_t code) {
   for (uint8_t row{0}; row < 8; row++) {
     uint8_t const z{static_cast<uint8_t>(7 - row)};
-    frame.SetVoxelsYFast(0, z, pgm_read_byte_near(&ledcube::kFont[code][row]));
+    frame.SetVoxelsYFast(0, z,
+                         pgm_read_byte_near(&ledcube::kFontPc8x8[code][row]));
   }
 }
 
