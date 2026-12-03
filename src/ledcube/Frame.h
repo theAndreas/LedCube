@@ -28,6 +28,13 @@ enum class Axis : uint8_t {
   kZ  /*!< Across the layers. */
 };
 
+/*! \brief The place of a voxel in the cube. */
+struct Voxel {
+  uint8_t x; /*!< Its x, 0 to 7. */
+  uint8_t y; /*!< Its y, 0 to 7. */
+  uint8_t z; /*!< Its z, 0 to 7: its layer. */
+};
+
 namespace internal {
 
 // Whether an enumerator names `axis`: a value cast from a number may not.
