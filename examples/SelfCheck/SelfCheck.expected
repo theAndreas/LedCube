@@ -8,6 +8,8 @@ pass LedCube shows the voxel it is given
 pass ShiftCircle turns a circle about X
 pass Player draws the animation it started
 pass SineWave reads its distances from flash
+pass Playlist reads its entries from flash
+pass Playlist counts an entry of 70 s in 32 bits
 pass Update shows a layer and swaps the frames in 2500 cycles
 pass Timer1 interrupts 800 times a second
 pass Timer1's interrupt shows the next frame

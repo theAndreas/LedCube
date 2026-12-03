@@ -10,37 +10,10 @@
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
+#include "test/ledcube/FakeCube.h"
 
 namespace ledcube {
 namespace {
-
-// A cube as a Player drives it: Draw() lends its frame unless one waits to be
-// shown, as LedCube's does, and SetNextFrameReady() marks it waiting, unless
-// the cube does not run.
-struct FakeCube {
-  template <typename Drawing>
-  Error Draw(Drawing const& drawing) {
-    if (waiting) {
-      return Error::kWrongState;
-    }
-    drawing(frame);
-    return Error::kNone;
-  }
-
-  Error SetNextFrameReady() {
-    if (!running) {
-      return Error::kWrongState;
-    }
-    waiting = true;
-    ++frames_marked;
-    return Error::kNone;
-  }
-
-  Frame frame{};
-  bool waiting{false};
-  bool running{true};
-  uint8_t frames_marked{0u};
-};
 
 // Draws the time it was last ticked with, a byte a row at z 0, the least
 // significant at y 0.
@@ -277,6 +250,57 @@ TEST(PlayerTest, ReportsACubeThatDoesNotRun) {
   player.Start<Row>(uint8_t{0x81u});
 
   EXPECT_EQ(player.Update(cube, 100u), Error::kWrongState);
+}
+
+// For StartAt(), which makes each animation by its default constructor.
+using DefaultPlayer = Player<Clock, Ticks>;
+
+TEST(PlayerTest, StartsTheAnimationAtAnIndex) {
+  DefaultPlayer player;
+  FakeCube cube;
+
+  EXPECT_EQ(player.StartAt(1u), Error::kNone);
+
+  ASSERT_EQ(player.Update(cube, 100u), Error::kNone);
+  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
+}
+
+TEST(PlayerTest, StartsTheFirstAnimationAtIndexZero) {
+  DefaultPlayer player;
+  FakeCube cube;
+  ASSERT_EQ(player.StartAt(0u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 1000u), Error::kNone);
+  cube.waiting = false;
+
+  EXPECT_EQ(player.Update(cube, 1042u), Error::kNone);
+
+  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 42u);
+}
+
+TEST(PlayerTest, MakesTheAnimationAnewAtAnIndex) {
+  DefaultPlayer player;
+  FakeCube cube;
+  ASSERT_EQ(player.StartAt(1u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 100u), Error::kNone);
+  cube.waiting = false;
+  ASSERT_EQ(player.StartAt(1u), Error::kNone);
+
+  EXPECT_EQ(player.Update(cube, 110u), Error::kNone);
+
+  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
+}
+
+TEST(PlayerTest, RefusesAnIndexBeyondItsAnimations) {
+  DefaultPlayer player;
+  FakeCube cube;
+  ASSERT_EQ(player.StartAt(1u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 100u), Error::kNone);
+  cube.waiting = false;
+
+  EXPECT_EQ(player.StartAt(2u), Error::kOutOfRange);
+
+  ASSERT_EQ(player.Update(cube, 110u), Error::kNone);
+  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 2u);
 }
 
 // The visitors take no animation as well, as a variant's visit asks, though

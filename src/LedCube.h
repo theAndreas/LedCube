@@ -22,6 +22,7 @@
 #include "ledcube/Animation.h"        // IWYU pragma: export
 #include "ledcube/LedCube.h"          // IWYU pragma: export
 #include "ledcube/Player.h"           // IWYU pragma: export
+#include "ledcube/Playlist.h"         // IWYU pragma: export
 #include "ledcube/draw.h"             // IWYU pragma: export
 #include "ledcube/effect/SineWave.h"  // IWYU pragma: export
 #include "ledcube/math/distance.h"    // IWYU pragma: export

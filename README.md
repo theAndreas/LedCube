@@ -147,6 +147,18 @@ void loop() {
 }
 ```
 
+A `ledcube::Playlist` plays animations one after another from a table in flash, each entry an
+animation's index among those it is given and the seconds it plays, and from the first again after
+the last; its animations are made by their default constructors:
+
+```cpp
+constexpr utl::array<ledcube::PlaylistEntry, 2> kShow PROGMEM{{{0, 30}, {1, 20}}};  // 30 s, 20 s
+ledcube::Playlist<ledcube::SineWave, Blink> playlist{
+    utl::flash_span<ledcube::PlaylistEntry>{kShow}};
+
+void loop() { ledcube::Discard(playlist.Update(cube, millis())); }  // as the Player's
+```
+
 ### Effects
 
 The library brings animations of its own, in `ledcube/effect/`, each for a `Player`.
@@ -198,7 +210,7 @@ What the examples take on the Uno:
 | Example | Flash, default | RAM, default |
 |---|---|---|
 | Demo | 3558 | 143 |
-| SelfCheck | 7390 | 324 |
+| SelfCheck | 8284 | 342 |
 | SineWave | 1292 | 150 |
 <!-- /sizes -->
 
