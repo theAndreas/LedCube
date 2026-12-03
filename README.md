@@ -168,8 +168,10 @@ one passing each second; `examples/SineWave` plays it.
 ### Fonts
 
 `ledcube::kFontPc8x8`, in `ledcube/font/FontPc8x8.h`, holds a glyph of 8x8 pixels for each
-character code of the IBM PC, and `ledcube::kFontSprite5x8`, in `ledcube/font/FontSprite5x8.h`,
-a proportional font from the space on. Both lie in flash and are read with `pgm_read_byte()`.
+character code of the IBM PC, read with `pgm_read_byte()`. `ledcube::kFontSprite5x8`, in
+`ledcube/font/FontSprite5x8.h`, is a proportional font of the ASCII characters, the umlauts and
+the degree sign, 1 to 5 columns wide; `ledcube::ReadGlyph()` reads the glyph of a character, by
+its code point: `0xE4` for ae, `0xB0` for the degree sign. Both lie in flash.
 
 ## Wiring
 
@@ -210,7 +212,7 @@ What the examples take on the Uno:
 | Example | Flash, default | RAM, default |
 |---|---|---|
 | Demo | 3558 | 143 |
-| SelfCheck | 8296 | 342 |
+| SelfCheck | 8408 | 342 |
 | SineWave | 1292 | 150 |
 <!-- /sizes -->
 

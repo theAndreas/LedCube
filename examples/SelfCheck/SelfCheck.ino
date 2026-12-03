@@ -20,6 +20,7 @@
 #include <utl/bit.h>
 #include <utl/flash_span.h>
 
+#include "ledcube/Error.h"
 #include "ledcube/attributes.h"
 #include "ledcube/font/FontPc8x8.h"
 #include "ledcube/font/FontSprite5x8.h"
@@ -142,9 +143,13 @@ void setup() {
   uint8_t const volatile last{0xFE};
   Check(pgm_read_byte(&ledcube::kFontPc8x8[last][2]) == 0x3C,
         F("kFontPc8x8 reads a row of its last glyph but one from flash"));
-  uint8_t const volatile sprite{0x41 - 0x20};
-  Check(pgm_read_byte(&ledcube::kFontSprite5x8[sprite][2]) == 0x7E,
-        F("kFontSprite5x8 reads a column of 'A' from flash"));
+  // The degree sign, found in the table of code points beyond ASCII, so that
+  // both tables are read from flash.
+  uint32_t const volatile degree{0xB0};
+  ledcube::SpriteGlyph glyph{};
+  bool const found{ledcube::ReadGlyph(degree, &glyph) == ledcube::Error::kNone};
+  Check(found && (glyph.columns[1] == 0x05),
+        F("ReadGlyph reads the degree sign from flash"));
   uint8_t const volatile seven_eighths{224};
   Check(ledcube::Sine(seven_eighths) == -90,
         F("Sine reads its table from flash"));
