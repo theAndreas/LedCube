@@ -74,21 +74,6 @@ class IsAnimation {
   static constexpr bool kValue{Check<Type>(uint8_t{0u})};
 };
 
-// Whether each of Types is an animation.
-template <typename... Types>
-struct AreAnimations;
-
-template <>
-struct AreAnimations<> {
-  static constexpr bool kValue{true};
-};
-
-template <typename First, typename... Rest>
-struct AreAnimations<First, Rest...> {
-  static constexpr bool kValue{IsAnimation<First>::kValue &&
-                               AreAnimations<Rest...>::kValue};
-};
-
 }  // namespace internal
 /*! \endcond */
 

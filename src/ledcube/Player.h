@@ -10,6 +10,7 @@
 #define LEDCUBE_SRC_LEDCUBE_PLAYER_H_
 
 #include <Utl.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <utl/reference_wrapper.h>
 #include <utl/variant.h>
@@ -18,6 +19,7 @@
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
 #include "ledcube/attributes.h"
+#include "ledcube/utility/traits.h"
 
 namespace ledcube {
 
@@ -33,6 +35,28 @@ struct TickAnimation {
   bool operator()(Animation& animation) const {
     animation.Tick(elapsed);
     return true;
+  }
+};
+
+// Makes the alternative of Variant at `index`, one of Index to Last, by its
+// default constructor: a comparison for each alternative but the last, which
+// is taken without one, as `index` lies within them.
+template <typename Variant, size_t Index, size_t Last,
+          bool IsLast = (Index == Last)>
+struct EmplaceAt {
+  static void In(Variant& variant, size_t index) {
+    if (index == Index) {
+      variant.template emplace<Index>();
+    } else {
+      EmplaceAt<Variant, Index + 1u, Last>::In(variant, index);
+    }
+  }
+};
+
+template <typename Variant, size_t Index, size_t Last>
+struct EmplaceAt<Variant, Index, Last, true> {
+  static void In(Variant& variant, size_t /*index*/) {
+    variant.template emplace<Index>();
   }
 };
 
@@ -98,6 +122,34 @@ class Player {
     timed_ = false;
   }
 
+  /*!
+   * \brief Starts the animation at `index` among `Animations`, made by its
+   *        default constructor, in place of the one it plays.
+   *
+   * For a playlist, which knows the animation by its index only when it
+   * runs. Its time starts at the next Update(), at 0.
+   *
+   * \param[in] index Its position among `Animations`, from 0.
+   * \return Error::kNone, or Error::kOutOfRange, the animation it plays left as
+   *         it was, if `index` lies beyond `Animations`.
+   * \pre Each of `Animations` has a default constructor; the build stops where
+   *      StartAt() is called otherwise.
+   */
+  LEDCUBE_NODISCARD Error StartAt(uint8_t index) {
+    static_assert(
+        internal::AllOf<internal::IsDefaultConstructible,
+                        Animations...>::kValue,
+        "Player: StartAt() makes each animation by its default constructor");
+    if (index >= sizeof...(Animations)) {
+      return Error::kOutOfRange;
+    }
+    // Its index in the variant is one more, after the monostate.
+    internal::EmplaceAt<Variant, 1u, sizeof...(Animations)>::In(
+        animation_, static_cast<size_t>(index) + 1u);
+    timed_ = false;
+    return Error::kNone;
+  }
+
   /*! \brief Stops the animation it plays: from then on, Update() draws none. */
   void Stop() { animation_.template emplace<utl::monostate>(); }
 
@@ -141,7 +193,7 @@ class Player {
   }
 
  private:
-  static_assert(internal::AreAnimations<Animations...>::kValue,
+  static_assert(internal::AllOf<internal::IsAnimation, Animations...>::kValue,
                 "Player: each animation has Tick(uint32_t) and Draw(Frame&) "
                 "const");
 

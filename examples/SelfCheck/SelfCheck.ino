@@ -16,7 +16,9 @@
 #include <avr/sleep.h>
 #include <stdint.h>
 #include <util/atomic.h>
+#include <utl/array.h>
 #include <utl/bit.h>
+#include <utl/flash_span.h>
 
 #include "ledcube/attributes.h"
 #include "ledcube/font/8x8_horizontal_LSB_1.h"
@@ -71,6 +73,23 @@ void RunToTheNextFrame() {
   }
 }
 
+// Animations a Playlist makes by their default constructors: `Voxels` as the
+// row at y 0 and z 6, which no other check draws on.
+template <uint8_t Voxels>
+struct RowAtZ6 {
+  void Tick(uint32_t /*elapsed*/) {}
+  void Draw(ledcube::Frame& frame) const { frame.SetVoxelsXFast(0, 6, Voxels); }
+};
+
+using LowHalf = RowAtZ6<0x0Fu>;
+using HighHalf = RowAtZ6<0xF0u>;
+
+// The low half for 70 s, then the high half: entries of 3 bytes, which flash
+// gives by memcpy_P(), and seconds that an int of 16 bits would wrap at
+// 65.536 s if they were not widened before they are multiplied.
+constexpr utl::array<ledcube::PlaylistEntry, 2> kHalves PROGMEM{
+    {{0u, 70u}, {1u, 1u}}};
+
 // An animation that lights the low half of the row at y 0 and z 7, which no
 // other check draws on.
 class HalfRow {
@@ -84,6 +103,15 @@ class HalfRow {
  private:
   uint8_t voxels_;
 };
+
+// The row at y 0 and z 6 of the next frame, which starts as a copy of the
+// one shown. Cannot fail: no frame waits to be shown after ShowNextFrame().
+uint8_t NextRowAtZ6() {
+  uint8_t row{0u};
+  ledcube::Discard(cube.Draw(
+      [&row](ledcube::Frame& frame) { row = frame.GetVoxelsXFast(0, 6); }));
+  return row;
+}
 
 // The cycles of one Update(), counted by Timer1 with the interrupts off.
 uint16_t CyclesOfUpdate() {
@@ -186,6 +214,25 @@ void setup() {
   bool const crest{waved.GetVoxelsZFast(3, 3) == 0x80u};
   bool const trough{waved.GetVoxelsZFast(5, 1) == 0x01u};
   Check(crest && trough, F("SineWave reads its distances from flash"));
+
+  // None can fail: the entries name the two animations, and ShowNextFrame()
+  // shows each frame the Playlist marked ready.
+  ledcube::Playlist<LowHalf, HighHalf> playlist{
+      utl::flash_span<ledcube::PlaylistEntry>{kHalves}};
+  uint32_t const volatile start{0u};
+  ledcube::Discard(playlist.Update(cube, uint32_t{start}));
+  ShowNextFrame();
+  bool const first{NextRowAtZ6() == 0x0Fu};
+  uint32_t const volatile last_of_first{69999u};
+  ledcube::Discard(playlist.Update(cube, uint32_t{last_of_first}));
+  ShowNextFrame();
+  bool const kept{NextRowAtZ6() == 0x0Fu};
+  uint32_t const volatile first_of_second{70000u};
+  ledcube::Discard(playlist.Update(cube, uint32_t{first_of_second}));
+  ShowNextFrame();
+  bool const second{NextRowAtZ6() == 0xF0u};
+  Check(first && second, F("Playlist reads its entries from flash"));
+  Check(kept, F("Playlist counts an entry of 70 s in 32 bits"));
 
   // The core sets Timer1 to a PWM of 8 bits; a count of each cycle is normal
   // mode, with no prescaler.
