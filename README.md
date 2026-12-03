@@ -147,6 +147,12 @@ void loop() {
 }
 ```
 
+### Effects
+
+The library brings animations of its own, in `ledcube/effect/`, each for a `Player`.
+`ledcube::SineWave` is a wave that runs out from the cube's central axis, a crest each 4 voxels and
+one passing each second; `examples/SineWave` plays it.
+
 ### Fonts
 
 `ledcube::kFont` holds a glyph of 8x8 pixels for each character code, and
@@ -192,7 +198,8 @@ What the examples take on the Uno:
 | Example | Flash, default | RAM, default |
 |---|---|---|
 | Demo | 3558 | 143 |
-| SelfCheck | 6914 | 324 |
+| SelfCheck | 7390 | 324 |
+| SineWave | 1292 | 150 |
 <!-- /sizes -->
 
 ## Developing

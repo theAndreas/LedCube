@@ -87,7 +87,7 @@ Each one first as a failing test (needs T-7).
 
 | Id | Effect | Short description | Source | Status |
 |---|---|---|---|---|
-| E-1 | 3D sine wave | `z = sin(phase + √(x²+y²))`, a wave from the center; the first effect on A-1 | cube.cpp `sine`, RGBCubeMK4 `SineWave` | open |
+| E-1 | 3D sine wave | `z = sin(phase + √(x²+y²))`, a wave from the center; the first effect on A-1. Done as `SineWave` in `ledcube/effect/`: a voxel a column at the height of `Sine(phase - distance)`, the distance to the central axis from a table of 16 bytes in PROGMEM instead of a square root, a crest each 4 voxels, a wave each 1024 ms; `examples/SineWave` plays it | cube.cpp `sine`, RGBCubeMK4 `SineWave` | done |
 | E-2 | Cosine surface | `cos(x) + cos(y)`, an undulating surface | cube.cpp `wave` | open |
 | E-3 | Rain | random drops fall down | cube.cpp `rain`, RGBCubeMK4 `Raindrops`, LEDcubeSoftware `rainfall` | open |
 | E-4 | Growing/bouncing box | a box grows from a corner, bounces around | LEDcubeSoftware `growingBox`, `bouncingBox`, `outline_shrink` | open |
