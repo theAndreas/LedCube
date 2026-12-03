@@ -87,6 +87,7 @@ the center of the cube, its radius in half voxels, and is filled or only its she
 
 ```cpp
 ledcube::Error const error{cube.Draw([](ledcube::Frame& frame) {
+  // Neither can fail: the corners lie within the cube, and the styles are named.
   ledcube::Discard(ledcube::DrawBox(frame, ledcube::Voxel{0, 0, 0}, ledcube::Voxel{7, 7, 7},
                                     ledcube::BoxStyle::kEdges));  // a wireframe of the cube
   ledcube::Discard(ledcube::DrawSphere(frame, 5, ledcube::SphereStyle::kFilled));

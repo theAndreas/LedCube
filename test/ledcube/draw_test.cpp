@@ -296,6 +296,47 @@ TEST(DrawSphereTest, LightsNothingAsTheShellOfOne) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
 }
 
+TEST(DrawSphereTest, LightsNothingWithARadiusOfZero) {
+  Frame frame;
+
+  EXPECT_EQ(DrawSphere(frame, 0, SphereStyle::kFilled), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
+}
+
+TEST(DrawSphereTest, LeavesTheShellOneVoxelThick) {
+  Frame frame;
+
+  EXPECT_EQ(DrawSphere(frame, 7, SphereStyle::kShell), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x42);
+}
+
+TEST(DrawSphereTest, LeavesTheEightVoxelsAroundTheCenterDarkInTheShellOfFour) {
+  Frame frame;
+
+  EXPECT_EQ(DrawSphere(frame, 4, SphereStyle::kShell), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x24);
+}
+
+TEST(DrawSphereTest, LightsTheCornersAloneAsTheShellOfFourteen) {
+  Frame frame;
+
+  EXPECT_EQ(DrawSphere(frame, 14, SphereStyle::kShell), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x81);
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 3), 0x00);
+}
+
+TEST(DrawSphereTest, LightsNothingAsTheShellOfTheGreatestRadius) {
+  Frame frame;
+
+  EXPECT_EQ(DrawSphere(frame, 255, SphereStyle::kShell), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00);
+}
+
 TEST(DrawSphereTest, KeepsTheVoxelsLitBefore) {
   Frame frame;
   frame.SetVoxelsXFast(3, 3, 0x81);

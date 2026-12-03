@@ -65,8 +65,10 @@ enum class SphereStyle : uint8_t {
  * The radius is in half voxels, as the center lies between two voxels on
  * each axis: a voxel is within it if its SquaredDistanceToCenter() is at most
  * `radius * radius`. So 1 lights nothing, 2 the eight voxels about the
- * center, and 13 or more the whole cube; what lies beyond the cube is left
- * out. It lights each row along x at once, 64 of them.
+ * center, and 13 or more fill the whole cube; what lies beyond the cube is
+ * left out. A shell that large lies partly beyond it: at 13 the cube shows
+ * its corners and the edges near them, at 14 the eight corners alone, and
+ * from 15 on nothing. It lights each row along x at once, 64 of them.
  *
  * \param[in,out] frame The frame to draw on.
  * \param[in] radius The radius, in half voxels.

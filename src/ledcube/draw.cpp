@@ -141,17 +141,23 @@ uint8_t HalfWidthWithin(uint8_t limit) {
   return half;
 }
 
+// The squared distance of a row along x to the center, across y and z: a
+// type of its own, as it and a squared radius would swap unnoticed (FN-16).
+struct Across {
+  uint8_t squared;
+};
+
 /*
- * The voxels of a row along x within a sphere of `squared_radius`, the row
- * `across` from the center, squared, across y and z. They lie on both sides
- * of the center alike, an interval; none for a half width of 0, as the span
- * from 4 to 3 is empty.
+ * The voxels of a row along x within a sphere of `squared_radius`. They lie
+ * on both sides of the center alike, an interval of at least one voxel on
+ * each: the sum of two odd squares across y and z is never a square, so the
+ * limit along x is never 0.
  */
-uint8_t BallRow(uint8_t squared_radius, uint8_t across) {
-  if (across > squared_radius) {
+uint8_t BallRow(uint8_t squared_radius, Across across) {
+  if (across.squared > squared_radius) {
     return 0u;
   }
-  uint8_t const limit{static_cast<uint8_t>(squared_radius - across)};
+  uint8_t const limit{static_cast<uint8_t>(squared_radius - across.squared)};
   uint8_t const half{HalfWidthWithin(limit)};
   return RowMask(Span{static_cast<uint8_t>(kHalfSide - half),
                       static_cast<uint8_t>((kHalfSide - 1u) + half)});
@@ -163,7 +169,7 @@ struct Shell {
   uint8_t inner;
 };
 
-uint8_t SphereRow(Shell shell, uint8_t across) {
+uint8_t SphereRow(Shell shell, Across across) {
   uint8_t const ball{BallRow(shell.outer, across)};
   uint8_t const dark{BallRow(shell.inner, across)};
   return utl::Bit<uint8_t>::ReadBitGroup(ball, utl::Bit<uint8_t>::Invert(dark));
@@ -197,7 +203,7 @@ Error DrawSphere(Frame& frame, uint8_t radius, SphereStyle style) {
                     SquaredRadius(DarkRadius(radius, style))};
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-      uint8_t const across{
+      Across const across{
           static_cast<uint8_t>(internal::SquaredHalfVoxelsFromCenter(y) +
                                internal::SquaredHalfVoxelsFromCenter(z))};
       LightRow(frame, RowPlace{y, z}, SphereRow(shell, across));
