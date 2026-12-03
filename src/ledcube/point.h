@@ -1,0 +1,47 @@
+// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+/*!
+ * \file
+ * \brief A voxel's coordinates by the index of their axis, for the library's
+ *        own loops over the axes.
+ */
+
+#ifndef LEDCUBE_SRC_LEDCUBE_POINT_H_
+#define LEDCUBE_SRC_LEDCUBE_POINT_H_
+
+#include <Utl.h>
+#include <stdint.h>
+#include <utl/array.h>
+
+#include "ledcube/Frame.h"
+
+namespace ledcube {
+namespace internal {
+
+// The axes of the cube.
+constexpr uint8_t kAxes{3u};
+
+// A voxel's coordinates by the index of their axis, so that one loop steps
+// along each: x at the index of Axis::kX, y of kY, z of kZ.
+using Point = utl::array<uint8_t, kAxes>;
+
+static_assert(static_cast<uint8_t>(Axis::kX) == 0u, "Axis: kX is 0");
+static_assert(static_cast<uint8_t>(Axis::kY) == 1u, "Axis: kY is 1");
+static_assert(static_cast<uint8_t>(Axis::kZ) == 2u, "Axis: kZ is 2");
+
+constexpr Point PointOf(Voxel voxel) {
+  return Point{{voxel.x, voxel.y, voxel.z}};
+}
+
+// Whether the voxel at `point` is lit. Pre: `point` lies within the cube.
+bool IsLit(Frame const& frame, Point point);
+
+// Lights the voxel at `point`, or darkens it. Pre: `point` lies within the
+// cube.
+void Light(Frame& frame, Point point, bool lit);
+
+}  // namespace internal
+}  // namespace ledcube
+
+#endif  // LEDCUBE_SRC_LEDCUBE_POINT_H_

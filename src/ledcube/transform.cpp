@@ -5,11 +5,11 @@
 
 #include <Utl.h>
 #include <stdint.h>
-#include <utl/array.h>
 #include <utl/bit.h>
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
+#include "ledcube/point.h"
 
 namespace ledcube {
 namespace {
@@ -20,15 +20,11 @@ struct PlaneVoxel {
   uint8_t v;
 };
 
-// The axes, which ToCube() takes by their values 0 to 2.
-constexpr uint8_t kAxes{3u};
 constexpr uint8_t kCircles{kLedsPerSide / 2u};
-using Point = utl::array<uint8_t, kAxes>;
-
-// ToCube() takes the axes as the indices of x, y and z.
-static_assert(static_cast<uint8_t>(Axis::kX) == 0u, "Axis: kX is 0");
-static_assert(static_cast<uint8_t>(Axis::kY) == 1u, "Axis: kY is 1");
-static_assert(static_cast<uint8_t>(Axis::kZ) == 2u, "Axis: kZ is 2");
+using internal::IsLit;
+using internal::kAxes;
+using internal::Light;
+using internal::Point;
 
 constexpr bool IsNamed(RotationDirection direction) {
   return (direction == RotationDirection::kClockwise) ||
@@ -86,14 +82,6 @@ Point ToCube(Axis axis, PlaneVoxel voxel, uint8_t depth) {
   point[first] = voxel.u;
   point[NextAxis(first)] = voxel.v;
   return point;
-}
-
-bool IsLit(Frame const& frame, Point point) {
-  return frame.GetVoxelFast(point[0], point[1], point[2]) != 0u;
-}
-
-void Light(Frame& frame, Point point, bool lit) {
-  frame.WriteVoxelFast(point[0], point[1], point[2], lit);
 }
 
 // The circle of a plane: where it starts, and which plane across which axis.
