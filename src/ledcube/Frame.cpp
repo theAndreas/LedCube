@@ -149,11 +149,8 @@ void Frame::SetVoxelsZFast(uint8_t x, uint8_t y, uint8_t value) {
 void Frame::ClearVoxels() { voxels_ = Voxels{}; }
 
 void Frame::SetVoxels() {
-  // fill() takes a reference, which a member constant would need a definition
-  // of its own for in C++11; a copy needs none.
-  uint8_t const lit{kAllLit};
   for (Row& row : voxels_) {
-    row.fill(lit);
+    row.fill(internal::kRowLit);
   }
 }
 
@@ -176,7 +173,7 @@ Error Frame::ClearPlane(Axis axis, uint8_t index) {
 // Across Y and Z the plane is whole bytes of the frame, across X one bit of
 // each. A named axis and an index within the cube, as IsPlane() lets through.
 void Frame::WritePlane(Axis axis, uint8_t index, bool lit) {
-  uint8_t const voxels{lit ? kAllLit : uint8_t{0u}};
+  uint8_t const voxels{lit ? internal::kRowLit : uint8_t{0u}};
   switch (axis) {
     case Axis::kX:
       for (Row& row : voxels_) {

@@ -13,8 +13,6 @@
 namespace ledcube {
 namespace {
 
-constexpr uint8_t kAllLit{0xFFu};
-
 // The coordinates a box takes along an axis, from `first` to `last`.
 struct Span {
   uint8_t first;
@@ -35,9 +33,10 @@ constexpr bool IsEnd(Span span, uint8_t coordinate) {
 
 // The voxels along x from the span's first to its last.
 uint8_t RowMask(Span x) {
-  uint8_t const from_first{utl::Bit<uint8_t>::ShiftUp(kAllLit, x.first)};
+  uint8_t const from_first{
+      utl::Bit<uint8_t>::ShiftUp(internal::kRowLit, x.first)};
   uint8_t const to_last{utl::Bit<uint8_t>::ShiftDown(
-      kAllLit, static_cast<uint8_t>(kLastCoordinate - x.last))};
+      internal::kRowLit, static_cast<uint8_t>(kLastCoordinate - x.last))};
   return utl::Bit<uint8_t>::ReadBitGroup(from_first, to_last);
 }
 
