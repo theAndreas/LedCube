@@ -39,6 +39,9 @@ struct Voxel {
 
 namespace internal {
 
+// The voxels along x of a row, every one lit: a byte of the frame.
+constexpr uint8_t kRowLit{0xFFu};
+
 // Whether an enumerator names `axis`: a value cast from a number may not.
 constexpr bool IsNamed(Axis axis) {
   return static_cast<uint8_t>(axis) <= static_cast<uint8_t>(Axis::kZ);
@@ -310,8 +313,6 @@ class Frame {
   // The voxels along x of a layer, by y; the frame is the layers, by z.
   using Row = utl::array<uint8_t, kLedsPerSide>;
   using Voxels = utl::array<Row, kLedsPerSide>;
-
-  static constexpr uint8_t kAllLit{0xFFu};
 
   static constexpr bool IsInside(uint8_t first, uint8_t second) {
     return internal::IsInside(first) && internal::IsInside(second);
