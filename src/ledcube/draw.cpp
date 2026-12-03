@@ -179,7 +179,9 @@ uint8_t SphereRow(Shell shell, Across across) {
 }
 
 using internal::kAxes;
+using internal::PlaneVoxel;
 using internal::Point;
+using internal::ToCube;
 // A length, or a direction or an error, for each axis, by the index of the
 // axis.
 using LengthPerAxis = utl::array<uint8_t, kAxes>;
@@ -252,19 +254,6 @@ constexpr bool IsNamed(CircleStyle style) {
          static_cast<uint8_t>(CircleStyle::kRing);
 }
 
-// The voxel of `plane` at `u` and `v` along its other two axes, in the order
-// x, y, z: as a circle is the same both ways, which comes first is free.
-Voxel InPlane(Plane plane, uint8_t u, uint8_t v) {
-  switch (plane.axis) {
-    case Axis::kX:
-      return Voxel{plane.index, u, v};
-    case Axis::kY:
-      return Voxel{u, plane.index, v};
-    default:  // Axis::kZ, as DrawCircle() lets no other through.
-      return Voxel{u, v, plane.index};
-  }
-}
-
 // Whether a voxel `squared` from the center lies within `shell`: within its
 // outer radius, not within its inner one.
 constexpr bool IsWithin(Shell shell, uint8_t squared) {
@@ -335,7 +324,8 @@ Error DrawCircle(Frame& frame, Plane plane, uint8_t radius, CircleStyle style) {
           static_cast<uint8_t>(internal::SquaredHalfVoxelsFromCenter(u) +
                                internal::SquaredHalfVoxelsFromCenter(v))};
       if (IsWithin(shell, squared)) {
-        internal::Light(frame, internal::PointOf(InPlane(plane, u, v)), true);
+        Point const point{ToCube(plane.axis, PlaneVoxel{u, v}, plane.index)};
+        internal::Light(frame, point, true);
       }
     }
   }

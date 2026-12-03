@@ -14,17 +14,12 @@
 namespace ledcube {
 namespace {
 
-// A voxel of a plane, by its coordinates along the plane's two axes.
-struct PlaneVoxel {
-  uint8_t u;
-  uint8_t v;
-};
-
 constexpr uint8_t kCircles{kLedsPerSide / 2u};
 using internal::IsLit;
-using internal::kAxes;
 using internal::Light;
+using internal::PlaneVoxel;
 using internal::Point;
+using internal::ToCube;
 
 constexpr bool IsNamed(RotationDirection direction) {
   return (direction == RotationDirection::kClockwise) ||
@@ -34,12 +29,6 @@ constexpr bool IsNamed(RotationDirection direction) {
 // The steps along an edge of the circle whose voxels start at `first`.
 constexpr uint8_t EdgeLength(uint8_t first) {
   return static_cast<uint8_t>(kLastCoordinate - (2u * first));
-}
-
-// The axis after `axis` in the order x, y, z, x, by a comparison: the AVR
-// computes a % in a call of a division, some 200 cycles.
-constexpr uint8_t NextAxis(uint8_t axis) {
-  return ((axis + 1u) < kAxes) ? static_cast<uint8_t>(axis + 1u) : uint8_t{0u};
 }
 
 // Where a quarter turn takes `voxel` of a plane: clockwise each voxel moves
@@ -70,18 +59,6 @@ PlaneVoxel CircleVoxel(uint8_t first, uint8_t index) {
     default:
       return PlaneVoxel{down, first};
   }
-}
-
-// The voxel of the cube at `voxel` of the plane at `depth` across `axis`: the
-// plane's two axes follow `axis` in the order x, y, z, x.
-Point ToCube(Axis axis, PlaneVoxel voxel, uint8_t depth) {
-  uint8_t const across{static_cast<uint8_t>(axis)};
-  uint8_t const first{NextAxis(across)};
-  Point point{};
-  point[across] = depth;
-  point[first] = voxel.u;
-  point[NextAxis(first)] = voxel.v;
-  return point;
 }
 
 // The circle of a plane: where it starts, and which plane across which axis.
