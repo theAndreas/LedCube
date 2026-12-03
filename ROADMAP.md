@@ -92,9 +92,20 @@ Each one first as a failing test (needs T-7).
 | E-3 | Rain | random drops fall down | cube.cpp `rain`, RGBCubeMK4 `Raindrops`, LEDcubeSoftware `rainfall` | open |
 | E-4 | Growing/bouncing box | a box grows from a corner, bounces around | LEDcubeSoftware `growingBox`, `bouncingBox`, `outline_shrink` | open |
 | E-5 | Bouncing plane | a plane moves back and forth along X/Y/Z | Led_Cube_MK2 `bouncePlane` | open |
-| E-6 | Pulsing cube | a cube grows and shrinks from the center | Led_Cube_MK2 `cubePulse` | open |
+| E-6 | Pulsing cube | a cube grows and shrinks from the center; as a variant a sphere, by `DrawSphere()` of G-1, which grows from the center and shrinks again | Led_Cube_MK2 `cubePulse`; the sphere an own idea | open |
 | E-7 | Helix/spiral | a rotating double helix | Led_Cube_MK2 `helix`, cube.cpp `spiral`, RGBCubeMK4 `Spiral` | open |
 | E-8 | Random fill/clear | voxels randomly on/off until full/empty | LEDcubeSoftware `randomFill`, cube.cpp `random_expand` | open |
+| E-9 | Spinning plane | an upright plane through the central axis turns about it, as a windmill, a line of each layer by `DrawLine()` of G-1 between two ends that `Sine()` and `Cosine()` of G-3 place on a circle | cube.cpp `spin`, RGBCubeMK4 `Spin` | open |
+| E-10 | Up and down | voxels of the top layer drop one by one to the bottom and rise again, each held at either end for a while | CHR `effect_axis_updown_randsuspend` (idea only) | open |
+| E-11 | Raindrop with a splash | a drop falls, and where it hits the bottom a ring spreads out, by `DrawCircle()` of G-1 in layer 0 | own idea, from E-3 | open |
+| E-12 | Bouncing ball | a small ball falls under gravity and bounces off the bottom, each time a little lower, in integer steps | own idea | open |
+| E-13 | Hourglass | voxels trickle from the top half through the middle to the bottom, then all turns over | own idea | open |
+| E-14 | Digital rain | streaks fall with a tail, its length for the brightness the cube has not; a variant of E-3 | own idea, after the film "The Matrix" | open |
+| E-15 | Lightning | a random zigzag from the top to the bottom, of a few `DrawLine()`, that flashes up and goes out | own idea | open |
+| E-16 | Heartbeat | the sphere of E-6 pulses in a double beat, "ba-dum ... ba-dum" | own idea | open |
+| E-17 | Equalizer | columns of random heights that spring back as bars of a spectrum do, with no microphone; later fed by I-10 | own idea | open |
+| E-18 | Tetris as a demo | blocks fall and stack up, and a full layer disappears; played by itself, unlike the game in docs/Research.md | own idea, from [Research](docs/Research.md) | open |
+| E-19 | Pendulum wave | eight pendulums of a voxel each swing at slightly different frequencies, so that patterns form and fall apart again, by `Sine()` of G-3 | own idea | open |
 
 ### M7 – Text
 
@@ -104,6 +115,7 @@ Each one first as a failing test (needs T-7).
 | X-2 | Proportional font: `SpriteTable` (width and columns, PROGMEM, umlauts) | MaxMatrix | open |
 | X-3 | Text flies to the front: a character appears at the back and is pushed to the front | LEDcubeSoftware `textToFront`, led_cube_1.2 `cube_string_to_front` | open |
 | X-4 | A belt around the cube: text runs across all four side faces (`shiftCircle`) | LEDcubeSoftware `textBelt`, led_cube_1.2 `cube_string_belt` | open |
+| X-5 | The time as a belt: X-4 with the clock of I-6 | own idea | open |
 
 ## Ideas, not yet decided
 
