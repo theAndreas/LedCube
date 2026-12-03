@@ -20,6 +20,8 @@ namespace ledcube {
 
 /*! \brief The LEDs along each edge of the cube. */
 constexpr uint8_t kLedsPerSide{8};
+/*! \brief The last coordinate along each axis, at the edge opposite 0. */
+constexpr uint8_t kLastCoordinate{kLedsPerSide - 1u};
 
 /*! \brief An axis of the cube. */
 enum class Axis : uint8_t {
@@ -40,6 +42,15 @@ namespace internal {
 // Whether an enumerator names `axis`: a value cast from a number may not.
 constexpr bool IsNamed(Axis axis) {
   return static_cast<uint8_t>(axis) <= static_cast<uint8_t>(Axis::kZ);
+}
+
+// Whether `coordinate` lies within the cube.
+constexpr bool IsInside(uint8_t coordinate) {
+  return coordinate <= kLastCoordinate;
+}
+
+constexpr bool IsInside(Voxel voxel) {
+  return IsInside(voxel.x) && IsInside(voxel.y) && IsInside(voxel.z);
 }
 
 }  // namespace internal
@@ -302,17 +313,14 @@ class Frame {
 
   static constexpr uint8_t kAllLit{0xFFu};
 
-  static constexpr bool IsInside(uint8_t coordinate) {
-    return coordinate < kLedsPerSide;
-  }
   static constexpr bool IsInside(uint8_t first, uint8_t second) {
-    return IsInside(first) && IsInside(second);
+    return internal::IsInside(first) && internal::IsInside(second);
   }
   static constexpr bool IsInside(uint8_t x, uint8_t y, uint8_t z) {
-    return IsInside(x, y) && IsInside(z);
+    return internal::IsInside(Voxel{x, y, z});
   }
   static constexpr bool IsPlane(Axis axis, uint8_t index) {
-    return internal::IsNamed(axis) && IsInside(index);
+    return internal::IsNamed(axis) && internal::IsInside(index);
   }
   static constexpr Error RangeError(bool inside) {
     return inside ? Error::kNone : Error::kOutOfRange;
