@@ -5,6 +5,7 @@
 
 #include <Utl.h>
 #include <stdint.h>
+#include <utl/array.h>
 #include <utl/bit.h>
 
 #include "ledcube/Error.h"
@@ -175,6 +176,91 @@ uint8_t SphereRow(Shell shell, Across across) {
   return utl::Bit<uint8_t>::ReadBitGroup(ball, utl::Bit<uint8_t>::Invert(dark));
 }
 
+// A value for each axis, by the index of the axis, so that a line steps along
+// each in one loop: unsigned for a coordinate or a length, signed for a
+// direction or an error.
+constexpr uint8_t kAxes{3u};
+using PerAxis = utl::array<uint8_t, kAxes>;
+using SignedPerAxis = utl::array<int8_t, kAxes>;
+constexpr uint8_t kXAxis{static_cast<uint8_t>(Axis::kX)};
+constexpr uint8_t kYAxis{static_cast<uint8_t>(Axis::kY)};
+constexpr uint8_t kZAxis{static_cast<uint8_t>(Axis::kZ)};
+// CoordinatesOf() puts x, y and z in this order, LightVoxel() reads them by
+// their Axis.
+static_assert(kXAxis == 0u, "Axis: kX is 0");
+static_assert(kYAxis == 1u, "Axis: kY is 1");
+static_assert(kZAxis == 2u, "Axis: kZ is 2");
+
+constexpr PerAxis CoordinatesOf(Voxel voxel) {
+  return PerAxis{{voxel.x, voxel.y, voxel.z}};
+}
+
+void LightVoxel(Frame& frame, PerAxis const& at) {
+  frame.SetVoxelFast(at[kXAxis], at[kYAxis], at[kZAxis]);
+}
+
+// Whether `one` comes before `other` by x, then y, then z: a line is drawn
+// from the first, as Bresenham's steps from either end may differ.
+bool IsBefore(PerAxis const& one, PerAxis const& other) {
+  for (uint8_t axis{0u}; axis < kAxes; axis++) {
+    if (one[axis] != other[axis]) {
+      return one[axis] < other[axis];
+    }
+  }
+  return false;
+}
+
+constexpr uint8_t Distance(uint8_t from, uint8_t to) {
+  return (from <= to) ? static_cast<uint8_t>(to - from)
+                      : static_cast<uint8_t>(from - to);
+}
+
+// Where `from` and `to` are the same, the axis never steps, its error staying
+// below 0, so that either direction does.
+constexpr int8_t Direction(uint8_t from, uint8_t to) {
+  return (from <= to) ? int8_t{1} : int8_t{-1};
+}
+
+uint8_t Longest(PerAxis const& lengths) {
+  uint8_t longest{0u};
+  for (uint8_t const length : lengths) {
+    longest = (length > longest) ? length : longest;
+  }
+  return longest;
+}
+
+/*
+ * Bresenham's steps from `start` to `end`, each axis with its own error:
+ * twice its length, less the longest, at first, so that the longest axis
+ * steps each time and a shorter one where the error has grown to 0. The
+ * error lies within -14 to 14, the length 7 at most.
+ */
+void LightLine(Frame& frame, PerAxis const& start, PerAxis const& end) {
+  PerAxis length{};
+  SignedPerAxis direction{};
+  for (uint8_t axis{0u}; axis < kAxes; axis++) {
+    length[axis] = Distance(start[axis], end[axis]);
+    direction[axis] = Direction(start[axis], end[axis]);
+  }
+  uint8_t const steps{Longest(length)};
+  SignedPerAxis error{};
+  for (uint8_t axis{0u}; axis < kAxes; axis++) {
+    error[axis] = static_cast<int8_t>((2 * length[axis]) - steps);
+  }
+  PerAxis at{start};
+  LightVoxel(frame, at);
+  for (uint8_t taken{0u}; taken < steps; taken++) {
+    for (uint8_t axis{0u}; axis < kAxes; axis++) {
+      if (error[axis] >= 0) {
+        at[axis] = static_cast<uint8_t>(at[axis] + direction[axis]);
+        error[axis] = static_cast<int8_t>(error[axis] - (2 * steps));
+      }
+      error[axis] = static_cast<int8_t>(error[axis] + (2 * length[axis]));
+    }
+    LightVoxel(frame, at);
+  }
+}
+
 }  // namespace
 
 Error DrawBox(Frame& frame, Voxel corner, Voxel opposite, BoxStyle style) {
@@ -209,6 +295,18 @@ Error DrawSphere(Frame& frame, uint8_t radius, SphereStyle style) {
       LightRow(frame, RowPlace{y, z}, SphereRow(shell, across));
     }
   }
+  return Error::kNone;
+}
+
+Error DrawLine(Frame& frame, Voxel from, Voxel to) {
+  bool const valid{internal::IsInside(from) && internal::IsInside(to)};
+  if (!valid) {
+    return Error::kOutOfRange;
+  }
+  PerAxis const head{CoordinatesOf(from)};
+  PerAxis const tail{CoordinatesOf(to)};
+  bool const reversed{IsBefore(tail, head)};
+  LightLine(frame, reversed ? tail : head, reversed ? head : tail);
   return Error::kNone;
 }
 

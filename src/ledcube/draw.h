@@ -3,7 +3,7 @@
 
 /*!
  * \file
- * \brief Shapes drawn on a frame: DrawBox() and DrawSphere().
+ * \brief Shapes drawn on a frame: DrawBox(), DrawSphere() and DrawLine().
  *
  * Each lights the voxels of its shape on the frame it is given, as a sketch
  * draws it in LedCube::Draw(), and leaves every other voxel as it was:
@@ -78,6 +78,23 @@ enum class SphereStyle : uint8_t {
  */
 LEDCUBE_NODISCARD Error DrawSphere(Frame& frame, uint8_t radius,
                                    SphereStyle style);
+
+/*!
+ * \brief Lights the voxels of the straight line between two voxels.
+ *
+ * By Bresenham's steps: the axis along which the ends lie farthest apart
+ * steps one voxel each time, the others where they come nearer to the true
+ * line, so that the line has as many voxels as that distance and one more,
+ * at most 8, each touching the one before at a face, an edge or a corner. The
+ * ends may come in either order and light the same voxels.
+ *
+ * \param[in,out] frame The frame to draw on.
+ * \param[in] from An end of the line.
+ * \param[in] to The other end, which may be the same.
+ * \return Error::kNone, or Error::kOutOfRange without lighting any if an end
+ *         lies beyond the cube.
+ */
+LEDCUBE_NODISCARD Error DrawLine(Frame& frame, Voxel from, Voxel to);
 
 }  // namespace ledcube
 
