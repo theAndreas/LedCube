@@ -35,8 +35,8 @@ constexpr uint8_t kClockPins{0x18u};
 // Timer1 without a prescaler counts each cycle of the CPU.
 constexpr uint8_t kCountEachCycle{_BV(CS10)};
 // At 800 Hz per layer, as ROADMAP D-1 plans, the timer's interrupt comes every
-// 20000 cycles; Update() takes a tenth of them at most.
-constexpr uint16_t kUpdateBudget{2000u};
+// 20000 cycles; Update() takes an eighth of them at most.
+constexpr uint16_t kUpdateBudget{2500u};
 
 using Cube = ledcube::LedCube<kDataPin, kClockPin, kStoragePin>;
 
@@ -157,7 +157,7 @@ void setup() {
   ledcube::Discard(cube.SetNextFrameReady());
   RunToTheNextFrame();
   Check(CyclesOfUpdate() <= kUpdateBudget,
-        F("Update shows a layer and swaps the frames in 2000 cycles"));
+        F("Update shows a layer and swaps the frames in 2500 cycles"));
 
   // From here on Timer1's interrupt calls Update(), as a sketch's does: 80
   // times in 100 ms, one more or less as the count starts in between two.

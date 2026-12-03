@@ -46,8 +46,8 @@ void loop() {}
 ```
 
 `ledcube::Atmega328pTimer1` starts Timer1 of the ATmega328P, as on the Uno and the Nano, so that
-its interrupt comes 800 times a second; the sketch calls `Update()` from it, which takes 80 to
-110 µs a call on the Uno. Timer1 is then taken: the Servo library, and `analogWrite()` on pins 9
+its interrupt comes 800 times a second; the sketch calls `Update()` from it, which takes 100 to
+135 µs a call on the Uno. Timer1 is then taken: the Servo library, and `analogWrite()` on pins 9
 and 10, no longer work. On another board, a timer of its own calls `Update()` the same way.
 
 ### Two frames
@@ -90,7 +90,10 @@ The chain is nine 74HC595: one for the layers and one per row of a layer. For ea
 `Update()` shifts out nine bytes, the most significant bit first, and latches them with a pulse
 on RCLK: first the layer, its bit z set for the layer z, then the rows y = 0 to 7 of that layer,
 bit x for the voxel at x. So the byte of the layers ends in the 74HC595 farthest from SER, and
-the row y = 7 in the first.
+the row y = 7 in the first. Before it shifts the nine bytes, `Update()` latches zeros into the
+whole chain, so that the transistor of the layer shown before has switched off when the rows of
+the next layer latch: it would light them otherwise, a faint ghost one layer off. The cube is
+dark while the nine bytes are shifted, about 5% of the time between two interrupts.
 
 ### The boards
 
@@ -119,8 +122,8 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | RAM, default |
 |---|---|---|
-| Demo | 3550 | 143 |
-| SelfCheck | 6602 | 324 |
+| Demo | 3558 | 143 |
+| SelfCheck | 6610 | 324 |
 <!-- /sizes -->
 
 ## Developing

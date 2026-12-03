@@ -39,6 +39,14 @@ class LedCubeTest : public ::testing::Test {
 
   static void ForgetWrites() { mock_pins.writes.clear(); }
 
+  // What the chain's outputs show after the last latch; none before the
+  // first. The latches before it are the chain's
+  // concern, as the one that darkens the cube before each layer.
+  static Bytes Shown() {
+    std::vector<Bytes> const latched{Latched()};
+    return latched.empty() ? Bytes{} : latched.back();
+  }
+
   static void RunTasks(Cube& cube, uint8_t count) {
     for (uint8_t i{0}; i < count; ++i) {
       cube.Update();
@@ -234,8 +242,8 @@ TEST_F(LedCubeTest, ShowsTheFirstLayerOnTheFirstTask) {
 
   cube.Update();
 
-  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
-                                            0x00, 0x00, 0x00}}));
+  EXPECT_EQ(Shown(),
+            (Bytes{0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
 TEST_F(LedCubeTest, ShowsTheNextLayerOnEachTask) {
@@ -247,8 +255,8 @@ TEST_F(LedCubeTest, ShowsTheNextLayerOnEachTask) {
 
   cube.Update();
 
-  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x02, 0x00, 0x00, 0x00, 0x00, 0x00,
-                                            0x00, 0x00, 0x00}}));
+  EXPECT_EQ(Shown(),
+            (Bytes{0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
 TEST_F(LedCubeTest, ShowsTheNextFrameAfterTheLastLayer) {
@@ -262,8 +270,8 @@ TEST_F(LedCubeTest, ShowsTheNextFrameAfterTheLastLayer) {
 
   cube.Update();
 
-  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x01, 0x00, 0x08, 0x00, 0x00, 0x00,
-                                            0x00, 0x00, 0x00}}));
+  EXPECT_EQ(Shown(),
+            (Bytes{0x01, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
 TEST_F(LedCubeTest, KeepsTheFrameWhileTheNextIsNotReady) {
@@ -276,8 +284,8 @@ TEST_F(LedCubeTest, KeepsTheFrameWhileTheNextIsNotReady) {
 
   cube.Update();
 
-  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
-                                            0x00, 0x00, 0x00}}));
+  EXPECT_EQ(Shown(),
+            (Bytes{0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
 TEST_F(LedCubeTest, KeepsTheFrameForItsDuration) {
@@ -292,8 +300,8 @@ TEST_F(LedCubeTest, KeepsTheFrameForItsDuration) {
 
   cube.Update();
 
-  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
-                                            0x00, 0x00, 0x00}}));
+  EXPECT_EQ(Shown(),
+            (Bytes{0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
 TEST_F(LedCubeTest, RefusesToStopBeforeStart) {
@@ -344,8 +352,8 @@ TEST_F(LedCubeTest, ShowsTheNextFrameOnceItsDurationIsOver) {
 
   cube.Update();
 
-  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x01, 0x00, 0x08, 0x00, 0x00, 0x00,
-                                            0x00, 0x00, 0x00}}));
+  EXPECT_EQ(Shown(),
+            (Bytes{0x01, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
 TEST_F(LedCubeTest, ShowsAFrameMarkedAfterItsDurationAtTheNextRefresh) {
@@ -359,8 +367,8 @@ TEST_F(LedCubeTest, ShowsAFrameMarkedAfterItsDurationAtTheNextRefresh) {
 
   cube.Update();
 
-  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x01, 0x00, 0x08, 0x00, 0x00, 0x00,
-                                            0x00, 0x00, 0x00}}));
+  EXPECT_EQ(Shown(),
+            (Bytes{0x01, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
 TEST_F(LedCubeTest, KeepsTheFrameItShowedForItsDurationAsWell) {
@@ -378,8 +386,8 @@ TEST_F(LedCubeTest, KeepsTheFrameItShowedForItsDurationAsWell) {
 
   cube.Update();
 
-  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
-                                            0x00, 0x00, 0x00}}));
+  EXPECT_EQ(Shown(),
+            (Bytes{0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
 TEST_F(LedCubeTest, CountsTheRefreshesBeyondTheLongestDuration) {
@@ -393,8 +401,8 @@ TEST_F(LedCubeTest, CountsTheRefreshesBeyondTheLongestDuration) {
 
   cube.Update();
 
-  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x01, 0x00, 0x08, 0x00, 0x00, 0x00,
-                                            0x00, 0x00, 0x00}}));
+  EXPECT_EQ(Shown(),
+            (Bytes{0x01, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
 TEST_F(LedCubeTest, DrawsIntoTheNextFrame) {
@@ -408,8 +416,8 @@ TEST_F(LedCubeTest, DrawsIntoTheNextFrame) {
   RunTasks(cube, 8);
   ForgetWrites();
   cube.Update();
-  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x01, 0x00, 0x08, 0x00, 0x00, 0x00,
-                                            0x00, 0x00, 0x00}}));
+  EXPECT_EQ(Shown(),
+            (Bytes{0x01, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
 TEST_F(LedCubeTest, DrawsOnACopyOfTheShownFrame) {

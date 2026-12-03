@@ -52,9 +52,19 @@ class ShiftRegisterChain {
     Latch();
   }
 
-  // Shifts out the layer `layer` of `frame` and latches it.
-  // Pre: `layer` < kLedsPerSide.
+  // Darkens the cube, then shifts out the layer `layer` of `frame` and
+  // latches it. Pre: `layer` < kLedsPerSide.
   static void ShowLayer(Frame const& frame, uint8_t layer) {
+    /*
+     * The byte of the layers and the rows latch on the same edge, but the
+     * transistor of the layer shown before switches off later: for that
+     * while, it would light the rows of this layer, a faint ghost one layer
+     * off. Dark first, so that it switches off before the rows change; the
+     * time to shift the layer, about 1000 cycles, is time enough. The board
+     * ties OE to ground (ROADMAP D-6), so only a latch of zeros darkens the
+     * cube.
+     */
+    Clear();
     Send(utl::Bit<uint8_t>::ToMask(layer));
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
       Send(frame.GetVoxelsXFast(y, layer));
