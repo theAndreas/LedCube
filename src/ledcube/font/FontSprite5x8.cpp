@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "ledcube/font/Sprite.h"
+#include "ledcube/font/FontSprite5x8.h"
 
 #include <avr/pgmspace.h>
 #include <stdint.h>
@@ -9,7 +9,7 @@
 
 namespace ledcube {
 
-constexpr utl::array<utl::array<uint8_t, 7>, 101> kSpriteTable PROGMEM{{
+constexpr utl::array<utl::array<uint8_t, 7>, 101> kFontSprite5x8 PROGMEM{{
     // width,  height, Column1,    Column2,    Column 3,   Column 4,   Column 5,
     {{3, 8, 0x00, 0x00, 0x00, 0x00, 0x00}},  // space
     {{1, 8, 0x5F, 0x00, 0x00, 0x00, 0x00}},  // !

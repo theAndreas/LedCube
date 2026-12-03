@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "ledcube/font/8x8_horizontal_LSB_1.h"
+#include "ledcube/font/FontPc8x8.h"
 
 #include <avr/pgmspace.h>
 #include <stdint.h>
@@ -9,7 +9,7 @@
 
 namespace ledcube {
 
-constexpr utl::array<utl::array<uint8_t, 8>, 256> kFont PROGMEM{{
+constexpr utl::array<utl::array<uint8_t, 8>, 256> kFontPc8x8 PROGMEM{{
     {{0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}},  // 0x00
     {{0x7E, 0x81, 0xA5, 0x81, 0xBD, 0x99, 0x81, 0x7E}},  // 0x01
     {{0x7E, 0xFF, 0xDB, 0xFF, 0xC3, 0xE7, 0xFF, 0x7E}},  // 0x02
