@@ -20,6 +20,18 @@ TEST(PointOfTest, IsComputedWhenCompiling) {
   static_assert(kPoint[2] == 3u, "z at the index of kZ");
 }
 
+TEST(ToCubeTest, PutsAVoxelOfAPlaneAcrossXAlongYAndZ) {
+  EXPECT_EQ(ToCube(Axis::kX, PlaneVoxel{1, 2}, 5), (Point{{5, 1, 2}}));
+}
+
+TEST(ToCubeTest, PutsAVoxelOfAPlaneAcrossYAlongZAndX) {
+  EXPECT_EQ(ToCube(Axis::kY, PlaneVoxel{1, 2}, 5), (Point{{2, 5, 1}}));
+}
+
+TEST(ToCubeTest, PutsAVoxelOfAPlaneAcrossZAlongXAndY) {
+  EXPECT_EQ(ToCube(Axis::kZ, PlaneVoxel{1, 2}, 5), (Point{{1, 2, 5}}));
+}
+
 TEST(LightTest, LightsTheVoxelAtThePoint) {
   Frame frame;
 

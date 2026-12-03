@@ -34,6 +34,17 @@ constexpr Point PointOf(Voxel voxel) {
   return Point{{voxel.x, voxel.y, voxel.z}};
 }
 
+// A voxel of a plane, by its coordinates along the plane's two axes.
+struct PlaneVoxel {
+  uint8_t u;
+  uint8_t v;
+};
+
+// The voxel of the cube at `voxel` of the plane at `depth` across `axis`: the
+// plane's two axes follow `axis` in the order x, y, z, x. Pre: `axis` is
+// named, and `voxel` and `depth` lie within the cube.
+Point ToCube(Axis axis, PlaneVoxel voxel, uint8_t depth);
+
 // Whether the voxel at `point` is lit. Pre: `point` lies within the cube.
 bool IsLit(Frame const& frame, Point point);
 
