@@ -212,5 +212,117 @@ TEST(DrawBoxTest, RefusesAStyleNoEnumeratorNames) {
   EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x00);
 }
 
+// A sphere about the center of the cube. Along each axis a coordinate lies
+// 2 * c - 7 half voxels from the center: 1 at 3 and 4, 7 at 0 and 7.
+
+TEST(DrawSphereTest, LightsNothingWithARadiusOfOne) {
+  Frame frame;
+
+  EXPECT_EQ(DrawSphere(frame, 1, SphereStyle::kFilled), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
+}
+
+TEST(DrawSphereTest, LightsTheEightVoxelsAroundTheCenterWithARadiusOfTwo) {
+  Frame frame;
+
+  EXPECT_EQ(DrawSphere(frame, 2, SphereStyle::kFilled), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x18);
+  EXPECT_EQ(frame.GetVoxelsXFast(4, 4), 0x18);
+  EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x00);
+}
+
+TEST(DrawSphereTest, LightsEachRowWithinTheRadius) {
+  Frame frame;
+
+  EXPECT_EQ(DrawSphere(frame, 7, SphereStyle::kFilled), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x7E);
+  EXPECT_EQ(frame.GetVoxelsXFast(1, 3), 0x3C);
+  EXPECT_EQ(frame.GetVoxelsXFast(2, 1), 0x3C);
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 3), 0x00);
+  EXPECT_EQ(frame.GetVoxelsXFast(1, 1), 0x00);
+}
+
+TEST(DrawSphereTest, LeavesTheCornersOutWithARadiusOfTwelve) {
+  Frame frame;
+
+  EXPECT_EQ(DrawSphere(frame, 12, SphereStyle::kFilled), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x7E);
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 3), 0xFF);
+}
+
+TEST(DrawSphereTest, FillsTheCubeWithARadiusOfThirteen) {
+  Frame frame;
+
+  EXPECT_EQ(DrawSphere(frame, 13, SphereStyle::kFilled), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFF);
+  EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0xFF);
+}
+
+TEST(DrawSphereTest, FillsTheCubeWithTheGreatestRadius) {
+  Frame frame;
+
+  EXPECT_EQ(DrawSphere(frame, 255, SphereStyle::kFilled), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFF);
+}
+
+TEST(DrawSphereTest, LightsTheShellButNotTheInside) {
+  Frame frame;
+
+  EXPECT_EQ(DrawSphere(frame, 7, SphereStyle::kShell), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x42);
+  EXPECT_EQ(frame.GetVoxelsXFast(1, 3), 0x3C);
+}
+
+TEST(DrawSphereTest, LightsTheEightVoxelsAroundTheCenterAsTheShellOfTwo) {
+  Frame frame;
+
+  EXPECT_EQ(DrawSphere(frame, 2, SphereStyle::kShell), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x18);
+}
+
+TEST(DrawSphereTest, LightsNothingAsTheShellOfOne) {
+  Frame frame;
+
+  EXPECT_EQ(DrawSphere(frame, 1, SphereStyle::kShell), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
+}
+
+TEST(DrawSphereTest, KeepsTheVoxelsLitBefore) {
+  Frame frame;
+  frame.SetVoxelsXFast(3, 3, 0x81);
+  frame.SetVoxelsXFast(0, 0, 0x01);
+
+  EXPECT_EQ(DrawSphere(frame, 7, SphereStyle::kFilled), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0xFF);
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x01);
+}
+
+TEST(DrawSphereTest, KeepsTheVoxelsLitInsideTheShell) {
+  Frame frame;
+  frame.SetVoxelsXFast(3, 3, 0x18);
+
+  EXPECT_EQ(DrawSphere(frame, 7, SphereStyle::kShell), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x5A);
+}
+
+TEST(DrawSphereTest, RefusesAStyleNoEnumeratorNames) {
+  Frame frame;
+
+  EXPECT_EQ(DrawSphere(frame, 7, static_cast<SphereStyle>(2)),
+            Error::kOutOfRange);
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
+}
+
 }  // namespace
 }  // namespace ledcube

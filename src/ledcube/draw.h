@@ -3,7 +3,7 @@
 
 /*!
  * \file
- * \brief Shapes drawn on a frame: DrawBox().
+ * \brief Shapes drawn on a frame: DrawBox() and DrawSphere().
  *
  * Each lights the voxels of its shape on the frame it is given, as a sketch
  * draws it in LedCube::Draw(), and leaves every other voxel as it was:
@@ -52,6 +52,30 @@ enum class BoxStyle : uint8_t {
  */
 LEDCUBE_NODISCARD Error DrawBox(Frame& frame, Voxel corner, Voxel opposite,
                                 BoxStyle style);
+
+/*! \brief Which voxels of a sphere DrawSphere() lights. */
+enum class SphereStyle : uint8_t {
+  kFilled, /*!< Every voxel within the radius. */
+  kShell   /*!< Those within the radius, not within one voxel less: hollow. */
+};
+
+/*!
+ * \brief Lights the voxels of the sphere about the center of the cube.
+ *
+ * The radius is in half voxels, as the center lies between two voxels on
+ * each axis: a voxel is within it if its SquaredDistanceToCenter() is at most
+ * `radius * radius`. So 1 lights nothing, 2 the eight voxels about the
+ * center, and 13 or more the whole cube; what lies beyond the cube is left
+ * out. It lights each row along x at once, 64 of them.
+ *
+ * \param[in,out] frame The frame to draw on.
+ * \param[in] radius The radius, in half voxels.
+ * \param[in] style Which voxels of the sphere to light.
+ * \return Error::kNone, or Error::kOutOfRange without lighting any if no
+ *         enumerator names `style`.
+ */
+LEDCUBE_NODISCARD Error DrawSphere(Frame& frame, uint8_t radius,
+                                   SphereStyle style);
 
 }  // namespace ledcube
 
