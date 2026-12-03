@@ -10,7 +10,7 @@ Neither is in the Library Manager yet: clone both into the `libraries` folder of
 Utl at the version LedCube is built against:
 
 ```bash
-git clone --branch v0.2.0 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
+git clone --branch v0.2.1 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
 git clone https://github.com/theAndreas/LedCube ~/Arduino/libraries/LedCube
 ```
 
