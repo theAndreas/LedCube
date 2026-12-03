@@ -71,6 +71,20 @@ void RunToTheNextFrame() {
   }
 }
 
+// An animation that lights the low half of the row at y 0 and z 7, which no
+// other check draws on.
+class HalfRow {
+ public:
+  explicit HalfRow(uint8_t voxels) : voxels_{voxels} {}
+  void Tick(uint32_t /*elapsed*/) {}
+  void Draw(ledcube::Frame& frame) const {
+    frame.SetVoxelsXFast(0, 7, voxels_);
+  }
+
+ private:
+  uint8_t voxels_;
+};
+
 // The cycles of one Update(), counted by Timer1 with the interrupts off.
 uint16_t CyclesOfUpdate() {
   uint16_t cycles{0};
@@ -148,6 +162,19 @@ void setup() {
             (frame.GetVoxelFast(0, 0, 3) == 0u);
   }));
   Check(moved, F("ShiftCircle turns a circle about X"));
+
+  // Cannot fail: no frame waits to be shown, and ShowNextFrame() shows the
+  // one the Player marked ready.
+  ledcube::Player<HalfRow> player;
+  uint8_t const volatile half{0x0Fu};
+  player.Start<HalfRow>(uint8_t{half});
+  ledcube::Discard(player.Update(cube, millis()));
+  ShowNextFrame();
+  bool played{false};
+  ledcube::Discard(cube.Draw([&played](ledcube::Frame& frame) {
+    played = frame.GetVoxelsXFast(0, 7) == 0x0Fu;
+  }));
+  Check(played, F("Player draws the animation it started"));
 
   // The core sets Timer1 to a PWM of 8 bits; a count of each cycle is normal
   // mode, with no prescaler.

@@ -114,6 +114,39 @@ uint8_t const height{static_cast<uint8_t>((ledcube::Sine(phase) + 127) / 32)};  
 bool const inside{ledcube::SquaredDistanceToCenter(x, y, z) <= (5 * 5)};  // a sphere
 ```
 
+### Animations
+
+An animation is a class of its own with two functions: `Tick(elapsed)` moves it on to the time since
+it started, in milliseconds, and `Draw(frame) const` draws it. A `ledcube::Player` plays one of the
+animations it is given at a time, holding it in place, so that it takes the RAM of the largest alone;
+`Start<T>()` makes a new one, and `Update()`, called from `loop()`, ticks it and draws it whenever the
+cube is ready for the next frame. That frame starts as a copy of the one shown, so an animation that
+draws only what moves clears it first:
+
+```cpp
+class Blink {
+ public:
+  void Tick(uint32_t elapsed) { lit_ = ((elapsed / 500u) % 2u) == 0u; }
+  void Draw(ledcube::Frame& frame) const {
+    if (lit_) {
+      frame.SetVoxels();
+    } else {
+      frame.ClearVoxels();
+    }
+  }
+
+ private:
+  bool lit_{false};
+};
+
+ledcube::Player<Blink> player;  // in setup(): player.Start<Blink>();
+
+void loop() {
+  // kWrongState while the frame drawn before waits to be shown: drawn at the next call.
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```
+
 ### Fonts
 
 `ledcube::kFont` holds a glyph of 8x8 pixels for each character code, and
@@ -159,7 +192,7 @@ What the examples take on the Uno:
 | Example | Flash, default | RAM, default |
 |---|---|---|
 | Demo | 3558 | 143 |
-| SelfCheck | 6756 | 324 |
+| SelfCheck | 6914 | 324 |
 <!-- /sizes -->
 
 ## Developing

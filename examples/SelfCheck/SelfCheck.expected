@@ -6,6 +6,7 @@ pass Begin makes the pins of the chain outputs of port B
 pass Update leaves both clocks low
 pass LedCube shows the voxel it is given
 pass ShiftCircle turns a circle about X
+pass Player draws the animation it started
 pass Update shows a layer and swaps the frames in 2500 cycles
 pass Timer1 interrupts 800 times a second
 pass Timer1's interrupt shows the next frame
