@@ -92,11 +92,11 @@ Each one first as a failing test (needs T-7).
 | E-3 | Rain | random drops fall down | cube.cpp `rain`, RGBCubeMK4 `Raindrops`, LEDcubeSoftware `rainfall` | open |
 | E-4 | Growing/bouncing box | a box grows from a corner, bounces around | LEDcubeSoftware `growingBox`, `bouncingBox`, `outline_shrink` | open |
 | E-5 | Bouncing plane | a plane moves back and forth along X/Y/Z | Led_Cube_MK2 `bouncePlane` | open |
-| E-6 | Pulsing cube | a cube grows and shrinks from the center; as a variant a sphere, by `DrawSphere()` of G-1, which grows from the center and shrinks again | Led_Cube_MK2 `cubePulse`; the sphere: video VECT | open |
+| E-6 | Pulsing cube | a cube grows and shrinks from the center; as a variant a sphere, by `DrawSphere()` of G-1, which grows from the center and shrinks again | Led_Cube_MK2 `cubePulse`; the sphere an own idea | open |
 | E-7 | Helix/spiral | a rotating double helix | Led_Cube_MK2 `helix`, cube.cpp `spiral`, RGBCubeMK4 `Spiral` | open |
 | E-8 | Random fill/clear | voxels randomly on/off until full/empty | LEDcubeSoftware `randomFill`, cube.cpp `random_expand` | open |
-| E-9 | Spinning plane | an upright plane through the central axis turns about it, as a windmill, a line of each layer by `DrawLine()` of G-1 between two ends that `Sine()` and `Cosine()` of G-3 place on a circle | video BitBastelei #206, cube.cpp `spin`, RGBCubeMK4 `Spin` | open |
-| E-10 | Up and down | voxels of the top layer drop one by one to the bottom and rise again, each held at either end for a while | video VECT; CHR `effect_axis_updown_randsuspend` (idea only) | open |
+| E-9 | Spinning plane | an upright plane through the central axis turns about it, as a windmill, a line of each layer by `DrawLine()` of G-1 between two ends that `Sine()` and `Cosine()` of G-3 place on a circle | cube.cpp `spin`, RGBCubeMK4 `Spin` | open |
+| E-10 | Up and down | voxels of the top layer drop one by one to the bottom and rise again, each held at either end for a while | CHR `effect_axis_updown_randsuspend` (idea only) | open |
 | E-11 | Raindrop with a splash | a drop falls, and where it hits the bottom a ring spreads out, by `DrawCircle()` of G-1 in layer 0 | own idea, from E-3 | open |
 | E-12 | Bouncing ball | a small ball falls under gravity and bounces off the bottom, each time a little lower, in integer steps | own idea | open |
 | E-13 | Hourglass | voxels trickle from the top half through the middle to the bottom, then all turns over | own idea | open |
@@ -174,5 +174,3 @@ Each one first as a failing test (needs T-7).
 | **Kevin Darrah 8x8x8** (via John Bradnam's Hackster copy) | Arduino, 595, BAM | GPL3+ (copy; original not checked) | The best-known model for **BAM in a Timer1 ISR** and for blanking before the latch. Its style is no model; V7 has a weighting error and a latch bug (`PORTD &= 0<<latch_pin`). |
 | **CHR, Instructables 8x8x8** | AVR | reportedly CC BY-NC-SA | The most-copied vocabulary of drawing functions and about 30 effects. **Only as a source of ideas**, the license is not compatible. |
 | **MD_MAX72XX / MD_Parola** (MajicDesigns) | Arduino, MAX7219 | LGPL-2.1 | API ideas: hardware variants as flags with aliases (I-1), shift with callbacks (I-14), batched updates, "call often, `true` when done" with speed and pause (A-1, D-4). |
-| **BitBastelei #206** (Florian "adlerweb" Knodt), video | Banggood kit, STC 8051, 8x8x8 | CC-BY 3.0 DE (the video) | The kit's demo at the end: a plane that sweeps through, an upright plane that spins about the central axis (E-9), a wireframe box that grows and shrinks from a corner (E-4, E-6). The kit's firmware and its frame editor are shown, not published there. **Source of ideas only.** |
-| **How I build my first LED cube** (VECT), video | Arduino Uno, 8x8x8 | – | Its demo: rain, a wave, voxels that move up and down between the top and the bottom layer (E-10), a sphere that grows from the center (E-6), random fill. No code shown. **Source of ideas only.** |
