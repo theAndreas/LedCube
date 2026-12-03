@@ -9,6 +9,7 @@
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
+#include "ledcube/math/distance.h"
 
 namespace ledcube {
 namespace {
@@ -84,6 +85,96 @@ uint8_t FacesAt(Span y, uint8_t along_y, Span z, uint8_t along_z) {
   return static_cast<uint8_t>(across_y + across_z);
 }
 
+// The place of a row along x in the frame.
+struct RowPlace {
+  uint8_t y;
+  uint8_t z;
+};
+
+// Lights `voxels` in the row at `place`, the others left as they were.
+void LightRow(Frame& frame, RowPlace place, uint8_t voxels) {
+  // SetBits() takes a variable as well as a register.
+  uint8_t row{frame.GetVoxelsXFast(place.y, place.z)};
+  utl::Bit<uint8_t>::SetBits(row, voxels);
+  frame.SetVoxelsXFast(place.y, place.z, row);
+}
+
+// The voxels on each side of the center along an axis.
+constexpr uint8_t kHalfSide{kLedsPerSide / 2u};
+// A voxel is two half voxels.
+constexpr uint8_t kVoxelInHalfVoxels{2u};
+// From this radius on, the sphere holds the whole cube: its square, 169, lies
+// beyond the corners' 147.
+constexpr uint8_t kRadiusBeyondTheCorners{13u};
+
+constexpr bool IsNamed(SphereStyle style) {
+  return static_cast<uint8_t>(style) <=
+         static_cast<uint8_t>(SphereStyle::kShell);
+}
+
+// The square of `radius`, in a byte: a radius beyond the corners holds the
+// same voxels as kRadiusBeyondTheCorners.
+uint8_t SquaredRadius(uint8_t radius) {
+  uint8_t const within{
+      (radius < kRadiusBeyondTheCorners) ? radius : kRadiusBeyondTheCorners};
+  return static_cast<uint8_t>(within * within);
+}
+
+// The radius of the sphere inside that a shell leaves dark; 0 leaves none.
+uint8_t DarkRadius(uint8_t radius, SphereStyle style) {
+  bool const hollow{(style == SphereStyle::kShell) &&
+                    (radius > kVoxelInHalfVoxels)};
+  return hollow ? static_cast<uint8_t>(radius - kVoxelInHalfVoxels)
+                : uint8_t{0u};
+}
+
+// The voxels along x on each side of the center, 0 to 4, whose squared
+// distance along x is at most `limit`. The voxel `half` steps beyond the
+// center's is the first one outside.
+uint8_t HalfWidthWithin(uint8_t limit) {
+  uint8_t half{0u};
+  while ((half < kHalfSide) &&
+         (internal::SquaredHalfVoxelsFromCenter(
+              static_cast<uint8_t>(kHalfSide + half)) <= limit)) {
+    half++;
+  }
+  return half;
+}
+
+// The squared distance of a row along x to the center, across y and z: a
+// type of its own, as it and a squared radius would swap unnoticed (FN-16).
+struct Across {
+  uint8_t squared;
+};
+
+/*
+ * The voxels of a row along x within a sphere of `squared_radius`. They lie
+ * on both sides of the center alike, an interval of at least one voxel on
+ * each: the sum of two odd squares across y and z is never a square, so the
+ * limit along x is never 0.
+ */
+uint8_t BallRow(uint8_t squared_radius, Across across) {
+  if (across.squared > squared_radius) {
+    return 0u;
+  }
+  uint8_t const limit{static_cast<uint8_t>(squared_radius - across.squared)};
+  uint8_t const half{HalfWidthWithin(limit)};
+  return RowMask(Span{static_cast<uint8_t>(kHalfSide - half),
+                      static_cast<uint8_t>((kHalfSide - 1u) + half)});
+}
+
+// The squared radii of a sphere and of the sphere inside it left dark.
+struct Shell {
+  uint8_t outer;
+  uint8_t inner;
+};
+
+uint8_t SphereRow(Shell shell, Across across) {
+  uint8_t const ball{BallRow(shell.outer, across)};
+  uint8_t const dark{BallRow(shell.inner, across)};
+  return utl::Bit<uint8_t>::ReadBitGroup(ball, utl::Bit<uint8_t>::Invert(dark));
+}
+
 }  // namespace
 
 Error DrawBox(Frame& frame, Voxel corner, Voxel opposite, BoxStyle style) {
@@ -98,10 +189,24 @@ Error DrawBox(Frame& frame, Voxel corner, Voxel opposite, BoxStyle style) {
   for (uint8_t along_z{z.first}; along_z <= z.last; along_z++) {
     for (uint8_t along_y{y.first}; along_y <= y.last; along_y++) {
       uint8_t const faces{FacesAt(y, along_y, z, along_z)};
-      // SetBits() takes a variable as well as a register.
-      uint8_t row{frame.GetVoxelsXFast(along_y, along_z)};
-      utl::Bit<uint8_t>::SetBits(row, VoxelsOfRow(style, faces, x));
-      frame.SetVoxelsXFast(along_y, along_z, row);
+      LightRow(frame, RowPlace{along_y, along_z}, VoxelsOfRow(style, faces, x));
+    }
+  }
+  return Error::kNone;
+}
+
+Error DrawSphere(Frame& frame, uint8_t radius, SphereStyle style) {
+  if (!IsNamed(style)) {
+    return Error::kOutOfRange;
+  }
+  Shell const shell{SquaredRadius(radius),
+                    SquaredRadius(DarkRadius(radius, style))};
+  for (uint8_t z{0u}; z < kLedsPerSide; z++) {
+    for (uint8_t y{0u}; y < kLedsPerSide; y++) {
+      Across const across{
+          static_cast<uint8_t>(internal::SquaredHalfVoxelsFromCenter(y) +
+                               internal::SquaredHalfVoxelsFromCenter(z))};
+      LightRow(frame, RowPlace{y, z}, SphereRow(shell, across));
     }
   }
   return Error::kNone;
