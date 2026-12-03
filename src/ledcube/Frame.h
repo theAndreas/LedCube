@@ -37,6 +37,12 @@ struct Voxel {
   uint8_t z; /*!< Its z, 0 to 7: its layer. */
 };
 
+/*! \brief A plane of the cube: its voxels at `index` along `axis`. */
+struct Plane {
+  Axis axis;     /*!< The axis it lies across: across Axis::kZ, a layer. */
+  uint8_t index; /*!< Its coordinate along `axis`, 0 to 7. */
+};
+
 namespace internal {
 
 // The voxels along x of a row, every one lit: a byte of the frame.
@@ -54,6 +60,12 @@ constexpr bool IsInside(uint8_t coordinate) {
 
 constexpr bool IsInside(Voxel voxel) {
   return IsInside(voxel.x) && IsInside(voxel.y) && IsInside(voxel.z);
+}
+
+// Whether an enumerator names the plane's axis and its index lies within the
+// cube.
+constexpr bool IsInside(Plane plane) {
+  return IsNamed(plane.axis) && IsInside(plane.index);
 }
 
 }  // namespace internal
@@ -321,7 +333,7 @@ class Frame {
     return internal::IsInside(Voxel{x, y, z});
   }
   static constexpr bool IsPlane(Axis axis, uint8_t index) {
-    return internal::IsNamed(axis) && internal::IsInside(index);
+    return internal::IsInside(Plane{axis, index});
   }
   static constexpr Error RangeError(bool inside) {
     return inside ? Error::kNone : Error::kOutOfRange;

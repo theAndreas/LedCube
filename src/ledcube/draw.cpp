@@ -115,18 +115,18 @@ constexpr bool IsNamed(SphereStyle style) {
 }
 
 // The square of `radius`, in a byte: a radius beyond the corners holds the
-// same voxels as kRadiusBeyondTheCorners.
+// same voxels as kRadiusBeyondTheCorners, of the cube and of a plane alike.
 uint8_t SquaredRadius(uint8_t radius) {
   uint8_t const within{
       (radius < kRadiusBeyondTheCorners) ? radius : kRadiusBeyondTheCorners};
   return static_cast<uint8_t>(within * within);
 }
 
-// The radius of the sphere inside that a shell leaves dark; 0 leaves none.
-uint8_t DarkRadius(uint8_t radius, SphereStyle style) {
-  bool const hollow{(style == SphereStyle::kShell) &&
-                    (radius > kVoxelInHalfVoxels)};
-  return hollow ? static_cast<uint8_t>(radius - kVoxelInHalfVoxels)
+// The radius of the shape inside that a shell or a ring leaves dark, one
+// voxel less; 0 leaves none.
+uint8_t DarkRadius(uint8_t radius, bool hollow) {
+  bool const inside{hollow && (radius > kVoxelInHalfVoxels)};
+  return inside ? static_cast<uint8_t>(radius - kVoxelInHalfVoxels)
                 : uint8_t{0u};
 }
 
@@ -165,7 +165,8 @@ uint8_t BallRow(uint8_t squared_radius, Across across) {
                       static_cast<uint8_t>((kHalfSide - 1u) + half)});
 }
 
-// The squared radii of a sphere and of the sphere inside it left dark.
+// The squared radii of a sphere or a circle, and of the one inside it left
+// dark.
 struct Shell {
   uint8_t outer;
   uint8_t inner;
@@ -246,6 +247,30 @@ void LightLine(Frame& frame, Point start, Point end) {
   }
 }
 
+constexpr bool IsNamed(CircleStyle style) {
+  return static_cast<uint8_t>(style) <=
+         static_cast<uint8_t>(CircleStyle::kRing);
+}
+
+// The voxel of `plane` at `u` and `v` along its other two axes, in the order
+// x, y, z: as a circle is the same both ways, which comes first is free.
+Voxel InPlane(Plane plane, uint8_t u, uint8_t v) {
+  switch (plane.axis) {
+    case Axis::kX:
+      return Voxel{plane.index, u, v};
+    case Axis::kY:
+      return Voxel{u, plane.index, v};
+    default:  // Axis::kZ, as DrawCircle() lets no other through.
+      return Voxel{u, v, plane.index};
+  }
+}
+
+// Whether a voxel `squared` from the center lies within `shell`: within its
+// outer radius, not within its inner one.
+constexpr bool IsWithin(Shell shell, uint8_t squared) {
+  return (squared <= shell.outer) && (squared > shell.inner);
+}
+
 }  // namespace
 
 Error DrawBox(Frame& frame, Voxel corner, Voxel opposite, BoxStyle style) {
@@ -270,8 +295,9 @@ Error DrawSphere(Frame& frame, uint8_t radius, SphereStyle style) {
   if (!IsNamed(style)) {
     return Error::kOutOfRange;
   }
-  Shell const shell{SquaredRadius(radius),
-                    SquaredRadius(DarkRadius(radius, style))};
+  Shell const shell{
+      SquaredRadius(radius),
+      SquaredRadius(DarkRadius(radius, style == SphereStyle::kShell))};
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
       Across const across{
@@ -292,6 +318,27 @@ Error DrawLine(Frame& frame, Voxel from, Voxel to) {
   Point const tail{internal::PointOf(to)};
   bool const reversed{IsBefore(tail, head)};
   LightLine(frame, reversed ? tail : head, reversed ? head : tail);
+  return Error::kNone;
+}
+
+Error DrawCircle(Frame& frame, Plane plane, uint8_t radius, CircleStyle style) {
+  bool const valid{internal::IsInside(plane) && IsNamed(style)};
+  if (!valid) {
+    return Error::kOutOfRange;
+  }
+  Shell const shell{
+      SquaredRadius(radius),
+      SquaredRadius(DarkRadius(radius, style == CircleStyle::kRing))};
+  for (uint8_t v{0u}; v < kLedsPerSide; v++) {
+    for (uint8_t u{0u}; u < kLedsPerSide; u++) {
+      uint8_t const squared{
+          static_cast<uint8_t>(internal::SquaredHalfVoxelsFromCenter(u) +
+                               internal::SquaredHalfVoxelsFromCenter(v))};
+      if (IsWithin(shell, squared)) {
+        internal::Light(frame, internal::PointOf(InPlane(plane, u, v)), true);
+      }
+    }
+  }
   return Error::kNone;
 }
 

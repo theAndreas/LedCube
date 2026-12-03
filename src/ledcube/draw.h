@@ -3,7 +3,8 @@
 
 /*!
  * \file
- * \brief Shapes drawn on a frame: DrawBox(), DrawSphere() and DrawLine().
+ * \brief Shapes drawn on a frame: DrawBox(), DrawSphere(), DrawLine() and
+ *        DrawCircle().
  *
  * Each lights the voxels of its shape on the frame it is given, as a sketch
  * draws it in LedCube::Draw(), and leaves every other voxel as it was:
@@ -95,6 +96,45 @@ LEDCUBE_NODISCARD Error DrawSphere(Frame& frame, uint8_t radius,
  *         lies beyond the cube.
  */
 LEDCUBE_NODISCARD Error DrawLine(Frame& frame, Voxel from, Voxel to);
+
+/*! \brief Which voxels of a circle DrawCircle() lights. */
+enum class CircleStyle : uint8_t {
+  kFilled, /*!< Every voxel within the radius: a disc. */
+  kRing    /*!< Those within the radius, not within one voxel less. */
+};
+
+/*!
+ * \brief Lights the voxels of the circle in `plane` about the cube's central
+ *        axis across it.
+ *
+ * The radius is in half voxels, as for DrawSphere(): a voxel of the plane is
+ * within it if its squared distances to the center along the plane's two
+ * axes add up to at most `radius * radius`. So 1 lights nothing, 2 the four
+ * voxels about the center, and 10 or more fill the whole plane. A ring that
+ * large lies partly beyond the plane: at 10 it shows the plane's corners and
+ * the voxels next to them, at 11 the four corners alone, and from 12 on
+ * nothing. It tests each of the plane's 64 voxels and lights those within.
+ *
+ * Not the circles that ShiftCircle() turns, which are the square rings of a
+ * plane.
+ *
+ * \code{.cpp}
+ * // A ring in the bottom layer.
+ * ledcube::Discard(ledcube::DrawCircle(frame,
+ *                                      ledcube::Plane{ledcube::Axis::kZ, 0},
+ *                                      7, ledcube::CircleStyle::kRing));
+ * \endcode
+ *
+ * \param[in,out] frame The frame to draw on.
+ * \param[in] plane The plane the circle lies in.
+ * \param[in] radius The radius, in half voxels.
+ * \param[in] style Which voxels of the circle to light.
+ * \return Error::kNone, or Error::kOutOfRange without lighting any if no
+ *         enumerator names the plane's axis or `style`, or the plane lies
+ *         beyond the cube.
+ */
+LEDCUBE_NODISCARD Error DrawCircle(Frame& frame, Plane plane, uint8_t radius,
+                                   CircleStyle style);
 
 }  // namespace ledcube
 

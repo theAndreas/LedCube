@@ -84,15 +84,20 @@ The functions of `ledcube/draw.h` light a shape on a frame and leave the other v
 were. A box lies between two opposite corners, given as `ledcube::Voxel`s in either order, and is
 filled, only its walls, or only its edges; one voxel thick, it is a rectangle. A sphere lies about
 the center of the cube, its radius in half voxels, and is filled or only its shell. A line runs
-between two voxels, by Bresenham's steps, the same in either direction:
+between two voxels, by Bresenham's steps, the same in either direction. A circle lies in a plane
+of the cube, a `ledcube::Plane`, about the cube's central axis, its radius in half voxels as well,
+and is filled or only its ring:
 
 ```cpp
 ledcube::Error const error{cube.Draw([](ledcube::Frame& frame) {
-  // None can fail: the voxels lie within the cube, and the styles are named.
+  // None can fail: the voxels and the plane lie within the cube, and the axis and the styles
+  // are named.
   ledcube::Discard(ledcube::DrawBox(frame, ledcube::Voxel{0, 0, 0}, ledcube::Voxel{7, 7, 7},
                                     ledcube::BoxStyle::kEdges));  // a wireframe of the cube
   ledcube::Discard(ledcube::DrawSphere(frame, 5, ledcube::SphereStyle::kFilled));
   ledcube::Discard(ledcube::DrawLine(frame, ledcube::Voxel{0, 7, 0}, ledcube::Voxel{7, 0, 7}));
+  ledcube::Discard(ledcube::DrawCircle(frame, ledcube::Plane{ledcube::Axis::kZ, 0}, 7,
+                                       ledcube::CircleStyle::kRing));
 })};
 ```
 
