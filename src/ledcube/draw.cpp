@@ -95,10 +95,9 @@ struct RowPlace {
 
 // Lights `voxels` in the row at `place`, the others left as they were.
 void LightRow(Frame& frame, RowPlace place, uint8_t voxels) {
-  // SetBits() takes a variable as well as a register.
-  uint8_t row{frame.GetVoxelsXFast(place.y, place.z)};
-  utl::Bit<uint8_t>::SetBits(row, voxels);
-  frame.SetVoxelsXFast(place.y, place.z, row);
+  uint8_t const row{frame.GetVoxelsXFast(place.y, place.z)};
+  frame.SetVoxelsXFast(place.y, place.z,
+                       utl::Bit<uint8_t>::Combine(row, voxels));
 }
 
 // The voxels on each side of the center along an axis.
