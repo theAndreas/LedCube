@@ -112,7 +112,7 @@ Each one first as a failing test (needs T-7).
 | Id | Item | Source | Status |
 |---|---|---|---|
 | X-1 | Text task, non-blocking: `setText()` and a task that brings in the text character by character | MaxMatrix `setTextWithShift`, `stringShiftTask` | open |
-| X-2 | Proportional font: `SpriteTable` (width and columns, PROGMEM, umlauts) | MaxMatrix | open |
+| X-2 | Proportional font: `SpriteTable` (width and columns, PROGMEM, umlauts). Its glyphs are those of Wordclock's `FontSprite5x8`, which adds the degree sign, Latin-1 0xB0, for a temperature: take it from there. Drop the height byte of each glyph, always 8, which costs 101 bytes of flash | MaxMatrix, Wordclock `src/Font/FontSprite5x8.cpp` | open |
 | X-3 | Text flies to the front: a character appears at the back and is pushed to the front | LEDcubeSoftware `textToFront`, led_cube_1.2 `cube_string_to_front` | open |
 | X-4 | A belt around the cube: text runs across all four side faces (`shiftCircle`) | LEDcubeSoftware `textBelt`, led_cube_1.2 `cube_string_belt` | open |
 | X-5 | The time as a belt: X-4 with the clock of I-6 | own idea | open |
