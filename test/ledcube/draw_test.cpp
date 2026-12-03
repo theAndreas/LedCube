@@ -365,5 +365,143 @@ TEST(DrawSphereTest, RefusesAStyleNoEnumeratorNames) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
 }
 
+// Lines by Bresenham's steps: the longest axis steps each time, the others
+// when their error says so.
+
+TEST(DrawLineTest, LightsOneVoxelWhereBothEndsAreOne) {
+  Frame frame;
+
+  EXPECT_EQ(DrawLine(frame, Voxel{2, 3, 4}, Voxel{2, 3, 4}), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 4), 0x04);
+}
+
+TEST(DrawLineTest, LightsALineAlongX) {
+  Frame frame;
+
+  EXPECT_EQ(DrawLine(frame, Voxel{1, 2, 3}, Voxel{5, 2, 3}), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x3E);
+}
+
+TEST(DrawLineTest, LightsALineAlongY) {
+  Frame frame;
+
+  EXPECT_EQ(DrawLine(frame, Voxel{2, 0, 3}, Voxel{2, 7, 3}), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 3), 0x04);
+  EXPECT_EQ(frame.GetVoxelsXFast(4, 3), 0x04);
+  EXPECT_EQ(frame.GetVoxelsXFast(7, 3), 0x04);
+  EXPECT_EQ(frame.GetVoxelsXFast(4, 4), 0x00);
+}
+
+TEST(DrawLineTest, LightsALineAlongZ) {
+  Frame frame;
+
+  EXPECT_EQ(DrawLine(frame, Voxel{2, 3, 0}, Voxel{2, 3, 7}), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x04);
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 7), 0x04);
+  EXPECT_EQ(frame.GetVoxelsXFast(4, 4), 0x00);
+}
+
+TEST(DrawLineTest, LightsTheDiagonalOfTheCube) {
+  Frame frame;
+
+  EXPECT_EQ(DrawLine(frame, Voxel{0, 0, 0}, Voxel{7, 7, 7}), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x01);
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x08);
+  EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0x80);
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 4), 0x00);
+}
+
+TEST(DrawLineTest, StepsTheShorterAxisByItsError) {
+  Frame frame;
+
+  EXPECT_EQ(DrawLine(frame, Voxel{0, 0, 0}, Voxel{7, 3, 0}), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x03);
+  EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x0C);
+  EXPECT_EQ(frame.GetVoxelsXFast(2, 0), 0x30);
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0xC0);
+}
+
+TEST(DrawLineTest, StepsEveryAxisOfALineThroughTheCube) {
+  Frame frame;
+
+  EXPECT_EQ(DrawLine(frame, Voxel{0, 7, 1}, Voxel{4, 0, 5}), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(7, 1), 0x01);
+  EXPECT_EQ(frame.GetVoxelsXFast(6, 2), 0x02);
+  EXPECT_EQ(frame.GetVoxelsXFast(5, 2), 0x02);
+  EXPECT_EQ(frame.GetVoxelsXFast(4, 3), 0x04);
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x04);
+  EXPECT_EQ(frame.GetVoxelsXFast(2, 4), 0x08);
+  EXPECT_EQ(frame.GetVoxelsXFast(1, 4), 0x08);
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 5), 0x10);
+}
+
+// From (0, 0, 0) Bresenham lights (1, 1, 0), from (2, 1, 0) the other way
+// (1, 0, 0): the ends are put in order first, so that the line is the same.
+TEST(DrawLineTest, LightsTheSameLineInEitherOrder) {
+  Frame forward;
+  Frame backward;
+
+  EXPECT_EQ(DrawLine(forward, Voxel{0, 0, 0}, Voxel{2, 1, 0}), Error::kNone);
+  EXPECT_EQ(DrawLine(backward, Voxel{2, 1, 0}, Voxel{0, 0, 0}), Error::kNone);
+
+  EXPECT_EQ(forward.GetVoxelsXFast(0, 0), 0x01);
+  EXPECT_EQ(forward.GetVoxelsXFast(1, 0), 0x06);
+  EXPECT_EQ(backward.GetVoxelsXFast(0, 0), 0x01);
+  EXPECT_EQ(backward.GetVoxelsXFast(1, 0), 0x06);
+}
+
+// From (0, 0, 0) Bresenham lights (0, 1, 1), from (0, 1, 2) the other way
+// (0, 0, 1): with the same x, the ends are put in order by y.
+TEST(DrawLineTest, LightsTheSameLineInEitherOrderWithTheSameX) {
+  Frame frame;
+
+  EXPECT_EQ(DrawLine(frame, Voxel{0, 1, 2}, Voxel{0, 0, 0}), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x01);
+  EXPECT_EQ(frame.GetVoxelsXFast(1, 1), 0x01);
+  EXPECT_EQ(frame.GetVoxelsXFast(1, 2), 0x01);
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 1), 0x00);
+}
+
+TEST(DrawLineTest, KeepsTheVoxelsLitBefore) {
+  Frame frame;
+  frame.SetVoxelsXFast(2, 3, 0x80);
+
+  EXPECT_EQ(DrawLine(frame, Voxel{1, 2, 3}, Voxel{5, 2, 3}), Error::kNone);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0xBE);
+}
+
+TEST(DrawLineTest, RefusesAnEndBeyondTheCubeAlongX) {
+  Frame frame;
+
+  EXPECT_EQ(DrawLine(frame, Voxel{8, 0, 0}, Voxel{0, 0, 0}),
+            Error::kOutOfRange);
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00);
+}
+
+TEST(DrawLineTest, RefusesAnEndBeyondTheCubeAlongY) {
+  Frame frame;
+
+  EXPECT_EQ(DrawLine(frame, Voxel{0, 0, 0}, Voxel{0, 8, 0}),
+            Error::kOutOfRange);
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00);
+}
+
+TEST(DrawLineTest, RefusesAnEndBeyondTheCubeAlongZ) {
+  Frame frame;
+
+  EXPECT_EQ(DrawLine(frame, Voxel{0, 0, 8}, Voxel{0, 0, 0}),
+            Error::kOutOfRange);
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00);
+}
+
 }  // namespace
 }  // namespace ledcube
