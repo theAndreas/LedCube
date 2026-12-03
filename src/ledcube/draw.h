@@ -1,0 +1,58 @@
+// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+/*!
+ * \file
+ * \brief Shapes drawn on a frame: DrawBox().
+ *
+ * Each lights the voxels of its shape on the frame it is given, as a sketch
+ * draws it in LedCube::Draw(), and leaves every other voxel as it was:
+ *
+ * \code{.cpp}
+ * ledcube::Discard(cube.Draw([](ledcube::Frame& frame) {
+ *   frame.ClearVoxels();
+ *   ledcube::Discard(ledcube::DrawBox(frame, ledcube::Voxel{0, 0, 0},
+ *                                     ledcube::Voxel{7, 7, 7},
+ *                                     ledcube::BoxStyle::kEdges));
+ * }));
+ * \endcode
+ */
+
+#ifndef LEDCUBE_SRC_LEDCUBE_DRAW_H_
+#define LEDCUBE_SRC_LEDCUBE_DRAW_H_
+
+#include <stdint.h>
+
+#include "ledcube/Error.h"
+#include "ledcube/Frame.h"
+#include "ledcube/attributes.h"
+
+namespace ledcube {
+
+/*! \brief Which voxels of a box DrawBox() lights. */
+enum class BoxStyle : uint8_t {
+  kFilled, /*!< Every voxel of the box. */
+  kWalls,  /*!< Its six faces, hollow inside. */
+  kEdges   /*!< Its twelve edges alone: a wireframe. */
+};
+
+/*!
+ * \brief Lights the voxels of the box between two opposite corners.
+ *
+ * The corners may come in either order. A box one voxel thick is a
+ * rectangle: with BoxStyle::kWalls filled, with BoxStyle::kEdges its outline.
+ * It lights each row along x at once, at most 64 of them.
+ *
+ * \param[in,out] frame The frame to draw on.
+ * \param[in] corner A corner of the box.
+ * \param[in] opposite The corner opposite it, which may be the same.
+ * \param[in] style Which voxels of the box to light.
+ * \return Error::kNone, or Error::kOutOfRange without lighting any if a corner
+ *         lies beyond the cube, or no enumerator names `style`.
+ */
+LEDCUBE_NODISCARD Error DrawBox(Frame& frame, Voxel corner, Voxel opposite,
+                                BoxStyle style);
+
+}  // namespace ledcube
+
+#endif  // LEDCUBE_SRC_LEDCUBE_DRAW_H_

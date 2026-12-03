@@ -78,6 +78,19 @@ ledcube::Error const error{cube.Draw([](ledcube::Frame& frame) {
 })};  // kWrongState while the frame drawn before waits to be shown
 ```
 
+### Shapes
+
+The functions of `ledcube/draw.h` light a shape on a frame and leave the other voxels as they
+were. A box lies between two opposite corners, given as `ledcube::Voxel`s in either order, and is
+filled, only its walls, or only its edges; one voxel thick, it is a rectangle:
+
+```cpp
+ledcube::Error const error{cube.Draw([](ledcube::Frame& frame) {
+  ledcube::Discard(ledcube::DrawBox(frame, ledcube::Voxel{0, 0, 0}, ledcube::Voxel{7, 7, 7},
+                                    ledcube::BoxStyle::kEdges));  // a wireframe of the cube
+})};
+```
+
 ### Integer math
 
 Animations need a sine and a distance, but the Uno has no floating point unit. `ledcube::Sine()`

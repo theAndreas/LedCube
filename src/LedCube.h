@@ -21,6 +21,7 @@
 
 #include "ledcube/Animation.h"      // IWYU pragma: export
 #include "ledcube/LedCube.h"        // IWYU pragma: export
+#include "ledcube/draw.h"           // IWYU pragma: export
 #include "ledcube/math/distance.h"  // IWYU pragma: export
 #include "ledcube/math/sine.h"      // IWYU pragma: export
 #include "ledcube/transform.h"      // IWYU pragma: export
