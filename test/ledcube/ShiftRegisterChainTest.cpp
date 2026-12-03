@@ -77,8 +77,27 @@ TEST_F(ShiftRegisterChainTest, ShowsTheBitOfTheLayerThenItsRows) {
 
   Chain::ShowLayer(frame, 5);
 
-  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x20, 0x03, 0x00, 0x00, 0x00, 0x00,
-                                            0x00, 0x00, 0x80}}));
+  EXPECT_EQ(Latched(),
+            (std::vector<Bytes>{
+                {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+                {0x20, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80}}));
+}
+
+// The layer shown before would light the next layer's rows for as long as its
+// transistor takes to switch off, as both latch on the same edge.
+TEST_F(ShiftRegisterChainTest, DarkensTheCubeBeforeItShowsALayer) {
+  Chain::Begin();
+  Frame frame;
+  frame.SetVoxels();
+  Chain::ShowLayer(frame, 0);
+  ForgetWrites();
+
+  Chain::ShowLayer(frame, 1);
+
+  EXPECT_EQ(Latched(),
+            (std::vector<Bytes>{
+                {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+                {0x02, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}}));
 }
 
 }  // namespace
