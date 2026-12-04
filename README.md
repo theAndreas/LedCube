@@ -116,17 +116,18 @@ bool const inside{ledcube::SquaredDistanceToCenter(x, y, z) <= (5 * 5)};  // a s
 
 ### Animations
 
-An animation is a class of its own with two functions: `Tick(elapsed)` moves it on to the time since
-it started, in milliseconds, and `Draw(frame) const` draws it. A `ledcube::Player` plays one of the
-animations it is given at a time, holding it in place, so that it takes the RAM of the largest alone;
-`Start<T>()` makes a new one, and `Update()`, called from `loop()`, ticks it and draws it whenever the
-cube is ready for the next frame. That frame starts as a copy of the one shown, so an animation that
-draws only what moves clears it first:
+An animation is a class of its own with four functions, as Wordclock writes its own: `Step()` moves
+it on by one step, `Draw(frame) const` draws it, `IsDone() const` says whether it has come to its
+end, and `GetMillisecondsPerStep() const` how long a step takes. A `ledcube::Player` plays one of
+the animations it is given at a time, holding it in place, so that it takes the RAM of the largest
+alone; `Start<T>()` makes a new one, and `Update()`, called from `loop()`, steps it once a step is
+due and draws it whenever the cube is ready for the next frame. That frame starts as a copy of the
+one shown, so an animation that draws only what moves clears it first:
 
 ```cpp
 class Blink {
  public:
-  void Tick(uint32_t elapsed) { lit_ = ((elapsed / 500u) % 2u) == 0u; }
+  void Step() { lit_ = !lit_; }
   void Draw(ledcube::Frame& frame) const {
     if (lit_) {
       frame.SetVoxels();
@@ -134,6 +135,8 @@ class Blink {
       frame.ClearVoxels();
     }
   }
+  static bool IsDone() { return false; }  // blinks on and on
+  static uint16_t GetMillisecondsPerStep() { return 500u; }
 
  private:
   bool lit_{false};
@@ -147,12 +150,18 @@ void loop() {
 }
 ```
 
-A `ledcube::Playlist` plays animations one after another from a table in flash, each entry an
-animation's index among those it is given and the seconds it plays, and from the first again after
-the last; its animations are made by their default constructors:
+An animation of more than one phase is a state machine, as Wordclock's are: its phases in an `enum
+class`, `Step()` going to the function of the phase it is in, each change of phase a function with
+a name, and `IsDone()` true in its last; `ledcube/animation/Animation.h` shows one.
+
+A `ledcube::Playlist` plays animations one after another from a table in flash, and from the first
+again after the last; its animations are made by their default constructors. Each entry is an
+animation's index among those it is given, the seconds it plays at most, and how often it runs to
+its end: 0 s set no limit, and runs 0 start it anew at each end until its seconds:
 
 ```cpp
-constexpr utl::array<ledcube::PlaylistEntry, 2> kShow PROGMEM{{{0, 30}, {1, 20}}};  // 30 s, 20 s
+constexpr utl::array<ledcube::PlaylistEntry, 2> kShow PROGMEM{
+    {{0, 30, 0}, {1, 20, 0}}};  // the wave for 30 s, the blinking for 20 s
 ledcube::Playlist<ledcube::SineWave, Blink> playlist{
     utl::flash_span<ledcube::PlaylistEntry>{kShow}};
 
@@ -163,7 +172,7 @@ void loop() { ledcube::Discard(playlist.Update(cube, millis())); }  // as the Pl
 
 The library brings animations of its own, in `ledcube/effect/`, each for a `Player`.
 `ledcube::SineWave` is a wave that runs out from the cube's central axis, a crest each 4 voxels and
-one passing each second; `examples/SineWave` plays it.
+one passing each second, on and on; `examples/SineWave` plays it.
 
 ### Fonts
 
@@ -175,18 +184,23 @@ its code point: `0xE4` for ae, `0xB0` for the degree sign. Both lie in flash.
 
 ### Text
 
-`ledcube::ScrollingText`, in `ledcube/text/`, is an animation that runs a text in flash across the
-front face from the right to the left, a column each step, and starts again once it has left. The
+`ledcube::ScrollingText`, in `ledcube/text/`, is an animation that runs a text in flash once across
+the front face from the right to the left, a column each step, and is done once it has left. The
 front and the left are those the transformations name: `ShiftForward()` moves towards x = 0, the
 front, and `ShiftLeft()` towards y = 0, the left, so the text comes in at y = 7. It draws in
 `kFontSprite5x8`, a dark column after each glyph; the text is UTF-8, so the umlauts and the degree
 sign are written as they are, and a character the font lacks is left out. `examples/ScrollingText`
-plays it:
+plays it, again each time it is done:
 
 ```cpp
 ledcube::Player<ledcube::ScrollingText> player;
-// in setup(): a column each 80 ms
-player.Start<ledcube::ScrollingText>(F("Hello, cube: 23\xC2\xB0" "C"), uint16_t{80u});
+
+void loop() {
+  if (player.IsDone()) {  // at the start, and once the text has left
+    player.Start<ledcube::ScrollingText>(F("Hello, cube: 23\xC2\xB0" "C"), uint16_t{80u});
+  }
+  ledcube::Discard(player.Update(cube, millis()));
+}
 ```
 
 ## Wiring
@@ -228,9 +242,9 @@ What the examples take on the Uno:
 | Example | Flash, default | RAM, default |
 |---|---|---|
 | Demo | 3558 | 143 |
-| ScrollingText | 3222 | 169 |
-| SelfCheck | 9766 | 342 |
-| SineWave | 1292 | 150 |
+| ScrollingText | 3364 | 170 |
+| SelfCheck | 10002 | 344 |
+| SineWave | 1370 | 150 |
 <!-- /sizes -->
 
 ## Developing

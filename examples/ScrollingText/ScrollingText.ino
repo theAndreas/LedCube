@@ -23,6 +23,14 @@ namespace {
 ledcube::LedCube<kDataPin, kClockPin, kStoragePin> cube;
 ledcube::Player<ledcube::ScrollingText> player;
 
+// Starts the text anew, its first column coming in at the right.
+void StartText() {
+  // UTF-8: the degree sign is its two bytes, as the sketch is ASCII.
+  player.Start<ledcube::ScrollingText>(F("Hello, cube: 23\xC2\xB0"
+                                         "C"),
+                                       kMillisecondsPerColumn);
+}
+
 }  // namespace
 
 // Timer1's interrupt, 800 times a second: a layer each, 100 frames a second.
@@ -32,15 +40,16 @@ void setup() {
   cube.Begin();
   // Cannot fail: the cube is ready after Begin().
   ledcube::Discard(cube.Start());
-  // UTF-8: the degree sign is its two bytes, as the sketch is ASCII.
-  player.Start<ledcube::ScrollingText>(F("Hello, cube: 23\xC2\xB0"
-                                         "C"),
-                                       kMillisecondsPerColumn);
+  StartText();
   ledcube::Atmega328pTimer1::Begin();
 }
 
 void loop() {
+  // The text runs once and is done once it has left: again.
+  if (player.IsDone()) {
+    StartText();
+  }
   // Refused while the frame drawn before waits to be shown: the text is
-  // drawn again at the next call, where it has run to by then.
+  // drawn again at the next call, a step on by then.
   ledcube::Discard(player.Update(cube, millis()));
 }

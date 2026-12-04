@@ -77,15 +77,16 @@ ScrollingText::ScrollingText(utl::flash_string_view text,
       milliseconds_per_column_{milliseconds_per_column},
       columns_{CountColumns(text)} {}
 
-void ScrollingText::Tick(uint32_t elapsed) {
-  uint32_t const steps{elapsed / milliseconds_per_column_};
-  uint32_t const step{steps % (columns_ + kLedsPerSide)};
-  if (step < step_) {
-    first_position_ = 0u;
-    first_column_ = 0u;
+void ScrollingText::Step() {
+  // Each phase named, no default, so that the compiler reports one added
+  // (T-15); phase_ is private and set to a named phase alone.
+  switch (phase_) {  // GCOVR_EXCL_BR_LINE: none but a named phase
+    case Phase::kRunning:
+      StepRunning();
+      break;
+    case Phase::kDone:
+      break;  // stays dark
   }
-  step_ = step;
-  PassWhatHasRunOut();
 }
 
 void ScrollingText::Draw(Frame& frame) const {
@@ -102,6 +103,23 @@ void ScrollingText::Draw(Frame& frame) const {
     }
   }
 }
+
+bool ScrollingText::IsDone() const { return phase_ == Phase::kDone; }
+
+uint16_t ScrollingText::GetMillisecondsPerStep() const {
+  return milliseconds_per_column_;
+}
+
+void ScrollingText::StepRunning() {
+  step_++;
+  PassWhatHasRunOut();
+  bool const has_left{step_ >= (columns_ + kLedsPerSide)};
+  if (has_left) {
+    EnterDone();
+  }
+}
+
+void ScrollingText::EnterDone() { phase_ = Phase::kDone; }
 
 void ScrollingText::PassWhatHasRunOut() {
   bool on_face_or_ahead{false};

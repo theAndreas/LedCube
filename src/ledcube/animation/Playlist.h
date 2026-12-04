@@ -20,28 +20,47 @@
 
 namespace ledcube {
 
-/*! \brief An entry of a playlist: which animation, and for how long. */
+/*! \brief An entry of a playlist: which animation, how long, how often. */
 // No member initializers: in C++11 they would make it no aggregate, and a
-// table of `{{0, 30}, {1, 20}}` would not compile.
+// table of `{{0, 30, 0}, {1, 0, 3}}` would not compile. The runs come last,
+// so that an entry of an animation and its seconds alone, `{0, 30}`, plays it
+// for its seconds, anew at each end.
 struct PlaylistEntry {
   uint8_t animation; /*!< Its index among the Playlist's, from 0. */
-  uint16_t seconds;  /*!< How long it plays, up to 65535 s, 18 hours. */
+  /*!
+   * \brief How long it plays at most, up to 65535 s, 18 hours; 0 for no limit,
+   *        as long as its runs take.
+   */
+  uint16_t seconds;
+  /*!
+   * \brief How often it plays its animation, each time to its end, as IsDone()
+   *        says; 0 to start it anew at each end until its seconds.
+   *
+   * An entry of 0 runs and 0 s, or of 0 s and an animation that is never
+   * done, plays on for good: the Playlist moves past it no more.
+   */
+  uint8_t runs;
 };
 
 /*!
  * \brief Plays the animations of a table in flash one after another, each for
- *        the seconds of its entry, and from the first again after the last.
+ *        the runs and seconds of its entry, and from the first again after the
+ *        last.
  *
  * Each entry names an animation by its index among `Animations` and starts
- * it anew by its default constructor, its time at 0, as Player::StartAt()
- * does. The table lies in flash, 3 bytes an entry, and the Playlist in RAM
- * takes a Player and 11 bytes more on the AVR.
+ * it anew by its default constructor, as Player::StartAt() does; once the
+ * animation is done, the entry starts it anew for its next run, or the next
+ * entry starts, as Wordclock starts its animations. An entry ends after its
+ * runs or its seconds, whichever come first, and one of an animation that is
+ * never done, as SineWave, after its seconds. The table lies in flash, 4
+ * bytes an entry, and the Playlist in RAM takes a Player and 13 bytes more
+ * on the AVR.
  *
  * \code{.cpp}
- * // The wave for 30 s, then the rain for 20 s, and again.
+ * // The wave for 30 s, then the greeting three times, and again.
  * constexpr utl::array<ledcube::PlaylistEntry, 2> kShow PROGMEM{
- *     {{0, 30}, {1, 20}}};
- * ledcube::Playlist<ledcube::SineWave, Rain> playlist{
+ *     {{0, 30, 0}, {1, 0, 3}}};
+ * ledcube::Playlist<ledcube::SineWave, Greeting> playlist{
  *     utl::flash_span<ledcube::PlaylistEntry>{kShow}};
  *
  * void loop() {
@@ -66,30 +85,31 @@ class Playlist {
       : entries_{entries} {}
 
   /*!
-   * \brief Starts the next entry once the one it plays has had its seconds,
-   *        then ticks and draws its animation as Player::Update() does.
+   * \brief Starts the next entry once the one it plays has had its runs or its
+   *        seconds, or its animation anew for its next run, then steps and
+   *        draws the animation as Player::Update() does.
    *
    * Called often, from `loop()`, with a millisecond clock, as `millis()`; the
    * first call starts the first entry. The seconds are counted from the
-   * Update() that started the entry, right across the clock's overflow; an
-   * entry of 0 s plays until the next call.
+   * Update() that started the entry, right across the clock's overflow, and
+   * a run ends at the call after the one at which its animation is done.
    *
    * \tparam Cube A LedCube.
    * \param[in,out] cube The cube to draw on.
    * \param[in] now The time, in milliseconds.
    * \return Error::kNone, also for a playlist of no entries, which draws
    *         nothing; Error::kOutOfRange at the call that starts an entry naming
-   *         an animation beyond `Animations`, which draws nothing for its
-   *         seconds, so that the frame shown before stays; or
-   *         Error::kWrongState as Player::Update() returns it.
+   *         an animation beyond `Animations`, which draws nothing, so that the
+   *         frame shown before stays, and the next entry starts at the next
+   *         call; or Error::kWrongState as Player::Update() returns it.
    */
   template <typename Cube>
   LEDCUBE_NODISCARD Error Update(Cube& cube, uint32_t now) {
     if (entries_.empty()) {
       return Error::kNone;
     }
-    bool const due{!begun_ || IsOver(now)};
-    if (due) {
+    Next const next{WhatNext(now)};
+    if (next == Next::kNextEntry) {
       size_t const position{begun_ ? NextPosition() : size_t{0u}};
       begun_ = true;
       started_ = now;
@@ -97,6 +117,10 @@ class Playlist {
       if (started != Error::kNone) {
         return started;
       }
+    } else if (next == Next::kNextRun) {
+      StartNextRun();
+    } else {
+      // The entry plays on.
     }
     return player_.Update(cube, now);
   }
@@ -104,25 +128,54 @@ class Playlist {
  private:
   static constexpr uint32_t kMillisecondsPerSecond{1000u};
 
-  // Starts the entry at `position`; one of an animation it has not plays
-  // none.
+  // What the entry it plays needs at a call.
+  enum class Next : uint8_t { kPlayOn, kNextRun, kNextEntry };
+
+  Next WhatNext(uint32_t now) const {
+    Next next{Next::kPlayOn};
+    if (!begun_ || failed_ || IsTimeUp(now)) {
+      next = Next::kNextEntry;
+    } else if (player_.IsDone()) {
+      next = IsLastRun() ? Next::kNextEntry : Next::kNextRun;
+    } else {
+      // Its animation runs on.
+    }
+    return next;
+  }
+
+  // Starts the entry at `position`; one of an animation it has not is
+  // failed_, and the next starts at the next call, before the Player, which
+  // kept the animation before, is updated again.
   Error StartEntry(size_t position) {
     position_ = position;
+    runs_ = 0u;
     Error const started{player_.StartAt(entries_[position_].animation)};
-    if (started != Error::kNone) {
-      player_.Stop();
-    }
+    failed_ = started != Error::kNone;
     return started;
   }
 
+  void StartNextRun() {
+    runs_ = static_cast<uint8_t>(runs_ + 1u);
+    // Cannot fail: the same index started the entry.
+    Discard(player_.StartAt(entries_[position_].animation));
+  }
+
   // Whether the entry it plays has had its seconds, as a difference, which
-  // holds across the clock's overflow (H-2).
-  bool IsOver(uint32_t now) const {
+  // holds across the clock's overflow (H-2); never for one of 0 s.
+  bool IsTimeUp(uint32_t now) const {
     // Widened first: on the AVR an int of 16 bits would wrap at 66 s.
     uint32_t const seconds{entries_[position_].seconds};
     uint32_t const duration{seconds * kMillisecondsPerSecond};
     uint32_t const elapsed{now - started_};
-    return elapsed >= duration;
+    return (seconds != 0u) && (elapsed >= duration);
+  }
+
+  // Whether the run that ended was the entry's last; never for one of 0
+  // runs, which starts anew until its seconds.
+  bool IsLastRun() const {
+    uint8_t const runs{entries_[position_].runs};
+    uint16_t const done{static_cast<uint16_t>(runs_ + 1u)};
+    return (runs != 0u) && (done >= runs);
   }
 
   size_t NextPosition() const {
@@ -137,8 +190,12 @@ class Playlist {
   // The entry it plays, as wide as the table's size, so that it reaches
   // every entry.
   size_t position_{0u};
+  // The runs of the entry that have ended, before the one that plays.
+  uint8_t runs_{0u};
   // Whether the first Update() has started the first entry.
   bool begun_{false};
+  // Whether the entry it plays names an animation it has not.
+  bool failed_{false};
 };
 
 }  // namespace ledcube

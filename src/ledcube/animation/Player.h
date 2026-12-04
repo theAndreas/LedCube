@@ -26,15 +26,32 @@ namespace ledcube {
 /*! \cond */
 namespace internal {
 
-// Ticks the animation a variant holds; false where it holds none.
-struct TickAnimation {
-  uint32_t elapsed;
-
-  bool operator()(utl::monostate& /*none*/) const { return false; }
+// Steps the animation a variant holds; nothing where it holds none.
+struct StepAnimation {
+  void operator()(utl::monostate& /*none*/) const {}
   template <typename Animation>
-  bool operator()(Animation& animation) const {
-    animation.Tick(elapsed);
-    return true;
+  void operator()(Animation& animation) const {
+    animation.Step();
+  }
+};
+
+// Whether the animation a variant holds is done; true where it holds none,
+// as nothing is left to play.
+struct IsDoneOf {
+  bool operator()(utl::monostate const& /*none*/) const { return true; }
+  template <typename Animation>
+  bool operator()(Animation const& animation) const {
+    return animation.IsDone();
+  }
+};
+
+// The time of a step of the animation a variant holds; 0 where it holds
+// none, which no step is made of.
+struct StepTimeOf {
+  uint16_t operator()(utl::monostate const& /*none*/) const { return 0u; }
+  template <typename Animation>
+  uint16_t operator()(Animation const& animation) const {
+    return animation.GetMillisecondsPerStep();
   }
 };
 
@@ -76,14 +93,14 @@ struct DrawAnimation {
 /*! \endcond */
 
 /*!
- * \brief Plays one of `Animations` at a time on the cube: ticks it with the
- *        time and draws it on the next frame.
+ * \brief Plays one of `Animations` at a time on the cube: steps it in its time
+ *        and draws it on the next frame.
  *
  * It holds the animation it plays in place, so that on the AVR it takes the
- * RAM of the largest of `Animations` and 6 bytes more, for which it plays
- * and the time it started at; not the sum of them all, and no heap. An
- * animation is a type of its own, as Animation.h says, so that a call of it is
- * no virtual one.
+ * RAM of the largest of `Animations` and 6 bytes more, for which it plays,
+ * the time of its last step and whether that time is set; not the sum of them
+ * all, and no heap. An animation is a type of its own, as Animation.h says, so
+ * that a call of it is no virtual one.
  *
  * \code{.cpp}
  * ledcube::Player<Rain, Wave> player;
@@ -101,8 +118,8 @@ struct DrawAnimation {
  * \endcode
  *
  * \tparam Animations The animations it can play, each a type of its own, which
- *                    it refuses when compiling unless each has Tick() and
- *                    Draw() as Animation.h says.
+ *                    it refuses when compiling unless each has Step(), Draw(),
+ *                    IsDone() and GetMillisecondsPerStep() as Animation.h says.
  */
 template <typename... Animations>
 class Player {
@@ -111,7 +128,7 @@ class Player {
    * \brief Starts the animation of type `Animation`, made of `args`, in place
    *        of the one it plays.
    *
-   * Its time starts at the next Update(), at 0.
+   * Its time starts at the next Update(), which makes no step.
    *
    * \tparam Animation One of `Animations`; any other stops the build.
    * \param[in] args What its constructor takes.
@@ -127,7 +144,7 @@ class Player {
    *        default constructor, in place of the one it plays.
    *
    * For a playlist, which knows the animation by its index only when it
-   * runs. Its time starts at the next Update(), at 0.
+   * runs. Its time starts at the next Update(), which makes no step.
    *
    * \param[in] index Its position among `Animations`, from 0.
    * \return Error::kNone, or Error::kOutOfRange, the animation it plays left as
@@ -150,37 +167,49 @@ class Player {
     return Error::kNone;
   }
 
+  /*!
+   * \brief Returns whether the animation it plays is done, or it plays none.
+   *
+   * \return True once the animation's IsDone(), and before Start() and after
+   *         Stop(), as nothing is left to play.
+   */
+  bool IsDone() const { return animation_.visit(internal::IsDoneOf{}); }
+
   /*! \brief Stops the animation it plays: from then on, Update() draws none. */
   void Stop() { animation_.template emplace<utl::monostate>(); }
 
   /*!
-   * \brief Ticks the animation it plays with the time since it started, and
+   * \brief Steps the animation it plays once the time of a step has passed, and
    *        draws it on the cube's next frame, which it marks ready.
    *
-   * Called often, from `loop()`, with a millisecond clock, as `millis()`: a
-   * frame is drawn as often as the cube shows one, at most each 10 ms. While
-   * the frame drawn before waits to be shown, it ticks the animation but
-   * draws nothing. Does nothing before Start() or after Stop().
+   * Called often, from `loop()`, with a millisecond clock, as `millis()`. The
+   * first call after a Start() makes no step; after it, a call makes one
+   * step at most, each GetMillisecondsPerStep() after the one before, or at
+   * each call where that is 0. A call at which more than one step is due
+   * makes one, and counts the next from itself: the animation runs slower
+   * then, rather than all at once. An animation that IsDone() makes no step and
+   * stays as it is. A frame is drawn as often as the cube shows one, at most
+   * each 10 ms; while the frame drawn before waits to be shown, it steps the
+   * animation but draws nothing. Does nothing before Start() or after Stop().
    *
    * \tparam Cube A LedCube.
    * \param[in,out] cube The cube to draw on.
-   * \param[in] now The time, in milliseconds; across its overflow, the time
-   *                since the start is counted right, up to 49 days.
+   * \param[in] now The time, in milliseconds; across its overflow, the time of
+   *                a step is counted right.
    * \return Error::kNone, also when it plays nothing, or Error::kWrongState
    *         while the frame drawn before waits to be shown, or the cube does
    *         not run.
    */
   template <typename Cube>
   LEDCUBE_NODISCARD Error Update(Cube& cube, uint32_t now) {
-    if (!timed_) {
-      started_ = now;
-      timed_ = true;
-    }
-    // As a difference, which holds across the clock's overflow (H-2).
-    uint32_t const elapsed{now - started_};
-    bool const playing{animation_.visit(internal::TickAnimation{elapsed})};
-    if (!playing) {
+    if (IsPlayingNone()) {
       return Error::kNone;
+    }
+    if (timed_) {
+      StepIfDue(now);
+    } else {
+      last_step_ = now;
+      timed_ = true;
     }
     Variant const& animation{animation_};
     Error const drawn{cube.Draw([&animation](Frame& frame) {
@@ -194,15 +223,36 @@ class Player {
 
  private:
   static_assert(internal::AllOf<internal::IsAnimation, Animations...>::kValue,
-                "Player: each animation has Tick(uint32_t) and Draw(Frame&) "
-                "const");
+                "Player: each animation has Step(), Draw(Frame&) const, "
+                "IsDone() const and GetMillisecondsPerStep() const");
+
+  bool IsPlayingNone() const {
+    return animation_.template holds_alternative<utl::monostate>();
+  }
+
+  // Steps the animation once the time of a step has passed since the last,
+  // as a difference, which holds across the clock's overflow (H-2); from a
+  // call at which more than one step is due, the next is counted from `now`.
+  void StepIfDue(uint32_t now) {
+    uint16_t const step_time{animation_.visit(internal::StepTimeOf{})};
+    bool const due{(now - last_step_) >= step_time};
+    if (due && !IsDone()) {
+      animation_.visit(internal::StepAnimation{});
+      last_step_ += step_time;
+      bool const late{(now - last_step_) >= step_time};
+      if (late) {
+        last_step_ = now;
+      }
+    }
+  }
 
   // monostate first: none, before Start() and after Stop().
   using Variant = utl::variant<utl::monostate, Animations...>;
 
   Variant animation_{};
-  uint32_t started_{0u};
-  // Whether started_ holds the time of the first Update() since Start().
+  // The time of the last step, or of the first Update() since Start().
+  uint32_t last_step_{0u};
+  // Whether last_step_ holds a time since Start().
   bool timed_{false};
 };
 

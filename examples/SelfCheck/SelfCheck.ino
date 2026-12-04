@@ -79,28 +79,32 @@ void RunToTheNextFrame() {
 // row at y 0 and z 6, which no other check draws on.
 template <uint8_t Voxels>
 struct RowAtZ6 {
-  void Tick(uint32_t /*elapsed*/) {}
+  void Step() {}
   void Draw(ledcube::Frame& frame) const { frame.SetVoxelsXFast(0, 6, Voxels); }
+  static bool IsDone() { return false; }
+  static uint16_t GetMillisecondsPerStep() { return 10u; }
 };
 
 using LowHalf = RowAtZ6<0x0Fu>;
 using HighHalf = RowAtZ6<0xF0u>;
 
-// The low half for 70 s, then the high half: entries of 3 bytes, which flash
+// The low half for 70 s, then the high half: entries of 4 bytes, which flash
 // gives by memcpy_P(), and seconds that an int of 16 bits would wrap at
 // 65.536 s if they were not widened before they are multiplied.
 constexpr utl::array<ledcube::PlaylistEntry, 2> kHalves PROGMEM{
-    {{0u, 70u}, {1u, 1u}}};
+    {{0u, 70u, 0u}, {1u, 1u, 0u}}};
 
 // An animation that lights the low half of the row at y 0 and z 7, which no
 // other check draws on.
 class HalfRow {
  public:
   explicit HalfRow(uint8_t voxels) : voxels_{voxels} {}
-  void Tick(uint32_t /*elapsed*/) {}
+  void Step() {}
   void Draw(ledcube::Frame& frame) const {
     frame.SetVoxelsXFast(0, 7, voxels_);
   }
+  static bool IsDone() { return false; }
+  static uint16_t GetMillisecondsPerStep() { return 10u; }
 
  private:
   uint8_t voxels_;
@@ -154,8 +158,10 @@ void setup() {
   // The degree sign in UTF-8, two bytes of a text in flash, three steps in:
   // its middle column, 0x05 with its top pixel at bit 0, turned over.
   ledcube::ScrollingText text{F("\xC2\xB0"), 1u};
-  uint32_t const volatile three_steps{3u};
-  text.Tick(three_steps);
+  uint8_t const volatile three_steps{3u};
+  for (uint8_t step{0u}; step < three_steps; step++) {
+    text.Step();
+  }
   ledcube::Frame face{};
   text.Draw(face);
   Check(face.GetVoxelsZFast(0u, 6u) == 0xA0u,
@@ -219,11 +225,13 @@ void setup() {
   }));
   Check(played, F("Player draws the animation it started"));
 
-  // 400 ms after its start, the column (3, 3) is at the top and (5, 1) at the
-  // bottom, by two entries of the table of distances in flash.
-  uint32_t const volatile elapsed{400u};
+  // 100 steps, 400 ms, after its start, the column (3, 3) is at the top and
+  // (5, 1) at the bottom, by two entries of the table of distances in flash.
+  uint8_t const volatile steps{100u};
   ledcube::SineWave wave;
-  wave.Tick(uint32_t{elapsed});
+  for (uint8_t step{0u}; step < steps; step++) {
+    wave.Step();
+  }
   ledcube::Frame waved;
   wave.Draw(waved);
   bool const crest{waved.GetVoxelsZFast(3, 3) == 0x80u};

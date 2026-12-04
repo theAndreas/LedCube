@@ -11,13 +11,17 @@
 #include "ledcube/animation/Player.h"
 
 struct Listed {
-  void Tick(uint32_t /*elapsed*/) {}
+  void Step() {}
   void Draw(ledcube::Frame& /*frame*/) const {}
+  bool IsDone() const { return false; }
+  uint16_t GetMillisecondsPerStep() const { return 10u; }
 };
 
 struct NotListed {
-  void Tick(uint32_t /*elapsed*/) {}
+  void Step() {}
   void Draw(ledcube::Frame& /*frame*/) const {}
+  bool IsDone() const { return false; }
+  uint16_t GetMillisecondsPerStep() const { return 10u; }
 };
 
 void Case() {

@@ -36,6 +36,18 @@ class IsDefaultConstructible {
   static constexpr bool kValue{Check<Type>(uint8_t{0u})};
 };
 
+// Whether First and Second are the same type, as std::is_same, which the AVR
+// has not; Utl keeps its own in its namespace internal, no part of its API.
+template <typename First, typename Second>
+struct IsSame {
+  static constexpr bool kValue{false};
+};
+
+template <typename Type>
+struct IsSame<Type, Type> {
+  static constexpr bool kValue{true};
+};
+
 // Whether Trait holds for each of Types, as std::conjunction of
 // Trait<Types>..., from C++17; true for no type.
 template <template <typename> class Trait, typename... Types>
