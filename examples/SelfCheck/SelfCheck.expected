@@ -1,6 +1,7 @@
 pass kFontPc8x8 reads a row of 'A' from flash
 pass kFontPc8x8 reads a row of its last glyph but one from flash
 pass ReadGlyph reads the degree sign from flash
+pass ScrollingText reads its text from flash
 pass Sine reads its table from flash
 pass Begin makes the pins of the chain outputs of port B
 pass Update leaves both clocks low

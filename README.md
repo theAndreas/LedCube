@@ -173,6 +173,22 @@ character code of the IBM PC, read with `pgm_read_byte()`. `ledcube::kFontSprite
 the degree sign, 1 to 5 columns wide; `ledcube::ReadGlyph()` reads the glyph of a character, by
 its code point: `0xE4` for ae, `0xB0` for the degree sign. Both lie in flash.
 
+### Text
+
+`ledcube::ScrollingText`, in `ledcube/text/`, is an animation that runs a text in flash across the
+front face from the right to the left, a column each step, and starts again once it has left. The
+front and the left are those the transformations name: `ShiftForward()` moves towards x = 0, the
+front, and `ShiftLeft()` towards y = 0, the left, so the text comes in at y = 7. It draws in
+`kFontSprite5x8`, a dark column after each glyph; the text is UTF-8, so the umlauts and the degree
+sign are written as they are, and a character the font lacks is left out. `examples/ScrollingText`
+plays it:
+
+```cpp
+ledcube::Player<ledcube::ScrollingText> player;
+// in setup(): a column each 80 ms
+player.Start<ledcube::ScrollingText>(F("Hello, cube: 23\xC2\xB0" "C"), uint16_t{80u});
+```
+
 ## Wiring
 
 The chain is nine 74HC595: one for the layers and one per row of a layer. For each layer,
@@ -212,7 +228,8 @@ What the examples take on the Uno:
 | Example | Flash, default | RAM, default |
 |---|---|---|
 | Demo | 3558 | 143 |
-| SelfCheck | 8408 | 342 |
+| ScrollingText | 3222 | 169 |
+| SelfCheck | 9766 | 342 |
 | SineWave | 1292 | 150 |
 <!-- /sizes -->
 
