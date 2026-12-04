@@ -61,6 +61,9 @@ class Simulation {
   // Returns what the cube lit since the last look, and starts over.
   Frame Look() { return lit_.Look(); }
 
+  // Returns the time run, as millis() would give it now.
+  [[nodiscard]] uint32_t now() const { return static_cast<uint32_t>(elapsed_); }
+
  private:
   // Calls Update() as often as the timer would have by now, and reads what
   // it latched.
