@@ -14,10 +14,12 @@
 class Row {
  public:
   explicit Row(uint8_t voxels) : voxels_{voxels} {}
-  void Tick(uint32_t /*elapsed*/) {}
+  void Step() {}
   void Draw(ledcube::Frame& frame) const {
     frame.SetVoxelsXFast(0, 0, voxels_);
   }
+  bool IsDone() const { return false; }
+  uint16_t GetMillisecondsPerStep() const { return 10u; }
 
  private:
   uint8_t voxels_;

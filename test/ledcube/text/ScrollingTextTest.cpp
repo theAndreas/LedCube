@@ -48,10 +48,17 @@ constexpr Face kAInFull{{0u, 0u, 0u, 0u, kAOuter, kAInner, kAInner, kAOuter}};
 
 constexpr uint16_t kStep{100u};
 
+// Steps `text` `steps` times, as a Player does once each step's time.
+void StepTimes(ScrollingText& text, uint32_t steps) {
+  for (uint32_t step{0u}; step < steps; step++) {
+    text.Step();
+  }
+}
+
 TEST(ScrollingTextTest, ShowsNothingAtTheStart) {
   ScrollingText text{F("A"), kStep};
   Frame frame;
-  text.Tick(0u);
+  StepTimes(text, 0u);
 
   text.Draw(frame);
 
@@ -61,27 +68,17 @@ TEST(ScrollingTextTest, ShowsNothingAtTheStart) {
 TEST(ScrollingTextTest, BringsInTheFirstColumnAtTheRight) {
   ScrollingText text{F("A"), kStep};
   Frame frame;
-  text.Tick(kStep);
+  StepTimes(text, 1u);
 
   text.Draw(frame);
 
   EXPECT_EQ(ReadFace(frame), (Face{{0u, 0u, 0u, 0u, 0u, 0u, 0u, kAOuter}}));
 }
 
-TEST(ScrollingTextTest, HoldsAColumnUntilItsStepIsOver) {
-  ScrollingText text{F("A"), kStep};
-  Frame frame;
-  text.Tick(kStep - 1u);
-
-  text.Draw(frame);
-
-  EXPECT_EQ(ReadFace(frame), kDark);
-}
-
 TEST(ScrollingTextTest, MovesTheTextLeftAColumnEachStep) {
   ScrollingText text{F("A"), kStep};
   Frame frame;
-  text.Tick(4u * kStep);
+  StepTimes(text, 4u);
 
   text.Draw(frame);
 
@@ -91,7 +88,7 @@ TEST(ScrollingTextTest, MovesTheTextLeftAColumnEachStep) {
 TEST(ScrollingTextTest, LeavesADarkColumnAfterEachGlyph) {
   ScrollingText text{F("AA"), kStep};
   Frame frame;
-  text.Tick(6u * kStep);
+  StepTimes(text, 6u);
 
   text.Draw(frame);
 
@@ -104,39 +101,64 @@ TEST(ScrollingTextTest, LeavesADarkColumnAfterEachGlyph) {
 TEST(ScrollingTextTest, RunsOutAtTheLeft) {
   ScrollingText text{F("A"), kStep};
   Frame frame;
-  text.Tick(11u * kStep);
+  StepTimes(text, 11u);
 
   text.Draw(frame);
 
   EXPECT_EQ(ReadFace(frame), (Face{{kAOuter, 0u, 0u, 0u, 0u, 0u, 0u, 0u}}));
 }
 
-// "A" runs through in 5 columns and the 8 of the face: 13 steps.
-TEST(ScrollingTextTest, StartsAgainOnceTheTextHasLeft) {
+TEST(ScrollingTextTest, IsNotDoneWhileTheTextRuns) {
   ScrollingText text{F("A"), kStep};
-  Frame frame;
-  text.Tick((13u + 4u) * kStep);
 
-  text.Draw(frame);
+  StepTimes(text, 12u);
 
-  EXPECT_EQ(ReadFace(frame), kAInFull);
+  EXPECT_FALSE(text.IsDone());
 }
 
-TEST(ScrollingTextTest, TakesATimeBeyond16Bits) {
-  ScrollingText text{F("A"), 1u};
+// "A" runs through in 5 columns and the 8 of the face: 13 steps.
+TEST(ScrollingTextTest, IsDoneOnceTheTextHasLeft) {
+  ScrollingText text{F("A"), kStep};
   Frame frame;
-  // 65537 ms of 1 ms each are 5041 rounds of 13 steps and 4 steps more.
-  text.Tick(0x00010001u);
+  frame.SetVoxels();
+  StepTimes(text, 13u);
 
   text.Draw(frame);
 
-  EXPECT_EQ(ReadFace(frame), kAInFull);
+  EXPECT_TRUE(text.IsDone());
+  EXPECT_EQ(ReadFace(frame), kDark);
+  EXPECT_TRUE(IsDarkBehindTheFace(frame));
+}
+
+TEST(ScrollingTextTest, StaysDoneAndDarkOnceTheTextHasLeft) {
+  ScrollingText text{F("A"), kStep};
+  Frame frame;
+  StepTimes(text, 20u);
+
+  text.Draw(frame);
+
+  EXPECT_TRUE(text.IsDone());
+  EXPECT_EQ(ReadFace(frame), kDark);
+}
+
+TEST(ScrollingTextTest, IsDoneOnceAnEmptyTextHasCrossedTheFace) {
+  ScrollingText text{F(""), kStep};
+
+  StepTimes(text, 8u);
+
+  EXPECT_TRUE(text.IsDone());
+}
+
+TEST(ScrollingTextTest, StepsInTheTimeItIsGiven) {
+  ScrollingText const text{F("A"), kStep};
+
+  EXPECT_EQ(text.GetMillisecondsPerStep(), kStep);
 }
 
 TEST(ScrollingTextTest, DrawsAnUmlautWrittenInUtf8) {
   ScrollingText text{F("\xC3\xA4"), kStep};
   Frame frame;
-  text.Tick(4u * kStep);
+  StepTimes(text, 4u);
 
   text.Draw(frame);
 
@@ -149,7 +171,7 @@ TEST(ScrollingTextTest, SkipsACharacterTheFontHasNoGlyphFor) {
                        "A"),
                      kStep};
   Frame frame;
-  text.Tick(4u * kStep);
+  StepTimes(text, 4u);
 
   text.Draw(frame);
 
@@ -161,7 +183,7 @@ TEST(ScrollingTextTest, SkipsAByteThatIsNoUtf8) {
                        "A"),
                      kStep};
   Frame frame;
-  text.Tick(4u * kStep);
+  StepTimes(text, 4u);
 
   text.Draw(frame);
 
@@ -172,7 +194,7 @@ TEST(ScrollingTextTest, DarkensTheFrameBehindTheFace) {
   ScrollingText text{F("A"), kStep};
   Frame frame;
   frame.SetVoxels();
-  text.Tick(4u * kStep);
+  StepTimes(text, 4u);
 
   text.Draw(frame);
 
@@ -184,7 +206,7 @@ TEST(ScrollingTextTest, ShowsNothingOfATextWithoutAGlyph) {
   ScrollingText text{F("\xE2\x82\xAC"), kStep};
   Frame frame;
   frame.SetVoxels();
-  text.Tick(3u * kStep);
+  StepTimes(text, 3u);
 
   text.Draw(frame);
 
@@ -193,12 +215,11 @@ TEST(ScrollingTextTest, ShowsNothingOfATextWithoutAGlyph) {
 }
 
 // "AAA": an 'A' at the columns 0, 5 and 10, each with its dark column after
-// it. The first has run out at step 13 and is no longer read.
+// it. The first has run out at step 13 and is no longer read at 14.
 TEST(ScrollingTextTest, DrawsTheSameOnceItsFirstGlyphHasRunOut) {
   ScrollingText text{F("AAA"), kStep};
   Frame frame;
-  text.Tick(10u * kStep);
-  text.Tick(14u * kStep);
+  StepTimes(text, 14u);
 
   text.Draw(frame);
 
@@ -213,7 +234,7 @@ TEST(ScrollingTextTest, PassesACharacterWithoutAGlyphThatHasRunOut) {
                        "A"),
                      kStep};
   Frame frame;
-  text.Tick(13u * kStep);
+  StepTimes(text, 13u);
 
   text.Draw(frame);
 
@@ -221,35 +242,11 @@ TEST(ScrollingTextTest, PassesACharacterWithoutAGlyphThatHasRunOut) {
             (Face{{kAOuter, kAInner, kAInner, kAOuter, 0u, 0u, 0u, 0u}}));
 }
 
-TEST(ScrollingTextTest, DrawsFromTheStartAgainWhenTheTimeGoesBack) {
-  ScrollingText text{F("AAA"), kStep};
-  Frame frame;
-  text.Tick(14u * kStep);
-  text.Tick(6u * kStep);
-
-  text.Draw(frame);
-
-  EXPECT_EQ(ReadFace(frame),
-            (Face{{0u, 0u, kAOuter, kAInner, kAInner, kAOuter, 0u, kAOuter}}));
-}
-
-TEST(ScrollingTextTest, StartsAgainAsItIsTickedThroughTheText) {
-  ScrollingText text{F("A"), kStep};
-  Frame frame;
-  text.Tick(4u * kStep);
-  text.Tick(11u * kStep);
-  text.Tick((13u + 4u) * kStep);
-
-  text.Draw(frame);
-
-  EXPECT_EQ(ReadFace(frame), kAInFull);
-}
-
 TEST(ScrollingTextTest, ShowsNothingOfAnEmptyText) {
   ScrollingText text{F(""), kStep};
   Frame frame;
   frame.SetVoxels();
-  text.Tick(3u * kStep);
+  StepTimes(text, 3u);
 
   text.Draw(frame);
 
@@ -280,8 +277,12 @@ TEST_F(ScrollingTextOnTheCubeTest, PlaysInAPlayer) {
 class Greeting {
  public:
   Greeting() : text_{F("Hi"), kStep} {}
-  void Tick(uint32_t elapsed) { text_.Tick(elapsed); }
+  void Step() { text_.Step(); }
   void Draw(Frame& frame) const { text_.Draw(frame); }
+  [[nodiscard]] bool IsDone() const { return text_.IsDone(); }
+  [[nodiscard]] uint16_t GetMillisecondsPerStep() const {
+    return text_.GetMillisecondsPerStep();
+  }
 
  private:
   ScrollingText text_;

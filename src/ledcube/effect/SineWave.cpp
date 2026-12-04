@@ -14,8 +14,6 @@
 namespace ledcube {
 namespace {
 
-// 256 steps of the phase, a turn, each 1024 ms.
-constexpr uint32_t kMillisecondsPerStep{4u};
 // The columns on each side of the axis, along x and along y.
 constexpr uint8_t kHalfSide{kLedsPerSide / 2u};
 // Sine() is -127 to 127; plus 127 it is 0 to 254, a byte, and by 32 a layer,
@@ -54,9 +52,7 @@ uint8_t Height(uint8_t angle) {
 
 }  // namespace
 
-void SineWave::Tick(uint32_t elapsed) {
-  phase_ = static_cast<uint8_t>(elapsed / kMillisecondsPerStep);
-}
+void SineWave::Step() { phase_ = static_cast<uint8_t>(phase_ + 1u); }
 
 void SineWave::Draw(Frame& frame) const {
   frame.ClearVoxels();

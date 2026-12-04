@@ -21,7 +21,9 @@ namespace ledcube {
  *
  * Each column lights the voxel at the height of the wave there: the sine of
  * the time, less the column's distance to the axis, so that the crests move
- * outward, 4 voxels apart. A wave passes each 1024 ms. An animation, as
+ * outward, 4 voxels apart. A step each 4 ms moves the wave by a 256th of a
+ * turn, so that a wave passes each 1024 ms; it runs on and on, never done,
+ * and a Playlist ends it after the seconds of its entry. An animation, as
  * Animation.h says, for a Player:
  *
  * \code{.cpp}
@@ -39,12 +41,8 @@ namespace ledcube {
  */
 class SineWave {
  public:
-  /*!
-   * \brief Moves the wave on to `elapsed` ms after its start.
-   *
-   * \param[in] elapsed The time since the start, in milliseconds.
-   */
-  void Tick(uint32_t elapsed);
+  /*! \brief Moves the wave on by a 256th of a turn. */
+  void Step();
 
   /*!
    * \brief Draws the wave on `frame`, which it darkens first.
@@ -53,7 +51,18 @@ class SineWave {
    */
   void Draw(Frame& frame) const;
 
+  /*! \brief Returns false: a wave runs on and on. */
+  static constexpr bool IsDone() { return false; }
+
+  /*! \brief Returns the time of a step, 4 ms. */
+  static constexpr uint16_t GetMillisecondsPerStep() {
+    return kMillisecondsPerStep;
+  }
+
  private:
+  // 256 steps of the phase, a turn, each 1024 ms.
+  static constexpr uint16_t kMillisecondsPerStep{4u};
+
   // The angle of the wave at the central axis, in 256ths of a turn.
   uint8_t phase_{0u};
 };

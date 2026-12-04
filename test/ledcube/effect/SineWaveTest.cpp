@@ -18,13 +18,21 @@
 namespace ledcube {
 namespace {
 
+// Steps `wave` as a Player does in `milliseconds`, a step each 4 ms.
+void StepFor(SineWave& wave, uint32_t milliseconds) {
+  uint32_t const steps{milliseconds / SineWave::GetMillisecondsPerStep()};
+  for (uint32_t step{0u}; step < steps; step++) {
+    wave.Step();
+  }
+}
+
 // A column (x, y) reads as a byte, bit z for the voxel at z: each holds one
 // voxel, at the height of the wave there.
 
 TEST(SineWaveTest, LightsOneVoxelInEachColumnAtTheStart) {
   SineWave wave;
   Frame frame;
-  wave.Tick(0u);
+  StepFor(wave, 0u);
 
   wave.Draw(frame);
 
@@ -39,7 +47,7 @@ TEST(SineWaveTest, DarkensWhatTheFrameHeldBefore) {
   SineWave wave;
   Frame frame;
   frame.SetVoxels();
-  wave.Tick(0u);
+  StepFor(wave, 0u);
 
   wave.Draw(frame);
 
@@ -50,7 +58,7 @@ TEST(SineWaveTest, DarkensWhatTheFrameHeldBefore) {
 TEST(SineWaveTest, RaisesTheWaveWithTheTime) {
   SineWave wave;
   Frame frame;
-  wave.Tick(400u);
+  StepFor(wave, 400u);
 
   wave.Draw(frame);
 
@@ -64,7 +72,7 @@ TEST(SineWaveTest, RaisesTheWaveWithTheTime) {
 TEST(SineWaveTest, MovesTheWaveOutward) {
   SineWave wave;
   Frame frame;
-  wave.Tick(400u + 224u);
+  StepFor(wave, 400u + 224u);
 
   wave.Draw(frame);
 
@@ -74,7 +82,7 @@ TEST(SineWaveTest, MovesTheWaveOutward) {
 TEST(SineWaveTest, RepeatsTheWaveEach1024Milliseconds) {
   SineWave wave;
   Frame frame;
-  wave.Tick(1024u + 400u);
+  StepFor(wave, 1024u + 400u);
 
   wave.Draw(frame);
 
@@ -82,15 +90,15 @@ TEST(SineWaveTest, RepeatsTheWaveEach1024Milliseconds) {
   EXPECT_EQ(frame.GetVoxelsZFast(2, 3), 0x08u);
 }
 
-TEST(SineWaveTest, TakesATimeBeyond16Bits) {
-  SineWave wave;
-  Frame frame;
-  wave.Tick(0x00010000u + 400u);
+TEST(SineWaveTest, StepsEachFourMilliseconds) {
+  static_assert(SineWave::GetMillisecondsPerStep() == 4u, "4 ms");
+  EXPECT_EQ(SineWave::GetMillisecondsPerStep(), 4u);
+}
 
-  wave.Draw(frame);
-
-  EXPECT_EQ(frame.GetVoxelsZFast(3, 3), 0x80u);
-  EXPECT_EQ(frame.GetVoxelsZFast(5, 1), 0x01u);
+// A wave runs on and on: its end is the Playlist's seconds.
+TEST(SineWaveTest, IsNeverDone) {
+  static_assert(!SineWave::IsDone(), "a wave runs on");
+  EXPECT_FALSE(SineWave::IsDone());
 }
 
 // A sketch plays it in a Player on a cube: the Player refuses, when
@@ -138,7 +146,7 @@ TEST_P(SineWaveStepTest, HoldsTheColumnBelowTheMiddleUpToItsDistance) {
   StepCase const& sample{GetParam()};
   SineWave wave;
   Frame frame;
-  wave.Tick(sample.last_below);
+  StepFor(wave, sample.last_below);
 
   wave.Draw(frame);
 
@@ -149,7 +157,7 @@ TEST_P(SineWaveStepTest, RaisesTheColumnAboveTheMiddleAStepLater) {
   StepCase const& sample{GetParam()};
   SineWave wave;
   Frame frame;
-  wave.Tick(sample.first_above);
+  StepFor(wave, sample.first_above);
 
   wave.Draw(frame);
 

@@ -27,6 +27,14 @@ TEST(IsDefaultConstructibleTest, RefusesATypeThatNeedsAnArgument) {
   static_assert(!IsDefaultConstructible<Bound>::kValue, "a reference");
 }
 
+TEST(IsSameTest, HoldsForATypeAndItself) {
+  static_assert(IsSame<uint16_t, uint16_t>::kValue, "the same");
+}
+
+TEST(IsSameTest, FailsForTwoTypes) {
+  static_assert(!IsSame<uint8_t, uint16_t>::kValue, "two widths");
+}
+
 TEST(AllOfTest, HoldsForNoType) {
   static_assert(AllOf<IsDefaultConstructible>::kValue, "none");
 }
