@@ -5,6 +5,8 @@
 
 #include <gtest/gtest.h>
 #include <stdint.h>
+#include <utl/flash_string_view.h>
+#include <utl/string_view.h>
 
 #include "Arduino.h"
 #include "ledcube/Frame.h"
@@ -25,18 +27,20 @@ constexpr Track kTrack{3u, &ColumnOnTrack};
 constexpr uint8_t kAOuter{0x7Eu};
 constexpr uint8_t kAInner{0x88u};
 
-// Steps `text` `steps` times along kTrack.
-void StepTimes(TextOnTrack& text, uint8_t steps) {
+// Steps `on_track`, which runs `text`, `steps` times along kTrack.
+template <typename Text>
+void StepTimes(TextOnTrack& on_track, Text text, uint8_t steps) {
   for (uint8_t step{0u}; step < steps; step++) {
-    text.Step(kTrack);
+    on_track.Step(text, kTrack);
   }
 }
 
 TEST(TextOnTrackTest, DrawsNothingBeforeTheFirstStep) {
-  TextOnTrack const text{F("A")};
+  utl::flash_string_view const text{F("A")};
+  TextOnTrack const on_track{text};
   Frame frame;
 
-  text.Draw(frame, kTrack);
+  on_track.Draw(frame, text, kTrack);
 
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), 0u);
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), 0u);
@@ -44,11 +48,12 @@ TEST(TextOnTrackTest, DrawsNothingBeforeTheFirstStep) {
 }
 
 TEST(TextOnTrackTest, BringsInTheFirstColumnAtTheStartOfTheTrack) {
-  TextOnTrack text{F("A")};
+  utl::flash_string_view const text{F("A")};
+  TextOnTrack on_track{text};
   Frame frame;
-  StepTimes(text, 1u);
+  StepTimes(on_track, text, 1u);
 
-  text.Draw(frame, kTrack);
+  on_track.Draw(frame, text, kTrack);
 
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), kAOuter);
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), 0u);
@@ -56,11 +61,12 @@ TEST(TextOnTrackTest, BringsInTheFirstColumnAtTheStartOfTheTrack) {
 }
 
 TEST(TextOnTrackTest, MovesTheTextOnAColumnEachStep) {
-  TextOnTrack text{F("A")};
+  utl::flash_string_view const text{F("A")};
+  TextOnTrack on_track{text};
   Frame frame;
-  StepTimes(text, 3u);
+  StepTimes(on_track, text, 3u);
 
-  text.Draw(frame, kTrack);
+  on_track.Draw(frame, text, kTrack);
 
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), kAInner);
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), kAInner);
@@ -68,12 +74,13 @@ TEST(TextOnTrackTest, MovesTheTextOnAColumnEachStep) {
 }
 
 TEST(TextOnTrackTest, LeavesTheVoxelsOffTheTextAsTheyAre) {
-  TextOnTrack text{F("A")};
+  utl::flash_string_view const text{F("A")};
+  TextOnTrack on_track{text};
   Frame frame;
   frame.SetVoxels();
-  StepTimes(text, 1u);
+  StepTimes(on_track, text, 1u);
 
-  text.Draw(frame, kTrack);
+  on_track.Draw(frame, text, kTrack);
 
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), kAOuter);
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), 0xFFu);
@@ -83,43 +90,48 @@ TEST(TextOnTrackTest, LeavesTheVoxelsOffTheTextAsTheyAre) {
 // "A" is 5 columns with its dark one: 7 steps put that one at the end of
 // the track.
 TEST(TextOnTrackTest, HasNotLeftWhileItsLastColumnIsOnTheTrack) {
-  TextOnTrack text{F("A")};
+  utl::flash_string_view const text{F("A")};
+  TextOnTrack on_track{text};
 
-  StepTimes(text, 7u);
+  StepTimes(on_track, text, 7u);
 
-  EXPECT_FALSE(text.HasLeft(kTrack));
+  EXPECT_FALSE(on_track.HasLeft(kTrack));
 }
 
 TEST(TextOnTrackTest, HasLeftOnceItsLastColumnIsPastTheTrack) {
-  TextOnTrack text{F("A")};
+  utl::flash_string_view const text{F("A")};
+  TextOnTrack on_track{text};
 
-  StepTimes(text, 8u);
+  StepTimes(on_track, text, 8u);
 
-  EXPECT_TRUE(text.HasLeft(kTrack));
+  EXPECT_TRUE(on_track.HasLeft(kTrack));
 }
 
 TEST(TextOnTrackTest, HasNotLeftWhileAnEmptyTextCrossesTheTrack) {
-  TextOnTrack text{F("")};
+  utl::flash_string_view const text{F("")};
+  TextOnTrack on_track{text};
 
-  StepTimes(text, 2u);
+  StepTimes(on_track, text, 2u);
 
-  EXPECT_FALSE(text.HasLeft(kTrack));
+  EXPECT_FALSE(on_track.HasLeft(kTrack));
 }
 
 TEST(TextOnTrackTest, HasLeftOnceAnEmptyTextHasCrossedTheTrack) {
-  TextOnTrack text{F("")};
+  utl::flash_string_view const text{F("")};
+  TextOnTrack on_track{text};
 
-  StepTimes(text, 3u);
+  StepTimes(on_track, text, 3u);
 
-  EXPECT_TRUE(text.HasLeft(kTrack));
+  EXPECT_TRUE(on_track.HasLeft(kTrack));
 }
 
 TEST(TextOnTrackTest, DrawsAnUmlautWrittenInUtf8) {
-  TextOnTrack text{F("\xC3\xA4")};
+  utl::flash_string_view const text{F("\xC3\xA4")};
+  TextOnTrack on_track{text};
   Frame frame;
-  StepTimes(text, 3u);
+  StepTimes(on_track, text, 3u);
 
-  text.Draw(frame, kTrack);
+  on_track.Draw(frame, text, kTrack);
 
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), 0x6Au);
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), 0x6Au);
@@ -127,13 +139,14 @@ TEST(TextOnTrackTest, DrawsAnUmlautWrittenInUtf8) {
 }
 
 TEST(TextOnTrackTest, SkipsACharacterTheFontHasNoGlyphFor) {
-  TextOnTrack text{
+  utl::flash_string_view const text{
       F("\xE2\x82\xAC"
         "A")};
+  TextOnTrack on_track{text};
   Frame frame;
-  StepTimes(text, 3u);
+  StepTimes(on_track, text, 3u);
 
-  text.Draw(frame, kTrack);
+  on_track.Draw(frame, text, kTrack);
 
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), kAInner);
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), kAInner);
@@ -141,13 +154,14 @@ TEST(TextOnTrackTest, SkipsACharacterTheFontHasNoGlyphFor) {
 }
 
 TEST(TextOnTrackTest, SkipsAByteThatIsNoUtf8) {
-  TextOnTrack text{
+  utl::flash_string_view const text{
       F("\x80"
         "A")};
+  TextOnTrack on_track{text};
   Frame frame;
-  StepTimes(text, 3u);
+  StepTimes(on_track, text, 3u);
 
-  text.Draw(frame, kTrack);
+  on_track.Draw(frame, text, kTrack);
 
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), kAInner);
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), kAInner);
@@ -157,13 +171,14 @@ TEST(TextOnTrackTest, SkipsAByteThatIsNoUtf8) {
 // A character without a glyph takes no column and runs out with the glyph
 // before it: the second 'A' lies at the columns 5 to 9.
 TEST(TextOnTrackTest, PassesACharacterWithoutAGlyphThatHasRunOut) {
-  TextOnTrack text{
+  utl::flash_string_view const text{
       F("A\x01"
         "A")};
+  TextOnTrack on_track{text};
   Frame frame;
-  StepTimes(text, 9u);
+  StepTimes(on_track, text, 9u);
 
-  text.Draw(frame, kTrack);
+  on_track.Draw(frame, text, kTrack);
 
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), kAOuter);
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), kAInner);
@@ -173,15 +188,29 @@ TEST(TextOnTrackTest, PassesACharacterWithoutAGlyphThatHasRunOut) {
 // "AA": the first 'A' at the columns 0 to 4, run out after step 8, the
 // second at 5 to 9.
 TEST(TextOnTrackTest, DrawsTheGlyphAfterOneThatHasRunOut) {
-  TextOnTrack text{F("AA")};
+  utl::flash_string_view const text{F("AA")};
+  TextOnTrack on_track{text};
   Frame frame;
-  StepTimes(text, 9u);
+  StepTimes(on_track, text, 9u);
 
-  text.Draw(frame, kTrack);
+  on_track.Draw(frame, text, kTrack);
 
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), kAOuter);
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), kAInner);
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 4u), kAInner);
+}
+
+TEST(TextOnTrackTest, RunsATextInRam) {
+  utl::string_view const text{"A", 1u};
+  TextOnTrack on_track{text};
+  Frame frame;
+  StepTimes(on_track, text, 3u);
+
+  on_track.Draw(frame, text, kTrack);
+
+  EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), kAInner);
+  EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), kAInner);
+  EXPECT_EQ(frame.GetVoxelsZFast(2u, 4u), kAOuter);
 }
 
 }  // namespace

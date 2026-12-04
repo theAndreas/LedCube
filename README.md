@@ -236,6 +236,23 @@ void loop() {
 }
 ```
 
+`ledcube::CirclingTime` runs a time of day round the cube the same way, as "HH:MM" in 24 hours,
+"09:05" with its leading zeros; a time beyond the day, as from a clock that is not set, runs as
+"--:--". It shows the time it is given and does not count on: where the time comes from, a clock
+chip, `millis()` or the network, is the sketch's, which starts it anew with the time of then once it
+is done. `examples/CirclingTime` keeps a clock by `millis()` from a time set in the sketch:
+
+```cpp
+ledcube::Player<ledcube::CirclingTime> player;
+
+void loop() {
+  if (player.IsDone()) {  // at the start, and once the time has gone round
+    player.Start<ledcube::CirclingTime>(ledcube::TimeOfDay{hours, minutes}, uint16_t{80u});
+  }
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```
+
 ## Wiring
 
 The chain is nine 74HC595: one for the layers and one per row of a layer. For each layer,
@@ -274,7 +291,8 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | RAM, default |
 |---|---|---|
-| CirclingText | 3324 | 170 |
+| CirclingText | 3340 | 170 |
+| CirclingTime | 3658 | 179 |
 | Demo | 3558 | 143 |
 | FlyingText | 2760 | 166 |
 | ScrollingText | 3400 | 170 |

@@ -13,6 +13,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <utl/flash_string_view.h>
+#include <utl/string_view.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/font/FontSprite5x8.h"
@@ -27,6 +28,8 @@ namespace internal {
 // `text.size()`.
 bool ReadNextGlyph(utl::flash_string_view text, size_t* position,
                    SpriteGlyph* glyph);
+// The same for a text in RAM.
+bool ReadNextGlyph(utl::string_view text, size_t* position, SpriteGlyph* glyph);
 
 // The column of voxels along z at `x` and `y`, a type of its own, so that a
 // position and a glyph's pixels cannot be swapped (FN-16).

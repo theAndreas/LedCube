@@ -29,7 +29,9 @@ constexpr internal::Track kTrack{kLedsPerSide, &ColumnOnFace};
 
 ScrollingText::ScrollingText(utl::flash_string_view text,
                              uint16_t milliseconds_per_column)
-    : text_{text}, milliseconds_per_column_{milliseconds_per_column} {}
+    : text_{text},
+      on_track_{text},
+      milliseconds_per_column_{milliseconds_per_column} {}
 
 void ScrollingText::Step() {
   // Each phase named, no default, so that the compiler reports one added
@@ -45,7 +47,7 @@ void ScrollingText::Step() {
 
 void ScrollingText::Draw(Frame& frame) const {
   frame.ClearVoxels();
-  text_.Draw(frame, kTrack);
+  on_track_.Draw(frame, text_, kTrack);
 }
 
 bool ScrollingText::IsDone() const { return phase_ == Phase::kDone; }
@@ -55,8 +57,8 @@ uint16_t ScrollingText::GetMillisecondsPerStep() const {
 }
 
 void ScrollingText::StepRunning() {
-  text_.Step(kTrack);
-  if (text_.HasLeft(kTrack)) {
+  on_track_.Step(text_, kTrack);
+  if (on_track_.HasLeft(kTrack)) {
     EnterDone();
   }
 }
