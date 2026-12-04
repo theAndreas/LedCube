@@ -10,7 +10,7 @@
 
 #include "Arduino.h"
 #include "ledcube/Error.h"
-#include "test/ledcube/Hc595Chain.h"
+#include "sim/Hc595Chain.h"
 
 namespace ledcube {
 
@@ -26,6 +26,7 @@ constexpr uint8_t kClockPin{11};
 constexpr uint8_t kStoragePin{12};
 
 using Cube = LedCube<kDataPin, kClockPin, kStoragePin>;
+using sim::Bytes;
 
 class LedCubeTest : public ::testing::Test {
  protected:
@@ -33,7 +34,7 @@ class LedCubeTest : public ::testing::Test {
 
   // What the shift registers took over since the last ForgetWrites().
   static std::vector<Bytes> Latched() {
-    return Hc595Chain<kDataPin, kClockPin, kStoragePin>{mock_pins.writes}
+    return sim::Hc595Chain<kDataPin, kClockPin, kStoragePin>{mock_pins.writes}
         .latched();
   }
 
