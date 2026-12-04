@@ -1,0 +1,79 @@
+// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The time runs round the cube as a belt, across its four side faces, played
+// by a Player. The clock counts the minutes by millis() from a time set
+// below, and drifts as the board's crystal does; a sketch with a clock chip
+// reads the time from it instead.
+
+#include <Arduino.h>
+#include <avr/interrupt.h>
+#include <stdint.h>
+
+#include "LedCube.h"
+#include "ledcube/attributes.h"
+
+// The pins of the chain of 74HC595; adapt them to the board.
+constexpr uint8_t kDataPin{13};     // SER, the serial input of the first
+constexpr uint8_t kClockPin{11};    // SRCLK, the shift clock of every one
+constexpr uint8_t kStoragePin{12};  // RCLK, the storage clock of every one
+
+// The time at the start; set it to the time you upload the sketch at.
+constexpr uint8_t kStartHours{12u};
+constexpr uint8_t kStartMinutes{0u};
+
+// The time the belt takes to move a column on; adapt it to the speed you
+// like.
+constexpr uint16_t kMillisecondsPerColumn{80u};
+
+constexpr uint32_t kMillisecondsPerMinute{60000uL};
+constexpr uint32_t kMinutesPerHour{60u};
+constexpr uint32_t kMinutesPerDay{24u * kMinutesPerHour};
+
+namespace {
+
+ledcube::LedCube<kDataPin, kClockPin, kStoragePin> cube;
+ledcube::Player<ledcube::CirclingTime> player;
+
+// The minute of the day, from 0 at midnight, and when it began.
+uint32_t minute_of_day{(kStartHours * kMinutesPerHour) + kStartMinutes};
+uint32_t minute_began{0u};
+
+// Counts the minute on once it has passed: by the difference of millis(),
+// which stays right when millis() overflows after 49 days.
+void CountMinutes() {
+  uint32_t const now{millis()};
+  if ((now - minute_began) >= kMillisecondsPerMinute) {
+    minute_began += kMillisecondsPerMinute;
+    minute_of_day = (minute_of_day + 1u) % kMinutesPerDay;
+  }
+}
+
+ledcube::TimeOfDay Now() {
+  return ledcube::TimeOfDay{
+      static_cast<uint8_t>(minute_of_day / kMinutesPerHour),
+      static_cast<uint8_t>(minute_of_day % kMinutesPerHour)};
+}
+
+}  // namespace
+
+// Timer1's interrupt, 800 times a second: a layer each, 100 frames a second.
+ISR(TIMER1_COMPA_vect) { cube.Update(); }
+
+void setup() {
+  cube.Begin();
+  // Cannot fail: the cube is ready after Begin().
+  ledcube::Discard(cube.Start());
+  ledcube::Atmega328pTimer1::Begin();
+}
+
+void loop() {
+  CountMinutes();
+  // At the start, and once the time has gone round: the time of now.
+  if (player.IsDone()) {
+    player.Start<ledcube::CirclingTime>(Now(), kMillisecondsPerColumn);
+  }
+  // Refused while the frame drawn before waits to be shown: the time is
+  // drawn again at the next call, a column on by then.
+  ledcube::Discard(player.Update(cube, millis()));
+}

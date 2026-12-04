@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <utl/bit.h>
 #include <utl/flash_string_view.h>
+#include <utl/string_view.h>
 
 namespace ledcube {
 namespace internal {
@@ -86,13 +87,14 @@ bool IsScalarValue(uint32_t code_point) {
   return !is_surrogate && (code_point <= kLastCodePoint);
 }
 
-uint8_t ReadByte(utl::flash_string_view text, size_t position) {
+// `Text` is a view of chars in flash or in RAM: both read a char by [].
+template <typename Text>
+uint8_t ReadByte(Text text, size_t position) {
   return static_cast<uint8_t>(text[position]);
 }
 
-}  // namespace
-
-uint32_t DecodeUtf8(utl::flash_string_view text, size_t* position) {
+template <typename Text>
+uint32_t Decode(Text text, size_t* position) {
   size_t const start{*position};
   Lead lead{};
   bool const is_lead{ReadLead(ReadByte(text, start), &lead)};
@@ -119,6 +121,16 @@ uint32_t DecodeUtf8(utl::flash_string_view text, size_t* position) {
   }
   *position = end;
   return code_point;
+}
+
+}  // namespace
+
+uint32_t DecodeUtf8(utl::flash_string_view text, size_t* position) {
+  return Decode(text, position);
+}
+
+uint32_t DecodeUtf8(utl::string_view text, size_t* position) {
+  return Decode(text, position);
 }
 
 }  // namespace internal

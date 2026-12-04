@@ -12,7 +12,6 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <utl/flash_string_view.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/font/FontSprite5x8.h"
@@ -31,22 +30,29 @@ struct Track {
   ColumnAt (*column_at)(uint8_t index);
 };
 
-// A text in flash that runs along a track, a column each step, in
-// kFontSprite5x8 with a dark column after each glyph; a character the font
-// has no glyph for, and a byte that is no UTF-8, is left out. An animation
-// holds one beside its phases and gives it its track at each call. It takes
-// 18 bytes of RAM on the AVR.
+// A text that runs along a track, a column each step, in kFontSprite5x8 with
+// a dark column after each glyph; a character the font has no glyph for, and
+// a byte that is no UTF-8, is left out. It holds where the text is, not the
+// text: an animation holds the text beside it and its phases, and gives it
+// the text and its track at each call, always the same text. So the text may
+// lie in the animation itself, as one it writes in RAM, and the animation
+// stays copyable. `Text` is utl::flash_string_view or utl::string_view, for
+// which TextOnTrack.cpp makes each function. It takes 14 bytes of RAM on the
+// AVR.
 class TextOnTrack {
  public:
-  explicit TextOnTrack(utl::flash_string_view text);
+  template <typename Text>
+  explicit TextOnTrack(Text text);
 
-  // Moves the text a column on along `track`.
-  void Step(Track track);
+  // Moves `text` a column on along `track`.
+  template <typename Text>
+  void Step(Text text, Track track);
 
-  // Draws the glyphs' columns that lie on `track` on `frame`. The dark column
-  // after each glyph is not drawn: it stays as it is, as does every voxel off
-  // the glyphs, so that a caller darkens the frame first.
-  void Draw(Frame& frame, Track track) const;
+  // Draws the glyphs' columns of `text` that lie on `track` on `frame`. The
+  // dark column after each glyph is not drawn: it stays as it is, as does
+  // every voxel off the glyphs, so that a caller darkens the frame first.
+  template <typename Text>
+  void Draw(Frame& frame, Text text, Track track) const;
 
   // Whether the text's last column has passed the last of `track`.
   bool HasLeft(Track track) const;
@@ -54,13 +60,13 @@ class TextOnTrack {
  private:
   // Passes the glyphs at first_position_ that have run out past the end of
   // `track`.
-  void PassWhatHasRunOut(Track track);
+  template <typename Text>
+  void PassWhatHasRunOut(Text text, Track track);
   // Draws those columns of `glyph`, the first of which is the text's column
   // `first_column`, that lie on `track`.
   void DrawGlyph(Frame& frame, Track track, uint32_t first_column,
                  SpriteGlyph const& glyph) const;
 
-  utl::flash_string_view text_;
   // The text's width in columns, a dark one after each glyph.
   uint32_t columns_;
   // The steps since the start: the track's column at index i shows the

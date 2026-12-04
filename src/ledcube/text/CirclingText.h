@@ -95,7 +95,8 @@ class CirclingText {
   void StepRunning();
   void EnterDone();
 
-  internal::TextOnTrack text_;
+  utl::flash_string_view text_;
+  internal::TextOnTrack on_track_;
   uint16_t milliseconds_per_column_;
   Phase phase_{Phase::kRunning};
 };
