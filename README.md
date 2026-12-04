@@ -219,6 +219,23 @@ void loop() {
 }
 ```
 
+`ledcube::CirclingText` runs a text once round the cube as a belt, across its four side faces: it
+comes in at the right of the front face as `ScrollingText` does, runs on round the corner across
+the left side, the back and the right side, so that it reads from outside on each face, and is done
+once it has gone round and left where it came in. It draws in the same font, from the same UTF-8.
+`examples/CirclingText` plays it:
+
+```cpp
+ledcube::Player<ledcube::CirclingText> player;
+
+void loop() {
+  if (player.IsDone()) {  // at the start, and once the text has gone round
+    player.Start<ledcube::CirclingText>(F("Round the LedCube"), uint16_t{80u});
+  }
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```
+
 ## Wiring
 
 The chain is nine 74HC595: one for the layers and one per row of a layer. For each layer,
@@ -257,6 +274,7 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | RAM, default |
 |---|---|---|
+| CirclingText | 3324 | 170 |
 | Demo | 3558 | 143 |
 | FlyingText | 2760 | 166 |
 | ScrollingText | 3400 | 170 |
