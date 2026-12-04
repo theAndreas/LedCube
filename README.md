@@ -259,8 +259,8 @@ What the examples take on the Uno:
 |---|---|---|
 | Demo | 3558 | 143 |
 | FlyingText | 2760 | 166 |
-| ScrollingText | 3364 | 170 |
-| SelfCheck | 10002 | 344 |
+| ScrollingText | 3400 | 170 |
+| SelfCheck | 9994 | 344 |
 | SineWave | 1370 | 150 |
 <!-- /sizes -->
 
