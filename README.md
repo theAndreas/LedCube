@@ -203,6 +203,22 @@ void loop() {
 }
 ```
 
+`ledcube::FlyingText`, beside it, flies the characters of a text one after another from the back of
+the cube to its front: each appears in the middle of the back plane, flies a plane forward each
+step, holds at the front for 8 steps, and the next appears at the back; once the last has held, it
+is done. It draws in the same font, from the same UTF-8. `examples/FlyingText` plays it:
+
+```cpp
+ledcube::Player<ledcube::FlyingText> player;
+
+void loop() {
+  if (player.IsDone()) {  // at the start, and after the last character
+    player.Start<ledcube::FlyingText>(F("LedCube"), uint16_t{60u});
+  }
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```
+
 ## Wiring
 
 The chain is nine 74HC595: one for the layers and one per row of a layer. For each layer,
@@ -242,6 +258,7 @@ What the examples take on the Uno:
 | Example | Flash, default | RAM, default |
 |---|---|---|
 | Demo | 3558 | 143 |
+| FlyingText | 2760 | 166 |
 | ScrollingText | 3364 | 170 |
 | SelfCheck | 10002 | 344 |
 | SineWave | 1370 | 150 |
