@@ -71,6 +71,15 @@ TEST_F(SimulationTest, GoesOnFromTheTimeTheRunBeforeEnded) {
   EXPECT_EQ(times, (std::vector<uint32_t>{2, 3}));
 }
 
+TEST_F(SimulationTest, GivesTheTimeItRan) {
+  CubeSimulation simulation;
+
+  simulation.Run(3, DoNothing);
+  simulation.Run(4, DoNothing);
+
+  EXPECT_EQ(simulation.now(), 7u);
+}
+
 TEST_F(SimulationTest, UpdatesTheCube800TimesASecond) {
   CubeSimulation simulation;
   StartCube(simulation);

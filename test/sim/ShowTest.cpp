@@ -1,0 +1,59 @@
+// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include "sim/Show.h"
+
+#include <gtest/gtest.h>
+#include <stdint.h>
+
+#include <string>
+
+#include "Arduino.h"
+#include "ledcube/Error.h"
+#include "sim/ShowRunner.h"
+#include "sim/render.h"
+
+namespace ledcube::sim {
+namespace {
+
+using CubeSimulation = ShowRunner::CubeSimulation;
+
+class ShowTest : public ::testing::Test {
+ protected:
+  void TearDown() override { mock_pins = MockPins{}; }
+
+  // Runs `show` on `simulation` for `milliseconds`, as a sketch's loop().
+  static void Play(CubeSimulation& simulation, Show& show,
+                   uint32_t milliseconds) {
+    simulation.Run(milliseconds, [&simulation, &show](uint32_t now) {
+      show.Update(simulation.cube(), now);
+    });
+  }
+};
+
+TEST_F(ShowTest, PlaysTheGreetingOnTheFrontAfterTheWave) {
+  CubeSimulation simulation;
+  Show show;
+  simulation.cube().Begin();
+  ASSERT_EQ(simulation.cube().Start(), Error::kNone);
+  Play(simulation, show, 10560);
+  simulation.Look();  // forgets what the refreshes before showed
+
+  Play(simulation, show, 10);
+  std::string const front{RenderFront(simulation.Look())};
+
+  // The H of "Hello, cube", and the e coming in at the right.
+  EXPECT_EQ(front,
+            "front\n"
+            "..#..#..\n"
+            "..#..#..\n"
+            "..#..#..\n"
+            "..####.#\n"
+            "..#..#.#\n"
+            "..#..#.#\n"
+            "..#..#..\n"
+            "........\n");
+}
+
+}  // namespace
+}  // namespace ledcube::sim
