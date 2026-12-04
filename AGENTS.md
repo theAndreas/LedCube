@@ -107,3 +107,6 @@ exception goes at the end of a list, with its reason.
   host against the mock, what its pins show read back through a model of the 74HC595 chain, and
   shown in the terminal by `make sim`. Its tests lie in `test/sim/`; the coverage of
   `make coverage` counts `src/` alone, so a line of `sim/` is reached by a test by review.
+  `sim/web/` builds it for the browser, `make web`, through an emsdk of 1.8 GB that `make check`
+  does not install: after a change of `sim/`, run `sim/web/build.sh`, whose smoke test in Node.js
+  checks the WebAssembly.
