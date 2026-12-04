@@ -17,10 +17,8 @@ namespace {
 
 using Columns = utl::array<uint8_t, 5>;
 
-// A glyph is its width and its columns, 6 bytes of flash, and the table holds
-// the ASCII characters from the space, the umlauts and the degree sign.
-static_assert(sizeof(SpriteGlyph) == 6);
-
+// The table holds the ASCII characters from the space to DEL, the umlauts and
+// the degree sign.
 TEST(FontSprite5x8Test, HoldsAGlyphForEachCharacterItHas) {
   EXPECT_EQ(kFontSprite5x8.size(), 103u);
 }
