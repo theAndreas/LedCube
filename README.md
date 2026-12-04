@@ -10,7 +10,7 @@ Neither is in the Library Manager yet: clone both into the `libraries` folder of
 Utl at the version LedCube is built against:
 
 ```bash
-git clone --branch v0.2.1 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
+git clone --branch v0.2.2 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
 git clone https://github.com/theAndreas/LedCube ~/Arduino/libraries/LedCube
 ```
 
@@ -316,6 +316,10 @@ The table of flash and RAM above is checked against the build: `make check` fail
 differs from what `make examples` measures, and `make sizes FIX=1` writes the measured table in.
 [examples/SelfCheck](examples/SelfCheck) runs in simavr what only the board shows. The plan lies
 in [ROADMAP.md](ROADMAP.md).
+
+`make sim` shows the cube without the board, in the terminal: the library on the host plays a sine
+wave and a text, and [sim/](sim) reads back from its pins what the cube would light, each layer
+from above, the front at the bottom, and the cube from the front. Ctrl+C ends it.
 
 The checks, the CI and the dev container come from the
 [template](https://github.com/theAndreas/embedded-cpp-template); `uv run copier update` brings

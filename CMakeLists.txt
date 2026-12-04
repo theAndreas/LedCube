@@ -43,6 +43,10 @@ include(GoogleTest)
 file(GLOB_RECURSE library_sources CONFIGURE_DEPENDS src/ledcube/*.cpp)
 file(GLOB_RECURSE test_sources CONFIGURE_DEPENDS test/*Test.cpp test/*_test.cpp)
 list(FILTER test_sources EXCLUDE REGEX "/test/(mock|compile_fail)/")
+# The simulator (ROADMAP V-1), HOST_CODE of tools/project.sh: the tests build its sources to test
+# them, and ledcube_sim builds them with its main().
+file(GLOB sim_sources CONFIGURE_DEPENDS sim/*.cpp)
+list(FILTER sim_sources EXCLUDE REGEX "/sim/main\\.cpp$")
 
 # One library and one test program per variant: a switch that changes what is compiled makes
 # a build of its own. A variant is added with its defines, as add_variant(checked
@@ -59,7 +63,7 @@ function(add_variant name)
                                                   ${CHECK_INSTRUMENT})
   target_link_options(ledcube_${name} PUBLIC ${CHECK_INSTRUMENT})
 
-  add_executable(ledcube_test_${name} ${test_sources})
+  add_executable(ledcube_test_${name} ${test_sources} ${sim_sources})
   target_compile_features(ledcube_test_${name} PRIVATE cxx_std_17)
   # The root, so that a test includes its helpers as "test/...", as Google wants an include
   # to name the directory.
@@ -72,6 +76,13 @@ function(add_variant name)
 endfunction()
 
 add_variant(default)
+
+# The simulator, which shows the cube in a terminal: `make sim`.
+add_executable(ledcube_sim ${sim_sources} sim/main.cpp)
+target_compile_features(ledcube_sim PRIVATE cxx_std_17)
+target_include_directories(ledcube_sim PRIVATE ${CMAKE_SOURCE_DIR})
+target_compile_options(ledcube_sim PRIVATE ${CHECK_WARNINGS} ${CHECK_INSTRUMENT})
+target_link_libraries(ledcube_sim PRIVATE ledcube_default)
 
 add_compile_fail_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_fail STANDARDS gnu++11 c++17
                        INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock
