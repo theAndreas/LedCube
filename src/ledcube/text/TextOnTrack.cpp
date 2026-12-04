@@ -6,6 +6,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <utl/flash_string_view.h>
+#include <utl/string_view.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/font/FontSprite5x8.h"
@@ -18,7 +19,8 @@ namespace {
 // The dark column after each glyph.
 constexpr uint8_t kSpacing{1u};
 
-uint32_t CountColumns(utl::flash_string_view text) {
+template <typename Text>
+uint32_t CountColumns(Text text) {
   uint32_t columns{0u};
   size_t position{0u};
   while (position < text.size()) {
@@ -32,21 +34,23 @@ uint32_t CountColumns(utl::flash_string_view text) {
 
 }  // namespace
 
-TextOnTrack::TextOnTrack(utl::flash_string_view text)
-    : text_{text}, columns_{CountColumns(text)} {}
+template <typename Text>
+TextOnTrack::TextOnTrack(Text text) : columns_{CountColumns(text)} {}
 
-void TextOnTrack::Step(Track track) {
+template <typename Text>
+void TextOnTrack::Step(Text text, Track track) {
   step_++;
-  PassWhatHasRunOut(track);
+  PassWhatHasRunOut(text, track);
 }
 
-void TextOnTrack::Draw(Frame& frame, Track track) const {
+template <typename Text>
+void TextOnTrack::Draw(Frame& frame, Text text, Track track) const {
   // The glyphs from the first that has not run out up to the newest column.
   uint32_t column{first_column_};
   size_t position{first_position_};
-  while ((position < text_.size()) && (column < step_)) {
+  while ((position < text.size()) && (column < step_)) {
     SpriteGlyph glyph{};
-    if (ReadNextGlyph(text_, &position, &glyph)) {
+    if (ReadNextGlyph(text, &position, &glyph)) {
       DrawGlyph(frame, track, column, glyph);
       column += static_cast<uint32_t>(glyph.width) + kSpacing;
     }
@@ -57,12 +61,13 @@ bool TextOnTrack::HasLeft(Track track) const {
   return step_ >= (columns_ + track.length);
 }
 
-void TextOnTrack::PassWhatHasRunOut(Track track) {
+template <typename Text>
+void TextOnTrack::PassWhatHasRunOut(Text text, Track track) {
   bool on_track_or_ahead{false};
-  while ((first_position_ < text_.size()) && !on_track_or_ahead) {
+  while ((first_position_ < text.size()) && !on_track_or_ahead) {
     size_t position{first_position_};
     SpriteGlyph glyph{};
-    bool const has_glyph{ReadNextGlyph(text_, &position, &glyph)};
+    bool const has_glyph{ReadNextGlyph(text, &position, &glyph)};
     uint32_t const width{
         has_glyph ? (static_cast<uint32_t>(glyph.width) + kSpacing) : 0u};
     // Out once its last column, its dark one, lies past the end of the track.
@@ -87,6 +92,17 @@ void TextOnTrack::DrawGlyph(Frame& frame, Track track, uint32_t first_column,
     }
   }
 }
+
+// The texts the animations run: in flash, as a sketch gives it, and in RAM,
+// as one an animation writes.
+template TextOnTrack::TextOnTrack(utl::flash_string_view text);
+template void TextOnTrack::Step(utl::flash_string_view text, Track track);
+template void TextOnTrack::Draw(Frame& frame, utl::flash_string_view text,
+                                Track track) const;
+template TextOnTrack::TextOnTrack(utl::string_view text);
+template void TextOnTrack::Step(utl::string_view text, Track track);
+template void TextOnTrack::Draw(Frame& frame, utl::string_view text,
+                                Track track) const;
 
 }  // namespace internal
 }  // namespace ledcube

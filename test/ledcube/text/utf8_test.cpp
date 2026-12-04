@@ -7,6 +7,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <utl/flash_string_view.h>
+#include <utl/string_view.h>
 
 #include <ostream>
 #include <string>
@@ -106,6 +107,27 @@ TEST(DecodeUtf8Test, DecodesFromThePositionItIsGiven) {
 // The view's end cuts the sequence, not the text's '\0' beyond it.
 TEST(DecodeUtf8Test, StopsAtTheEndOfTheView) {
   utl::flash_string_view const text{F("\xC3\xA4"), 1u};
+  size_t position{0u};
+
+  uint32_t const code_point{DecodeUtf8(text, &position)};
+
+  EXPECT_EQ(code_point, kReplacementCharacter);
+  EXPECT_EQ(position, 1u);
+}
+
+TEST(DecodeUtf8Test, DecodesATextInRam) {
+  utl::string_view const text{"A\xC3\xB6Z", 4u};
+  size_t position{1u};
+
+  uint32_t const code_point{DecodeUtf8(text, &position)};
+
+  EXPECT_EQ(code_point, 0xF6u);
+  EXPECT_EQ(position, 3u);
+}
+
+// The view's end cuts the sequence in RAM as in flash.
+TEST(DecodeUtf8Test, StopsAtTheEndOfAViewInRam) {
+  utl::string_view const text{"\xC3\xA4", 1u};
   size_t position{0u};
 
   uint32_t const code_point{DecodeUtf8(text, &position)};

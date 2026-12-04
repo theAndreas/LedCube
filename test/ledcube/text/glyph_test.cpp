@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include <utl/array.h>
 #include <utl/flash_string_view.h>
+#include <utl/string_view.h>
 
 #include <ostream>
 #include <string>
@@ -125,6 +126,18 @@ TEST(ReadNextGlyphTest, MovesPastAByteThatIsNoUtf8ByOne) {
 
   EXPECT_FALSE(found);
   EXPECT_EQ(position, 1u);
+}
+
+TEST(ReadNextGlyphTest, ReadsACharacterOfATextInRam) {
+  utl::string_view const text{"A\xC3\xA4", 3u};
+  size_t position{1u};
+  SpriteGlyph glyph{};
+
+  bool const found{ReadNextGlyph(text, &position, &glyph)};
+
+  EXPECT_TRUE(found);
+  EXPECT_EQ(position, 3u);
+  EXPECT_EQ(glyph.columns, (Columns{{0x20u, 0x56u, 0x56u, 0x78u, 0x00u}}));
 }
 
 }  // namespace

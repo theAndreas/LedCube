@@ -49,7 +49,9 @@ constexpr internal::Track kTrack{kRingLength, &ColumnOnRing};
 
 CirclingText::CirclingText(utl::flash_string_view text,
                            uint16_t milliseconds_per_column)
-    : text_{text}, milliseconds_per_column_{milliseconds_per_column} {}
+    : text_{text},
+      on_track_{text},
+      milliseconds_per_column_{milliseconds_per_column} {}
 
 void CirclingText::Step() {
   // Each phase named, no default, so that the compiler reports one added
@@ -65,7 +67,7 @@ void CirclingText::Step() {
 
 void CirclingText::Draw(Frame& frame) const {
   frame.ClearVoxels();
-  text_.Draw(frame, kTrack);
+  on_track_.Draw(frame, text_, kTrack);
 }
 
 bool CirclingText::IsDone() const { return phase_ == Phase::kDone; }
@@ -75,8 +77,8 @@ uint16_t CirclingText::GetMillisecondsPerStep() const {
 }
 
 void CirclingText::StepRunning() {
-  text_.Step(kTrack);
-  if (text_.HasLeft(kTrack)) {
+  on_track_.Step(text_, kTrack);
+  if (on_track_.HasLeft(kTrack)) {
     EnterDone();
   }
 }

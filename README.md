@@ -274,7 +274,7 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | RAM, default |
 |---|---|---|
-| CirclingText | 3324 | 170 |
+| CirclingText | 3340 | 170 |
 | Demo | 3558 | 143 |
 | FlyingText | 2760 | 166 |
 | ScrollingText | 3400 | 170 |

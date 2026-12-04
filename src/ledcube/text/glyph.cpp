@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <utl/bit.h>
 #include <utl/flash_string_view.h>
+#include <utl/string_view.h>
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
@@ -15,11 +16,24 @@
 
 namespace ledcube {
 namespace internal {
+namespace {
+
+template <typename Text>
+bool ReadNext(Text text, size_t* position, SpriteGlyph* glyph) {
+  uint32_t const code_point{DecodeUtf8(text, position)};
+  return ReadGlyph(code_point, glyph) == Error::kNone;
+}
+
+}  // namespace
 
 bool ReadNextGlyph(utl::flash_string_view text, size_t* position,
                    SpriteGlyph* glyph) {
-  uint32_t const code_point{DecodeUtf8(text, position)};
-  return ReadGlyph(code_point, glyph) == Error::kNone;
+  return ReadNext(text, position, glyph);
+}
+
+bool ReadNextGlyph(utl::string_view text, size_t* position,
+                   SpriteGlyph* glyph) {
+  return ReadNext(text, position, glyph);
 }
 
 void DrawGlyphColumn(Frame& frame, ColumnAt at, uint8_t pixels) {

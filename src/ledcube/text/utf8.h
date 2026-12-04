@@ -6,12 +6,14 @@
 
 /*!
  * \file
- * \brief DecodeUtf8(), which reads a code point of a UTF-8 text in flash.
+ * \brief DecodeUtf8(), which reads a code point of a UTF-8 text in flash or in
+ *        RAM.
  */
 
 #include <stddef.h>
 #include <stdint.h>
 #include <utl/flash_string_view.h>
+#include <utl/string_view.h>
 
 namespace ledcube {
 /*! \cond */
@@ -27,6 +29,8 @@ constexpr uint32_t kReplacementCharacter{0xFFFDu};
 // U+10FFFF, give kReplacementCharacter and move on by one byte, so that the
 // next is read on its own. `*position` lies below `text.size()`.
 uint32_t DecodeUtf8(utl::flash_string_view text, size_t* position);
+// The same for a text in RAM.
+uint32_t DecodeUtf8(utl::string_view text, size_t* position);
 
 }  // namespace internal
 /*! \endcond */
