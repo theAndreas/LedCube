@@ -5,13 +5,11 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <utl/bit.h>
 #include <utl/flash_string_view.h>
 
-#include "ledcube/Error.h"
 #include "ledcube/Frame.h"
 #include "ledcube/font/FontSprite5x8.h"
-#include "ledcube/text/utf8.h"
+#include "ledcube/text/glyph.h"
 
 namespace ledcube {
 namespace {
@@ -21,36 +19,23 @@ constexpr uint8_t kFace{0u};
 // The dark column after each glyph.
 constexpr uint8_t kSpacing{1u};
 
-// Reads the glyph of the character at `*position` of `text` and moves past
-// it; false for a character the font has no glyph for.
-bool ReadNextGlyph(utl::flash_string_view text, size_t* position,
-                   SpriteGlyph* glyph) {
-  uint32_t const code_point{internal::DecodeUtf8(text, position)};
-  return ReadGlyph(code_point, glyph) == Error::kNone;
-}
-
 uint32_t CountColumns(utl::flash_string_view text) {
   uint32_t columns{0u};
   size_t position{0u};
   while (position < text.size()) {
     SpriteGlyph glyph{};
-    if (ReadNextGlyph(text, &position, &glyph)) {
+    if (internal::ReadNextGlyph(text, &position, &glyph)) {
       columns += static_cast<uint32_t>(glyph.width) + kSpacing;
     }
   }
   return columns;
 }
 
-// Draws the column `index` of `glyph`, whose bit 0 is its top pixel, at `y`
-// of the face.
+// Draws the column `index` of `glyph` at `y` of the face.
 void DrawColumn(Frame& frame, uint8_t y, SpriteGlyph const& glyph,
                 uint8_t index) {
-  uint8_t const pixels{glyph.columns[index]};
-  for (uint8_t bit{0u}; bit < kLedsPerSide; bit++) {
-    bool const lit{utl::Bit<uint8_t>::ReadBit(pixels, bit)};
-    frame.WriteVoxelFast(kFace, y, static_cast<uint8_t>(kLastCoordinate - bit),
-                         lit);
-  }
+  internal::DrawGlyphColumn(frame, internal::ColumnAt{kFace, y},
+                            glyph.columns[index]);
 }
 
 // Draws those columns of `glyph`, the first of which is the text's column
@@ -97,7 +82,7 @@ void ScrollingText::Draw(Frame& frame) const {
   size_t position{first_position_};
   while ((position < text_.size()) && (column < step_)) {
     SpriteGlyph glyph{};
-    if (ReadNextGlyph(text_, &position, &glyph)) {
+    if (internal::ReadNextGlyph(text_, &position, &glyph)) {
       DrawGlyph(frame, column, glyph, step_);
       column += static_cast<uint32_t>(glyph.width) + kSpacing;
     }
@@ -126,7 +111,7 @@ void ScrollingText::PassWhatHasRunOut() {
   while ((first_position_ < text_.size()) && !on_face_or_ahead) {
     size_t position{first_position_};
     SpriteGlyph glyph{};
-    bool const has_glyph{ReadNextGlyph(text_, &position, &glyph)};
+    bool const has_glyph{internal::ReadNextGlyph(text_, &position, &glyph)};
     uint32_t const width{
         has_glyph ? (static_cast<uint32_t>(glyph.width) + kSpacing) : 0u};
     // Out once its last column, its dark one, lies left of the face.

@@ -1,0 +1,47 @@
+// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#ifndef LEDCUBE_SRC_LEDCUBE_TEXT_GLYPH_H_
+#define LEDCUBE_SRC_LEDCUBE_TEXT_GLYPH_H_
+
+/*!
+ * \file
+ * \brief ReadNextGlyph() and DrawGlyphColumn(), which the text animations read
+ *        and draw the glyphs of their text with.
+ */
+
+#include <stddef.h>
+#include <stdint.h>
+#include <utl/flash_string_view.h>
+
+#include "ledcube/Frame.h"
+#include "ledcube/font/FontSprite5x8.h"
+
+namespace ledcube {
+/*! \cond */
+namespace internal {
+
+// Reads the glyph of the character at `*position` of `text`, UTF-8 in flash,
+// into `glyph` and moves `*position` past it; false for a character the font
+// has no glyph for, and for bytes that are no UTF-8. `*position` lies below
+// `text.size()`.
+bool ReadNextGlyph(utl::flash_string_view text, size_t* position,
+                   SpriteGlyph* glyph);
+
+// The column of voxels along z at `x` and `y`, a type of its own, so that a
+// position and a glyph's pixels cannot be swapped (FN-16).
+struct ColumnAt {
+  uint8_t x;
+  uint8_t y;
+};
+
+// Draws `pixels`, a glyph's column whose bit 0 is its top pixel, on the
+// column `at` of `frame`, from the top layer down: it lights the voxels of
+// the bits set and darkens the others. `at` lies within the cube.
+void DrawGlyphColumn(Frame& frame, ColumnAt at, uint8_t pixels);
+
+}  // namespace internal
+/*! \endcond */
+}  // namespace ledcube
+
+#endif  // LEDCUBE_SRC_LEDCUBE_TEXT_GLYPH_H_
