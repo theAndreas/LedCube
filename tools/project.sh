@@ -112,6 +112,10 @@ TIDY_VARIANTS=(default)
 DATABASE_EXAMPLE="Demo"
 SELF_CHECK_EXAMPLE="SelfCheck"
 
+# The simulator, which shows the cube in a terminal (ROADMAP V-1): linted and read by clang-tidy
+# as src/ is, tested in test/sim/.
+HOST_CODE=(sim)
+
 # The libraries the library depends on, as library.properties pins them, for arduino-cli; the
 # tests on the host fetch the same versions through CMakeLists.txt. One that the Library Manager
 # does not list yet is installed from its repository, at the tag v<version>; arduino-cli takes a

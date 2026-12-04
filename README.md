@@ -281,6 +281,10 @@ differs from what `make examples` measures, and `make sizes FIX=1` writes the me
 [examples/SelfCheck](examples/SelfCheck) runs in simavr what only the board shows. The plan lies
 in [ROADMAP.md](ROADMAP.md).
 
+`make sim` shows the cube without the board, in the terminal: the library on the host plays a sine
+wave and a text, and [sim/](sim) reads back from its pins what the cube would light, each layer
+from above, the front at the bottom, and the cube from the front. Ctrl+C ends it.
+
 The checks, the CI and the dev container come from the
 [template](https://github.com/theAndreas/embedded-cpp-template); `uv run copier update` brings
 its newest version. What is the project's own for them lies in `tools/project.sh` and
