@@ -24,6 +24,7 @@
 #include "ledcube/attributes.h"
 #include "ledcube/font/FontPc8x8.h"
 #include "ledcube/font/FontSprite5x8.h"
+#include "ledcube/text/ScrollingText.h"
 
 namespace {
 
@@ -150,6 +151,15 @@ void setup() {
   bool const found{ledcube::ReadGlyph(degree, &glyph) == ledcube::Error::kNone};
   Check(found && (glyph.columns[1] == 0x05),
         F("ReadGlyph reads the degree sign from flash"));
+  // The degree sign in UTF-8, two bytes of a text in flash, three steps in:
+  // its middle column, 0x05 with its top pixel at bit 0, turned over.
+  ledcube::ScrollingText text{F("\xC2\xB0"), 1u};
+  uint32_t const volatile three_steps{3u};
+  text.Tick(three_steps);
+  ledcube::Frame face{};
+  text.Draw(face);
+  Check(face.GetVoxelsZFast(0u, 6u) == 0xA0u,
+        F("ScrollingText reads its text from flash"));
   uint8_t const volatile seven_eighths{224};
   Check(ledcube::Sine(seven_eighths) == -90,
         F("Sine reads its table from flash"));
