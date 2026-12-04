@@ -12,11 +12,13 @@
 #include <Utl.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <utl/bit.h>
 #include <utl/flash_span.h>
 
 #include "ledcube/Error.h"
 #include "ledcube/animation/Player.h"
 #include "ledcube/attributes.h"
+#include "ledcube/math/Xorshift32.h"
 
 namespace ledcube {
 
@@ -53,8 +55,14 @@ struct PlaylistEntry {
  * entry starts, as Wordclock starts its animations. An entry ends after its
  * runs or its seconds, whichever come first, and one of an animation that is
  * never done, as SineWave, after its seconds. The table lies in flash, 4
- * bytes an entry, and the Playlist in RAM takes a Player and 13 bytes more
+ * bytes an entry, and the Playlist in RAM takes a Player and 23 bytes more
  * on the AVR.
+ *
+ * Shuffle() plays the entries in an order of chance instead, each once a
+ * round, as a music player shuffles, for a table of up to 32 entries. It
+ * takes about 800 bytes of flash on the AVR, its drawing and the division of
+ * 32 bits among them, in a sketch that calls it, and none in one that does
+ * not.
  *
  * \code{.cpp}
  * // The wave for 30 s, then the greeting three times, and again.
@@ -77,7 +85,7 @@ class Playlist {
  public:
   /*!
    * \brief Makes a playlist of `entries`, which it plays from the first at its
-   *        first Update().
+   *        first Update(), or from one drawn once Shuffle() is called.
    *
    * \param[in] entries The entries, in flash, which outlive the playlist.
    */
@@ -90,9 +98,10 @@ class Playlist {
    *        draws the animation as Player::Update() does.
    *
    * Called often, from `loop()`, with a millisecond clock, as `millis()`; the
-   * first call starts the first entry. The seconds are counted from the
-   * Update() that started the entry, right across the clock's overflow, and
-   * a run ends at the call after the one at which its animation is done.
+   * first call starts the first entry, or one drawn once Shuffle() is called.
+   * The seconds are counted from the Update() that started the entry, right
+   * across the clock's overflow, and a run ends at the call after the one at
+   * which its animation is done.
    *
    * \tparam Cube A LedCube.
    * \param[in,out] cube The cube to draw on.
@@ -110,7 +119,7 @@ class Playlist {
     }
     Next const next{WhatNext(now)};
     if (next == Next::kNextEntry) {
-      size_t const position{begun_ ? NextPosition() : size_t{0u}};
+      size_t const position{begun_ ? NextPosition() : FirstPosition()};
       begun_ = true;
       started_ = now;
       Error const started{StartEntry(position)};
@@ -125,8 +134,51 @@ class Playlist {
     return player_.Update(cube, now);
   }
 
+  /*!
+   * \brief From the next entry on, plays the entries in an order of chance:
+   *        each once a round, in another order each round.
+   *
+   * The first entry of a round is never the last of the round before, where
+   * there are two or more, so that none plays twice in a row. Called before
+   * the first Update(), it draws the first entry too; called later, the
+   * entry that plays counts as played in the round it begins. Called again, it
+   * begins a round anew from its seed. The order comes from a Xorshift32 of
+   * `seed`: a sketch gives it what differs from one start to the next, as the
+   * noise of `analogRead()` of a pin that is not connected, in `setup()`.
+   *
+   * \code{.cpp}
+   * void setup() {
+   *   // ... the cube and Timer1, as the README shows
+   *   // Cannot fail: kShow has fewer than 33 entries.
+   *   ledcube::Discard(
+   *       playlist.Shuffle(static_cast<uint32_t>(analogRead(A0))));
+   * }
+   * \endcode
+   *
+   * \param[in] seed The seed of the order.
+   * \return Error::kNone; or Error::kOutOfRange for a table of more than 32
+   *         entries, whose order stays as it is.
+   */
+  LEDCUBE_NODISCARD Error Shuffle(uint32_t seed) {
+    if (entries_.size() > kMostShuffled) {
+      return Error::kOutOfRange;
+    }
+    // Only here is the drawing named: a playlist never shuffled does not
+    // instantiate it, and so takes none of its flash.
+    draw_ = &Playlist::Draw;
+    random_ = Xorshift32{seed};
+    played_ = begun_ ? Mask::ToMask(static_cast<uint8_t>(position_)) : 0u;
+    return Error::kNone;
+  }
+
  private:
+  using Mask = utl::Bit<uint32_t>;
+  // A function that draws the next entry of a shuffled playlist.
+  using Drawing = size_t (*)(Playlist& playlist);
+
   static constexpr uint32_t kMillisecondsPerSecond{1000u};
+  // The entries a shuffle takes, a bit each of played_.
+  static constexpr size_t kMostShuffled{32u};
 
   // What the entry it plays needs at a call.
   enum class Next : uint8_t { kPlayOn, kNextRun, kNextEntry };
@@ -178,9 +230,65 @@ class Playlist {
     return (runs != 0u) && (done >= runs);
   }
 
-  size_t NextPosition() const {
+  size_t FirstPosition() {
+    return (draw_ != nullptr) ? draw_(*this) : size_t{0u};
+  }
+
+  size_t NextPosition() {
     size_t const next{position_ + 1u};
-    return (next < entries_.size()) ? next : size_t{0u};
+    size_t const in_order{(next < entries_.size()) ? next : size_t{0u}};
+    return (draw_ != nullptr) ? draw_(*this) : in_order;
+  }
+
+  static size_t Draw(Playlist& playlist) { return playlist.DrawPosition(); }
+
+  // Draws the next entry of the round among those not played yet, and
+  // begins a round once each has played, without the one that played last.
+  size_t DrawPosition() {
+    uint32_t left_out{played_};
+    if (CountIn(played_) == entries_.size()) {
+      // A round that is over has played an entry, position_.
+      played_ = 0u;
+      bool const after_another{entries_.size() > 1u};
+      left_out =
+          after_another ? Mask::ToMask(static_cast<uint8_t>(position_)) : 0u;
+    }
+    size_t const candidates{entries_.size() - CountIn(left_out)};
+    uint32_t const drawn{random_.Below(static_cast<uint32_t>(candidates))};
+    size_t const position{NthOutside(Mask{left_out}, drawn)};
+    played_ = Mask::SetBit(played_, static_cast<uint8_t>(position));
+    return position;
+  }
+
+  // The entries of the table whose bit `mask` sets.
+  size_t CountIn(uint32_t mask) const {
+    size_t count{0u};
+    for (size_t position{0u}; position < entries_.size(); position++) {
+      if (Mask::ReadBit(mask, static_cast<uint8_t>(position))) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  // The position of the entry that is the `nth`, from 0, of those whose bit
+  // `mask` does not set; `nth` lies below their number, so the walk ends at
+  // an entry of the table.
+  static size_t NthOutside(Mask mask, uint32_t nth) {
+    size_t position{FirstOutside(mask, 0u)};
+    for (uint32_t passed{0u}; passed < nth; passed++) {
+      position = FirstOutside(mask, position + 1u);
+    }
+    return position;
+  }
+
+  // The first position from `from` on whose bit `mask` does not set.
+  static size_t FirstOutside(Mask mask, size_t from) {
+    size_t position{from};
+    while (mask[static_cast<uint8_t>(position)]) {
+      position++;
+    }
+    return position;
   }
 
   Player<Animations...> player_{};
@@ -196,6 +304,15 @@ class Playlist {
   bool begun_{false};
   // Whether the entry it plays names an animation it has not.
   bool failed_{false};
+  // What draws the next entry, once Shuffle() chose the order, from
+  // random_, and the entries played in the round, a bit each.
+  Drawing draw_{nullptr};
+  Xorshift32 random_{0u};
+  uint32_t played_{0u};
+
+  static constexpr size_t kBitsPerByte{8u};
+  static_assert(kMostShuffled == (sizeof(played_) * kBitsPerByte),
+                "a shuffle takes as many entries as played_ has bits");
 };
 
 }  // namespace ledcube

@@ -10,7 +10,7 @@ Neither is in the Library Manager yet: clone both into the `libraries` folder of
 Utl at the version LedCube is built against:
 
 ```bash
-git clone --branch v0.2.2 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
+git clone --branch v0.3.0 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
 git clone https://github.com/theAndreas/LedCube ~/Arduino/libraries/LedCube
 ```
 
@@ -168,6 +168,19 @@ ledcube::Playlist<ledcube::SineWave, Blink> playlist{
 void loop() { ledcube::Discard(playlist.Update(cube, millis())); }  // as the Player's
 ```
 
+`Shuffle()` plays the entries in an order of chance instead, each once a round and in another order
+each round, the first of a round never the last of the one before, for a table of up to 32 entries.
+The order comes from `ledcube::Xorshift32`, a small generator of pseudo-random numbers of the
+library, seeded by the sketch, as from the noise of a pin that is not connected:
+
+```cpp
+void setup() {
+  // ... the cube and Timer1
+  // Cannot fail: kShow has fewer than 33 entries.
+  ledcube::Discard(playlist.Shuffle(static_cast<uint32_t>(analogRead(A0))));
+}
+```
+
 ### Effects
 
 The library brings animations of its own, in `ledcube/effect/`, each for a `Player`.
@@ -296,7 +309,7 @@ What the examples take on the Uno:
 | Demo | 3558 | 143 |
 | FlyingText | 2760 | 166 |
 | ScrollingText | 3400 | 170 |
-| SelfCheck | 9994 | 344 |
+| SelfCheck | 10030 | 354 |
 | SineWave | 1370 | 150 |
 <!-- /sizes -->
 
