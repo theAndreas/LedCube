@@ -9,11 +9,11 @@
 #ifndef LEDCUBE_SRC_LEDCUBE_TEXT_SCROLLINGTEXT_H_
 #define LEDCUBE_SRC_LEDCUBE_TEXT_SCROLLINGTEXT_H_
 
-#include <stddef.h>
 #include <stdint.h>
 #include <utl/flash_string_view.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/text/TextOnTrack.h"
 
 namespace ledcube {
 
@@ -106,20 +106,9 @@ class ScrollingText {
 
   void StepRunning();
   void EnterDone();
-  // Passes the glyphs at first_position_ that have run out at the left.
-  void PassWhatHasRunOut();
 
-  utl::flash_string_view text_;
+  internal::TextOnTrack text_;
   uint16_t milliseconds_per_column_;
-  // The text's width in columns, a dark one after each glyph.
-  uint32_t columns_;
-  // The steps since the start, up to columns_ plus the face's 8: the column
-  // at y shows the text's column step_ - 8 + y.
-  uint32_t step_{0u};
-  // Where in the text, and at which of its columns, the first glyph lies that
-  // has not run out at the left; Draw() starts there.
-  size_t first_position_{0u};
-  uint32_t first_column_{0u};
   Phase phase_{Phase::kRunning};
 };
 
