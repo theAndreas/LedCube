@@ -16,16 +16,20 @@ namespace ledcube::sim {
 // The cube shows one layer at a time, each for an eighth of a refresh, and the
 // eye blends them into one image. A layer looks as its last latch lit it, and
 // dark unless a latch lit it since the last look or the chain still holds it:
-// so a cube that stops and darkens the chain looks dark at the next look, one
-// whose refresh hangs shows the layer it holds, and a latch that darkens the
-// chain between two layers, as the library's against ghosting, changes
-// nothing.
+// so a cube that stops and darkens the chain looks dark from the look after
+// the one that saw it stop, one whose refresh hangs shows the layer it holds,
+// and a latch that darkens the chain between two layers, as the library's
+// against ghosting, changes nothing.
 class LitVoxels {
  public:
   // Takes a latch of the chain: the byte of the layers, bit z for the layer z,
   // then the rows y = 0 to 7, bit x for the voxel at x, as the library shifts
   // them out. A latch of another length than the chain's 9 bytes lights
-  // nothing, as the chain would show other bytes than those.
+  // nothing and leaves what the chain holds. This is not what the board
+  // shows: there the chain latches the last 72 bits shifted in, while
+  // Hc595Chain hands over the bytes since the latch before, the last one
+  // filled from its low bit, so that 65 to 71 bits come as 9 bytes and light
+  // a layer. The library shifts 72 bits for every latch.
   void Latch(Bytes const& outputs);
 
   // Returns what was lit since the last look and what the chain holds now,

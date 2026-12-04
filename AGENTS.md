@@ -102,3 +102,8 @@ exception goes at the end of a list, with its reason.
 
 <!-- What an agent has to know of this project beyond the template: its design, its terms, what
      not to touch. The template wrote this section once; an update keeps what is added here. -->
+
+- **`sim/`, the simulator** (ROADMAP M8), `HOST_CODE` of `tools/project.sh`: the library on the
+  host against the mock, what its pins show read back through a model of the 74HC595 chain, and
+  shown in the terminal by `make sim`. Its tests lie in `test/sim/`; the coverage of
+  `make coverage` counts `src/` alone, so a line of `sim/` is reached by a test by review.

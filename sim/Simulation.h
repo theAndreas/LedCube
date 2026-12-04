@@ -17,6 +17,9 @@
 
 namespace ledcube::sim {
 
+// A second, in the milliseconds a Simulation counts.
+constexpr uint32_t kMillisecondsPerSecond{1000u};
+
 // Runs a LedCube on the pins given as a sketch on the board does, in a time
 // of its own that passes as fast as the host computes it. Each millisecond it
 // calls the sketch's loop once, with the time as `millis()` gives it, and
@@ -31,6 +34,13 @@ template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 class Simulation {
  public:
   using Cube = LedCube<DataPin, ClockPin, StoragePin>;
+
+  // As Atmega328pTimer1 calls Update(), whose rate it keeps to itself: 100
+  // refreshes of 8 layers. Changed with it, or the simulation runs off.
+  static constexpr uint32_t kUpdatesPerSecond{800u};
+  // A refresh: the calls of Update() that show each layer once.
+  static constexpr uint32_t kMillisecondsPerRefresh{
+      (kLayers * kMillisecondsPerSecond) / kUpdatesPerSecond};
 
   // The cube, which the sketch begins, starts and draws on.
   Cube& cube() & { return cube_; }
@@ -52,11 +62,6 @@ class Simulation {
   Frame Look() { return lit_.Look(); }
 
  private:
-  // As Atmega328pTimer1 calls Update(), whose rate it keeps to itself: 100
-  // refreshes of 8 layers. Changed with it, or the simulation runs off.
-  static constexpr uint64_t kUpdatesPerSecond{800u};
-  static constexpr uint64_t kMillisecondsPerSecond{1000u};
-
   // Calls Update() as often as the timer would have by now, and reads what
   // it latched.
   void UpdateAsDue() {

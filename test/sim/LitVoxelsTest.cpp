@@ -104,6 +104,18 @@ TEST(LitVoxelsTest, IgnoresALatchShorterThanTheChain) {
   EXPECT_EQ(lit.Look().GetVoxelsXFast(0, 0), 0x00);
 }
 
+TEST(LitVoxelsTest, KeepsWhatTheChainHoldsThroughALatchOfAnotherLength) {
+  LitVoxels lit;
+  lit.Latch(Bytes{0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0F});
+  lit.Latch(Bytes{0x00, 0x00});
+  Frame const first{lit.Look()};
+
+  Frame const second{lit.Look()};
+
+  EXPECT_EQ(first.GetVoxelsXFast(7, 4), 0x0F);
+  EXPECT_EQ(second.GetVoxelsXFast(7, 4), 0x0F);
+}
+
 TEST(LitVoxelsTest, IgnoresALatchLongerThanTheChain) {
   LitVoxels lit;
 

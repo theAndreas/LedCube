@@ -30,12 +30,16 @@ constexpr uint8_t kClockPin{11};
 constexpr uint8_t kStoragePin{12};
 
 constexpr uint16_t kMillisecondsPerColumn{80u};
+
+using CubeSimulation =
+    ledcube::sim::Simulation<kDataPin, kClockPin, kStoragePin>;
+
 // The time between two looks at the cube, in its time and in the host's: 25
-// images a second. A whole number of refreshes of 10 ms, so that a look shows
-// every layer of the frames it saw, and none of half a refresh.
-constexpr uint32_t kMillisecondsPerRefresh{10u};
+// images a second. A whole number of refreshes, so that a look shows every
+// layer of the frames it saw, and none of half a refresh.
 constexpr uint32_t kMillisecondsPerLook{40u};
-static_assert((kMillisecondsPerLook % kMillisecondsPerRefresh) == 0u,
+static_assert((kMillisecondsPerLook %
+               CubeSimulation::kMillisecondsPerRefresh) == 0u,
               "A look lasts a whole number of refreshes.");
 
 // ANSI escapes: clear the terminal; move the cursor to its top left.
@@ -66,7 +70,7 @@ constexpr utl::array<ledcube::PlaylistEntry, 2> kShow PROGMEM{
 }  // namespace
 
 int main() {
-  ledcube::sim::Simulation<kDataPin, kClockPin, kStoragePin> simulation;
+  CubeSimulation simulation;
   ledcube::Playlist<ledcube::SineWave, Greeting> playlist{
       utl::flash_span<ledcube::PlaylistEntry>{kShow}};
   simulation.cube().Begin();
@@ -76,7 +80,8 @@ int main() {
   std::cout << kClearScreen;
   // Paced by deadlines, so that the time to compute and print a look does not
   // add up.
-  auto next_look{std::chrono::steady_clock::now()};
+  std::chrono::steady_clock::time_point next_look{
+      std::chrono::steady_clock::now()};
   for (;;) {
     simulation.Run(kMillisecondsPerLook, [&](uint32_t now) {
       // Refused while the frame drawn before waits to be shown: drawn again

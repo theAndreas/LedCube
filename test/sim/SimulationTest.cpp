@@ -50,6 +50,17 @@ TEST_F(SimulationTest, CallsTheLoopOnceAMillisecondWithTheTime) {
   EXPECT_EQ(times, (std::vector<uint32_t>{0, 1, 2}));
 }
 
+TEST_F(SimulationTest, RunsNothingForNoTime) {
+  CubeSimulation simulation;
+  StartCube(simulation);
+  std::vector<uint32_t> times;
+
+  simulation.Run(0, [&times](uint32_t now) { times.push_back(now); });
+
+  EXPECT_EQ(times, (std::vector<uint32_t>{}));
+  EXPECT_EQ(simulation.cube().current_layer(), 0);
+}
+
 TEST_F(SimulationTest, GoesOnFromTheTimeTheRunBeforeEnded) {
   CubeSimulation simulation;
   simulation.Run(2, DoNothing);
@@ -71,6 +82,12 @@ TEST_F(SimulationTest, UpdatesTheCube800TimesASecond) {
 
   EXPECT_EQ(after_5_ms, 4);
   EXPECT_EQ(after_10_ms, 8);
+}
+
+TEST_F(SimulationTest, RefreshesEveryLayerIn10Milliseconds) {
+  static_assert(CubeSimulation::kMillisecondsPerRefresh == 10u);
+
+  EXPECT_EQ(CubeSimulation::kMillisecondsPerRefresh, 10u);
 }
 
 TEST_F(SimulationTest, ShowsWhatTheLoopDraws) {
