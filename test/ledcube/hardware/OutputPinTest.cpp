@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "ledcube/OutputPin.h"
+#include "ledcube/hardware/OutputPin.h"
 
 #include <gtest/gtest.h>
 #include <stddef.h>

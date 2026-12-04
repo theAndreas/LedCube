@@ -15,9 +15,9 @@
 #include <utl/array.h>
 
 #include "ledcube/Error.h"
-#include "ledcube/Frame.h"               // IWYU pragma: export
-#include "ledcube/ShiftRegisterChain.h"  // IWYU pragma: export
+#include "ledcube/Frame.h"  // IWYU pragma: export
 #include "ledcube/attributes.h"
+#include "ledcube/hardware/ShiftRegisterChain.h"  // IWYU pragma: export
 
 namespace ledcube {
 

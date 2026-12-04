@@ -32,8 +32,8 @@
  * a Draw() of a copy of the frame would draw on what no one sees.
  */
 
-#ifndef LEDCUBE_SRC_LEDCUBE_ANIMATION_H_
-#define LEDCUBE_SRC_LEDCUBE_ANIMATION_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_ANIMATION_ANIMATION_H_
+#define LEDCUBE_SRC_LEDCUBE_ANIMATION_ANIMATION_H_
 
 #include <stdint.h>
 
@@ -79,4 +79,4 @@ class IsAnimation {
 
 }  // namespace ledcube
 
-#endif  // LEDCUBE_SRC_LEDCUBE_ANIMATION_H_
+#endif  // LEDCUBE_SRC_LEDCUBE_ANIMATION_ANIMATION_H_

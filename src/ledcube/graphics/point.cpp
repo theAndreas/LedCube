@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "ledcube/point.h"
+#include "ledcube/graphics/point.h"
 
 #include <stdint.h>
 

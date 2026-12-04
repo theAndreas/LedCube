@@ -19,17 +19,17 @@
 #ifndef LEDCUBE_SRC_LEDCUBE_H_
 #define LEDCUBE_SRC_LEDCUBE_H_
 
-#include "ledcube/Animation.h"        // IWYU pragma: export
-#include "ledcube/LedCube.h"          // IWYU pragma: export
-#include "ledcube/Player.h"           // IWYU pragma: export
-#include "ledcube/Playlist.h"         // IWYU pragma: export
-#include "ledcube/draw.h"             // IWYU pragma: export
-#include "ledcube/effect/SineWave.h"  // IWYU pragma: export
-#include "ledcube/math/distance.h"    // IWYU pragma: export
-#include "ledcube/math/sine.h"        // IWYU pragma: export
-#include "ledcube/transform.h"        // IWYU pragma: export
+#include "ledcube/LedCube.h"              // IWYU pragma: export
+#include "ledcube/animation/Animation.h"  // IWYU pragma: export
+#include "ledcube/animation/Player.h"     // IWYU pragma: export
+#include "ledcube/animation/Playlist.h"   // IWYU pragma: export
+#include "ledcube/effect/SineWave.h"      // IWYU pragma: export
+#include "ledcube/graphics/draw.h"        // IWYU pragma: export
+#include "ledcube/graphics/transform.h"   // IWYU pragma: export
+#include "ledcube/math/distance.h"        // IWYU pragma: export
+#include "ledcube/math/sine.h"            // IWYU pragma: export
 #ifdef __AVR_ATmega328P__
-#include "ledcube/board/Atmega328pTimer1.h"  // IWYU pragma: export
+#include "ledcube/hardware/Atmega328pTimer1.h"  // IWYU pragma: export
 #endif
 
 #endif  // LEDCUBE_SRC_LEDCUBE_H_

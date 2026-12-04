@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "ledcube/Player.h"
+#include "ledcube/animation/Player.h"
 
 #include <gtest/gtest.h>
 #include <stdint.h>

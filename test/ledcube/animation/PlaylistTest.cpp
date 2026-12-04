@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "ledcube/Playlist.h"
+#include "ledcube/animation/Playlist.h"
 
 #include <avr/pgmspace.h>
 #include <gtest/gtest.h>

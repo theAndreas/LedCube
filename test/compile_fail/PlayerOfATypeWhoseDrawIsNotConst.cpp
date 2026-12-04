@@ -9,7 +9,7 @@
 #include <stdint.h>
 
 #include "ledcube/Frame.h"
-#include "ledcube/Player.h"
+#include "ledcube/animation/Player.h"
 
 struct DrawingChanges {
   void Tick(uint32_t /*elapsed*/) {}

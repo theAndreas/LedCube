@@ -6,8 +6,8 @@
  * \brief The chain of 74HC595 that shows the cube's layers.
  */
 
-#ifndef LEDCUBE_SRC_LEDCUBE_SHIFTREGISTERCHAIN_H_
-#define LEDCUBE_SRC_LEDCUBE_SHIFTREGISTERCHAIN_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_SHIFTREGISTERCHAIN_H_
+#define LEDCUBE_SRC_LEDCUBE_HARDWARE_SHIFTREGISTERCHAIN_H_
 
 #include <Utl.h>
 #include <stdint.h>
@@ -15,7 +15,7 @@
 
 #include "Arduino.h"
 #include "ledcube/Frame.h"
-#include "ledcube/OutputPin.h"
+#include "ledcube/hardware/OutputPin.h"
 
 namespace ledcube {
 
@@ -104,4 +104,4 @@ class ShiftRegisterChain {
 }  // namespace internal
 }  // namespace ledcube
 
-#endif  // LEDCUBE_SRC_LEDCUBE_SHIFTREGISTERCHAIN_H_
+#endif  // LEDCUBE_SRC_LEDCUBE_HARDWARE_SHIFTREGISTERCHAIN_H_

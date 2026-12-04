@@ -68,9 +68,9 @@ the cube; its twin ending in `Fast` does not check, for a loop whose bounds keep
 
 ### Transformations
 
-The functions of `ledcube/transform.h` work on a frame: they shift its voxels by one along an axis,
-dropping those at the edge or turning them around to the other, turn the circles of its planes about
-an axis, turn the whole frame a quarter about an axis, and mirror it across one:
+The functions of `ledcube/graphics/transform.h` work on a frame: they shift its voxels by one along
+an axis, dropping those at the edge or turning them around to the other, turn the circles of its
+planes about an axis, turn the whole frame a quarter about an axis, and mirror it across one:
 
 ```cpp
 ledcube::Error const error{cube.Draw([](ledcube::Frame& frame) {
@@ -80,13 +80,13 @@ ledcube::Error const error{cube.Draw([](ledcube::Frame& frame) {
 
 ### Shapes
 
-The functions of `ledcube/draw.h` light a shape on a frame and leave the other voxels as they
-were. A box lies between two opposite corners, given as `ledcube::Voxel`s in either order, and is
-filled, only its walls, or only its edges; one voxel thick, it is a rectangle. A sphere lies about
-the center of the cube, its radius in half voxels, and is filled or only its shell. A line runs
-between two voxels, by Bresenham's steps, the same in either direction. A circle lies in a plane
-of the cube, a `ledcube::Plane`, about the cube's central axis, its radius in half voxels as well,
-and is filled or only its ring:
+The functions of `ledcube/graphics/draw.h` light a shape on a frame and leave the other voxels as
+they were. A box lies between two opposite corners, given as `ledcube::Voxel`s in either order, and
+is filled, only its walls, or only its edges; one voxel thick, it is a rectangle. A sphere lies
+about the center of the cube, its radius in half voxels, and is filled or only its shell. A line
+runs between two voxels, by Bresenham's steps, the same in either direction. A circle lies in a
+plane of the cube, a `ledcube::Plane`, about the cube's central axis, its radius in half voxels as
+well, and is filled or only its ring:
 
 ```cpp
 ledcube::Error const error{cube.Draw([](ledcube::Frame& frame) {

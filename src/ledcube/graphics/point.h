@@ -7,8 +7,8 @@
  *        own loops over the axes.
  */
 
-#ifndef LEDCUBE_SRC_LEDCUBE_POINT_H_
-#define LEDCUBE_SRC_LEDCUBE_POINT_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_GRAPHICS_POINT_H_
+#define LEDCUBE_SRC_LEDCUBE_GRAPHICS_POINT_H_
 
 #include <Utl.h>
 #include <stdint.h>
@@ -55,4 +55,4 @@ void Light(Frame& frame, Point point, bool lit);
 }  // namespace internal
 }  // namespace ledcube
 
-#endif  // LEDCUBE_SRC_LEDCUBE_POINT_H_
+#endif  // LEDCUBE_SRC_LEDCUBE_GRAPHICS_POINT_H_

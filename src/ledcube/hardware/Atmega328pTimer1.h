@@ -6,8 +6,8 @@
  * \brief Timer1 of an ATmega328P as the clock of LedCube::Update().
  */
 
-#ifndef LEDCUBE_SRC_LEDCUBE_BOARD_ATMEGA328PTIMER1_H_
-#define LEDCUBE_SRC_LEDCUBE_BOARD_ATMEGA328PTIMER1_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_ATMEGA328PTIMER1_H_
+#define LEDCUBE_SRC_LEDCUBE_HARDWARE_ATMEGA328PTIMER1_H_
 
 #include <Utl.h>
 #include <avr/io.h>
@@ -80,4 +80,4 @@ class Atmega328pTimer1 {
 
 }  // namespace ledcube
 
-#endif  // LEDCUBE_SRC_LEDCUBE_BOARD_ATMEGA328PTIMER1_H_
+#endif  // LEDCUBE_SRC_LEDCUBE_HARDWARE_ATMEGA328PTIMER1_H_

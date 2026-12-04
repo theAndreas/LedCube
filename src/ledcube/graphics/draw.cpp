@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "ledcube/draw.h"
+#include "ledcube/graphics/draw.h"
 
 #include <Utl.h>
 #include <stdint.h>
@@ -10,8 +10,8 @@
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
+#include "ledcube/graphics/point.h"
 #include "ledcube/math/distance.h"
-#include "ledcube/point.h"
 
 namespace ledcube {
 namespace {

@@ -13,7 +13,7 @@
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
 #include "ledcube/LedCube.h"
-#include "ledcube/Player.h"
+#include "ledcube/animation/Player.h"
 
 namespace ledcube {
 namespace {
