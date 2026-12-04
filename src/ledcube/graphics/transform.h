@@ -16,8 +16,8 @@
  * \endcode
  */
 
-#ifndef LEDCUBE_SRC_LEDCUBE_TRANSFORM_H_
-#define LEDCUBE_SRC_LEDCUBE_TRANSFORM_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_GRAPHICS_TRANSFORM_H_
+#define LEDCUBE_SRC_LEDCUBE_GRAPHICS_TRANSFORM_H_
 
 #include <stdint.h>
 
@@ -135,4 +135,4 @@ LEDCUBE_NODISCARD Error Mirror(Frame& frame, Axis axis);
 
 }  // namespace ledcube
 
-#endif  // LEDCUBE_SRC_LEDCUBE_TRANSFORM_H_
+#endif  // LEDCUBE_SRC_LEDCUBE_GRAPHICS_TRANSFORM_H_

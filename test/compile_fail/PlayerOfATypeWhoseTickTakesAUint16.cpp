@@ -10,7 +10,7 @@
 #include <stdint.h>
 
 #include "ledcube/Frame.h"
-#include "ledcube/Player.h"
+#include "ledcube/animation/Player.h"
 
 struct NarrowTime {
   void Tick(uint16_t /*elapsed*/) {}

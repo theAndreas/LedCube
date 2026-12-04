@@ -19,8 +19,8 @@
  * \endcode
  */
 
-#ifndef LEDCUBE_SRC_LEDCUBE_DRAW_H_
-#define LEDCUBE_SRC_LEDCUBE_DRAW_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_GRAPHICS_DRAW_H_
+#define LEDCUBE_SRC_LEDCUBE_GRAPHICS_DRAW_H_
 
 #include <stdint.h>
 
@@ -138,4 +138,4 @@ LEDCUBE_NODISCARD Error DrawCircle(Frame& frame, Plane plane, uint8_t radius,
 
 }  // namespace ledcube
 
-#endif  // LEDCUBE_SRC_LEDCUBE_DRAW_H_
+#endif  // LEDCUBE_SRC_LEDCUBE_GRAPHICS_DRAW_H_

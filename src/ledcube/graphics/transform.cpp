@@ -1,7 +1,7 @@
 // Copyright 2017 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "ledcube/transform.h"
+#include "ledcube/graphics/transform.h"
 
 #include <Utl.h>
 #include <stdint.h>
@@ -9,7 +9,7 @@
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
-#include "ledcube/point.h"
+#include "ledcube/graphics/point.h"
 
 namespace ledcube {
 namespace {

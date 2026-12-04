@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "ledcube/board/Atmega328pTimer1.h"
+#include "ledcube/hardware/Atmega328pTimer1.h"
 
 #include <avr/io.h>
 #include <gtest/gtest.h>

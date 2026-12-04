@@ -6,8 +6,8 @@
  * \brief Player, which plays one animation at a time on the cube.
  */
 
-#ifndef LEDCUBE_SRC_LEDCUBE_PLAYER_H_
-#define LEDCUBE_SRC_LEDCUBE_PLAYER_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_ANIMATION_PLAYER_H_
+#define LEDCUBE_SRC_LEDCUBE_ANIMATION_PLAYER_H_
 
 #include <Utl.h>
 #include <stddef.h>
@@ -15,11 +15,11 @@
 #include <utl/reference_wrapper.h>
 #include <utl/variant.h>
 
-#include "ledcube/Animation.h"
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
+#include "ledcube/animation/Animation.h"
+#include "ledcube/animation/traits.h"
 #include "ledcube/attributes.h"
-#include "ledcube/utility/traits.h"
 
 namespace ledcube {
 
@@ -208,4 +208,4 @@ class Player {
 
 }  // namespace ledcube
 
-#endif  // LEDCUBE_SRC_LEDCUBE_PLAYER_H_
+#endif  // LEDCUBE_SRC_LEDCUBE_ANIMATION_PLAYER_H_

@@ -6,6 +6,6 @@
 //
 // Expected: Atmega328pOutputPin: the pins of an ATmega328P board are 0 to 19
 
-#include "ledcube/board/Atmega328pOutputPin.h"
+#include "ledcube/hardware/Atmega328pOutputPin.h"
 
 void Case() { ledcube::internal::Atmega328pOutputPin<20>::Begin(); }

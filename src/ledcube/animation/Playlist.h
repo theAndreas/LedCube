@@ -6,8 +6,8 @@
  * \brief Playlist, which plays animations one after another, each for a time.
  */
 
-#ifndef LEDCUBE_SRC_LEDCUBE_PLAYLIST_H_
-#define LEDCUBE_SRC_LEDCUBE_PLAYLIST_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_ANIMATION_PLAYLIST_H_
+#define LEDCUBE_SRC_LEDCUBE_ANIMATION_PLAYLIST_H_
 
 #include <Utl.h>
 #include <stddef.h>
@@ -15,7 +15,7 @@
 #include <utl/flash_span.h>
 
 #include "ledcube/Error.h"
-#include "ledcube/Player.h"
+#include "ledcube/animation/Player.h"
 #include "ledcube/attributes.h"
 
 namespace ledcube {
@@ -143,4 +143,4 @@ class Playlist {
 
 }  // namespace ledcube
 
-#endif  // LEDCUBE_SRC_LEDCUBE_PLAYLIST_H_
+#endif  // LEDCUBE_SRC_LEDCUBE_ANIMATION_PLAYLIST_H_

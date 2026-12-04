@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "ledcube/draw.h"
+#include "ledcube/graphics/draw.h"
 
 #include <gtest/gtest.h>
 #include <stdint.h>

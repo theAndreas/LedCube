@@ -6,8 +6,8 @@
  * \brief Traits of types, for the checks the library makes when compiling.
  */
 
-#ifndef LEDCUBE_SRC_LEDCUBE_UTILITY_TRAITS_H_
-#define LEDCUBE_SRC_LEDCUBE_UTILITY_TRAITS_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_ANIMATION_TRAITS_H_
+#define LEDCUBE_SRC_LEDCUBE_ANIMATION_TRAITS_H_
 
 #include <stdint.h>
 
@@ -57,4 +57,4 @@ struct AllOf<Trait, First, Rest...> {
 
 }  // namespace ledcube
 
-#endif  // LEDCUBE_SRC_LEDCUBE_UTILITY_TRAITS_H_
+#endif  // LEDCUBE_SRC_LEDCUBE_ANIMATION_TRAITS_H_

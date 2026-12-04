@@ -6,13 +6,13 @@
  * \brief A pin of the board as an output, its number known when compiling.
  */
 
-#ifndef LEDCUBE_SRC_LEDCUBE_OUTPUTPIN_H_
-#define LEDCUBE_SRC_LEDCUBE_OUTPUTPIN_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_OUTPUTPIN_H_
+#define LEDCUBE_SRC_LEDCUBE_HARDWARE_OUTPUTPIN_H_
 
 #include <stdint.h>
 
 #ifdef __AVR_ATmega328P__
-#include "ledcube/board/Atmega328pOutputPin.h"
+#include "ledcube/hardware/Atmega328pOutputPin.h"
 #else
 #include <Arduino.h>
 #endif
@@ -59,4 +59,4 @@ class OutputPin {
 }  // namespace internal
 }  // namespace ledcube
 
-#endif  // LEDCUBE_SRC_LEDCUBE_OUTPUTPIN_H_
+#endif  // LEDCUBE_SRC_LEDCUBE_HARDWARE_OUTPUTPIN_H_

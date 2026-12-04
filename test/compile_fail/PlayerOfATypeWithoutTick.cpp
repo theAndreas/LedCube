@@ -7,7 +7,7 @@
 // const
 
 #include "ledcube/Frame.h"
-#include "ledcube/Player.h"
+#include "ledcube/animation/Player.h"
 
 struct WithoutTick {
   void Draw(ledcube::Frame& /*frame*/) const {}

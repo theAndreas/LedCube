@@ -9,7 +9,7 @@
 #include <stdint.h>
 
 #include "ledcube/Frame.h"
-#include "ledcube/Player.h"
+#include "ledcube/animation/Player.h"
 
 class Row {
  public:

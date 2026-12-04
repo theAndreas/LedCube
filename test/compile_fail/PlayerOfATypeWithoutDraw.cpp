@@ -8,7 +8,7 @@
 
 #include <stdint.h>
 
-#include "ledcube/Player.h"
+#include "ledcube/animation/Player.h"
 
 struct WithoutDraw {
   void Tick(uint32_t /*elapsed*/) {}
