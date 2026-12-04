@@ -29,8 +29,10 @@
 #include "ledcube/math/distance.h"        // IWYU pragma: export
 #include "ledcube/math/sine.h"            // IWYU pragma: export
 #include "ledcube/text/CirclingText.h"    // IWYU pragma: export
+#include "ledcube/text/CirclingTime.h"    // IWYU pragma: export
 #include "ledcube/text/FlyingText.h"      // IWYU pragma: export
 #include "ledcube/text/ScrollingText.h"   // IWYU pragma: export
+#include "ledcube/text/TimeOfDay.h"       // IWYU pragma: export
 #ifdef __AVR_ATmega328P__
 #include "ledcube/hardware/Atmega328pTimer1.h"  // IWYU pragma: export
 #endif
