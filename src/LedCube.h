@@ -26,6 +26,7 @@
 #include "ledcube/effect/SineWave.h"      // IWYU pragma: export
 #include "ledcube/graphics/draw.h"        // IWYU pragma: export
 #include "ledcube/graphics/transform.h"   // IWYU pragma: export
+#include "ledcube/math/Xorshift32.h"      // IWYU pragma: export
 #include "ledcube/math/distance.h"        // IWYU pragma: export
 #include "ledcube/math/sine.h"            // IWYU pragma: export
 #include "ledcube/text/CirclingText.h"    // IWYU pragma: export

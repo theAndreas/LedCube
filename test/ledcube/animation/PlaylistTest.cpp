@@ -330,5 +330,221 @@ TEST(PlaylistTest, ReportsAFrameThatWaitsToBeShown) {
   EXPECT_EQ(playlist.Update(cube, 1000u), Error::kWrongState);
 }
 
+// The shuffled order. Each entry marks the row at y 0 and z 0 with its own
+// bit, entry i with bit i, for a second.
+using MarkedPlaylist =
+    Playlist<Half<0x01u>, Half<0x02u>, Half<0x04u>, Half<0x08u>>;
+
+constexpr utl::array<PlaylistEntry, 4> kFour PROGMEM{
+    {{0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}}};
+
+constexpr utl::array<PlaylistEntry, 1> kOne PROGMEM{{{0u, 1u, 0u}}};
+
+// One entry more than a shuffle takes, the four in turn.
+constexpr utl::array<PlaylistEntry, 33> kThirtyThree PROGMEM{
+    {{0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u},
+     {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u},
+     {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u},
+     {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u},
+     {0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u},
+     {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u},
+     {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}}};
+
+// Entry 3 names an animation the playlist has not.
+constexpr utl::array<PlaylistEntry, 4> kFourWithOneNotGiven PROGMEM{
+    {{0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {9u, 1u, 0u}}};
+
+// As many entries as a shuffle takes, the last alone of animation 1.
+constexpr utl::array<PlaylistEntry, 32> kThirtyTwo PROGMEM{
+    {{0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+     {0u, 1u, 0u}, {1u, 1u, 0u}}};
+
+// A seed of 0 takes the state of Marsaglia's paper, whose numbers are
+// 723471715, 2497366906, 2064144800, 2008045182, 3532304609 and 374114282,
+// each taken modulo the entries not yet played this round.
+constexpr uint32_t kSeed{0u};
+
+// The mark of the entry that plays after an Update() at `now`.
+uint8_t MarkAt(MarkedPlaylist& playlist, FakeCube& cube, uint32_t now) {
+  cube.waiting = false;
+  Error const updated{playlist.Update(cube, now)};
+  EXPECT_EQ(updated, Error::kNone);
+  return cube.frame.GetVoxelsXFast(0, 0);
+}
+
+// 723471715 % 4 is 3; 2497366906 % 3 is 1 of 0, 1 and 2; 2064144800 % 2 is
+// 0 of 0 and 2; 2 is left.
+TEST(PlaylistShuffleTest, PlaysEachEntryOnceARoundInAnOrderOfChance) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  FakeCube cube;
+  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kNone);
+
+  uint8_t const first{MarkAt(playlist, cube, 1000u)};
+  uint8_t const second{MarkAt(playlist, cube, 2000u)};
+  uint8_t const third{MarkAt(playlist, cube, 3000u)};
+  uint8_t const fourth{MarkAt(playlist, cube, 4000u)};
+
+  EXPECT_EQ(first, 0x08u);
+  EXPECT_EQ(second, 0x02u);
+  EXPECT_EQ(third, 0x01u);
+  EXPECT_EQ(fourth, 0x04u);
+}
+
+// A seed of 1 gives 1359758873, 3761132862 and 2075758394: 1359758873 % 4
+// is 1; 3761132862 % 3 is 0 of 0, 2 and 3; 2075758394 % 2 is 0 of 2 and 3;
+// 3 is left.
+TEST(PlaylistShuffleTest, PlaysAnotherOrderForAnotherSeed) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  FakeCube cube;
+  ASSERT_EQ(playlist.Shuffle(1u), Error::kNone);
+
+  uint8_t const first{MarkAt(playlist, cube, 1000u)};
+  uint8_t const second{MarkAt(playlist, cube, 2000u)};
+  uint8_t const third{MarkAt(playlist, cube, 3000u)};
+  uint8_t const fourth{MarkAt(playlist, cube, 4000u)};
+
+  EXPECT_EQ(first, 0x02u);
+  EXPECT_EQ(second, 0x01u);
+  EXPECT_EQ(third, 0x04u);
+  EXPECT_EQ(fourth, 0x08u);
+}
+
+// The first round ends with entry 2. 3532304609 % 3 is 2 of 0, 1 and 3,
+// which leave 2 out; 374114282 % 3 is 2 of 0, 1 and 2, as 2 is in the round
+// again.
+TEST(PlaylistShuffleTest, StartsTheNextRoundWithAnotherEntryThanTheLast) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  FakeCube cube;
+  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kNone);
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x08u);
+  ASSERT_EQ(MarkAt(playlist, cube, 2000u), 0x02u);
+  ASSERT_EQ(MarkAt(playlist, cube, 3000u), 0x01u);
+  ASSERT_EQ(MarkAt(playlist, cube, 4000u), 0x04u);
+
+  uint8_t const fifth{MarkAt(playlist, cube, 5000u)};
+  uint8_t const sixth{MarkAt(playlist, cube, 6000u)};
+
+  EXPECT_EQ(fifth, 0x08u);
+  EXPECT_EQ(sixth, 0x04u);
+}
+
+// Entry 0 plays when the order is shuffled, and counts as played: 723471715
+// % 3 is 1 of 1, 2 and 3; 2497366906 % 2 is 0 of 1 and 3; 3 is left.
+TEST(PlaylistShuffleTest, CountsTheEntryItPlaysAsPlayedWhenShuffledLater) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  FakeCube cube;
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x01u);
+  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kNone);
+
+  uint8_t const second{MarkAt(playlist, cube, 2000u)};
+  uint8_t const third{MarkAt(playlist, cube, 3000u)};
+  uint8_t const fourth{MarkAt(playlist, cube, 4000u)};
+
+  EXPECT_EQ(second, 0x04u);
+  EXPECT_EQ(third, 0x02u);
+  EXPECT_EQ(fourth, 0x08u);
+}
+
+// Entries 3 and 1 have played. Shuffled again, the round begins anew from
+// the seed, with entry 1, which plays, as played: 723471715 % 3 is 1 of 0, 2
+// and 3. The round played on would have drawn 2064144800 % 2, 0 of 0 and 2.
+TEST(PlaylistShuffleTest, BeginsTheRoundAnewWhenShuffledAgain) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  FakeCube cube;
+  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kNone);
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x08u);
+  ASSERT_EQ(MarkAt(playlist, cube, 2000u), 0x02u);
+  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kNone);
+
+  uint8_t const third{MarkAt(playlist, cube, 3000u)};
+
+  EXPECT_EQ(third, 0x04u);
+}
+
+// 723471715 % 4 draws entry 3, of an animation the playlist has not; the
+// next call draws on among 0, 1 and 2, and the round passes entry 3.
+TEST(PlaylistShuffleTest, ReportsADrawnEntryOfAnAnimationItHasNot) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFourWithOneNotGiven}};
+  FakeCube cube;
+  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kNone);
+
+  EXPECT_EQ(playlist.Update(cube, 1000u), Error::kOutOfRange);
+
+  EXPECT_EQ(cube.frames_marked, 0u);
+}
+
+// 2497366906 % 3 is 1 of 0, 1 and 2; 2064144800 % 2 is 0 of 0 and 2; 2 is
+// left, and entry 3 is not drawn again.
+TEST(PlaylistShuffleTest, DrawsOnPastAnEntryOfAnAnimationItHasNot) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFourWithOneNotGiven}};
+  FakeCube cube;
+  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kNone);
+  ASSERT_EQ(playlist.Update(cube, 1000u), Error::kOutOfRange);
+
+  uint8_t const second{MarkAt(playlist, cube, 1001u)};
+  uint8_t const third{MarkAt(playlist, cube, 2001u)};
+  uint8_t const fourth{MarkAt(playlist, cube, 3001u)};
+
+  EXPECT_EQ(second, 0x02u);
+  EXPECT_EQ(third, 0x01u);
+  EXPECT_EQ(fourth, 0x04u);
+}
+
+TEST(PlaylistShuffleTest, PlaysItsOnlyEntryAgainEachRound) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kOne}};
+  FakeCube cube;
+  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kNone);
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x01u);
+
+  uint8_t const second{MarkAt(playlist, cube, 2000u)};
+
+  EXPECT_EQ(second, 0x01u);
+}
+
+// A seed of 19 gives 2653139167 first, which is 31 modulo 32: the last
+// entry, the highest bit of the round.
+TEST(PlaylistShuffleTest, DrawsTheLastOfThirtyTwoEntries) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyTwo}};
+  FakeCube cube;
+  ASSERT_EQ(playlist.Shuffle(19u), Error::kNone);
+
+  uint8_t const first{MarkAt(playlist, cube, 1000u)};
+
+  EXPECT_EQ(first, 0x02u);
+}
+
+TEST(PlaylistShuffleTest, RefusesToShuffleMoreThanThirtyTwoEntries) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
+
+  EXPECT_EQ(playlist.Shuffle(kSeed), Error::kOutOfRange);
+}
+
+TEST(PlaylistShuffleTest, PlaysOnInOrderWhereItCannotShuffle) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
+  FakeCube cube;
+  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kOutOfRange);
+
+  uint8_t const first{MarkAt(playlist, cube, 1000u)};
+  uint8_t const second{MarkAt(playlist, cube, 2000u)};
+
+  EXPECT_EQ(first, 0x01u);
+  EXPECT_EQ(second, 0x02u);
+}
+
+TEST(PlaylistShuffleTest, DrawsNothingFromAnEmptyPlaylist) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{}};
+  FakeCube cube;
+  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kNone);
+
+  EXPECT_EQ(playlist.Update(cube, 1000u), Error::kNone);
+
+  EXPECT_EQ(cube.frames_marked, 0u);
+}
+
 }  // namespace
 }  // namespace ledcube
