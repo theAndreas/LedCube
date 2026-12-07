@@ -20,7 +20,7 @@ constexpr uint8_t kHoldSteps{8u};
 // The column a glyph `width` wide starts at, so that it lies in the middle,
 // a column more to the left where it cannot lie in the middle exactly.
 constexpr uint8_t FirstColumn(uint8_t width) {
-  return static_cast<uint8_t>((kLedsPerSide - width) / 2u);
+  return static_cast<uint8_t>(static_cast<uint16_t>(kLedsPerSide - width) / 2u);
 }
 
 }  // namespace

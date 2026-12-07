@@ -7,7 +7,7 @@
 # flags each target compiles them with, once for each of TIDY_VARIANTS in tools/project.sh, and on
 # the tests on the host; the checks are in .clang-tidy. The database of a target and variant is
 # build/tidy/targets/<target>/<variant>, written by target_database() of tools/common.sh and
-# rewritten for clang by tools/lib/clang_database.py, whichever build system wrote it.
+# rewritten for clang by tools/lib/build_systems/clang_database.py, whichever build system wrote it.
 # build/tidy/clangd points to that of the first target and variant, which clangd reads for
 # examples/ and platform/, see .clangd.
 #
@@ -25,9 +25,10 @@
 # 16 bits on the AVR and 32 on the host, and a check that only saw the host would never meet the
 # code as the board does. A header is read where a source includes it, and every header of src/
 # through build/tidy/headers.cpp as well, which includes them all: one that no source includes,
-# as one of templates alone, is read so too. misc-include-cleaner reports in the main file of a
-# translation unit alone, and neither way makes a header one; so each header is read once more
-# as a file of its own, with that check alone.
+# as one of templates alone, is read so too. misc-include-cleaner and house-unused-core-include
+# report in the main file of a translation unit alone, and neither way makes a header one; so
+# each header is read once more as a file of its own, with those two checks alone, each where the
+# .clang-tidy of its folder turns it on.
 #
 # A firmware of several targets has a folder of platform/ for each, and a target compiles its own
 # and leaves the others' out. So a source of src/ or examples/ is read with every target, and one
@@ -35,13 +36,14 @@
 # as it would otherwise never be read. The code of HOST_CODE is read with the tests, and that of
 # TIDY_SKIP by a target of the project's own, with a database of its own.
 #
-# The checks of our own, house-*, are a module of clang-tidy's that tools/lib/tidy_module.sh builds
-# from tools/lib/tidy_module/ and clang-tidy loads; the database alone does not need it.
+# The checks of our own, house-*, are a module of clang-tidy's that tools/lib/tidy/tidy_module.sh
+# builds from tools/lib/tidy/tidy_module/ and clang-tidy loads; the database alone does not need
+# it.
 #
-# clang-tidy is called through tools/lib/tidy_cache.py, which skips a file that passed before on
-# the same input, preprocessed, with the same configuration and checks: a second run without a
-# change takes seconds, and one after a change reads only the files it reaches. A finding is
-# never kept, and shows on every run.
+# clang-tidy is called through tools/lib/tidy/tidy_cache.py, which skips a file that passed
+# before on the same input, preprocessed, with the same configuration and checks: a second run
+# without a change takes seconds, and one after a change reads only the files it reaches. A
+# finding is never kept, and shows on every run.
 
 set -euo pipefail
 
@@ -81,7 +83,7 @@ run_tidy() {
     "${dir}/compile_commands.json" --args "$@" > "${selected}/compile_commands.json" ||
     return 1
   local args=(-p "${selected}" -j "$(nproc)" -quiet -hide-progress
-    -clang-tidy-binary "${ROOT_DIR}/tools/lib/tidy_cache.py")
+    -clang-tidy-binary "${ROOT_DIR}/tools/lib/tidy/tidy_cache.py")
   if [[ -n "${MODULE}" ]]; then
     args+=("-load=${MODULE}")
   fi
@@ -162,6 +164,52 @@ in_database() {
     "${dir}/compile_commands.json" --args "$@"
 }
 
+# Prints, for each of the headers given whose configuration turns on misc-include-cleaner or
+# house-unused-core-include, the checks of the two it turns on, separated by a comma, then a tab
+# and the header, one per line. The pass of the includes of each header names those checks
+# itself, and would bring one back where a project turns it off in its .clang-tidy, for src/ or
+# for a folder of it, with a reason of its own. Asked once per folder, as a .clang-tidy holds for
+# a folder, of the clang-tidy uv.lock pins, found once rather than through uv run on every call,
+# with the module loaded, without which it lists no check of the house. clang-tidy exits with 1
+# and says "No checks enabled." for a folder that turns every check off, which is an answer,
+# both off; any other failure stops the run, as a folder whose headers were left out unasked
+# would pass.
+# Arguments:
+#   the headers, relative to the repository
+include_checks() {
+  local clang_tidy
+  clang_tidy="$(uv run --frozen sh -c 'command -v clang-tidy')"
+  local -A on=()
+  local header
+  local folder
+  local listed
+  local status
+  local check
+  for header in "$@"; do
+    folder="${header%/*}"
+    if [[ -z "${on[${folder}]+set}" ]]; then
+      status=0
+      listed="$("${clang_tidy}" "-load=${MODULE}" --list-checks "${header}" -- 2>&1)" ||
+        status=$?
+      on["${folder}"]=''
+      for check in misc-include-cleaner house-unused-core-include; do
+        if grep -qx "[[:space:]]*${check}" <<< "${listed}"; then
+          on["${folder}"]+="${on[${folder}]:+,}${check}"
+        fi
+      done
+      if [[ -z "${on[${folder}]}" ]] && ((status != 0)) &&
+        ! grep -q 'No checks enabled\.' <<< "${listed}"; then
+        err "${listed}"
+        err "clang-tidy could not say which checks the .clang-tidy of ${folder}/ turns on."
+        return 1
+      fi
+    fi
+    if [[ -n "${on[${folder}]}" ]]; then
+      printf '%s\t%s\n' "${on[${folder}]}" "${header}"
+    fi
+  done
+}
+
 main() {
   local database_only=0
   if [[ "${1:-}" == "--database-only" ]]; then
@@ -190,16 +238,30 @@ main() {
   local -A compiled=()
   MODULE=''
   local headers=()
+  # The headers of the pass of the includes, by the checks their folder turns on: one run each.
+  local -A include_headers=()
+  local include_groups=()
+  local include_checks_found
+  local header
+  local found_headers=()
   local headers_source=()
   local found
   if ((!database_only)); then
-    MODULE="$(tools/lib/tidy_module.sh)"
+    MODULE="$(tools/lib/tidy/tidy_module.sh)"
     # Asked by git rather than list_files, which fails on no file: src/ may have no header.
     found="$(git ls-files --cached --others --exclude-standard -- 'src/*.h')"
     if [[ -n "${found}" ]]; then
       mapfile -t headers <<< "${found}"
       write_headers_source "${headers[@]}"
       headers_source=("${HEADERS_SOURCE}")
+      found="$(include_checks "${headers[@]}")"
+      if [[ -n "${found}" ]]; then
+        while IFS=$'\t' read -r include_checks_found header; do
+          include_headers["${include_checks_found}"]+="${header}"$'\n'
+        done <<< "${found}"
+        found="$(printf '%s\n' "${!include_headers[@]}" | sort)"
+        mapfile -t include_groups <<< "${found}"
+      fi
     fi
   fi
 
@@ -243,13 +305,15 @@ main() {
       echo "clang-tidy, ${label}:"
       run_tidy "${dir}" '' '' "${target_sources[@]}" "${own[@]}" "${headers_source[@]}" ||
         failed=1
-      # misc-include-cleaner reports in the main file alone, so each header is read as one, with
-      # no other check: a warning such as -Wunused-macros reports in the main file alone as well,
-      # and on a header, whose macros a sketch uses, it would be wrong.
-      if ((${#headers[@]} > 0)); then
-        echo "clang-tidy, ${label}, the includes of each header:"
-        run_tidy "${dir}" '' '-*,misc-include-cleaner' "${headers[@]}" || failed=1
-      fi
+      # misc-include-cleaner and house-unused-core-include report in the main file alone, so each
+      # header is read as one, with no other check: a warning such as -Wunused-macros reports in
+      # the main file alone as well, and on a header, whose macros a sketch uses, it would be
+      # wrong. Each header with those of the two that its .clang-tidy turns on.
+      for include_checks_found in "${include_groups[@]}"; do
+        mapfile -t found_headers < <(printf '%s' "${include_headers[${include_checks_found}]}")
+        echo "clang-tidy, ${label}, the includes of each header (${include_checks_found}):"
+        run_tidy "${dir}" '' "-*,${include_checks_found}" "${found_headers[@]}" || failed=1
+      done
     done
   done
   if ((!database_only)); then
