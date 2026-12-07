@@ -5,9 +5,12 @@ voxels drawn by a sketch, shown layer by layer, and transformations that shift a
 
 ## Installing
 
-LedCube needs [Utl](https://github.com/theAndreas/Utl), a small standard library for the AVR.
-Neither is in the Library Manager yet: clone both into the `libraries` folder of your sketchbook,
-Utl at the version LedCube is built against:
+LedCube needs [Utl](https://github.com/theAndreas/Utl), a small standard library for the AVR. It
+uses much of it: `Bit` for every bit it reads or writes, the voxels of a frame and the port
+registers among them, `array`, views of text and of tables in flash, `variant`, and a
+`reference_wrapper` made when compiling; avr-gcc in C++11 has none of these, and the ETL, which
+LedCube took before, lacks the last. Neither is in the Library Manager yet: clone both into the
+`libraries` folder of your sketchbook, Utl at the version LedCube is built against:
 
 ```bash
 git clone --branch v0.3.0 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
