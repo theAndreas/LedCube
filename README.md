@@ -13,7 +13,7 @@ LedCube took before, lacks the last. Neither is in the Library Manager yet: clon
 `libraries` folder of your sketchbook, Utl at the version LedCube is built against:
 
 ```bash
-git clone --branch v0.3.0 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
+git clone --branch v0.5.0 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
 git clone https://github.com/theAndreas/LedCube ~/Arduino/libraries/LedCube
 ```
 
