@@ -3,10 +3,11 @@
 #
 # The tests on the host: the library against a mock of the Arduino core, on GoogleTest. The
 # library is built as gnu++11, as avr-gcc builds it for Arduino; only the tests are C++17,
-# which GoogleTest needs. The warnings and the presets' instrumentation come from
-# cmake/checks.cmake.
+# which GoogleTest needs; the presets cxx20 and clang-cxx20 build all of it as C++20. The
+# warnings and the presets' instrumentation come from cmake/checks.cmake.
 #
 #   cmake --workflow --preset default    # the tests
+#   make cxx20                           # the tests as C++20, by GCC and by clang
 #   cmake --workflow --preset sanitize   # under ASan and UBSan
 #   tools/coverage.sh                    # the tests, and what they reach
 
@@ -17,6 +18,20 @@ enable_testing()
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(cmake/checks.cmake)
+
+# The standards of the build on the host: the library as gnu++11, the tests as C++17, and what
+# must not compile or must warn in both; or, under the presets cxx20 and clang-cxx20, all of it
+# as C++20, which removes and changes what C++17 still allows, as an increment of a volatile or a
+# reversed operator==.
+if(LEDCUBE_CXX20)
+  set(library_standard gnu++20)
+  set(test_standard cxx_std_20)
+  set(check_standards c++20)
+else()
+  set(library_standard gnu++11)
+  set(test_standard cxx_std_17)
+  set(check_standards gnu++11 c++17)
+endif()
 
 # Utl, in the version library.properties pins for a sketch, so that the tests compile the
 # library against the same. Its headers alone: its own CMakeLists.txt builds its tests, against
@@ -59,12 +74,12 @@ function(add_variant name)
   target_include_directories(ledcube_${name} PUBLIC src test/mock)
   target_link_libraries(ledcube_${name} PUBLIC utl)
   target_compile_definitions(ledcube_${name} PUBLIC ${defines})
-  target_compile_options(ledcube_${name} PRIVATE -std=gnu++11 ${CHECK_WARNINGS}
+  target_compile_options(ledcube_${name} PRIVATE -std=${library_standard} ${CHECK_WARNINGS}
                                                   ${CHECK_INSTRUMENT})
   target_link_options(ledcube_${name} PUBLIC ${CHECK_INSTRUMENT})
 
   add_executable(ledcube_test_${name} ${test_sources} ${sim_sources})
-  target_compile_features(ledcube_test_${name} PRIVATE cxx_std_17)
+  target_compile_features(ledcube_test_${name} PRIVATE ${test_standard})
   # The root, so that a test includes its helpers as "test/...", as Google wants an include
   # to name the directory.
   target_include_directories(ledcube_test_${name} PRIVATE ${CMAKE_SOURCE_DIR})
@@ -79,11 +94,11 @@ add_variant(default)
 
 # The simulator, which shows the cube in a terminal: `make sim`.
 add_executable(ledcube_sim ${sim_sources} sim/main.cpp)
-target_compile_features(ledcube_sim PRIVATE cxx_std_17)
+target_compile_features(ledcube_sim PRIVATE ${test_standard})
 target_include_directories(ledcube_sim PRIVATE ${CMAKE_SOURCE_DIR})
 target_compile_options(ledcube_sim PRIVATE ${CHECK_WARNINGS} ${CHECK_INSTRUMENT})
 target_link_libraries(ledcube_sim PRIVATE ledcube_default)
 
-add_compile_fail_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_fail STANDARDS gnu++11 c++17
+add_compile_fail_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_fail STANDARDS ${check_standards}
                        INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock
                                 ${utl_SOURCE_DIR}/src)
