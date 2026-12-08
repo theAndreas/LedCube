@@ -101,7 +101,7 @@ struct PlaylistEntry {
  * entry starts, as Wordclock starts its animations. An entry ends after its
  * runs or its seconds, whichever come first, and one of an animation that is
  * never done, as SineWave, after its seconds. The table lies in flash, 6
- * bytes an entry, and the Playlist in RAM takes a Player and 36 bytes more
+ * bytes an entry, and the Playlist in RAM takes a Player and 38 bytes more
  * on the AVR.
  *
  * An entry's transition turns the picture shown before into the first picture

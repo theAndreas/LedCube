@@ -18,6 +18,8 @@
 #include "ledcube/effect/PendulumWave.h"
 #include "ledcube/effect/PulsingCube.h"
 #include "ledcube/effect/PulsingSphere.h"
+#include "ledcube/effect/Rain.h"
+#include "ledcube/effect/RandomFill.h"
 #include "ledcube/effect/SineWave.h"
 #include "ledcube/effect/SpinningPlane.h"
 #include "sim/Greeting.h"
@@ -41,7 +43,7 @@ class Show {
  private:
   Playlist<SineWave, Greeting, BouncingPlane, PulsingCube, PulsingSphere,
            CosineSurface, SpinningPlane, Helix, PendulumWave, BouncingBall,
-           Heartbeat>
+           Heartbeat, Rain, RandomFill>
       playlist_;
 };
 
