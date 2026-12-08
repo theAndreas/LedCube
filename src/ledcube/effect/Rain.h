@@ -9,11 +9,10 @@
 #ifndef LEDCUBE_SRC_LEDCUBE_EFFECT_RAIN_H_
 #define LEDCUBE_SRC_LEDCUBE_EFFECT_RAIN_H_
 
-#include <Utl.h>
 #include <stdint.h>
-#include <utl/array.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/Drops.h"
 
 namespace ledcube {
 
@@ -54,20 +53,8 @@ class Rain {
 
  private:
   static constexpr uint16_t kMillisecondsPerStep{60u};
-  static constexpr uint8_t kDrops{12u};
 
-  struct Drop {
-    // x in its lowest 3 bits, y above them.
-    uint8_t column;
-    // 0 to 7 in the cube, 8 to 15 waiting above it.
-    uint8_t height;
-  };
-
-  static Drop Anew();
-
-  utl::array<Drop, kDrops> drops_{};
-  // Whether the first step has put the drops above their columns.
-  bool started_{false};
+  internal::Drops drops_{};
 };
 
 }  // namespace ledcube

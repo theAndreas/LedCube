@@ -28,9 +28,10 @@ namespace {
 // The wave and the surface for 10 s each, the plane twice, the cube four
 // times and the sphere three times, the spinning plane and the helix for 8 s
 // each, the pendulums and the ball once, the heart four beats, the rain for
-// 10 s and the random fill once, each after a dissolve or a wipe of half a
-// second to a second, or a cut into the fill, which starts dark.
-constexpr utl::array<ledcube::PlaylistEntry, 12> kShow PROGMEM{
+// 10 s, the random fill once, four strikes of lightning, three splashes and
+// the digital rain for 10 s, each after a dissolve or a wipe of half a second
+// to a second, or a cut into what starts dark.
+constexpr utl::array<ledcube::PlaylistEntry, 15> kShow PROGMEM{
     {{0u, 10u, 0u, ledcube::Transition::kDissolve, 10u},
      {1u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},
      {2u, 0u, 4u, ledcube::Transition::kDissolve, 5u},
@@ -42,14 +43,18 @@ constexpr utl::array<ledcube::PlaylistEntry, 12> kShow PROGMEM{
      {8u, 0u, 1u, ledcube::Transition::kWipeDown, 5u},
      {9u, 0u, 4u, ledcube::Transition::kDissolve, 5u},
      {10u, 10u, 0u, ledcube::Transition::kWipeDown, 5u},
-     {11u, 0u, 1u, ledcube::Transition::kCut, 0u}}};
+     {11u, 0u, 1u, ledcube::Transition::kCut, 0u},
+     {12u, 0u, 4u, ledcube::Transition::kCut, 0u},
+     {13u, 0u, 3u, ledcube::Transition::kWipeDown, 5u},
+     {14u, 10u, 0u, ledcube::Transition::kDissolve, 8u}}};
 
 ledcube::LedCube<kDataPin, kClockPin, kStoragePin> cube;
 ledcube::Playlist<ledcube::SineWave, ledcube::BouncingPlane,
                   ledcube::PulsingCube, ledcube::PulsingSphere,
                   ledcube::CosineSurface, ledcube::SpinningPlane,
                   ledcube::Helix, ledcube::PendulumWave, ledcube::BouncingBall,
-                  ledcube::Heartbeat, ledcube::Rain, ledcube::RandomFill>
+                  ledcube::Heartbeat, ledcube::Rain, ledcube::RandomFill,
+                  ledcube::Lightning, ledcube::Splash, ledcube::DigitalRain>
     playlist{utl::flash_span<ledcube::PlaylistEntry>{kShow}};
 
 }  // namespace
