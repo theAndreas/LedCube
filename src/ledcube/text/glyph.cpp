@@ -7,9 +7,9 @@
 #include <stdint.h>
 #include <utl/bit.h>
 #include <utl/flash_string_view.h>
+#include <utl/status.h>
 #include <utl/string_view.h>
 
-#include "ledcube/Error.h"
 #include "ledcube/Frame.h"
 #include "ledcube/font/FontSprite5x8.h"
 #include "ledcube/text/utf8.h"
@@ -21,7 +21,7 @@ namespace {
 template <typename Text>
 bool ReadNext(Text text, size_t* position, SpriteGlyph* glyph) {
   uint32_t const code_point{DecodeUtf8(text, position)};
-  return ReadGlyph(code_point, glyph) == Error::kNone;
+  return ReadGlyph(code_point, glyph).IsOk();
 }
 
 }  // namespace

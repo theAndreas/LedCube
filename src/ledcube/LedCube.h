@@ -13,6 +13,7 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/status.h>
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"  // IWYU pragma: export
@@ -82,8 +83,9 @@ class LedCube {
 
   // Error::kWrongState while the next frame is marked ready, as Update() may
   // then copy into it at any time.
-  Error PendingError() {
-    return next_frame_ready() ? Error::kWrongState : Error::kNone;
+  utl::Status PendingStatus() {
+    return next_frame_ready() ? utl::Status{Error::kWrongState}
+                              : utl::Status::Ok();
   }
 
   Frame& CurrentFrame() & { return frames_[current_frame_]; }
@@ -130,32 +132,32 @@ class LedCube {
    * ending in `Fast`, need no check of their own:
    *
    * \code{.cpp}
-   * ledcube::Error const error{cube.Draw([](ledcube::Frame& frame) {
+   * utl::Status const drawn{cube.Draw([](ledcube::Frame& frame) {
    *   frame.SetVoxelFast(3, 4, 7);
-   *   ledcube::Discard(frame.SetPlane(ledcube::Plane{ledcube::Axis::kZ, 0}));
+   *   frame.SetPlane(ledcube::Plane{ledcube::Axis::kZ, 0});
    * })};
    * ledcube::Discard(cube.SetNextFrameReady());  // drawn: show it
    * \endcode
    *
    * \tparam Drawing A function, or a lambda, that takes a `Frame&`.
    * \param[in] drawing What draws the frame; called once, or not at all.
-   * \return Error::kNone, or Error::kWrongState while next_frame_ready(),
-   *         without calling `drawing`, as Update() may then copy into the next
-   *         frame at any time.
+   * \return Ok, or Error::kWrongState while next_frame_ready(), without calling
+   *         `drawing`, as Update() may then copy into the next frame at any
+   *         time.
    * \warning The frame is the next one while `drawing` runs, not after: a
    *          reference kept beyond it may refer to the frame shown after the
    *          next swap.
    */
   template <typename Drawing>
-  LEDCUBE_NODISCARD Error Draw(Drawing const& drawing) {
-    Error const pending{PendingError()};
-    if (pending == Error::kNone) {
+  LEDCUBE_NODISCARD utl::Status Draw(Drawing const& drawing) {
+    utl::Status const pending{PendingStatus()};
+    if (pending.IsOk()) {
       drawing(NextFrame());
     }
     return pending;
   }
 
-  LEDCUBE_NODISCARD Error SetNextFrameReady();
+  LEDCUBE_NODISCARD utl::Status SetNextFrameReady();
 
   /*!
    * \brief Sets how many refreshes Update() shows a frame at least, before the
@@ -173,8 +175,8 @@ class LedCube {
   void SetFrameDuration(uint8_t refreshes) { frame_duration_ = refreshes; }
 
   void Begin();
-  LEDCUBE_NODISCARD Error Start();
-  LEDCUBE_NODISCARD Error Stop();
+  LEDCUBE_NODISCARD utl::Status Start();
+  LEDCUBE_NODISCARD utl::Status Stop();
   void Update();
 };
 
@@ -195,16 +197,16 @@ void LedCube<DataPin, ClockPin, StoragePin>::Begin() {
 /*!
  * \brief Starts the cube: from then on, each Update() shows a layer.
  *
- * \return Error::kNone, or Error::kWrongState unless the cube is ready after
- *         Begin() or stopped.
+ * \return Ok, or Error::kWrongState unless the cube is ready after Begin() or
+ *         stopped.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-Error LedCube<DataPin, ClockPin, StoragePin>::Start() {
+utl::Status LedCube<DataPin, ClockPin, StoragePin>::Start() {
   bool const startable{(state_ == CubeState::kReady) ||
                        (state_ == CubeState::kStopped)};
   if (startable) {
     state_ = CubeState::kRunning;
-    return Error::kNone;
+    return utl::Status::Ok();
   }
   return Error::kWrongState;
 }
@@ -215,16 +217,16 @@ Error LedCube<DataPin, ClockPin, StoragePin>::Start() {
  * It clears the shift registers, as the layer shown last would stay lit
  * otherwise, all the time instead of an eighth of it.
  *
- * \return Error::kNone, or Error::kWrongState unless the cube runs.
+ * \return Ok, or Error::kWrongState unless the cube runs.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-Error LedCube<DataPin, ClockPin, StoragePin>::Stop() {
+utl::Status LedCube<DataPin, ClockPin, StoragePin>::Stop() {
   if (state_ == CubeState::kRunning) {
     // First, so that an Update() from an interrupt no longer shifts while
     // the chain is cleared.
     state_ = CubeState::kStopped;
     Chain::Clear();
-    return Error::kNone;
+    return utl::Status::Ok();
   }
   return Error::kWrongState;
 }
@@ -280,17 +282,17 @@ void LedCube<DataPin, ClockPin, StoragePin>::EndRefresh() {
  * Update() shows it after the top layer of the shown frame, once the shown
  * frame has had the refreshes SetFrameDuration() asks.
  *
- * \return Error::kNone, or Error::kWrongState unless the cube runs.
+ * \return Ok, or Error::kWrongState unless the cube runs.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-Error LedCube<DataPin, ClockPin, StoragePin>::SetNextFrameReady() {
+utl::Status LedCube<DataPin, ClockPin, StoragePin>::SetNextFrameReady() {
   if (state_ != CubeState::kRunning) {
     return Error::kWrongState;
   }
   // The frame is drawn before the flag hands it over.
   __atomic_signal_fence(__ATOMIC_RELEASE);
   next_frame_ready_ = true;
-  return Error::kNone;
+  return utl::Status::Ok();
 }
 
 /*!

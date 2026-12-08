@@ -3,11 +3,13 @@
 
 #include "ledcube/animation/Playlist.h"
 
+#include <Utl.h>
 #include <avr/pgmspace.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
 #include <utl/array.h>
 #include <utl/flash_span.h>
+#include <utl/status.h>
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
@@ -92,7 +94,7 @@ constexpr utl::array<PlaylistEntry, 3> kNotGivenSecond PROGMEM{
 constexpr utl::array<PlaylistEntry, 1> kCounterAlone PROGMEM{{{2u, 1u, 0u}}};
 
 // Updates `playlist` at `now` with the frame drawn before shown.
-Error UpdateShown(TestPlaylist& playlist, FakeCube& cube, uint32_t now) {
+utl::Status UpdateShown(TestPlaylist& playlist, FakeCube& cube, uint32_t now) {
   cube.waiting = false;
   return playlist.Update(cube, now);
 }
@@ -101,7 +103,7 @@ TEST(PlaylistTest, PlaysTheFirstEntryAtTheStart) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShow}};
   FakeCube cube;
 
-  EXPECT_EQ(playlist.Update(cube, 1000u), Error::kNone);
+  EXPECT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
 }
@@ -109,9 +111,9 @@ TEST(PlaylistTest, PlaysTheFirstEntryAtTheStart) {
 TEST(PlaylistTest, KeepsAnEntryForItsSeconds) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShow}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Update(cube, 1000u), Error::kNone);
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(playlist, cube, 2999u), Error::kNone);
+  EXPECT_EQ(UpdateShown(playlist, cube, 2999u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
 }
@@ -119,9 +121,9 @@ TEST(PlaylistTest, KeepsAnEntryForItsSeconds) {
 TEST(PlaylistTest, PlaysTheNextEntryAfterItsSeconds) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShow}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Update(cube, 1000u), Error::kNone);
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(playlist, cube, 3000u), Error::kNone);
+  EXPECT_EQ(UpdateShown(playlist, cube, 3000u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
 }
@@ -129,11 +131,11 @@ TEST(PlaylistTest, PlaysTheNextEntryAfterItsSeconds) {
 TEST(PlaylistTest, StartsTheNextAnimationAnew) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShow}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Update(cube, 1000u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 3000u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 4000u), Error::kNone);
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 3000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 4000u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(playlist, cube, 4010u), Error::kNone);
+  EXPECT_EQ(UpdateShown(playlist, cube, 4010u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(1, 0), 1u);
 }
@@ -141,11 +143,11 @@ TEST(PlaylistTest, StartsTheNextAnimationAnew) {
 TEST(PlaylistTest, StartsOverAfterTheLastEntry) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShow}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Update(cube, 1000u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 3000u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 4000u), Error::kNone);
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 3000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 4000u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(playlist, cube, 7000u), Error::kNone);
+  EXPECT_EQ(UpdateShown(playlist, cube, 7000u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
 }
@@ -153,9 +155,9 @@ TEST(PlaylistTest, StartsOverAfterTheLastEntry) {
 TEST(PlaylistTest, CountsTheSecondsAcrossTheOverflowOfTheClock) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShow}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Update(cube, 0xFFFFFC00u), Error::kNone);
+  ASSERT_EQ(playlist.Update(cube, 0xFFFFFC00u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(playlist, cube, 0x000003D0u), Error::kNone);
+  EXPECT_EQ(UpdateShown(playlist, cube, 0x000003D0u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
 }
@@ -163,9 +165,9 @@ TEST(PlaylistTest, CountsTheSecondsAcrossTheOverflowOfTheClock) {
 TEST(PlaylistTest, KeepsAnEntryForTheLongestSeconds) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kLongest}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Update(cube, 0u), Error::kNone);
+  ASSERT_EQ(playlist.Update(cube, 0u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(playlist, cube, 65534999u), Error::kNone);
+  EXPECT_EQ(UpdateShown(playlist, cube, 65534999u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
 }
@@ -173,9 +175,9 @@ TEST(PlaylistTest, KeepsAnEntryForTheLongestSeconds) {
 TEST(PlaylistTest, PlaysTheNextEntryAfterTheLongestSeconds) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kLongest}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Update(cube, 0u), Error::kNone);
+  ASSERT_EQ(playlist.Update(cube, 0u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(playlist, cube, 65535000u), Error::kNone);
+  EXPECT_EQ(UpdateShown(playlist, cube, 65535000u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
 }
@@ -183,9 +185,9 @@ TEST(PlaylistTest, PlaysTheNextEntryAfterTheLongestSeconds) {
 TEST(PlaylistTest, KeepsAnEntryOfNoSecondsWhileItsAnimationRuns) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kEndless}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Update(cube, 1000u), Error::kNone);
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(playlist, cube, 0xF0000000u), Error::kNone);
+  EXPECT_EQ(UpdateShown(playlist, cube, 0xF0000000u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
 }
@@ -195,12 +197,12 @@ TEST(PlaylistTest, KeepsAnEntryOfNoSecondsWhileItsAnimationRuns) {
 TEST(PlaylistTest, StartsAnEntryAnewForItsNextRun) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShortTwice}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Update(cube, 1000u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1010u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1020u), Error::kNone);
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1010u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1020u), utl::Status::Ok());
   ASSERT_EQ(cube.frame.GetVoxelsXFast(2, 0), 2u);
 
-  EXPECT_EQ(UpdateShown(playlist, cube, 1030u), Error::kNone);
+  EXPECT_EQ(UpdateShown(playlist, cube, 1030u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(2, 0), 0u);
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x00u);
@@ -209,14 +211,14 @@ TEST(PlaylistTest, StartsAnEntryAnewForItsNextRun) {
 TEST(PlaylistTest, PlaysTheNextEntryAfterItsRuns) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShortTwice}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Update(cube, 1000u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1010u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1020u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1030u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1040u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1050u), Error::kNone);
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1010u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1020u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1030u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1040u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1050u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(playlist, cube, 1060u), Error::kNone);
+  EXPECT_EQ(UpdateShown(playlist, cube, 1060u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
 }
@@ -227,18 +229,18 @@ TEST(PlaylistTest, PlaysTheNextEntryAfterItsRuns) {
 TEST(PlaylistTest, CountsTheRunsOfAnEntryAnewEachTimeItStarts) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShortTwiceThenLow}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Update(cube, 1000u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1010u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1020u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1030u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1040u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1050u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1060u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 2060u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 2070u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 2080u), Error::kNone);
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1010u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1020u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1030u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1040u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1050u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1060u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 2060u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 2070u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 2080u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(playlist, cube, 2090u), Error::kNone);
+  EXPECT_EQ(UpdateShown(playlist, cube, 2090u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(2, 0), 0u);
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
@@ -247,14 +249,14 @@ TEST(PlaylistTest, CountsTheRunsOfAnEntryAnewEachTimeItStarts) {
 TEST(PlaylistTest, StartsAnEntryOfNoRunsAnewAtEachEnd) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShortForASecond}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Update(cube, 1000u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1010u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1020u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1030u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1040u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1050u), Error::kNone);
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1010u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1020u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1030u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1040u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1050u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(playlist, cube, 1060u), Error::kNone);
+  EXPECT_EQ(UpdateShown(playlist, cube, 1060u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(2, 0), 0u);
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x00u);
@@ -263,10 +265,10 @@ TEST(PlaylistTest, StartsAnEntryOfNoRunsAnewAtEachEnd) {
 TEST(PlaylistTest, EndsTheRunsOfAnEntryAtItsSeconds) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShortForASecond}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Update(cube, 1000u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1010u), Error::kNone);
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1010u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(playlist, cube, 2000u), Error::kNone);
+  EXPECT_EQ(UpdateShown(playlist, cube, 2000u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
 }
@@ -275,7 +277,7 @@ TEST(PlaylistTest, DrawsNothingFromAnEmptyPlaylist) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{}};
   FakeCube cube;
 
-  EXPECT_EQ(playlist.Update(cube, 1000u), Error::kNone);
+  EXPECT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frames_marked, 0u);
 }
@@ -292,7 +294,7 @@ TEST(PlaylistTest, ReportsAnEntryOfAnAnimationItHasNot) {
 TEST(PlaylistTest, LeavesTheFrameBeforeForAnEntryOfAnAnimationItHasNot) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kNotGivenSecond}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Update(cube, 1000u), Error::kNone);
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
 
   EXPECT_EQ(UpdateShown(playlist, cube, 2000u), Error::kOutOfRange);
 
@@ -303,10 +305,10 @@ TEST(PlaylistTest, LeavesTheFrameBeforeForAnEntryOfAnAnimationItHasNot) {
 TEST(PlaylistTest, PlaysTheEntryAfterOneOfAnAnimationItHasNotAtTheNextUpdate) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kNotGivenSecond}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Update(cube, 1000u), Error::kNone);
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
   ASSERT_EQ(UpdateShown(playlist, cube, 2000u), Error::kOutOfRange);
 
-  EXPECT_EQ(UpdateShown(playlist, cube, 2001u), Error::kNone);
+  EXPECT_EQ(UpdateShown(playlist, cube, 2001u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
 }
@@ -314,10 +316,10 @@ TEST(PlaylistTest, PlaysTheEntryAfterOneOfAnAnimationItHasNotAtTheNextUpdate) {
 TEST(PlaylistTest, StartsItsOnlyEntryAgainAfterItsSeconds) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kCounterAlone}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Update(cube, 1000u), Error::kNone);
-  ASSERT_EQ(UpdateShown(playlist, cube, 1500u), Error::kNone);
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1500u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(playlist, cube, 2000u), Error::kNone);
+  EXPECT_EQ(UpdateShown(playlist, cube, 2000u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(1, 0), 0u);
 }
@@ -372,8 +374,8 @@ constexpr uint32_t kSeed{0u};
 // The mark of the entry that plays after an Update() at `now`.
 uint8_t MarkAt(MarkedPlaylist& playlist, FakeCube& cube, uint32_t now) {
   cube.waiting = false;
-  Error const updated{playlist.Update(cube, now)};
-  EXPECT_EQ(updated, Error::kNone);
+  utl::Status const updated{playlist.Update(cube, now)};
+  EXPECT_EQ(updated, utl::Status::Ok());
   return cube.frame.GetVoxelsXFast(0, 0);
 }
 
@@ -382,7 +384,7 @@ uint8_t MarkAt(MarkedPlaylist& playlist, FakeCube& cube, uint32_t now) {
 TEST(PlaylistShuffleTest, PlaysEachEntryOnceARoundInAnOrderOfChance) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kNone);
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
 
   uint8_t const first{MarkAt(playlist, cube, 1000u)};
   uint8_t const second{MarkAt(playlist, cube, 2000u)};
@@ -401,7 +403,7 @@ TEST(PlaylistShuffleTest, PlaysEachEntryOnceARoundInAnOrderOfChance) {
 TEST(PlaylistShuffleTest, PlaysAnotherOrderForAnotherSeed) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Shuffle(1u), Error::kNone);
+  ASSERT_EQ(playlist.Shuffle(1u), utl::Status::Ok());
 
   uint8_t const first{MarkAt(playlist, cube, 1000u)};
   uint8_t const second{MarkAt(playlist, cube, 2000u)};
@@ -420,7 +422,7 @@ TEST(PlaylistShuffleTest, PlaysAnotherOrderForAnotherSeed) {
 TEST(PlaylistShuffleTest, StartsTheNextRoundWithAnotherEntryThanTheLast) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kNone);
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
   ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x08u);
   ASSERT_EQ(MarkAt(playlist, cube, 2000u), 0x02u);
   ASSERT_EQ(MarkAt(playlist, cube, 3000u), 0x01u);
@@ -439,7 +441,7 @@ TEST(PlaylistShuffleTest, CountsTheEntryItPlaysAsPlayedWhenShuffledLater) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
   FakeCube cube;
   ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x01u);
-  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kNone);
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
 
   uint8_t const second{MarkAt(playlist, cube, 2000u)};
   uint8_t const third{MarkAt(playlist, cube, 3000u)};
@@ -456,10 +458,10 @@ TEST(PlaylistShuffleTest, CountsTheEntryItPlaysAsPlayedWhenShuffledLater) {
 TEST(PlaylistShuffleTest, BeginsTheRoundAnewWhenShuffledAgain) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kNone);
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
   ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x08u);
   ASSERT_EQ(MarkAt(playlist, cube, 2000u), 0x02u);
-  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kNone);
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
 
   uint8_t const third{MarkAt(playlist, cube, 3000u)};
 
@@ -471,7 +473,7 @@ TEST(PlaylistShuffleTest, BeginsTheRoundAnewWhenShuffledAgain) {
 TEST(PlaylistShuffleTest, ReportsADrawnEntryOfAnAnimationItHasNot) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFourWithOneNotGiven}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kNone);
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
 
   EXPECT_EQ(playlist.Update(cube, 1000u), Error::kOutOfRange);
 
@@ -483,7 +485,7 @@ TEST(PlaylistShuffleTest, ReportsADrawnEntryOfAnAnimationItHasNot) {
 TEST(PlaylistShuffleTest, DrawsOnPastAnEntryOfAnAnimationItHasNot) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFourWithOneNotGiven}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kNone);
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
   ASSERT_EQ(playlist.Update(cube, 1000u), Error::kOutOfRange);
 
   uint8_t const second{MarkAt(playlist, cube, 1001u)};
@@ -498,7 +500,7 @@ TEST(PlaylistShuffleTest, DrawsOnPastAnEntryOfAnAnimationItHasNot) {
 TEST(PlaylistShuffleTest, PlaysItsOnlyEntryAgainEachRound) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kOne}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kNone);
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
   ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x01u);
 
   uint8_t const second{MarkAt(playlist, cube, 2000u)};
@@ -511,7 +513,7 @@ TEST(PlaylistShuffleTest, PlaysItsOnlyEntryAgainEachRound) {
 TEST(PlaylistShuffleTest, DrawsTheLastOfThirtyTwoEntries) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyTwo}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Shuffle(19u), Error::kNone);
+  ASSERT_EQ(playlist.Shuffle(19u), utl::Status::Ok());
 
   uint8_t const first{MarkAt(playlist, cube, 1000u)};
 
@@ -539,9 +541,9 @@ TEST(PlaylistShuffleTest, PlaysOnInOrderWhereItCannotShuffle) {
 TEST(PlaylistShuffleTest, DrawsNothingFromAnEmptyPlaylist) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{}};
   FakeCube cube;
-  ASSERT_EQ(playlist.Shuffle(kSeed), Error::kNone);
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
 
-  EXPECT_EQ(playlist.Update(cube, 1000u), Error::kNone);
+  EXPECT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frames_marked, 0u);
 }

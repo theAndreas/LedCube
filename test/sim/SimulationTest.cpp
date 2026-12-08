@@ -3,13 +3,14 @@
 
 #include "sim/Simulation.h"
 
+#include <Utl.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
+#include <utl/status.h>
 
 #include <vector>
 
 #include "Arduino.h"
-#include "ledcube/Error.h"
 #include "ledcube/Frame.h"
 #include "ledcube/attributes.h"
 
@@ -25,7 +26,7 @@ class SimulationTest : public ::testing::Test {
   // Starts the cube of `simulation`, as a sketch's setup() does.
   static void StartCube(CubeSimulation& simulation) {
     simulation.cube().Begin();
-    EXPECT_EQ(simulation.cube().Start(), Error::kNone);
+    EXPECT_EQ(simulation.cube().Start(), utl::Status::Ok());
   }
 
   // Draws the voxel (1, 2, 7) and marks the frame ready, as a sketch's loop()
@@ -116,7 +117,7 @@ TEST_F(SimulationTest, ShowsADarkCubeOnceStopped) {
                  [&simulation](uint32_t /*now*/) { DrawAVoxel(simulation); });
   ASSERT_EQ(simulation.Look().GetVoxelFast(1, 2, 7), 1);
 
-  ASSERT_EQ(simulation.cube().Stop(), Error::kNone);
+  ASSERT_EQ(simulation.cube().Stop(), utl::Status::Ok());
   simulation.Run(20, DoNothing);
 
   EXPECT_EQ(simulation.Look().GetVoxelFast(1, 2, 7), 0);

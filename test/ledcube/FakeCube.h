@@ -6,7 +6,9 @@
 #ifndef LEDCUBE_TEST_LEDCUBE_FAKECUBE_H_
 #define LEDCUBE_TEST_LEDCUBE_FAKECUBE_H_
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/status.h>
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
@@ -17,21 +19,21 @@ namespace ledcube {
 // SetNextFrameReady() marks it waiting, unless the cube does not run.
 struct FakeCube {
   template <typename Drawing>
-  Error Draw(Drawing const& drawing) {
+  utl::Status Draw(Drawing const& drawing) {
     if (waiting) {
       return Error::kWrongState;
     }
     drawing(frame);
-    return Error::kNone;
+    return utl::Status::Ok();
   }
 
-  Error SetNextFrameReady() {
+  utl::Status SetNextFrameReady() {
     if (!running) {
       return Error::kWrongState;
     }
     waiting = true;
     ++frames_marked;
-    return Error::kNone;
+    return utl::Status::Ok();
   }
 
   Frame frame{};

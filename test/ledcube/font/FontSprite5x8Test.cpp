@@ -3,9 +3,11 @@
 
 #include "ledcube/font/FontSprite5x8.h"
 
+#include <Utl.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/status.h>
 
 #include <ostream>
 #include <string>
@@ -47,9 +49,9 @@ TEST_P(ReadGlyphTest, ReadsTheGlyphOfTheCodePoint) {
   GlyphCase const& sample{GetParam()};
   SpriteGlyph glyph{};
 
-  Error const error{ReadGlyph(sample.code_point, &glyph)};
+  utl::Status const error{ReadGlyph(sample.code_point, &glyph)};
 
-  EXPECT_EQ(error, Error::kNone);
+  EXPECT_EQ(error, utl::Status::Ok());
   EXPECT_EQ(glyph.width, sample.width);
   EXPECT_EQ(glyph.columns, sample.columns);
 }
@@ -90,7 +92,7 @@ TEST_P(ReadGlyphMissingTest, ReturnsOutOfRangeAndLeavesTheGlyph) {
   MissingCase const& sample{GetParam()};
   SpriteGlyph glyph{2, {{0x01, 0x02, 0x03, 0x04, 0x05}}};
 
-  Error const error{ReadGlyph(sample.code_point, &glyph)};
+  utl::Status const error{ReadGlyph(sample.code_point, &glyph)};
 
   EXPECT_EQ(error, Error::kOutOfRange);
   EXPECT_EQ(glyph.width, 2u);

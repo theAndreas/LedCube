@@ -12,9 +12,10 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/result.h>
+#include <utl/status.h>
 
 #include "ledcube/Error.h"
-#include "ledcube/attributes.h"
 
 namespace ledcube {
 
@@ -79,9 +80,11 @@ constexpr bool IsInside(Plane plane) {
  * such a byte, the voxel at 0 in bit 0, set where lit.
  *
  * A function that takes coordinates checks them and returns
- * Error::kOutOfRange beyond the cube, leaving the frame and what it would
- * read into as they were; its twin ending in `Fast` does not check, for a loop
- * whose bounds keep it within the cube.
+ * Error::kOutOfRange beyond the cube, in a `utl::Status`, or a `utl::Result`
+ * where it reads, leaving the frame as it was; its twin ending in `Fast` does
+ * not check, for a loop whose bounds keep it within the cube. A sketch may drop
+ * the Status of a call that draws, as Utl lets it: what it draws beyond the
+ * cube is not drawn.
  */
 class Frame {
  public:
@@ -91,20 +94,18 @@ class Frame {
    * \param[in] x X-axis coordinate.
    * \param[in] y Y-axis coordinate.
    * \param[in] z Z-axis coordinate.
-   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
-   *         cube.
+   * \return Ok, or Error::kOutOfRange if a coordinate lies beyond the cube.
    */
-  LEDCUBE_NODISCARD Error SetVoxel(uint8_t x, uint8_t y, uint8_t z);
+  utl::Status SetVoxel(uint8_t x, uint8_t y, uint8_t z);
   /*!
    * \brief Darkens the voxel at `x`, `y` and `z`.
    *
    * \param[in] x X-axis coordinate.
    * \param[in] y Y-axis coordinate.
    * \param[in] z Z-axis coordinate.
-   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
-   *         cube.
+   * \return Ok, or Error::kOutOfRange if a coordinate lies beyond the cube.
    */
-  LEDCUBE_NODISCARD Error ClearVoxel(uint8_t x, uint8_t y, uint8_t z);
+  utl::Status ClearVoxel(uint8_t x, uint8_t y, uint8_t z);
   /*!
    * \brief Lights or darkens the voxel at `x`, `y` and `z`.
    *
@@ -112,23 +113,19 @@ class Frame {
    * \param[in] y Y-axis coordinate.
    * \param[in] z Z-axis coordinate.
    * \param[in] value True to light it, false to darken it.
-   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
-   *         cube.
+   * \return Ok, or Error::kOutOfRange if a coordinate lies beyond the cube.
    */
-  LEDCUBE_NODISCARD Error WriteVoxel(uint8_t x, uint8_t y, uint8_t z,
-                                     bool value);
+  utl::Status WriteVoxel(uint8_t x, uint8_t y, uint8_t z, bool value);
   /*!
    * \brief Reads whether the voxel at `x`, `y` and `z` is lit.
    *
    * \param[in] x X-axis coordinate.
    * \param[in] y Y-axis coordinate.
    * \param[in] z Z-axis coordinate.
-   * \param[out] value True if it is lit; left as it is on an error.
-   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
-   *         cube.
+   * \return True if it is lit, false if not, or Error::kOutOfRange if a
+   *         coordinate lies beyond the cube.
    */
-  LEDCUBE_NODISCARD Error GetVoxel(uint8_t x, uint8_t y, uint8_t z,
-                                   bool* value) const;
+  utl::Result<bool> GetVoxel(uint8_t x, uint8_t y, uint8_t z) const;
 
   /*!
    * \brief Lights the voxel at `x`, `y` and `z`, unchecked.
@@ -175,64 +172,55 @@ class Frame {
    *
    * \param[in] y Y-axis coordinate.
    * \param[in] z Z-axis coordinate.
-   * \param[out] value The voxels, a bit each; left as it is on an error.
-   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
-   *         cube.
+   * \return The voxels, a bit each, or Error::kOutOfRange if a coordinate lies
+   *         beyond the cube.
    */
-  LEDCUBE_NODISCARD Error GetVoxelsX(uint8_t y, uint8_t z,
-                                     uint8_t* value) const;
+  utl::Result<uint8_t> GetVoxelsX(uint8_t y, uint8_t z) const;
   /*!
    * \brief Writes the voxels along x at `y` and `z`.
    *
    * \param[in] y Y-axis coordinate.
    * \param[in] z Z-axis coordinate.
    * \param[in] value The voxels, a bit each, set to light it.
-   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
-   *         cube.
+   * \return Ok, or Error::kOutOfRange if a coordinate lies beyond the cube.
    */
-  LEDCUBE_NODISCARD Error SetVoxelsX(uint8_t y, uint8_t z, uint8_t value);
+  utl::Status SetVoxelsX(uint8_t y, uint8_t z, uint8_t value);
   /*!
    * \brief Reads the voxels along y at `x` and `z`.
    *
    * \param[in] x X-axis coordinate.
    * \param[in] z Z-axis coordinate.
-   * \param[out] value The voxels, a bit each; left as it is on an error.
-   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
-   *         cube.
+   * \return The voxels, a bit each, or Error::kOutOfRange if a coordinate lies
+   *         beyond the cube.
    */
-  LEDCUBE_NODISCARD Error GetVoxelsY(uint8_t x, uint8_t z,
-                                     uint8_t* value) const;
+  utl::Result<uint8_t> GetVoxelsY(uint8_t x, uint8_t z) const;
   /*!
    * \brief Writes the voxels along y at `x` and `z`.
    *
    * \param[in] x X-axis coordinate.
    * \param[in] z Z-axis coordinate.
    * \param[in] value The voxels, a bit each, set to light it.
-   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
-   *         cube.
+   * \return Ok, or Error::kOutOfRange if a coordinate lies beyond the cube.
    */
-  LEDCUBE_NODISCARD Error SetVoxelsY(uint8_t x, uint8_t z, uint8_t value);
+  utl::Status SetVoxelsY(uint8_t x, uint8_t z, uint8_t value);
   /*!
    * \brief Reads the voxels along z at `x` and `y`.
    *
    * \param[in] x X-axis coordinate.
    * \param[in] y Y-axis coordinate.
-   * \param[out] value The voxels, a bit each; left as it is on an error.
-   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
-   *         cube.
+   * \return The voxels, a bit each, or Error::kOutOfRange if a coordinate lies
+   *         beyond the cube.
    */
-  LEDCUBE_NODISCARD Error GetVoxelsZ(uint8_t x, uint8_t y,
-                                     uint8_t* value) const;
+  utl::Result<uint8_t> GetVoxelsZ(uint8_t x, uint8_t y) const;
   /*!
    * \brief Writes the voxels along z at `x` and `y`.
    *
    * \param[in] x X-axis coordinate.
    * \param[in] y Y-axis coordinate.
    * \param[in] value The voxels, a bit each, set to light it.
-   * \return Error::kNone, or Error::kOutOfRange if a coordinate lies beyond the
-   *         cube.
+   * \return Ok, or Error::kOutOfRange if a coordinate lies beyond the cube.
    */
-  LEDCUBE_NODISCARD Error SetVoxelsZ(uint8_t x, uint8_t y, uint8_t value);
+  utl::Status SetVoxelsZ(uint8_t x, uint8_t y, uint8_t value);
 
   /*!
    * \brief Returns the voxels along x at `y` and `z`, unchecked.
@@ -303,21 +291,21 @@ class Frame {
    *
    * \code{.cpp}
    * // The bottom layer.
-   * ledcube::Discard(frame.SetPlane(ledcube::Plane{ledcube::Axis::kZ, 0}));
+   * frame.SetPlane(ledcube::Plane{ledcube::Axis::kZ, 0});
    * \endcode
    *
    * \param[in] plane The plane to light.
-   * \return Error::kNone, or Error::kOutOfRange if the plane lies beyond the
-   *         cube, or no enumerator names its axis.
+   * \return Ok, or Error::kOutOfRange if the plane lies beyond the cube, or no
+   *         enumerator names its axis.
    */
-  LEDCUBE_NODISCARD Error SetPlane(Plane plane);
+  utl::Status SetPlane(Plane plane);
   /*!
    * \brief Darkens every voxel of `plane`.
    *
    * \param[in] plane The plane to darken.
    * \return As SetPlane().
    */
-  LEDCUBE_NODISCARD Error ClearPlane(Plane plane);
+  utl::Status ClearPlane(Plane plane);
 
  private:
   // The voxels along x of a layer, by y; the frame is the layers, by z.
@@ -330,8 +318,8 @@ class Frame {
   static constexpr bool IsInside(uint8_t x, uint8_t y, uint8_t z) {
     return internal::IsInside(Voxel{x, y, z});
   }
-  static constexpr Error RangeError(bool inside) {
-    return inside ? Error::kNone : Error::kOutOfRange;
+  static constexpr utl::Status RangeStatus(bool inside) {
+    return inside ? utl::Status::Ok() : utl::Status{Error::kOutOfRange};
   }
 
   void WritePlane(Plane plane, bool lit);

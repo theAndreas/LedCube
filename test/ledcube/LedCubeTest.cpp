@@ -3,8 +3,10 @@
 
 #include "ledcube/LedCube.h"
 
+#include <Utl.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
+#include <utl/status.h>
 
 #include <vector>
 
@@ -63,27 +65,27 @@ class LedCubeTest : public ::testing::Test {
 
   static void Start(Cube& cube) {
     cube.Begin();
-    ASSERT_EQ(cube.Start(), Error::kNone);
+    ASSERT_EQ(cube.Start(), utl::Status::Ok());
   }
 
   // Shows the frame drawn since Start(): marks it ready, and runs the tasks of
   // the eight layers and the one that swaps the frames.
   static void ShowNextFrame(Cube& cube) {
-    ASSERT_EQ(cube.SetNextFrameReady(), Error::kNone);
+    ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
     RunTasks(cube, 9);
   }
 
   // Draws with `drawing`, which no frame waiting to be shown refuses.
   template <typename Drawing>
   static void Draw(Cube& cube, Drawing const& drawing) {
-    ASSERT_EQ(cube.Draw(drawing), Error::kNone);
+    ASSERT_EQ(cube.Draw(drawing), utl::Status::Ok());
   }
 
   // Starts the cube and marks its next frame ready, which Update() has not
   // shown yet: until it does, it may copy into the next frame at any time.
   static void MarkTheNextFrameReady(Cube& cube) {
     Start(cube);
-    ASSERT_EQ(cube.SetNextFrameReady(), Error::kNone);
+    ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
   }
 };
 
@@ -110,7 +112,7 @@ TEST_F(LedCubeTest, StartsAfterBegin) {
   Cube cube;
   cube.Begin();
 
-  EXPECT_EQ(cube.Start(), Error::kNone);
+  EXPECT_EQ(cube.Start(), utl::Status::Ok());
 }
 
 TEST_F(LedCubeTest, RefusesToStartBeforeBegin) {
@@ -122,7 +124,7 @@ TEST_F(LedCubeTest, RefusesToStartBeforeBegin) {
 TEST_F(LedCubeTest, RefusesToStartWhileRunning) {
   Cube cube;
   cube.Begin();
-  ASSERT_EQ(cube.Start(), Error::kNone);
+  ASSERT_EQ(cube.Start(), utl::Status::Ok());
 
   EXPECT_EQ(cube.Start(), Error::kWrongState);
 }
@@ -145,7 +147,7 @@ TEST_F(LedCubeTest, IsRunningAfterStart) {
   Cube cube;
   cube.Begin();
 
-  ASSERT_EQ(cube.Start(), Error::kNone);
+  ASSERT_EQ(cube.Start(), utl::Status::Ok());
 
   EXPECT_EQ(cube.state(), CubeState::kRunning);
 }
@@ -154,7 +156,7 @@ TEST_F(LedCubeTest, IsStoppedAfterStop) {
   Cube cube;
   Start(cube);
 
-  ASSERT_EQ(cube.Stop(), Error::kNone);
+  ASSERT_EQ(cube.Stop(), utl::Status::Ok());
 
   EXPECT_EQ(cube.state(), CubeState::kStopped);
 }
@@ -188,7 +190,7 @@ TEST_F(LedCubeTest, MarksTheNextFrameReady) {
   Cube cube;
   Start(cube);
 
-  ASSERT_EQ(cube.SetNextFrameReady(), Error::kNone);
+  ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
 
   EXPECT_TRUE(cube.next_frame_ready());
 }
@@ -219,10 +221,10 @@ TEST_F(LedCubeTest, DrawsTheNextFrameOnTheShownOne) {
 TEST_F(LedCubeTest, StartsAgainAfterStop) {
   Cube cube;
   cube.Begin();
-  ASSERT_EQ(cube.Start(), Error::kNone);
-  ASSERT_EQ(cube.Stop(), Error::kNone);
+  ASSERT_EQ(cube.Start(), utl::Status::Ok());
+  ASSERT_EQ(cube.Stop(), utl::Status::Ok());
 
-  EXPECT_EQ(cube.Start(), Error::kNone);
+  EXPECT_EQ(cube.Start(), utl::Status::Ok());
 }
 
 TEST_F(LedCubeTest, ShiftsNothingBeforeStart) {
@@ -238,7 +240,7 @@ TEST_F(LedCubeTest, ShiftsNothingBeforeStart) {
 TEST_F(LedCubeTest, ShowsTheFirstLayerOnTheFirstTask) {
   Cube cube;
   cube.Begin();
-  ASSERT_EQ(cube.Start(), Error::kNone);
+  ASSERT_EQ(cube.Start(), utl::Status::Ok());
   ForgetWrites();
 
   cube.Update();
@@ -250,7 +252,7 @@ TEST_F(LedCubeTest, ShowsTheFirstLayerOnTheFirstTask) {
 TEST_F(LedCubeTest, ShowsTheNextLayerOnEachTask) {
   Cube cube;
   cube.Begin();
-  ASSERT_EQ(cube.Start(), Error::kNone);
+  ASSERT_EQ(cube.Start(), utl::Status::Ok());
   cube.Update();
   ForgetWrites();
 
@@ -263,9 +265,9 @@ TEST_F(LedCubeTest, ShowsTheNextLayerOnEachTask) {
 TEST_F(LedCubeTest, ShowsTheNextFrameAfterTheLastLayer) {
   Cube cube;
   cube.Begin();
-  ASSERT_EQ(cube.Start(), Error::kNone);
+  ASSERT_EQ(cube.Start(), utl::Status::Ok());
   Draw(cube, [](Frame& frame) { frame.SetVoxelFast(3, 1, 0); });
-  ASSERT_EQ(cube.SetNextFrameReady(), Error::kNone);
+  ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
   RunTasks(cube, 8);
   ForgetWrites();
 
@@ -278,7 +280,7 @@ TEST_F(LedCubeTest, ShowsTheNextFrameAfterTheLastLayer) {
 TEST_F(LedCubeTest, KeepsTheFrameWhileTheNextIsNotReady) {
   Cube cube;
   cube.Begin();
-  ASSERT_EQ(cube.Start(), Error::kNone);
+  ASSERT_EQ(cube.Start(), utl::Status::Ok());
   Draw(cube, [](Frame& frame) { frame.SetVoxelFast(3, 1, 0); });
   RunTasks(cube, 8);
   ForgetWrites();
@@ -293,9 +295,9 @@ TEST_F(LedCubeTest, KeepsTheFrameForItsDuration) {
   Cube cube;
   cube.SetFrameDuration(2);
   cube.Begin();
-  ASSERT_EQ(cube.Start(), Error::kNone);
+  ASSERT_EQ(cube.Start(), utl::Status::Ok());
   Draw(cube, [](Frame& frame) { frame.SetVoxelFast(3, 1, 0); });
-  ASSERT_EQ(cube.SetNextFrameReady(), Error::kNone);
+  ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
   RunTasks(cube, 8);
   ForgetWrites();
 
@@ -319,7 +321,7 @@ TEST_F(LedCubeTest, DarkensTheCubeOnStop) {
   ShowNextFrame(cube);
   ForgetWrites();
 
-  ASSERT_EQ(cube.Stop(), Error::kNone);
+  ASSERT_EQ(cube.Stop(), utl::Status::Ok());
 
   EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                                             0x00, 0x00, 0x00}}));
@@ -347,7 +349,7 @@ TEST_F(LedCubeTest, ShowsTheNextFrameOnceItsDurationIsOver) {
   cube.SetFrameDuration(2);
   Start(cube);
   Draw(cube, [](Frame& frame) { frame.SetVoxelFast(3, 1, 0); });
-  ASSERT_EQ(cube.SetNextFrameReady(), Error::kNone);
+  ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
   RunFrames(cube, 2);
   ForgetWrites();
 
@@ -363,7 +365,7 @@ TEST_F(LedCubeTest, ShowsAFrameMarkedAfterItsDurationAtTheNextRefresh) {
   Start(cube);
   RunFrames(cube, 3);
   Draw(cube, [](Frame& frame) { frame.SetVoxelFast(3, 1, 0); });
-  ASSERT_EQ(cube.SetNextFrameReady(), Error::kNone);
+  ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
   ForgetWrites();
 
   cube.Update();
@@ -376,12 +378,12 @@ TEST_F(LedCubeTest, KeepsTheFrameItShowedForItsDurationAsWell) {
   Cube cube;
   cube.SetFrameDuration(2);
   Start(cube);
-  ASSERT_EQ(cube.SetNextFrameReady(), Error::kNone);
+  ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
   RunFrames(cube, 2);
   cube.Update();
   ASSERT_FALSE(cube.next_frame_ready());
   Draw(cube, [](Frame& frame) { frame.SetVoxelFast(3, 1, 0); });
-  ASSERT_EQ(cube.SetNextFrameReady(), Error::kNone);
+  ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
   RunTasks(cube, 7);
   ForgetWrites();
 
@@ -397,7 +399,7 @@ TEST_F(LedCubeTest, CountsTheRefreshesBeyondTheLongestDuration) {
   Start(cube);
   RunFrames(cube, 300);
   Draw(cube, [](Frame& frame) { frame.SetVoxelFast(3, 1, 0); });
-  ASSERT_EQ(cube.SetNextFrameReady(), Error::kNone);
+  ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
   ForgetWrites();
 
   cube.Update();
@@ -411,9 +413,9 @@ TEST_F(LedCubeTest, DrawsIntoTheNextFrame) {
   Start(cube);
 
   EXPECT_EQ(cube.Draw([](Frame& frame) { frame.SetVoxelFast(3, 1, 0); }),
-            Error::kNone);
+            utl::Status::Ok());
 
-  ASSERT_EQ(cube.SetNextFrameReady(), Error::kNone);
+  ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
   RunTasks(cube, 8);
   ForgetWrites();
   cube.Update();
@@ -425,14 +427,14 @@ TEST_F(LedCubeTest, DrawsOnACopyOfTheShownFrame) {
   Cube cube;
   Start(cube);
   ASSERT_EQ(cube.Draw([](Frame& frame) { frame.SetVoxelFast(3, 1, 0); }),
-            Error::kNone);
+            utl::Status::Ok());
   ShowNextFrame(cube);
   uint8_t voxels{0};
 
   EXPECT_EQ(cube.Draw([&voxels](Frame& frame) {
     voxels = frame.GetVoxelsXFast(1, 0);
   }),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(voxels, 0x08);
 }
@@ -442,7 +444,7 @@ TEST_F(LedCubeTest, DrawsAgainOnceTheNextFrameIsShown) {
   MarkTheNextFrameReady(cube);
   RunTasks(cube, 9);
 
-  EXPECT_EQ(cube.Draw([](Frame&) {}), Error::kNone);
+  EXPECT_EQ(cube.Draw([](Frame&) {}), utl::Status::Ok());
 }
 
 TEST_F(LedCubeTest, RefusesToDrawWhileTheNextFrameIsReady) {

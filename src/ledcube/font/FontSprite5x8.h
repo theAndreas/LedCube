@@ -13,8 +13,8 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/status.h>
 
-#include "ledcube/Error.h"
 #include "ledcube/attributes.h"
 
 namespace ledcube {
@@ -59,17 +59,17 @@ extern utl::array<SpriteGlyph, 103> const kFontSprite5x8;
  *
  * \code{.cpp}
  * ledcube::SpriteGlyph glyph{};
- * if (ledcube::ReadGlyph('A', &glyph) == ledcube::Error::kNone) {
+ * if (ledcube::ReadGlyph('A', &glyph).IsOk()) {
  *   // glyph.width columns, glyph.columns[0] the leftmost
  * }
  * \endcode
  *
  * \param[in] code_point The character, as its code point.
  * \param[out] glyph The glyph; left as it is on an error.
- * \return Error::kNone, or Error::kOutOfRange if the font has no glyph for
- *         `code_point`.
+ * \return Ok, or Error::kOutOfRange if the font has no glyph for `code_point`.
  */
-LEDCUBE_NODISCARD Error ReadGlyph(uint32_t code_point, SpriteGlyph* glyph);
+LEDCUBE_NODISCARD utl::Status ReadGlyph(uint32_t code_point,
+                                        SpriteGlyph* glyph);
 
 }  // namespace ledcube
 

@@ -3,13 +3,14 @@
 
 #include "sim/Show.h"
 
+#include <Utl.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
+#include <utl/status.h>
 
 #include <string>
 
 #include "Arduino.h"
-#include "ledcube/Error.h"
 #include "sim/ShowRunner.h"
 #include "sim/render.h"
 
@@ -35,7 +36,7 @@ TEST_F(ShowTest, PlaysTheGreetingOnTheFrontAfterTheWave) {
   CubeSimulation simulation;
   Show show;
   simulation.cube().Begin();
-  ASSERT_EQ(simulation.cube().Start(), Error::kNone);
+  ASSERT_EQ(simulation.cube().Start(), utl::Status::Ok());
   Play(simulation, show, 10560);
   simulation.Look();  // forgets what the refreshes before showed
 

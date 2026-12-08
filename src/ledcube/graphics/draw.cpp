@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <utl/array.h>
 #include <utl/bit.h>
+#include <utl/status.h>
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
@@ -261,7 +262,8 @@ constexpr bool IsWithin(Shell shell, uint8_t squared) {
 
 }  // namespace
 
-Error DrawBox(Frame& frame, Voxel corner, Voxel opposite, BoxStyle style) {
+utl::Status DrawBox(Frame& frame, Voxel corner, Voxel opposite,
+                    BoxStyle style) {
   bool const valid{internal::IsInside(corner) && internal::IsInside(opposite) &&
                    IsNamed(style)};
   if (!valid) {
@@ -276,10 +278,10 @@ Error DrawBox(Frame& frame, Voxel corner, Voxel opposite, BoxStyle style) {
       LightRow(frame, RowPlace{along_y, along_z}, VoxelsOfRow(style, faces, x));
     }
   }
-  return Error::kNone;
+  return utl::Status::Ok();
 }
 
-Error DrawSphere(Frame& frame, uint8_t radius, SphereStyle style) {
+utl::Status DrawSphere(Frame& frame, uint8_t radius, SphereStyle style) {
   if (!IsNamed(style)) {
     return Error::kOutOfRange;
   }
@@ -294,10 +296,10 @@ Error DrawSphere(Frame& frame, uint8_t radius, SphereStyle style) {
       LightRow(frame, RowPlace{y, z}, SphereRow(shell, across));
     }
   }
-  return Error::kNone;
+  return utl::Status::Ok();
 }
 
-Error DrawLine(Frame& frame, Voxel from, Voxel to) {
+utl::Status DrawLine(Frame& frame, Voxel from, Voxel to) {
   bool const valid{internal::IsInside(from) && internal::IsInside(to)};
   if (!valid) {
     return Error::kOutOfRange;
@@ -306,10 +308,11 @@ Error DrawLine(Frame& frame, Voxel from, Voxel to) {
   Point const tail{internal::PointOf(to)};
   bool const reversed{IsBefore(tail, head)};
   LightLine(frame, reversed ? tail : head, reversed ? head : tail);
-  return Error::kNone;
+  return utl::Status::Ok();
 }
 
-Error DrawCircle(Frame& frame, Plane plane, uint8_t radius, CircleStyle style) {
+utl::Status DrawCircle(Frame& frame, Plane plane, uint8_t radius,
+                       CircleStyle style) {
   bool const valid{internal::IsInside(plane) && IsNamed(style)};
   if (!valid) {
     return Error::kOutOfRange;
@@ -328,7 +331,7 @@ Error DrawCircle(Frame& frame, Plane plane, uint8_t radius, CircleStyle style) {
       }
     }
   }
-  return Error::kNone;
+  return utl::Status::Ok();
 }
 
 }  // namespace ledcube

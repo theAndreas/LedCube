@@ -14,6 +14,7 @@
 #include <stdint.h>
 #include <utl/bit.h>
 #include <utl/flash_span.h>
+#include <utl/status.h>
 
 #include "ledcube/Error.h"
 #include "ledcube/animation/Player.h"
@@ -106,24 +107,24 @@ class Playlist {
    * \tparam Cube A LedCube.
    * \param[in,out] cube The cube to draw on.
    * \param[in] now The time, in milliseconds.
-   * \return Error::kNone, also for a playlist of no entries, which draws
-   *         nothing; Error::kOutOfRange at the call that starts an entry naming
-   *         an animation beyond `Animations`, which draws nothing, so that the
+   * \return Ok, also for a playlist of no entries, which draws nothing;
+   *         Error::kOutOfRange at the call that starts an entry naming an
+   *         animation beyond `Animations`, which draws nothing, so that the
    *         frame shown before stays, and the next entry starts at the next
    *         call; or Error::kWrongState as Player::Update() returns it.
    */
   template <typename Cube>
-  LEDCUBE_NODISCARD Error Update(Cube& cube, uint32_t now) {
+  LEDCUBE_NODISCARD utl::Status Update(Cube& cube, uint32_t now) {
     if (entries_.empty()) {
-      return Error::kNone;
+      return utl::Status::Ok();
     }
     Next const next{WhatNext(now)};
     if (next == Next::kNextEntry) {
       size_t const position{begun_ ? NextPosition() : FirstPosition()};
       begun_ = true;
       started_ = now;
-      Error const started{StartEntry(position)};
-      if (started != Error::kNone) {
+      utl::Status const started{StartEntry(position)};
+      if (!started.IsOk()) {
         return started;
       }
     } else if (next == Next::kNextRun) {
@@ -156,10 +157,10 @@ class Playlist {
    * \endcode
    *
    * \param[in] seed The seed of the order.
-   * \return Error::kNone; or Error::kOutOfRange for a table of more than 32
-   *         entries, whose order stays as it is.
+   * \return Ok; or Error::kOutOfRange for a table of more than 32 entries,
+   *         whose order stays as it is.
    */
-  LEDCUBE_NODISCARD Error Shuffle(uint32_t seed) {
+  LEDCUBE_NODISCARD utl::Status Shuffle(uint32_t seed) {
     if (entries_.size() > kMostShuffled) {
       return Error::kOutOfRange;
     }
@@ -168,7 +169,7 @@ class Playlist {
     draw_ = &Playlist::Draw;
     random_ = Xorshift32{seed};
     played_ = begun_ ? Mask::ToMask(static_cast<uint8_t>(position_)) : 0u;
-    return Error::kNone;
+    return utl::Status::Ok();
   }
 
  private:
@@ -198,11 +199,11 @@ class Playlist {
   // Starts the entry at `position`; one of an animation it has not is
   // failed_, and the next starts at the next call, before the Player, which
   // kept the animation before, is updated again.
-  Error StartEntry(size_t position) {
+  utl::Status StartEntry(size_t position) {
     position_ = position;
     runs_ = 0u;
-    Error const started{player_.StartAt(entries_[position_].animation)};
-    failed_ = started != Error::kNone;
+    utl::Status const started{player_.StartAt(entries_[position_].animation)};
+    failed_ = !started.IsOk();
     return started;
   }
 
