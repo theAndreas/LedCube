@@ -41,7 +41,9 @@ TEST_F(ShowTest, PlaysTheGreetingOnTheFrontAfterTheWave) {
   Show show;
   simulation.cube().Begin();
   ASSERT_EQ(simulation.cube().Start(), utl::Status::Ok());
-  Play(simulation, show, 10560);
+  // The wave's dissolve of 1 s, its 10 s, the wipe of 0.8 s into the
+  // greeting, and its first steps.
+  Play(simulation, show, 12360);
   simulation.Look();  // forgets what the refreshes before showed
 
   Play(simulation, show, 10);

@@ -218,7 +218,8 @@ a name, and `IsDone()` true in its last; `ledcube/animation/Animation.h` shows o
 A `ledcube::Playlist` plays animations one after another from a table in flash, and from the first
 again after the last; its animations are made by their default constructors. Each entry is an
 animation's index among those it is given, the seconds it plays at most, and how often it runs to
-its end: 0 s set no limit, and runs 0 start it anew at each end until its seconds:
+its end: 0 s set no limit, and runs 0 start it anew at each end until its seconds. An entry takes 6
+bytes of flash:
 
 ```cpp
 constexpr utl::array<ledcube::PlaylistEntry, 2> kShow PROGMEM{
@@ -239,6 +240,27 @@ void setup() {
   // ... the cube and Timer1
   // Cannot fail: kShow has fewer than 33 entries.
   ledcube::Discard(playlist.Shuffle(static_cast<uint32_t>(analogRead(A0))));
+}
+```
+
+An entry may say how the playlist passes into it, and in how many tenths of a second: the picture
+shown before turns into the first picture of the entry's animation, which stands still until the
+transition is over, and then starts to move, its seconds counted from there. A dissolve takes the
+voxels over one by one in an order of chance, each exactly once, from a 9-bit LFSR; a wipe takes
+them over plane by plane, down or up through the layers, or along x or y. An entry that names none
+cuts, as before; the next run of an entry starts with none. A playlist plays them once
+`UseTransitions()` is called, as `Shuffle()` is, which links their code, some 700 to 800 bytes of
+flash; a sketch that never calls it cuts into every entry. After a transition the animation goes on
+from its own picture on dark:
+
+```cpp
+constexpr utl::array<ledcube::PlaylistEntry, 2> kShow PROGMEM{
+    {{0, 30, 0, ledcube::Transition::kDissolve, 10},    // into the wave in 1 s
+     {1, 20, 0, ledcube::Transition::kWipeDown, 8}}};  // a curtain into the blinking
+
+void setup() {
+  // ... the cube and Timer1
+  playlist.UseTransitions();
 }
 ```
 
@@ -372,7 +394,7 @@ What the examples take on the Uno:
 | Demo | 3564 | 3528 | 143 | 143 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
-| SelfCheck | 10666 | 9736 | 361 | 361 |
+| SelfCheck | 12266 | 11332 | 417 | 417 |
 | SineWave | 1376 | 1340 | 150 | 150 |
 <!-- /sizes -->
 

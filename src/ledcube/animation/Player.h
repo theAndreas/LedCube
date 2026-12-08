@@ -176,6 +176,19 @@ class Player {
    */
   bool IsDone() const { return animation_.visit(internal::IsDoneOf{}); }
 
+  /*!
+   * \brief Draws the animation it plays on `frame`, as it is, with no step.
+   *
+   * For a frame of the sketch's, as a Playlist's transition draws the next
+   * picture on; Update() draws on the cube's. Draws nothing before Start()
+   * or after Stop().
+   *
+   * \param[in,out] frame The frame to draw on.
+   */
+  void Draw(Frame& frame) const {
+    animation_.visit(internal::DrawAnimation{frame});
+  }
+
   /*! \brief Stops the animation it plays: from then on, Update() draws none. */
   void Stop() { animation_.template emplace<utl::monostate>(); }
 
@@ -211,10 +224,9 @@ class Player {
       last_step_ = now;
       timed_ = true;
     }
-    Variant const& animation{animation_};
-    utl::Status const drawn{cube.Draw([&animation](Frame& frame) {
-      animation.visit(internal::DrawAnimation{frame});
-    })};
+    Player const& player{*this};
+    utl::Status const drawn{
+        cube.Draw([&player](Frame& frame) { player.Draw(frame); })};
     if (!drawn.IsOk()) {
       return drawn;
     }

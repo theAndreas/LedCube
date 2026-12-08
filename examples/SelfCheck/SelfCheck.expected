@@ -11,6 +11,7 @@ pass Player draws the animation it started
 pass SineWave reads its distances from flash
 pass Playlist reads its entries from flash
 pass Playlist counts an entry of 70 s in 32 bits
+pass Playlist reads an entry's transition from flash
 pass Update shows a layer and swaps the frames in 2500 cycles
 pass Timer1 interrupts 800 times a second
 pass Timer1's interrupt shows the next frame
