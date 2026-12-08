@@ -4,9 +4,11 @@
 #include "ledcube/effect/Lightning.h"
 
 #include <Utl.h>
+#include <avr/pgmspace.h>
 #include <stdint.h>
 #include <utl/array.h>
 #include <utl/bit.h>
+#include <utl/flash_span.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/effect/random.h"
@@ -19,7 +21,7 @@ constexpr uint8_t kSteps{10u};
 // The steps after which the bolt is lit: 1, 2 and 4, a bit each.
 constexpr uint16_t kLitSteps{0x16u};
 // The layer of each point, from the top down.
-constexpr utl::array<uint8_t, 5u> kLayers{{7u, 5u, 3u, 1u, 0u}};
+constexpr utl::array<uint8_t, 5u> kLayers PROGMEM{{7u, 5u, 3u, 1u, 0u}};
 // The first point among x and y 2 to 5; each next one up to 2 aside.
 constexpr uint32_t kStarts{4u};
 constexpr uint8_t kFirstStart{2u};
@@ -54,10 +56,11 @@ void Lightning::Draw(Frame& frame) const {
   if (!lit) {
     return;
   }
+  utl::flash_span<uint8_t> const layers{kLayers};
   // A line between each point and the next.
   for (uint_fast8_t i{0u}; i < (kPoints - 1u); i++) {
-    Voxel const from{xs_[i], ys_[i], kLayers[i]};
-    Voxel const to{xs_[i + 1u], ys_[i + 1u], kLayers[i + 1u]};
+    Voxel const from{xs_[i], ys_[i], layers[i]};
+    Voxel const to{xs_[i + 1u], ys_[i + 1u], layers[i + 1u]};
     // Cannot fail: every point lies within the cube.
     DrawLine(frame, from, to);
   }
