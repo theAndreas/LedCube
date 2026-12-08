@@ -12,9 +12,12 @@
 #include "ledcube/attributes.h"
 #include "ledcube/effect/BouncingPlane.h"
 #include "ledcube/effect/CosineSurface.h"
+#include "ledcube/effect/Helix.h"
+#include "ledcube/effect/PendulumWave.h"
 #include "ledcube/effect/PulsingCube.h"
 #include "ledcube/effect/PulsingSphere.h"
 #include "ledcube/effect/SineWave.h"
+#include "ledcube/effect/SpinningPlane.h"
 #include "sim/Greeting.h"
 
 namespace ledcube::sim {
@@ -35,7 +38,7 @@ class Show {
 
  private:
   Playlist<SineWave, Greeting, BouncingPlane, PulsingCube, PulsingSphere,
-           CosineSurface>
+           CosineSurface, SpinningPlane, Helix, PendulumWave>
       playlist_;
 };
 

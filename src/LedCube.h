@@ -25,9 +25,12 @@
 #include "ledcube/animation/Playlist.h"    // IWYU pragma: export
 #include "ledcube/effect/BouncingPlane.h"  // IWYU pragma: export
 #include "ledcube/effect/CosineSurface.h"  // IWYU pragma: export
+#include "ledcube/effect/Helix.h"          // IWYU pragma: export
+#include "ledcube/effect/PendulumWave.h"   // IWYU pragma: export
 #include "ledcube/effect/PulsingCube.h"    // IWYU pragma: export
 #include "ledcube/effect/PulsingSphere.h"  // IWYU pragma: export
 #include "ledcube/effect/SineWave.h"       // IWYU pragma: export
+#include "ledcube/effect/SpinningPlane.h"  // IWYU pragma: export
 #include "ledcube/graphics/draw.h"         // IWYU pragma: export
 #include "ledcube/graphics/transform.h"    // IWYU pragma: export
 #include "ledcube/math/Xorshift32.h"       // IWYU pragma: export

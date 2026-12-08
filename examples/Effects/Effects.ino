@@ -24,19 +24,24 @@ constexpr uint8_t kStoragePin{10};  // RCLK, the storage clock of every one
 namespace {
 
 // The wave and the surface for 10 s each, the plane twice, the cube four
-// times and the sphere three times, each after a dissolve or a wipe of half a
+// times and the sphere three times, the spinning plane and the helix for 8 s
+// each and the pendulums once, each after a dissolve or a wipe of half a
 // second to a second.
-constexpr utl::array<ledcube::PlaylistEntry, 5> kShow PROGMEM{
+constexpr utl::array<ledcube::PlaylistEntry, 8> kShow PROGMEM{
     {{0u, 10u, 0u, ledcube::Transition::kDissolve, 10u},
      {1u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},
      {2u, 0u, 4u, ledcube::Transition::kDissolve, 5u},
      {3u, 0u, 3u, ledcube::Transition::kWipeAlongX, 5u},
-     {4u, 10u, 0u, ledcube::Transition::kWipeUp, 8u}}};
+     {4u, 10u, 0u, ledcube::Transition::kWipeUp, 8u},
+     {5u, 8u, 0u, ledcube::Transition::kDissolve, 8u},
+     {6u, 8u, 0u, ledcube::Transition::kWipeAlongY, 5u},
+     {7u, 0u, 1u, ledcube::Transition::kDissolve, 10u}}};
 
 ledcube::LedCube<kDataPin, kClockPin, kStoragePin> cube;
 ledcube::Playlist<ledcube::SineWave, ledcube::BouncingPlane,
                   ledcube::PulsingCube, ledcube::PulsingSphere,
-                  ledcube::CosineSurface>
+                  ledcube::CosineSurface, ledcube::SpinningPlane,
+                  ledcube::Helix, ledcube::PendulumWave>
     playlist{utl::flash_span<ledcube::PlaylistEntry>{kShow}};
 
 }  // namespace
