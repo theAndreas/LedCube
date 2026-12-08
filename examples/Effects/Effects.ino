@@ -20,14 +20,17 @@
 constexpr uint8_t kDataPin{11};     // SER, the serial input of the first
 constexpr uint8_t kClockPin{13};    // SRCLK, the shift clock of every one
 constexpr uint8_t kStoragePin{10};  // RCLK, the storage clock of every one
+// A pin left unconnected, whose noise seeds the effects of chance.
+constexpr uint8_t kNoisePin{A0};
 
 namespace {
 
 // The wave and the surface for 10 s each, the plane twice, the cube four
 // times and the sphere three times, the spinning plane and the helix for 8 s
-// each, the pendulums and the ball once and the heart four beats, each after a
-// dissolve or a wipe of half a second to a second.
-constexpr utl::array<ledcube::PlaylistEntry, 10> kShow PROGMEM{
+// each, the pendulums and the ball once, the heart four beats, the rain for
+// 10 s and the random fill once, each after a dissolve or a wipe of half a
+// second to a second, or a cut into the fill, which starts dark.
+constexpr utl::array<ledcube::PlaylistEntry, 12> kShow PROGMEM{
     {{0u, 10u, 0u, ledcube::Transition::kDissolve, 10u},
      {1u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},
      {2u, 0u, 4u, ledcube::Transition::kDissolve, 5u},
@@ -37,14 +40,16 @@ constexpr utl::array<ledcube::PlaylistEntry, 10> kShow PROGMEM{
      {6u, 8u, 0u, ledcube::Transition::kWipeAlongY, 5u},
      {7u, 0u, 1u, ledcube::Transition::kDissolve, 10u},
      {8u, 0u, 1u, ledcube::Transition::kWipeDown, 5u},
-     {9u, 0u, 4u, ledcube::Transition::kDissolve, 5u}}};
+     {9u, 0u, 4u, ledcube::Transition::kDissolve, 5u},
+     {10u, 10u, 0u, ledcube::Transition::kWipeDown, 5u},
+     {11u, 0u, 1u, ledcube::Transition::kCut, 0u}}};
 
 ledcube::LedCube<kDataPin, kClockPin, kStoragePin> cube;
 ledcube::Playlist<ledcube::SineWave, ledcube::BouncingPlane,
                   ledcube::PulsingCube, ledcube::PulsingSphere,
                   ledcube::CosineSurface, ledcube::SpinningPlane,
                   ledcube::Helix, ledcube::PendulumWave, ledcube::BouncingBall,
-                  ledcube::Heartbeat>
+                  ledcube::Heartbeat, ledcube::Rain, ledcube::RandomFill>
     playlist{utl::flash_span<ledcube::PlaylistEntry>{kShow}};
 
 }  // namespace
@@ -53,6 +58,9 @@ ledcube::Playlist<ledcube::SineWave, ledcube::BouncingPlane,
 ISR(TIMER1_COMPA_vect) { cube.Update(); }
 
 void setup() {
+  // The noise of a pin that is not connected, so that the rain falls
+  // differently at each start.
+  ledcube::SeedEffects(static_cast<uint32_t>(analogRead(kNoisePin)));
   cube.Begin();
   // Cannot fail: the cube is ready after Begin().
   ledcube::Discard(cube.Start());

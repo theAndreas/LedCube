@@ -13,6 +13,7 @@
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Transition.h"
+#include "ledcube/graphics/VoxelOrder.h"
 
 namespace ledcube {
 namespace internal {
@@ -21,7 +22,7 @@ namespace internal {
 // by a time. It keeps no picture of its own: the frame it is given holds the
 // picture before wherever it has not taken over yet, as the cube's next frame
 // starts as a copy of the one shown, so that it takes over only what is new
-// since the last Apply(). 11 bytes of RAM on the AVR.
+// since the last Apply(). 13 bytes of RAM on the AVR.
 class TransitionRun {
  public:
   // Starts at `now` `transition`, for `tenths` of a second; a cut, one of no
@@ -37,6 +38,9 @@ class TransitionRun {
   void Apply(Frame& frame, Frame const& picture, uint32_t now);
 
  private:
+  // The order of the dissolve, the LFSR's from 1, as the tests fix it.
+  static constexpr uint16_t kFirstVoxel{1u};
+
   // The units it takes over by `now`, voxels or planes, up to their number.
   uint16_t ReachedBy(uint32_t now) const;
   uint16_t Units() const;
@@ -49,8 +53,7 @@ class TransitionRun {
   uint32_t started_{0u};
   // The units taken over so far.
   uint16_t taken_{0u};
-  // The state of the dissolve's LFSR, the next voxel it takes over.
-  uint16_t next_voxel_{1u};
+  VoxelOrder order_{kFirstVoxel};
 };
 
 }  // namespace internal

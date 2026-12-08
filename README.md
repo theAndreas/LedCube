@@ -283,6 +283,12 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::PendulumWave` | eight pendulums of slightly different paces that fall in and out of step | 10.2 s |
 | `ledcube::BouncingBall` | a small ball that falls and bounces off the bottom, each time lower | 2 s |
 | `ledcube::Heartbeat` | the shell of a sphere that pulses in a double beat, "ba-dum" | 0.8 s |
+| `ledcube::Rain` | twelve drops that fall through the cube, in columns of chance | never |
+| `ledcube::RandomFill` | voxels lit at random until the cube is full, then darkened at random | 3.8 s |
+
+The effects of chance draw from one generator, which a sketch seeds once in `setup()`, as from
+the noise of a pin that is not connected: `ledcube::SeedEffects(analogRead(A0))`. Without it they
+draw from a seed of 1, and show the same at each start.
 
 `ledcube::ToCoordinate()` turns a value of `Sine()` or `Cosine()` into a coordinate of the cube, as
 the effects place a voxel on a circle.
@@ -412,10 +418,10 @@ What the examples take on the Uno:
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
 | Demo | 3564 | 3528 | 143 | 143 |
-| Effects | 6462 | 6372 | 191 | 191 |
+| Effects | 7722 | 7582 | 217 | 217 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
-| SelfCheck | 12618 | 11682 | 417 | 417 |
+| SelfCheck | 12598 | 11668 | 331 | 331 |
 | SineWave | 1376 | 1340 | 150 | 150 |
 <!-- /sizes -->
 
