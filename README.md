@@ -10,11 +10,13 @@ uses much of it: `Bit` for every bit it reads or writes, the voxels of a frame a
 registers among them, `array`, views of text and of tables in flash, `variant`, and a
 `reference_wrapper` made when compiling; avr-gcc in C++11 has none of these, and the ETL, which
 LedCube took before, lacks the last. Neither is in the Library Manager yet: clone both into the
-`libraries` folder of your sketchbook, Utl at the version LedCube is built against:
+`libraries` folder of your sketchbook, LedCube at its release and Utl at the version that release
+is built against, or take the `.zip` of a release on GitHub and add it in the Arduino IDE by
+"Add .ZIP Library":
 
 ```bash
 git clone --branch v0.5.0 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
-git clone https://github.com/theAndreas/LedCube ~/Arduino/libraries/LedCube
+git clone --branch v0.2.0 https://github.com/theAndreas/LedCube ~/Arduino/libraries/LedCube
 ```
 
 It is built and checked for the Arduino Uno (`arduino:avr:uno`). On a board with an ATmega328P,
