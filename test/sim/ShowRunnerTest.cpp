@@ -7,6 +7,7 @@
 #include <stdint.h>
 
 #include "Arduino.h"
+#include "avr/io.h"
 #include "sim/rows.h"
 
 namespace ledcube::sim {
@@ -14,7 +15,10 @@ namespace {
 
 class ShowRunnerTest : public ::testing::Test {
  protected:
-  void TearDown() override { mock_pins = MockPins{}; }
+  void TearDown() override {
+    mock_pins = MockPins{};
+    ResetMockSpi();
+  }
 };
 
 TEST_F(ShowRunnerTest, RunsTheWholeRefreshesOfTheTimeGiven) {

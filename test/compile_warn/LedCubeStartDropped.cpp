@@ -9,7 +9,7 @@
 #include "ledcube/LedCube.h"
 
 void Case() {
-  ledcube::LedCube<13, 11, 12> cube;
+  ledcube::LedCube<11, 13, 10> cube;
   cube.Begin();
   cube.Start();
 }

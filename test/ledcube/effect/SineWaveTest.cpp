@@ -12,6 +12,7 @@
 #include <string>
 
 #include "Arduino.h"
+#include "avr/io.h"
 #include "ledcube/Frame.h"
 #include "ledcube/LedCube.h"
 #include "ledcube/animation/Player.h"
@@ -106,11 +107,14 @@ TEST(SineWaveTest, IsNeverDone) {
 // compiling, a type that breaks the contract of Animation.h.
 class SineWaveOnTheCubeTest : public ::testing::Test {
  protected:
-  void TearDown() override { mock_pins = MockPins{}; }
+  void TearDown() override {
+    mock_pins = MockPins{};
+    ResetMockSpi();
+  }
 };
 
 TEST_F(SineWaveOnTheCubeTest, PlaysInAPlayer) {
-  LedCube<13, 11, 12> cube;
+  LedCube<11, 13, 10> cube;
   cube.Begin();
   ASSERT_EQ(cube.Start(), utl::Status::Ok());
   Player<SineWave> player;

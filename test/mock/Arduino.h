@@ -40,6 +40,15 @@
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage,readability-identifier-naming)
 #define bitWrite(value, bit, bitvalue) \
   ((bitvalue) ? bitSet(value, bit) : bitClear(value, bit))
+// The pins of the hardware SPI, as pins_arduino.h of the Uno gives them.
+// NOLINTNEXTLINE(readability-identifier-naming)
+static uint8_t const SS{10};
+// NOLINTNEXTLINE(readability-identifier-naming)
+static uint8_t const MOSI{11};
+// NOLINTNEXTLINE(readability-identifier-naming)
+static uint8_t const MISO{12};
+// NOLINTNEXTLINE(readability-identifier-naming)
+static uint8_t const SCK{13};
 
 // One call of digitalWrite().
 struct PinWrite {

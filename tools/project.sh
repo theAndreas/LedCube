@@ -105,8 +105,14 @@ SIMAVR_FREQUENCY="16000000"
 #       checked) echo "-DLEDCUBE_CHECK_ACCESS=1" ;;
 #     esac
 #   }
-VARIANTS=(default)
-TIDY_VARIANTS=(default)
+# spi: the chain shifted out through the hardware SPI, ROADMAP D-2.
+VARIANTS=(default spi)
+TIDY_VARIANTS=(default spi)
+variant_flags() {
+  case "$1" in
+    spi) echo "-DLEDCUBE_USE_SPI=1" ;;
+  esac
+}
 
 # The only example yet; a SelfCheck for simavr is still to be written (ROADMAP.md).
 DATABASE_EXAMPLE="Demo"

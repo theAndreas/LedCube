@@ -5,6 +5,8 @@
 
 #include <stdint.h>
 
+#include "Arduino.h"
+
 // Zero, as the ATmega328P's after a reset.
 uint8_t volatile DDRB{0u};
 uint8_t volatile DDRC{0u};
@@ -17,3 +19,49 @@ uint8_t volatile TCCR1B{0u};
 uint8_t volatile TIMSK1{0u};
 uint16_t volatile OCR1A{0u};
 uint16_t volatile TCNT1{0u};
+uint8_t volatile SPCR{0u};
+SpiStatusRegister SPSR;
+SpiDataRegister SPDR;
+MockSpi mock_spi;
+
+SpiDataRegister& SpiDataRegister::operator=(uint8_t data) {
+  mock_spi.sent.push_back(data);
+  bool const enabled{bitRead(SPCR, SPE) != 0};
+  bool const master{bitRead(SPCR, MSTR) != 0};
+  if (enabled && master) {
+    constexpr uint8_t kBits{8u};
+    for (uint8_t bit{kBits}; bit > 0u; bit--) {
+      uint8_t const level{(bitRead(data, bit - 1u) != 0) ? uint8_t{HIGH}
+                                                         : uint8_t{LOW}};
+      digitalWrite(MOSI, level);
+      digitalWrite(SCK, HIGH);
+      digitalWrite(SCK, LOW);
+    }
+  }
+  SPSR.StartSending();
+  return *this;
+}
+
+SpiStatusRegister& SpiStatusRegister::operator=(uint8_t value) {
+  value_ = value;
+  return *this;
+}
+
+SpiStatusRegister::operator uint8_t() {
+  if (sending_) {
+    sending_ = false;
+    return static_cast<uint8_t>(value_ & ~(1u << SPIF));
+  }
+  return value_;
+}
+
+void SpiStatusRegister::StartSending() {
+  sending_ = true;
+  bitSet(value_, SPIF);
+}
+
+void ResetMockSpi() {
+  SPCR = 0u;
+  SPSR = SpiStatusRegister{};
+  mock_spi = MockSpi{};
+}

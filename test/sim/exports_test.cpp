@@ -9,6 +9,7 @@
 #include <algorithm>
 
 #include "Arduino.h"
+#include "avr/io.h"
 #include "sim/rows.h"
 
 namespace ledcube::sim {
@@ -16,7 +17,10 @@ namespace {
 
 class ExportsTest : public ::testing::Test {
  protected:
-  void TearDown() override { mock_pins = MockPins{}; }
+  void TearDown() override {
+    mock_pins = MockPins{};
+    ResetMockSpi();
+  }
 
   // The rows the last SimulatorLook() pointed to.
   static Rows Looked() {

@@ -11,9 +11,9 @@
 #include "ledcube/attributes.h"
 
 // The pins of the chain of 74HC595; adapt them to the board.
-constexpr uint8_t kDataPin{13};     // SER, the serial input of the first
-constexpr uint8_t kClockPin{11};    // SRCLK, the shift clock of every one
-constexpr uint8_t kStoragePin{12};  // RCLK, the storage clock of every one
+constexpr uint8_t kDataPin{11};     // SER, the serial input of the first
+constexpr uint8_t kClockPin{13};    // SRCLK, the shift clock of every one
+constexpr uint8_t kStoragePin{10};  // RCLK, the storage clock of every one
 
 namespace {
 

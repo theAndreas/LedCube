@@ -91,6 +91,7 @@ function(add_variant name)
 endfunction()
 
 add_variant(default)
+add_variant(spi LEDCUBE_USE_SPI=1)
 
 # The simulator, which shows the cube in a terminal: `make sim`.
 add_executable(ledcube_sim ${sim_sources} sim/main.cpp)
