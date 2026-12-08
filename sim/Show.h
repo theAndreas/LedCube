@@ -15,6 +15,7 @@
 #include "ledcube/effect/CosineSurface.h"
 #include "ledcube/effect/DigitalRain.h"
 #include "ledcube/effect/Equalizer.h"
+#include "ledcube/effect/FallingBlocks.h"
 #include "ledcube/effect/Heartbeat.h"
 #include "ledcube/effect/Helix.h"
 #include "ledcube/effect/Hourglass.h"
@@ -50,7 +51,7 @@ class Show {
   Playlist<SineWave, Greeting, BouncingPlane, PulsingCube, PulsingSphere,
            CosineSurface, SpinningPlane, Helix, PendulumWave, BouncingBall,
            Heartbeat, Rain, RandomFill, Lightning, Splash, DigitalRain,
-           UpAndDown, Hourglass, Equalizer>
+           UpAndDown, Hourglass, Equalizer, FallingBlocks>
       playlist_;
 };
 

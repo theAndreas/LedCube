@@ -28,6 +28,7 @@
 #include "ledcube/effect/CosineSurface.h"  // IWYU pragma: export
 #include "ledcube/effect/DigitalRain.h"    // IWYU pragma: export
 #include "ledcube/effect/Equalizer.h"      // IWYU pragma: export
+#include "ledcube/effect/FallingBlocks.h"  // IWYU pragma: export
 #include "ledcube/effect/Heartbeat.h"      // IWYU pragma: export
 #include "ledcube/effect/Helix.h"          // IWYU pragma: export
 #include "ledcube/effect/Hourglass.h"      // IWYU pragma: export
