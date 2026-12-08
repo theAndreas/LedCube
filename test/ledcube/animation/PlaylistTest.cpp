@@ -13,6 +13,7 @@
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
+#include "ledcube/animation/Transition.h"
 #include "test/ledcube/FakeCube.h"
 
 namespace ledcube {
@@ -92,6 +93,24 @@ constexpr utl::array<PlaylistEntry, 3> kNotGivenSecond PROGMEM{
 
 // The Counter alone, for 1 s each time.
 constexpr utl::array<PlaylistEntry, 1> kCounterAlone PROGMEM{{{2u, 1u, 0u}}};
+
+// Low for 1 s, then High for 1 s after a wipe along x of 0.8 s, a plane a
+// 0.1 s.
+constexpr utl::array<PlaylistEntry, 2> kWipeIntoHigh PROGMEM{
+    {{0u, 1u, 0u}, {1u, 1u, 0u, Transition::kWipeAlongX, 8u}}};
+
+// The Counter for 1 s after a dissolve of 1 s.
+constexpr utl::array<PlaylistEntry, 1> kDissolveIntoCounter PROGMEM{
+    {{2u, 1u, 0u, Transition::kDissolve, 10u}}};
+
+// Short twice after a dissolve of 1 s, then High.
+constexpr utl::array<PlaylistEntry, 2> kDissolveIntoShortTwice PROGMEM{
+    {{3u, 0u, 2u, Transition::kDissolve, 10u}, {1u, 1u, 0u}}};
+
+// Low for 1 s, then an animation the Playlist has not, after a dissolve, then
+// High.
+constexpr utl::array<PlaylistEntry, 3> kDissolveIntoNotGiven PROGMEM{
+    {{0u, 1u, 0u}, {9u, 1u, 0u, Transition::kDissolve, 10u}, {1u, 1u, 0u}}};
 
 // Updates `playlist` at `now` with the frame drawn before shown.
 utl::Status UpdateShown(TestPlaylist& playlist, FakeCube& cube, uint32_t now) {
@@ -546,6 +565,181 @@ TEST(PlaylistShuffleTest, DrawsNothingFromAnEmptyPlaylist) {
   EXPECT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frames_marked, 0u);
+}
+
+TEST(PlaylistTest, KeepsThePictureBeforeAtTheStartOfATransition) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
+  playlist.UseTransitions();
+  FakeCube cube;
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 2000u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
+}
+
+TEST(PlaylistTest, TakesOverTheNextEntrysPictureAsItsTransitionGoes) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
+  playlist.UseTransitions();
+  FakeCube cube;
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 2000u), utl::Status::Ok());
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 2100u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Eu);
+}
+
+TEST(PlaylistTest, ShowsTheNextEntryOnceItsTransitionIsOver) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
+  playlist.UseTransitions();
+  FakeCube cube;
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 2000u), utl::Status::Ok());
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 2800u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
+}
+
+TEST(PlaylistTest, KeepsAnEntryForItsSecondsAfterItsTransition) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
+  playlist.UseTransitions();
+  FakeCube cube;
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 2000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 2800u), utl::Status::Ok());
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 3799u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
+}
+
+TEST(PlaylistTest, PlaysTheNextEntryAfterTheSecondsAfterItsTransition) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
+  playlist.UseTransitions();
+  FakeCube cube;
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 2000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 2800u), utl::Status::Ok());
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 3800u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
+}
+
+TEST(PlaylistTest, HoldsTheNextAnimationStillDuringItsTransition) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kDissolveIntoCounter}};
+  playlist.UseTransitions();
+  FakeCube cube;
+  ASSERT_EQ(playlist.Update(cube, 0u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 500u), utl::Status::Ok());
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 1000u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsXFast(1, 0), 0u);
+}
+
+TEST(PlaylistTest, StepsTheNextAnimationOnceItsTransitionIsOver) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kDissolveIntoCounter}};
+  playlist.UseTransitions();
+  FakeCube cube;
+  ASSERT_EQ(playlist.Update(cube, 0u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1010u), utl::Status::Ok());
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 1020u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsXFast(1, 0), 1u);
+}
+
+TEST(PlaylistTest, StartsTheNextRunOfAnEntryWithoutItsTransition) {
+  TestPlaylist playlist{
+      utl::flash_span<PlaylistEntry>{kDissolveIntoShortTwice}};
+  playlist.UseTransitions();
+  FakeCube cube;
+  ASSERT_EQ(playlist.Update(cube, 0u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1010u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1020u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 1030u), utl::Status::Ok());
+  ASSERT_EQ(cube.frame.GetVoxelsXFast(2, 0), 2u);
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 1040u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsXFast(2, 0), 0u);
+}
+
+TEST(PlaylistTest, DrawsNoTransitionWhileTheFrameDrawnBeforeWaits) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
+  playlist.UseTransitions();
+  FakeCube cube;
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 2000u), utl::Status::Ok());
+
+  EXPECT_EQ(playlist.Update(cube, 2100u), Error::kWrongState);
+
+  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
+}
+
+TEST(PlaylistTest, CutsIntoAnEntryOfATransitionUnlessTurnedOn) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
+  FakeCube cube;
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 2000u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
+}
+
+TEST(PlaylistTest, PlaysTheTransitionsFromTheNextEntryOnOnceTurnedOn) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
+  FakeCube cube;
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 2000u), utl::Status::Ok());
+  playlist.UseTransitions();
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 3000u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
+}
+
+TEST(PlaylistTest, StepsTheEntryItPlaysOnOnceTransitionsAreTurnedOn) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kDissolveIntoCounter}};
+  FakeCube cube;
+  ASSERT_EQ(playlist.Update(cube, 0u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 10u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 20u), utl::Status::Ok());
+  playlist.UseTransitions();
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 30u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsXFast(1, 0), 3u);
+}
+
+TEST(PlaylistTest, StartsNoTransitionIntoAnEntryItCannotPlay) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kDissolveIntoNotGiven}};
+  playlist.UseTransitions();
+  FakeCube cube;
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 2000u), Error::kOutOfRange);
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 2010u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
+}
+
+TEST(PlaylistTest, CatchesUpOnATransitionAfterARefusedFrame) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
+  playlist.UseTransitions();
+  FakeCube cube;
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 2000u), utl::Status::Ok());
+  ASSERT_EQ(playlist.Update(cube, 2100u), Error::kWrongState);
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 2200u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Cu);
 }
 
 }  // namespace

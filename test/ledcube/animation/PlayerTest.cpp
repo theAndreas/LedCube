@@ -444,5 +444,19 @@ TEST(DrawAnimationTest, DrawsNothingForNoAnimation) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFFu);
 }
 
+TEST(PlayerTest, DrawsTheAnimationOnAFrameWithoutAStep) {
+  TestPlayer player;
+  player.Start<Steps>();
+  FakeCube cube;
+  ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(player, cube, 110u), utl::Status::Ok());
+  Frame frame;
+
+  player.Draw(frame);
+  player.Draw(frame);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 1u);
+}
+
 }  // namespace
 }  // namespace ledcube

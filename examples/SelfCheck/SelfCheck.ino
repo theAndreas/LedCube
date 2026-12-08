@@ -19,6 +19,7 @@
 #include <utl/flash_span.h>
 #include <utl/status.h>
 
+#include "ledcube/animation/Transition.h"
 #include "ledcube/attributes.h"
 // For LEDCUBE_USE_SPI, which only #if reads.
 #include "ledcube/config.h"  // IWYU pragma: keep
@@ -105,11 +106,16 @@ struct RowAtZ6 {
 using LowHalf = RowAtZ6<0x0Fu>;
 using HighHalf = RowAtZ6<0xF0u>;
 
-// The low half for 70 s, then the high half: entries of 4 bytes, which flash
+// The low half for 70 s, then the high half: entries of 6 bytes, which flash
 // gives by memcpy_P(), and seconds that an int of 16 bits would wrap at
 // 65.536 s if they were not widened before they are multiplied.
 constexpr utl::array<ledcube::PlaylistEntry, 2> kHalves PROGMEM{
     {{0u, 70u, 0u}, {1u, 1u, 0u}}};
+
+// The low half after a wipe along x of 0.8 s, a plane each 0.1 s: the
+// transition and its time, the last two bytes of an entry, from flash.
+constexpr utl::array<ledcube::PlaylistEntry, 1> kWipeIntoLow PROGMEM{
+    {{0u, 0u, 0u, ledcube::Transition::kWipeAlongX, 8u}}};
 
 // An animation that lights the low half of the row at y 0 and z 7, which no
 // other check draws on.
@@ -303,6 +309,19 @@ void setup() {
   bool const second{NextRowAtZ6() == 0xF0u};
   Check(first && second, F("Playlist reads its entries from flash"));
   Check(kept, F("Playlist counts an entry of 70 s in 32 bits"));
+
+  // None can fail, as above. The row shows the high half; 0.1 s into the
+  // wipe, the plane at x 0 has turned into the low half's.
+  ledcube::Playlist<LowHalf, HighHalf> wiping{
+      utl::flash_span<ledcube::PlaylistEntry>{kWipeIntoLow}};
+  wiping.UseTransitions();
+  ledcube::Discard(wiping.Update(cube, uint32_t{start}));
+  ShowNextFrame();
+  uint32_t const volatile a_plane_in{100u};
+  ledcube::Discard(wiping.Update(cube, uint32_t{a_plane_in}));
+  ShowNextFrame();
+  Check(NextRowAtZ6() == 0xF1u,
+        F("Playlist reads an entry's transition from flash"));
 
 #if !LEDCUBE_USE_SPI
   // Not with the hardware SPI: simavr ends a byte on it after 100 us, 1600
