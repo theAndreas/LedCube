@@ -9,6 +9,7 @@ pass LedCube shows the voxel it is given
 pass ShiftCircle turns a circle about X
 pass Player draws the animation it started
 pass SineWave reads its distances from flash
+pass Heartbeat reads its radii from flash
 pass Playlist reads its entries from flash
 pass Playlist counts an entry of 70 s in 32 bits
 pass Playlist reads an entry's transition from flash

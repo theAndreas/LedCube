@@ -281,6 +281,8 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::SpinningPlane` | an upright plane through the central axis that turns about it | never |
 | `ledcube::Helix` | a double helix, a turn over the cube's height, that turns about the axis | never |
 | `ledcube::PendulumWave` | eight pendulums of slightly different paces that fall in and out of step | 10.2 s |
+| `ledcube::BouncingBall` | a small ball that falls and bounces off the bottom, each time lower | 2 s |
+| `ledcube::Heartbeat` | the shell of a sphere that pulses in a double beat, "ba-dum" | 0.8 s |
 
 `ledcube::ToCoordinate()` turns a value of `Sine()` or `Cosine()` into a coordinate of the cube, as
 the effects place a voxel on a circle.
@@ -410,10 +412,10 @@ What the examples take on the Uno:
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
 | Demo | 3564 | 3528 | 143 | 143 |
-| Effects | 5806 | 5770 | 191 | 191 |
+| Effects | 6462 | 6372 | 191 | 191 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
-| SelfCheck | 12266 | 11332 | 417 | 417 |
+| SelfCheck | 12618 | 11682 | 417 | 417 |
 | SineWave | 1376 | 1340 | 150 | 150 |
 <!-- /sizes -->
 

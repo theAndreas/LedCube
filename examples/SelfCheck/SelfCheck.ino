@@ -291,6 +291,18 @@ void setup() {
   bool const trough{waved.GetVoxelsZFast(5, 1) == 0x01u};
   Check(crest && trough, F("SineWave reads its distances from flash"));
 
+  // Two pictures on, the strong beat: a radius of 7 half voxels, which the
+  // row at y 2 and z 2 shows as 0x66.
+  uint8_t const volatile to_the_beat{2u};
+  ledcube::Heartbeat heart;
+  for (uint8_t i{0u}; i < to_the_beat; i++) {
+    heart.Step();
+  }
+  ledcube::Frame beating;
+  heart.Draw(beating);
+  Check(beating.GetVoxelsXFast(2, 2) == 0x66u,
+        F("Heartbeat reads its radii from flash"));
+
   // None can fail: the entries name the two animations, and ShowNextFrame()
   // shows each frame the Playlist marked ready.
   ledcube::Playlist<LowHalf, HighHalf> playlist{
