@@ -23,6 +23,9 @@ namespace ledcube {
  *        a height of chance, 0 to 8 voxels, where that is higher, and otherwise
  *        springs back a voxel.
  *
+ * The height drawn is the lower of two, so that a bar mostly stands at 2 to 5
+ * and now and then peaks.
+ *
  * The heights from the generator that SeedEffects() seeds, with no
  * microphone. A step each 80 ms; it plays on, never done, and a Playlist ends
  * it after the seconds of its entry. An animation, as Animation.h says, for a

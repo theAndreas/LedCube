@@ -23,9 +23,11 @@ void StepBy(Equalizer& equalizer, uint8_t steps) {
 }
 
 // Each test seeds the effects with 1: at the first step the bars, 2 x 2
-// columns each, from (0, 0) along x and then y, draw 2, 3, 5 and 7, ..., the
-// one at (0, 4) 0; at the second, the one at (0, 0) draws 2 again, no
-// higher than it stands, and the one at (4, 0) 8.
+// columns each, from (0, 0) along x and then y, rise to 2, 5, 1 and 7, the
+// one at (0, 2) stays down, and the one at (6, 4) rises to 8; at the second,
+// the one at (0, 0) draws less and springs back to 1, while the one at
+// (4, 0) rises to 2; at the third, that one draws 2, no higher than it
+// stands, and springs back to 1.
 class EqualizerTest : public ::testing::Test {
  protected:
   void SetUp() override { SeedEffects(1u); }
@@ -72,10 +74,10 @@ TEST_F(EqualizerTest, KeepsABarDownThatDrawsNothing) {
 
   equalizer.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(0, 4), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsZFast(0, 2), 0x00u);
 }
 
-TEST_F(EqualizerTest, LetsABarThatDrawsNoHigherSpringBack) {
+TEST_F(EqualizerTest, LetsABarThatDrawsLessSpringBack) {
   Equalizer equalizer;
   StepBy(equalizer, 2u);
   Frame frame;
@@ -85,14 +87,24 @@ TEST_F(EqualizerTest, LetsABarThatDrawsNoHigherSpringBack) {
   EXPECT_EQ(frame.GetVoxelsZFast(0, 0), 0x01u);
 }
 
-TEST_F(EqualizerTest, RaisesABarToTheTop) {
+TEST_F(EqualizerTest, LetsABarThatDrawsNoHigherSpringBack) {
   Equalizer equalizer;
-  StepBy(equalizer, 2u);
+  StepBy(equalizer, 3u);
   Frame frame;
 
   equalizer.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(4, 0), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsZFast(4, 0), 0x01u);
+}
+
+TEST_F(EqualizerTest, RaisesABarToTheTop) {
+  Equalizer equalizer;
+  StepBy(equalizer, 1u);
+  Frame frame;
+
+  equalizer.Draw(frame);
+
+  EXPECT_EQ(frame.GetVoxelsZFast(6, 4), 0xFFu);
 }
 
 TEST(EqualizerNeverDoneTest, IsNeverDone) {

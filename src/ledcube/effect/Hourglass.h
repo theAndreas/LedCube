@@ -28,7 +28,7 @@ namespace ledcube {
  * the hourglass turns over about the x axis, a quarter a step, and is done
  * after 132 steps, 6.6 s, with the sand at the top again, where the next run
  * starts. No chance. An animation, as Animation.h says, for a Player. A byte
- * of RAM.
+ * of RAM; a table of 5 bytes in flash.
  */
 class Hourglass {
  public:

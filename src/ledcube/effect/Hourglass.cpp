@@ -4,8 +4,10 @@
 #include "ledcube/effect/Hourglass.h"
 
 #include <Utl.h>
+#include <avr/pgmspace.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/flash_span.h>
 
 #include "ledcube/Frame.h"
 
@@ -23,7 +25,7 @@ constexpr uint8_t kInnerLow{kHalf - 1u};
 // and its layer add up to at most 3: the pile's last shell.
 constexpr uint8_t kLastShell{3u};
 // The grains of the shells before each: shell k holds 4 (k + 1)^2.
-constexpr utl::array<uint8_t, kLastShell + 2u> kGrainsBefore{
+constexpr utl::array<uint8_t, kLastShell + 2u> kGrainsBefore PROGMEM{
     {0u, 4u, 20u, 56u, kGrains}};
 
 // How the sand is drawn: of the pile, the shells before `shell` whole, of
@@ -39,8 +41,9 @@ struct Pile {
 // The shell that fills once `fallen` grains have fallen, past the last once
 // all have.
 uint8_t FillingShell(uint8_t fallen) {
+  utl::flash_span<uint8_t> const grains_before{kGrainsBefore};
   for (uint_fast8_t shell{0u}; shell <= kLastShell; shell++) {
-    if (fallen < kGrainsBefore[shell + 1u]) {
+    if (fallen < grains_before[shell + 1u]) {
       return static_cast<uint8_t>(shell);
     }
   }
@@ -56,8 +59,8 @@ uint_fast8_t RingOf(uint8_t coordinate) {
 }
 
 // Whether a grain of `shell` lies in the pile; one of the shell that fills
-// takes one of those left.
-bool TakesIn(Pile& pile, uint_fast8_t shell) {
+// takes one of those left, so the order of the calls decides which.
+bool TakeIfInPile(Pile& pile, uint_fast8_t shell) {
   if (shell != pile.shell) {
     return shell < pile.shell;
   }
@@ -92,7 +95,7 @@ void DrawGrain(Frame& frame, Pile& pile, Voxel at) {
   if (shell > kLastShell) {
     return;
   }
-  bool const piled{TakesIn(pile, shell)};
+  bool const piled{TakeIfInPile(pile, shell)};
   auto const z{piled ? at.z : static_cast<uint8_t>(kLastCoordinate - at.z)};
   LightTurned(frame, Voxel{at.x, at.y, z}, pile.quarters);
   if (pile.flowing && (ring == 0u)) {
@@ -116,8 +119,9 @@ void Hourglass::Draw(Frame& frame) const {
                              ? static_cast<uint8_t>(steps_ - kTurnFrom)
                              : uint8_t{0u}};
   // Once all have fallen the stream lies within the pile.
-  Pile pile{shell, static_cast<uint8_t>(fallen - kGrainsBefore[shell]),
-            fallen > 0u, quarters};
+  uint8_t const before{utl::flash_span<uint8_t>{kGrainsBefore}[shell]};
+  Pile pile{shell, static_cast<uint8_t>(fallen - before), fallen > 0u,
+            quarters};
   for (uint_fast8_t z{0u}; z < kHalf; z++) {
     for (uint_fast8_t y{0u}; y < kLedsPerSide; y++) {
       for (uint_fast8_t x{0u}; x < kLedsPerSide; x++) {

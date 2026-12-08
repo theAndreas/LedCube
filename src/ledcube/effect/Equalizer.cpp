@@ -20,9 +20,18 @@ constexpr uint32_t kHeights{kLedsPerSide + 1u};
 constexpr uint8_t kWidth{2u};
 constexpr uint8_t kBarsAlongX{kLedsPerSide / kWidth};
 
-uint8_t SprungFrom(uint8_t height) {
-  auto const drawn{
+// The lower of two heights of chance, so that a bar mostly stands low and
+// now and then peaks, as one of a spectrum does.
+uint8_t DrawnHeight() {
+  auto const one{
       static_cast<uint8_t>(internal::EffectRandom().Below(kHeights))};
+  auto const other{
+      static_cast<uint8_t>(internal::EffectRandom().Below(kHeights))};
+  return (one < other) ? one : other;
+}
+
+uint8_t SprungFrom(uint8_t height) {
+  uint8_t const drawn{DrawnHeight()};
   if (drawn > height) {
     return drawn;
   }
