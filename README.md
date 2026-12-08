@@ -285,6 +285,9 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Heartbeat` | the shell of a sphere that pulses in a double beat, "ba-dum" | 0.8 s |
 | `ledcube::Rain` | twelve drops that fall through the cube, in columns of chance | never |
 | `ledcube::RandomFill` | voxels lit at random until the cube is full, then darkened at random | 3.8 s |
+| `ledcube::Lightning` | a zigzag bolt from the top to the bottom that flashes twice and goes out | 0.5 s |
+| `ledcube::Splash` | a drop that falls down the axis and splashes a ring across the bottom | 0.66 s |
+| `ledcube::DigitalRain` | the drops of the rain with a tail of two voxels, as in "The Matrix" | never |
 
 The effects of chance draw from one generator, which a sketch seeds once in `setup()`, as from
 the noise of a pin that is not connected: `ledcube::SeedEffects(analogRead(A0))`. Without it they
@@ -418,7 +421,7 @@ What the examples take on the Uno:
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
 | Demo | 3564 | 3528 | 143 | 143 |
-| Effects | 7722 | 7582 | 217 | 217 |
+| Effects | 8318 | 8220 | 221 | 221 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
 | SelfCheck | 12598 | 11668 | 331 | 331 |

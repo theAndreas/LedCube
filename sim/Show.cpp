@@ -19,9 +19,10 @@ namespace {
 // wipe down of 0.8 s, which wipes the wave away, as the greeting starts dark;
 // then the plane twice, the cube four times, the sphere three times, the
 // surface for 10 s, the spinning plane and the helix for 8 s, the pendulums
-// and the ball once, the heart four beats, the rain for 10 s and the random
-// fill once, each after a transition of its own, or a cut into the fill.
-constexpr utl::array<PlaylistEntry, 13> kEntries PROGMEM{
+// and the ball once, the heart four beats, the rain for 10 s, the random fill
+// once, four strikes of lightning, three splashes and the digital rain for
+// 10 s, each after a transition of its own, or a cut into what starts dark.
+constexpr utl::array<PlaylistEntry, 16> kEntries PROGMEM{
     {{0u, 10u, 0u, Transition::kDissolve, 10u},
      {1u, 0u, 1u, Transition::kWipeDown, 8u},
      {2u, 0u, 2u, Transition::kDissolve, 5u},
@@ -34,7 +35,10 @@ constexpr utl::array<PlaylistEntry, 13> kEntries PROGMEM{
      {9u, 0u, 1u, Transition::kWipeDown, 5u},
      {10u, 0u, 4u, Transition::kDissolve, 5u},
      {11u, 10u, 0u, Transition::kWipeDown, 5u},
-     {12u, 0u, 1u, Transition::kCut, 0u}}};
+     {12u, 0u, 1u, Transition::kCut, 0u},
+     {13u, 0u, 4u, Transition::kCut, 0u},
+     {14u, 0u, 3u, Transition::kWipeDown, 5u},
+     {15u, 10u, 0u, Transition::kDissolve, 8u}}};
 
 }  // namespace
 
