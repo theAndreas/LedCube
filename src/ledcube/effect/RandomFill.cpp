@@ -32,10 +32,11 @@ void WriteFirst(Frame& frame, internal::VoxelOrder order, uint16_t count,
 
 }  // namespace
 
-RandomFill::RandomFill()
-    : fill_start_{StartOfChance()}, darken_start_{StartOfChance()} {}
-
 void RandomFill::Step() {
+  if (fill_start_ == 0u) {
+    fill_start_ = StartOfChance();
+    darken_start_ = StartOfChance();
+  }
   switch (phase_) {  // GCOVR_EXCL_BR_LINE: phase_ holds a named phase
     case Phase::kFilling:
       StepFilling();
@@ -52,6 +53,8 @@ void RandomFill::Draw(Frame& frame) const {
   if (phase_ == Phase::kFilling) {
     frame.ClearVoxels();
     WriteFirst(frame, internal::VoxelOrder{fill_start_}, done_so_far_, true);
+  } else if (phase_ == Phase::kDone) {
+    frame.ClearVoxels();
   } else {
     frame.SetVoxels();
     WriteFirst(frame, internal::VoxelOrder{darken_start_}, done_so_far_, false);
@@ -59,18 +62,22 @@ void RandomFill::Draw(Frame& frame) const {
 }
 
 void RandomFill::StepFilling() {
-  done_so_far_ += kPerStep;
-  if (done_so_far_ == kVoxels) {
+  if (CountsAll()) {
     phase_ = Phase::kDarkening;
     done_so_far_ = 0u;
   }
 }
 
 void RandomFill::StepDarkening() {
-  done_so_far_ += kPerStep;
-  if (done_so_far_ == kVoxels) {
+  if (CountsAll()) {
     phase_ = Phase::kDone;
   }
+}
+
+// Counts 8 voxels more; returns whether that makes all of them.
+bool RandomFill::CountsAll() {
+  done_so_far_ += kPerStep;
+  return done_so_far_ == kVoxels;
 }
 
 }  // namespace ledcube

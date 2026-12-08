@@ -38,12 +38,14 @@ namespace ledcube {
  */
 void SeedEffects(uint32_t seed);
 
+/*! \cond */
 namespace internal {
 
 // The generator the random effects draw from, as SeedEffects() seeded it.
 Xorshift32& EffectRandom();
 
 }  // namespace internal
+/*! \endcond */
 }  // namespace ledcube
 
 #endif  // LEDCUBE_SRC_LEDCUBE_EFFECT_RANDOM_H_

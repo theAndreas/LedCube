@@ -38,6 +38,9 @@ class TransitionRun {
   void Apply(Frame& frame, Frame const& picture, uint32_t now);
 
  private:
+  // The order of the dissolve, the LFSR's from 1, as the tests fix it.
+  static constexpr uint16_t kFirstVoxel{1u};
+
   // The units it takes over by `now`, voxels or planes, up to their number.
   uint16_t ReachedBy(uint32_t now) const;
   uint16_t Units() const;
@@ -50,8 +53,6 @@ class TransitionRun {
   uint32_t started_{0u};
   // The units taken over so far.
   uint16_t taken_{0u};
-  // The order of the dissolve, the LFSR's from 1, as the tests fix it.
-  static constexpr uint16_t kFirstVoxel{1u};
   VoxelOrder order_{kFirstVoxel};
 };
 

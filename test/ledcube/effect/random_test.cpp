@@ -31,5 +31,16 @@ TEST(RandomTest, StartsOverWhenSeededAgain) {
   EXPECT_EQ(internal::EffectRandom().Below(64u), 25u);
 }
 
+// Seed 2, not the 1 it starts from: 50 of 64, then 5 of 8.
+TEST(RandomTest, DrawsFromAnotherSeedOtherNumbers) {
+  SeedEffects(2u);
+
+  uint32_t const first{internal::EffectRandom().Below(64u)};
+  uint32_t const second{internal::EffectRandom().Below(8u)};
+
+  EXPECT_EQ(first, 50u);
+  EXPECT_EQ(second, 5u);
+}
+
 }  // namespace
 }  // namespace ledcube

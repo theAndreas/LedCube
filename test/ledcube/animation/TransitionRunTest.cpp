@@ -281,5 +281,21 @@ TEST(TransitionRunTest, WipesAlongYThePlaneAtYOneNext) {
   EXPECT_EQ(frame.GetVoxelsYFast(4, 4), 0x03u);
 }
 
+// Started again halfway through, a dissolve takes over from its first voxel.
+TEST(TransitionRunTest, DissolvesFromItsFirstVoxelWhenStartedAgain) {
+  TransitionRun run;
+  run.Start(kStart, Transition::kDissolve, kOneSecond);
+  Frame before;
+  run.Apply(before, AllLit(), kStart + 500u);
+  run.Start(kStart + 500u, Transition::kDissolve, kOneSecond);
+  Frame frame;
+
+  run.Apply(frame, AllLit(), kStart + 504u);
+
+  EXPECT_EQ(CountLit(frame), 2u);
+  EXPECT_EQ(frame.GetVoxelFast(1, 0, 0), 1u);
+  EXPECT_EQ(frame.GetVoxelFast(0, 2, 4), 1u);
+}
+
 }  // namespace
 }  // namespace ledcube::internal

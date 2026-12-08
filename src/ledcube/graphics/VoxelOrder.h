@@ -26,7 +26,7 @@ class VoxelOrder {
   // Starts at the state `start`. Pre: `start` is 1 to 511.
   explicit constexpr VoxelOrder(uint16_t start) : state_{start} {}
 
-  // Returns the next voxel of the order; after 512, the order starts over.
+  // Returns the next voxel of the order. Pre: called 512 times at most.
   Voxel Next();
 
  private:

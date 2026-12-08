@@ -133,5 +133,17 @@ TEST_F(RandomFillTest, StepsEach30Milliseconds) {
   EXPECT_EQ(RandomFill::GetMillisecondsPerStep(), 30u);
 }
 
+// Done, it draws the dark cube by darkening it, not by darkening each voxel.
+TEST_F(RandomFillTest, DrawsTheDarkCubeOnceDone) {
+  RandomFill fill;
+  StepBy(fill, 128u);
+  Frame frame;
+  frame.SetVoxels();
+
+  fill.Draw(frame);
+
+  EXPECT_EQ(CountLit(frame), 0u);
+}
+
 }  // namespace
 }  // namespace ledcube

@@ -20,6 +20,8 @@
 constexpr uint8_t kDataPin{11};     // SER, the serial input of the first
 constexpr uint8_t kClockPin{13};    // SRCLK, the shift clock of every one
 constexpr uint8_t kStoragePin{10};  // RCLK, the storage clock of every one
+// A pin left unconnected, whose noise seeds the effects of chance.
+constexpr uint8_t kNoisePin{A0};
 
 namespace {
 
@@ -58,7 +60,7 @@ ISR(TIMER1_COMPA_vect) { cube.Update(); }
 void setup() {
   // The noise of a pin that is not connected, so that the rain falls
   // differently at each start.
-  ledcube::SeedEffects(static_cast<uint32_t>(analogRead(A0)));
+  ledcube::SeedEffects(static_cast<uint32_t>(analogRead(kNoisePin)));
   cube.Begin();
   // Cannot fail: the cube is ready after Begin().
   ledcube::Discard(cube.Start());

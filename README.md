@@ -418,10 +418,10 @@ What the examples take on the Uno:
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
 | Demo | 3564 | 3528 | 143 | 143 |
-| Effects | 7660 | 7728 | 215 | 215 |
+| Effects | 7722 | 7582 | 217 | 217 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
-| SelfCheck | 12614 | 11684 | 331 | 331 |
+| SelfCheck | 12598 | 11668 | 331 | 331 |
 | SineWave | 1376 | 1340 | 150 | 150 |
 <!-- /sizes -->
 

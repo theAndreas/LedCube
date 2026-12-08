@@ -24,13 +24,13 @@ constexpr uint8_t kBitsOfX{3u};
 
 }  // namespace
 
-Rain::Rain() {
-  for (Drop& drop : drops_) {
-    drop = Anew();
-  }
-}
-
 void Rain::Step() {
+  if (!started_) {
+    for (Drop& drop : drops_) {
+      drop = Anew();
+    }
+    started_ = true;
+  }
   for (Drop& drop : drops_) {
     if (drop.height == 0u) {
       drop = Anew();
@@ -42,6 +42,9 @@ void Rain::Step() {
 
 void Rain::Draw(Frame& frame) const {
   frame.ClearVoxels();
+  if (!started_) {
+    return;
+  }
   for (Drop const& drop : drops_) {
     if (drop.height < kAbove) {
       frame.SetVoxelFast(Bits::ReadBitGroup(drop.column, kXBits),
@@ -50,7 +53,7 @@ void Rain::Draw(Frame& frame) const {
   }
 }
 
-// A drop over a column of chance, waiting 0 to 7 steps above the cube.
+// A drop over a column of chance, waiting 1 to 8 steps above the cube.
 Rain::Drop Rain::Anew() {
   auto const column{
       static_cast<uint8_t>(internal::EffectRandom().Below(kColumns))};
