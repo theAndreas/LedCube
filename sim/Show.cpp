@@ -16,10 +16,16 @@ namespace ledcube::sim {
 namespace {
 
 // The wave for 10 s, after a dissolve of 1 s, then the greeting once, after a
-// wipe down of 0.8 s, which wipes the wave away, as the greeting starts dark.
-constexpr utl::array<PlaylistEntry, 2> kEntries PROGMEM{
+// wipe down of 0.8 s, which wipes the wave away, as the greeting starts dark;
+// then the plane twice, the cube four times, the sphere three times and the
+// surface for 10 s, each after a transition of its own.
+constexpr utl::array<PlaylistEntry, 6> kEntries PROGMEM{
     {{0u, 10u, 0u, Transition::kDissolve, 10u},
-     {1u, 0u, 1u, Transition::kWipeDown, 8u}}};
+     {1u, 0u, 1u, Transition::kWipeDown, 8u},
+     {2u, 0u, 2u, Transition::kDissolve, 5u},
+     {3u, 0u, 4u, Transition::kWipeAlongX, 5u},
+     {4u, 0u, 3u, Transition::kDissolve, 5u},
+     {5u, 10u, 0u, Transition::kWipeUp, 8u}}};
 
 }  // namespace
 

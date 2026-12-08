@@ -19,21 +19,25 @@
 #ifndef LEDCUBE_SRC_LEDCUBE_H_
 #define LEDCUBE_SRC_LEDCUBE_H_
 
-#include "ledcube/LedCube.h"              // IWYU pragma: export
-#include "ledcube/animation/Animation.h"  // IWYU pragma: export
-#include "ledcube/animation/Player.h"     // IWYU pragma: export
-#include "ledcube/animation/Playlist.h"   // IWYU pragma: export
-#include "ledcube/effect/SineWave.h"      // IWYU pragma: export
-#include "ledcube/graphics/draw.h"        // IWYU pragma: export
-#include "ledcube/graphics/transform.h"   // IWYU pragma: export
-#include "ledcube/math/Xorshift32.h"      // IWYU pragma: export
-#include "ledcube/math/distance.h"        // IWYU pragma: export
-#include "ledcube/math/sine.h"            // IWYU pragma: export
-#include "ledcube/text/CirclingText.h"    // IWYU pragma: export
-#include "ledcube/text/CirclingTime.h"    // IWYU pragma: export
-#include "ledcube/text/FlyingText.h"      // IWYU pragma: export
-#include "ledcube/text/ScrollingText.h"   // IWYU pragma: export
-#include "ledcube/text/TimeOfDay.h"       // IWYU pragma: export
+#include "ledcube/LedCube.h"               // IWYU pragma: export
+#include "ledcube/animation/Animation.h"   // IWYU pragma: export
+#include "ledcube/animation/Player.h"      // IWYU pragma: export
+#include "ledcube/animation/Playlist.h"    // IWYU pragma: export
+#include "ledcube/effect/BouncingPlane.h"  // IWYU pragma: export
+#include "ledcube/effect/CosineSurface.h"  // IWYU pragma: export
+#include "ledcube/effect/PulsingCube.h"    // IWYU pragma: export
+#include "ledcube/effect/PulsingSphere.h"  // IWYU pragma: export
+#include "ledcube/effect/SineWave.h"       // IWYU pragma: export
+#include "ledcube/graphics/draw.h"         // IWYU pragma: export
+#include "ledcube/graphics/transform.h"    // IWYU pragma: export
+#include "ledcube/math/Xorshift32.h"       // IWYU pragma: export
+#include "ledcube/math/distance.h"         // IWYU pragma: export
+#include "ledcube/math/sine.h"             // IWYU pragma: export
+#include "ledcube/text/CirclingText.h"     // IWYU pragma: export
+#include "ledcube/text/CirclingTime.h"     // IWYU pragma: export
+#include "ledcube/text/FlyingText.h"       // IWYU pragma: export
+#include "ledcube/text/ScrollingText.h"    // IWYU pragma: export
+#include "ledcube/text/TimeOfDay.h"        // IWYU pragma: export
 #ifdef __AVR_ATmega328P__
 #include "ledcube/hardware/Atmega328pTimer1.h"  // IWYU pragma: export
 #endif

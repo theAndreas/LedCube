@@ -1,0 +1,59 @@
+// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The library's effects one after another in a playlist, each after a
+// transition of its own, and from the first again after the last.
+
+#include <Arduino.h>
+#include <Utl.h>
+#include <avr/interrupt.h>
+#include <avr/pgmspace.h>
+#include <stdint.h>
+#include <utl/array.h>
+#include <utl/flash_span.h>
+
+#include "LedCube.h"
+#include "ledcube/animation/Transition.h"
+#include "ledcube/attributes.h"
+
+// The pins of the chain of 74HC595; adapt them to the board.
+constexpr uint8_t kDataPin{11};     // SER, the serial input of the first
+constexpr uint8_t kClockPin{13};    // SRCLK, the shift clock of every one
+constexpr uint8_t kStoragePin{10};  // RCLK, the storage clock of every one
+
+namespace {
+
+// The wave and the surface for 10 s each, the plane twice, the cube four
+// times and the sphere three times, each after a dissolve or a wipe of half a
+// second to a second.
+constexpr utl::array<ledcube::PlaylistEntry, 5> kShow PROGMEM{
+    {{0u, 10u, 0u, ledcube::Transition::kDissolve, 10u},
+     {1u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},
+     {2u, 0u, 4u, ledcube::Transition::kDissolve, 5u},
+     {3u, 0u, 3u, ledcube::Transition::kWipeAlongX, 5u},
+     {4u, 10u, 0u, ledcube::Transition::kWipeUp, 8u}}};
+
+ledcube::LedCube<kDataPin, kClockPin, kStoragePin> cube;
+ledcube::Playlist<ledcube::SineWave, ledcube::BouncingPlane,
+                  ledcube::PulsingCube, ledcube::PulsingSphere,
+                  ledcube::CosineSurface>
+    playlist{utl::flash_span<ledcube::PlaylistEntry>{kShow}};
+
+}  // namespace
+
+// Timer1's interrupt, 800 times a second: a layer each, 100 frames a second.
+ISR(TIMER1_COMPA_vect) { cube.Update(); }
+
+void setup() {
+  cube.Begin();
+  // Cannot fail: the cube is ready after Begin().
+  ledcube::Discard(cube.Start());
+  playlist.UseTransitions();
+  ledcube::Atmega328pTimer1::Begin();
+}
+
+void loop() {
+  // Refused while the frame drawn before waits to be shown: drawn again at
+  // the next call.
+  ledcube::Discard(playlist.Update(cube, millis()));
+}
