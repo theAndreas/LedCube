@@ -291,6 +291,7 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::UpAndDown` | the voxels of the top layer dropping one by one to the bottom and rising again, in orders of chance | 8.65 s |
 | `ledcube::Hourglass` | sand that trickles from the top half through the middle and piles up in the bottom half, then the hourglass turns over | 6.6 s |
 | `ledcube::Equalizer` | sixteen bars that jump to heights of chance and spring back, as those of a spectrum | never |
+| `ledcube::FallingBlocks` | flat blocks that fall and stack up, and a full layer that flashes and disappears: a game of falling blocks that plays itself | never |
 
 The effects of chance draw from one generator, which a sketch seeds once in `setup()`, as from
 the noise of a pin that is not connected: `ledcube::SeedEffects(analogRead(A0))`. Without it they
@@ -424,7 +425,7 @@ What the examples take on the Uno:
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
 | Demo | 3564 | 3528 | 143 | 143 |
-| Effects | 9588 | 9640 | 217 | 217 |
+| Effects | 10546 | 10506 | 217 | 217 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
 | SelfCheck | 12598 | 11668 | 331 | 331 |

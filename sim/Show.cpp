@@ -21,10 +21,10 @@ namespace {
 // surface for 10 s, the spinning plane and the helix for 8 s, the pendulums
 // and the ball once, the heart four beats, the rain for 10 s, the random fill
 // once, four strikes of lightning, three splashes, the digital rain for
-// 10 s, the voxels up and down once, the hourglass twice and the equalizer
-// for 10 s, each after a transition of its own, or a cut into what starts
-// dark.
-constexpr utl::array<PlaylistEntry, 19> kEntries PROGMEM{
+// 10 s, the voxels up and down once, the hourglass twice, the equalizer for
+// 10 s and the falling blocks for 20 s, each after a transition of its own, or
+// a cut into what starts dark.
+constexpr utl::array<PlaylistEntry, 20> kEntries PROGMEM{
     {{0u, 10u, 0u, Transition::kDissolve, 10u},
      {1u, 0u, 1u, Transition::kWipeDown, 8u},
      {2u, 0u, 2u, Transition::kDissolve, 5u},
@@ -43,7 +43,8 @@ constexpr utl::array<PlaylistEntry, 19> kEntries PROGMEM{
      {15u, 10u, 0u, Transition::kDissolve, 8u},
      {16u, 0u, 1u, Transition::kDissolve, 5u},
      {17u, 0u, 2u, Transition::kWipeDown, 5u},
-     {18u, 10u, 0u, Transition::kWipeUp, 5u}}};
+     {18u, 10u, 0u, Transition::kWipeUp, 5u},
+     {19u, 20u, 0u, Transition::kWipeDown, 5u}}};
 
 }  // namespace
 
