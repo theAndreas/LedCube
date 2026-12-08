@@ -10,13 +10,17 @@
 
 #include "ledcube/animation/Playlist.h"
 #include "ledcube/attributes.h"
+#include "ledcube/effect/BouncingPlane.h"
+#include "ledcube/effect/CosineSurface.h"
+#include "ledcube/effect/PulsingCube.h"
+#include "ledcube/effect/PulsingSphere.h"
 #include "ledcube/effect/SineWave.h"
 #include "sim/Greeting.h"
 
 namespace ledcube::sim {
 
-// The library's animations as a sketch would play them: SineWave for 10 s,
-// then the greeting once, and again.
+// The library's animations as a sketch would play them, with transitions:
+// SineWave, the greeting, then the effects, and again; Show.cpp lists them.
 class Show {
  public:
   Show();
@@ -30,7 +34,9 @@ class Show {
   }
 
  private:
-  Playlist<SineWave, Greeting> playlist_;
+  Playlist<SineWave, Greeting, BouncingPlane, PulsingCube, PulsingSphere,
+           CosineSurface>
+      playlist_;
 };
 
 }  // namespace ledcube::sim

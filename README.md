@@ -270,7 +270,17 @@ void setup() {
 
 The library brings animations of its own, in `ledcube/effect/`, each for a `Player`.
 `ledcube::SineWave` is a wave that runs out from the cube's central axis, a crest each 4 voxels and
-one passing each second, on and on; `examples/SineWave` plays it.
+one passing each second, on and on; `examples/SineWave` plays it. The others:
+
+| Effect | What it shows | Done after |
+|---|---|---|
+| `ledcube::CosineSurface` | a surface at the height of cos(x) + cos(y), a wave along each axis | never |
+| `ledcube::BouncingPlane` | a plane that moves through the cube and back, along z, then x, then y | 2.6 s |
+| `ledcube::PulsingCube` | the edges of a cube that grows from the center to the cube's edges and back | 0.6 s |
+| `ledcube::PulsingSphere` | the shell of a sphere that grows from the center to the faces and back | 0.8 s |
+
+An effect that is done ends its playlist entry, or starts anew for the entry's next run.
+`examples/Effects` plays them all in a playlist, each after a transition.
 
 ### Fonts
 
@@ -394,6 +404,7 @@ What the examples take on the Uno:
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
 | Demo | 3564 | 3528 | 143 | 143 |
+| Effects | 4740 | 4704 | 191 | 191 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
 | SelfCheck | 12266 | 11332 | 417 | 417 |
