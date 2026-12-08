@@ -3,8 +3,11 @@
 
 #include "ledcube/Frame.h"
 
+#include <Utl.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
+#include <utl/result.h>
+#include <utl/status.h>
 
 #include "ledcube/Error.h"
 
@@ -14,7 +17,7 @@ namespace {
 TEST(FrameTest, SetsAVoxel) {
   Frame frame;
 
-  EXPECT_EQ(frame.SetVoxel(3, 1, 0), Error::kNone);
+  EXPECT_EQ(frame.SetVoxel(3, 1, 0), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x08);
 }
@@ -29,7 +32,7 @@ TEST(FrameTest, ClearsAVoxel) {
   Frame frame;
   frame.SetVoxels();
 
-  EXPECT_EQ(frame.ClearVoxel(3, 1, 0), Error::kNone);
+  EXPECT_EQ(frame.ClearVoxel(3, 1, 0), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0xF7);
 }
@@ -43,7 +46,7 @@ TEST(FrameTest, RefusesToClearAVoxelBeyondTheCube) {
 TEST(FrameTest, WritesAVoxelOn) {
   Frame frame;
 
-  EXPECT_EQ(frame.WriteVoxel(3, 1, 0, true), Error::kNone);
+  EXPECT_EQ(frame.WriteVoxel(3, 1, 0, true), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x08);
 }
@@ -52,7 +55,7 @@ TEST(FrameTest, WritesAVoxelOff) {
   Frame frame;
   frame.SetVoxels();
 
-  EXPECT_EQ(frame.WriteVoxel(3, 1, 0, false), Error::kNone);
+  EXPECT_EQ(frame.WriteVoxel(3, 1, 0, false), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0xF7);
 }
@@ -65,35 +68,36 @@ TEST(FrameTest, RefusesToWriteAVoxelBeyondTheCube) {
 
 TEST(FrameTest, GetsAVoxelItDrew) {
   Frame frame;
-  ASSERT_EQ(frame.SetVoxel(3, 1, 0), Error::kNone);
-  bool on{false};
+  ASSERT_EQ(frame.SetVoxel(3, 1, 0), utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxel(3, 1, 0, &on), Error::kNone);
+  utl::Result<bool> const on{frame.GetVoxel(3, 1, 0)};
 
-  EXPECT_TRUE(on);
+  ASSERT_TRUE(on.IsOk());
+  EXPECT_TRUE(on.value());
 }
 
 TEST(FrameTest, GetsAVoxelThatIsOff) {
   Frame frame;
-  ASSERT_EQ(frame.SetVoxel(3, 1, 0), Error::kNone);
-  bool on{true};
+  ASSERT_EQ(frame.SetVoxel(3, 1, 0), utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxel(2, 1, 0, &on), Error::kNone);
+  utl::Result<bool> const on{frame.GetVoxel(2, 1, 0)};
 
-  EXPECT_FALSE(on);
+  ASSERT_TRUE(on.IsOk());
+  EXPECT_FALSE(on.value());
 }
 
 TEST(FrameTest, RefusesToGetAVoxelBeyondTheCube) {
   Frame const frame{};
-  bool on{false};
 
-  EXPECT_EQ(frame.GetVoxel(8, 0, 0, &on), Error::kOutOfRange);
+  utl::Result<bool> const on{frame.GetVoxel(8, 0, 0)};
+
+  EXPECT_EQ(on.status(), Error::kOutOfRange);
 }
 
 TEST(FrameTest, SetsTheVoxelsAlongX) {
   Frame frame;
 
-  EXPECT_EQ(frame.SetVoxelsX(1, 0, 0xA5), Error::kNone);
+  EXPECT_EQ(frame.SetVoxelsX(1, 0, 0xA5), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0xA5);
 }
@@ -107,24 +111,25 @@ TEST(FrameTest, RefusesToSetVoxelsAlongXBeyondTheCube) {
 TEST(FrameTest, GetsTheVoxelsAlongX) {
   Frame frame;
   frame.SetVoxelsXFast(1, 0, 0xA5);
-  uint8_t voxels{0};
 
-  EXPECT_EQ(frame.GetVoxelsX(1, 0, &voxels), Error::kNone);
+  utl::Result<uint8_t> const voxels{frame.GetVoxelsX(1, 0)};
 
-  EXPECT_EQ(voxels, 0xA5);
+  ASSERT_TRUE(voxels.IsOk());
+  EXPECT_EQ(voxels.value(), 0xA5);
 }
 
 TEST(FrameTest, RefusesToGetVoxelsAlongXBeyondTheCube) {
   Frame const frame{};
-  uint8_t voxels{0};
 
-  EXPECT_EQ(frame.GetVoxelsX(0, 8, &voxels), Error::kOutOfRange);
+  utl::Result<uint8_t> const voxels{frame.GetVoxelsX(0, 8)};
+
+  EXPECT_EQ(voxels.status(), Error::kOutOfRange);
 }
 
 TEST(FrameTest, SetsTheVoxelsAlongY) {
   Frame frame;
 
-  EXPECT_EQ(frame.SetVoxelsY(3, 0, 0xA5), Error::kNone);
+  EXPECT_EQ(frame.SetVoxelsY(3, 0, 0xA5), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x08);
   EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x00);
@@ -141,24 +146,25 @@ TEST(FrameTest, GetsTheVoxelsAlongY) {
   Frame frame;
   frame.SetVoxelsXFast(0, 0, 0x08);
   frame.SetVoxelsXFast(7, 0, 0x08);
-  uint8_t voxels{0};
 
-  EXPECT_EQ(frame.GetVoxelsY(3, 0, &voxels), Error::kNone);
+  utl::Result<uint8_t> const voxels{frame.GetVoxelsY(3, 0)};
 
-  EXPECT_EQ(voxels, 0x81);
+  ASSERT_TRUE(voxels.IsOk());
+  EXPECT_EQ(voxels.value(), 0x81);
 }
 
 TEST(FrameTest, RefusesToGetVoxelsAlongYBeyondTheCube) {
   Frame const frame{};
-  uint8_t voxels{0};
 
-  EXPECT_EQ(frame.GetVoxelsY(8, 0, &voxels), Error::kOutOfRange);
+  utl::Result<uint8_t> const voxels{frame.GetVoxelsY(8, 0)};
+
+  EXPECT_EQ(voxels.status(), Error::kOutOfRange);
 }
 
 TEST(FrameTest, SetsTheVoxelsAlongZ) {
   Frame frame;
 
-  EXPECT_EQ(frame.SetVoxelsZ(3, 1, 0xA5), Error::kNone);
+  EXPECT_EQ(frame.SetVoxelsZ(3, 1, 0xA5), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x08);
   EXPECT_EQ(frame.GetVoxelsXFast(1, 1), 0x00);
@@ -175,18 +181,19 @@ TEST(FrameTest, GetsTheVoxelsAlongZ) {
   Frame frame;
   frame.SetVoxelsXFast(1, 0, 0x08);
   frame.SetVoxelsXFast(1, 7, 0x08);
-  uint8_t voxels{0};
 
-  EXPECT_EQ(frame.GetVoxelsZ(3, 1, &voxels), Error::kNone);
+  utl::Result<uint8_t> const voxels{frame.GetVoxelsZ(3, 1)};
 
-  EXPECT_EQ(voxels, 0x81);
+  ASSERT_TRUE(voxels.IsOk());
+  EXPECT_EQ(voxels.value(), 0x81);
 }
 
 TEST(FrameTest, RefusesToGetVoxelsAlongZBeyondTheCube) {
   Frame const frame{};
-  uint8_t voxels{0};
 
-  EXPECT_EQ(frame.GetVoxelsZ(0, 8, &voxels), Error::kOutOfRange);
+  utl::Result<uint8_t> const voxels{frame.GetVoxelsZ(0, 8)};
+
+  EXPECT_EQ(voxels.status(), Error::kOutOfRange);
 }
 
 TEST(FrameTest, SetsAVoxelWithoutACheck) {
@@ -260,7 +267,7 @@ TEST(FrameTest, ClearsEveryVoxel) {
 TEST(FrameTest, SetsAPlaneAcrossX) {
   Frame frame;
 
-  EXPECT_EQ(frame.SetPlane(Plane{Axis::kX, 7}), Error::kNone);
+  EXPECT_EQ(frame.SetPlane(Plane{Axis::kX, 7}), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x80);
   EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0x80);
@@ -269,7 +276,7 @@ TEST(FrameTest, SetsAPlaneAcrossX) {
 TEST(FrameTest, SetsAPlaneAcrossY) {
   Frame frame;
 
-  EXPECT_EQ(frame.SetPlane(Plane{Axis::kY, 2}), Error::kNone);
+  EXPECT_EQ(frame.SetPlane(Plane{Axis::kY, 2}), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(2, 0), 0xFF);
   EXPECT_EQ(frame.GetVoxelsXFast(2, 7), 0xFF);
@@ -280,7 +287,7 @@ TEST(FrameTest, SetsAPlaneAcrossY) {
 TEST(FrameTest, SetsAPlaneAcrossZ) {
   Frame frame;
 
-  EXPECT_EQ(frame.SetPlane(Plane{Axis::kZ, 0}), Error::kNone);
+  EXPECT_EQ(frame.SetPlane(Plane{Axis::kZ, 0}), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFF);
   EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0xFF);
@@ -291,7 +298,7 @@ TEST(FrameTest, ClearsAPlaneAcrossX) {
   Frame frame;
   frame.SetVoxels();
 
-  EXPECT_EQ(frame.ClearPlane(Plane{Axis::kX, 0}), Error::kNone);
+  EXPECT_EQ(frame.ClearPlane(Plane{Axis::kX, 0}), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFE);
   EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0xFE);
@@ -301,7 +308,7 @@ TEST(FrameTest, ClearsAPlaneAcrossY) {
   Frame frame;
   frame.SetVoxels();
 
-  EXPECT_EQ(frame.ClearPlane(Plane{Axis::kY, 7}), Error::kNone);
+  EXPECT_EQ(frame.ClearPlane(Plane{Axis::kY, 7}), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0x00);
   EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0x00);
@@ -312,7 +319,7 @@ TEST(FrameTest, ClearsAPlaneAcrossZ) {
   Frame frame;
   frame.SetVoxels();
 
-  EXPECT_EQ(frame.ClearPlane(Plane{Axis::kZ, 4}), Error::kNone);
+  EXPECT_EQ(frame.ClearPlane(Plane{Axis::kZ, 4}), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 4), 0x00);
   EXPECT_EQ(frame.GetVoxelsXFast(7, 4), 0x00);

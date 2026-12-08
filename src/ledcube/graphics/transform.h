@@ -19,11 +19,11 @@
 #ifndef LEDCUBE_SRC_LEDCUBE_GRAPHICS_TRANSFORM_H_
 #define LEDCUBE_SRC_LEDCUBE_GRAPHICS_TRANSFORM_H_
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/status.h>
 
-#include "ledcube/Error.h"
 #include "ledcube/Frame.h"
-#include "ledcube/attributes.h"
 
 namespace ledcube {
 
@@ -99,12 +99,11 @@ void ShiftRight(Frame& frame, bool rotate = false);
  * \param[in] axis The axis to turn about.
  * \param[in] direction The direction, looking along the axis from its 0 on.
  * \param[in] circle The circle, 1 to 4.
- * \return Error::kNone, or Error::kOutOfRange if the circle is none of 1 to 4,
- *         or no enumerator names the axis or the direction.
+ * \return Ok, or Error::kOutOfRange if the circle is none of 1 to 4, or no
+ *         enumerator names the axis or the direction.
  */
-LEDCUBE_NODISCARD Error ShiftCircle(Frame& frame, Axis axis,
-                                    RotationDirection direction,
-                                    uint8_t circle);
+utl::Status ShiftCircle(Frame& frame, Axis axis, RotationDirection direction,
+                        uint8_t circle);
 
 /*!
  * \brief Turns `frame` a quarter about `axis`.
@@ -117,11 +116,10 @@ LEDCUBE_NODISCARD Error ShiftCircle(Frame& frame, Axis axis,
  * \param[in,out] frame The frame to turn.
  * \param[in] axis The axis to turn about.
  * \param[in] direction The direction, looking along the axis from its 0 on.
- * \return Error::kNone, or Error::kOutOfRange if no enumerator names the axis
- *         or the direction.
+ * \return Ok, or Error::kOutOfRange if no enumerator names the axis or the
+ *         direction.
  */
-LEDCUBE_NODISCARD Error Rotate(Frame& frame, Axis axis,
-                               RotationDirection direction);
+utl::Status Rotate(Frame& frame, Axis axis, RotationDirection direction);
 
 /*!
  * \brief Mirrors `frame` across `axis`: the voxel at 0 along it changes places
@@ -129,9 +127,9 @@ LEDCUBE_NODISCARD Error Rotate(Frame& frame, Axis axis,
  *
  * \param[in,out] frame The frame to mirror.
  * \param[in] axis The axis to mirror along.
- * \return Error::kNone, or Error::kOutOfRange if no enumerator names the axis.
+ * \return Ok, or Error::kOutOfRange if no enumerator names the axis.
  */
-LEDCUBE_NODISCARD Error Mirror(Frame& frame, Axis axis);
+utl::Status Mirror(Frame& frame, Axis axis);
 
 }  // namespace ledcube
 

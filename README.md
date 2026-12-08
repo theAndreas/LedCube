@@ -38,9 +38,7 @@ void setup() {
   // None of these can fail: the cube is ready after Begin() and running after
   // Start(), no frame waits to be shown yet, and the voxel lies within it.
   ledcube::Discard(cube.Start());
-  ledcube::Discard(cube.Draw([](ledcube::Frame& frame) {
-    ledcube::Discard(frame.SetVoxel(3, 4, 7));
-  }));
+  ledcube::Discard(cube.Draw([](ledcube::Frame& frame) { frame.SetVoxel(3, 4, 7); }));
   ledcube::Discard(cube.SetNextFrameReady());
   ledcube::Atmega328pTimer1::Begin();
 }
@@ -69,6 +67,23 @@ into the next frame at any time: a sketch draws again once it is false.
 Each function that takes coordinates checks them and returns `ledcube::Error::kOutOfRange` beyond
 the cube; its twin ending in `Fast` does not check, for a loop whose bounds keep it within.
 
+### Errors
+
+A function that can fail returns Utl's `utl::Status`, or a `utl::Result` where it reads a value, as
+`GetVoxel()` does. The codes are those of `ledcube::Error`, the group `ledcube` of Utl's errors, and
+compare with a Status as they are: `if (drawn == ledcube::Error::kWrongState)`. As in Utl, a sketch
+may drop the Status of a call that draws, which draws nothing beyond the cube. The calls whose
+Status a sketch has to look at warn when it is dropped: `Start()` and `Stop()` of the cube, `Draw()`,
+`SetNextFrameReady()`, `ReadGlyph()`, `StartAt()` and `Update()` of a player, and `Update()` and
+`Shuffle()` of a playlist. `ledcube::Discard()` drops one on purpose, with the reason in a comment,
+and a Result gives its value or a fallback:
+
+```cpp
+ledcube::Discard(cube.Start());  // cannot fail after Begin()
+utl::Result<bool> const lit{frame.GetVoxel(3, 4, 7)};  // or Error::kOutOfRange
+bool const on{lit.ValueOr(false)};
+```
+
 ### Transformations
 
 The functions of `ledcube/graphics/transform.h` work on a frame: they shift its voxels by one along
@@ -76,7 +91,7 @@ an axis, dropping those at the edge or turning them around to the other, turn th
 planes about an axis, turn the whole frame a quarter about an axis, and mirror it across one:
 
 ```cpp
-ledcube::Error const error{cube.Draw([](ledcube::Frame& frame) {
+utl::Status const drawn{cube.Draw([](ledcube::Frame& frame) {
   ledcube::ShiftUpward(frame, true);  // the top layer comes in at the bottom
 })};  // kWrongState while the frame drawn before waits to be shown
 ```
@@ -92,15 +107,14 @@ plane of the cube, a `ledcube::Plane`, about the cube's central axis, its radius
 well, and is filled or only its ring:
 
 ```cpp
-ledcube::Error const error{cube.Draw([](ledcube::Frame& frame) {
+utl::Status const drawn{cube.Draw([](ledcube::Frame& frame) {
   // None can fail: the voxels and the plane lie within the cube, and the axis and the styles
   // are named.
-  ledcube::Discard(ledcube::DrawBox(frame, ledcube::Voxel{0, 0, 0}, ledcube::Voxel{7, 7, 7},
-                                    ledcube::BoxStyle::kEdges));  // a wireframe of the cube
-  ledcube::Discard(ledcube::DrawSphere(frame, 5, ledcube::SphereStyle::kFilled));
-  ledcube::Discard(ledcube::DrawLine(frame, ledcube::Voxel{0, 7, 0}, ledcube::Voxel{7, 0, 7}));
-  ledcube::Discard(ledcube::DrawCircle(frame, ledcube::Plane{ledcube::Axis::kZ, 0}, 7,
-                                       ledcube::CircleStyle::kRing));
+  ledcube::DrawBox(frame, ledcube::Voxel{0, 0, 0}, ledcube::Voxel{7, 7, 7},
+                   ledcube::BoxStyle::kEdges);  // a wireframe of the cube
+  ledcube::DrawSphere(frame, 5, ledcube::SphereStyle::kFilled);
+  ledcube::DrawLine(frame, ledcube::Voxel{0, 7, 0}, ledcube::Voxel{7, 0, 7});
+  ledcube::DrawCircle(frame, ledcube::Plane{ledcube::Axis::kZ, 0}, 7, ledcube::CircleStyle::kRing);
 })};
 ```
 
@@ -307,12 +321,12 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | RAM, default |
 |---|---|---|
-| CirclingText | 3340 | 170 |
-| CirclingTime | 3658 | 179 |
+| CirclingText | 3364 | 170 |
+| CirclingTime | 3682 | 179 |
 | Demo | 3558 | 143 |
 | FlyingText | 2760 | 166 |
-| ScrollingText | 3400 | 170 |
-| SelfCheck | 10030 | 354 |
+| ScrollingText | 3426 | 170 |
+| SelfCheck | 10070 | 354 |
 | SineWave | 1370 | 150 |
 <!-- /sizes -->
 

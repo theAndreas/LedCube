@@ -3,11 +3,12 @@
 
 #include "ledcube/text/CirclingTime.h"
 
+#include <Utl.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
+#include <utl/status.h>
 
 #include "Arduino.h"
-#include "ledcube/Error.h"
 #include "ledcube/Frame.h"
 #include "ledcube/LedCube.h"
 #include "ledcube/animation/Player.h"
@@ -241,11 +242,11 @@ class CirclingTimeOnTheCubeTest : public ::testing::Test {
 TEST_F(CirclingTimeOnTheCubeTest, PlaysInAPlayer) {
   LedCube<13, 11, 12> cube;
   cube.Begin();
-  ASSERT_EQ(cube.Start(), Error::kNone);
+  ASSERT_EQ(cube.Start(), utl::Status::Ok());
   Player<CirclingTime> player;
   player.Start<CirclingTime>(TimeOfDay{9u, 5u}, kStep);
 
-  EXPECT_EQ(player.Update(cube, 400u), Error::kNone);
+  EXPECT_EQ(player.Update(cube, 400u), utl::Status::Ok());
 
   EXPECT_TRUE(cube.next_frame_ready());
 }

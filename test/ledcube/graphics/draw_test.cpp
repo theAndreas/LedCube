@@ -3,8 +3,10 @@
 
 #include "ledcube/graphics/draw.h"
 
+#include <Utl.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
+#include <utl/status.h>
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
@@ -20,7 +22,7 @@ constexpr Voxel kFar{3, 4, 5};
 TEST(DrawBoxTest, LightsEveryVoxelOfAFilledBox) {
   Frame frame;
 
-  EXPECT_EQ(DrawBox(frame, kNear, kFar, BoxStyle::kFilled), Error::kNone);
+  EXPECT_EQ(DrawBox(frame, kNear, kFar, BoxStyle::kFilled), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x0E);
   EXPECT_EQ(frame.GetVoxelsXFast(3, 4), 0x0E);
@@ -30,7 +32,7 @@ TEST(DrawBoxTest, LightsEveryVoxelOfAFilledBox) {
 TEST(DrawBoxTest, LightsNothingAroundTheBox) {
   Frame frame;
 
-  EXPECT_EQ(DrawBox(frame, kNear, kFar, BoxStyle::kFilled), Error::kNone);
+  EXPECT_EQ(DrawBox(frame, kNear, kFar, BoxStyle::kFilled), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(1, 3), 0x00);
   EXPECT_EQ(frame.GetVoxelsXFast(5, 3), 0x00);
@@ -41,7 +43,7 @@ TEST(DrawBoxTest, LightsNothingAroundTheBox) {
 TEST(DrawBoxTest, LightsTheWallsButNotTheInside) {
   Frame frame;
 
-  EXPECT_EQ(DrawBox(frame, kNear, kFar, BoxStyle::kWalls), Error::kNone);
+  EXPECT_EQ(DrawBox(frame, kNear, kFar, BoxStyle::kWalls), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x0E);
   EXPECT_EQ(frame.GetVoxelsXFast(2, 4), 0x0E);
@@ -52,7 +54,7 @@ TEST(DrawBoxTest, LightsTheWallsButNotTheInside) {
 TEST(DrawBoxTest, LightsTheEdgesAlone) {
   Frame frame;
 
-  EXPECT_EQ(DrawBox(frame, kNear, kFar, BoxStyle::kEdges), Error::kNone);
+  EXPECT_EQ(DrawBox(frame, kNear, kFar, BoxStyle::kEdges), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x0E);
   EXPECT_EQ(frame.GetVoxelsXFast(4, 5), 0x0E);
@@ -65,7 +67,7 @@ TEST(DrawBoxTest, LightsTheEdgesOfTheWholeCube) {
   Frame frame;
 
   EXPECT_EQ(DrawBox(frame, Voxel{0, 0, 0}, Voxel{7, 7, 7}, BoxStyle::kEdges),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFF);
   EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0xFF);
@@ -76,7 +78,7 @@ TEST(DrawBoxTest, LightsTheEdgesOfTheWholeCube) {
 TEST(DrawBoxTest, TakesTheCornersInEitherOrder) {
   Frame frame;
 
-  EXPECT_EQ(DrawBox(frame, kFar, kNear, BoxStyle::kFilled), Error::kNone);
+  EXPECT_EQ(DrawBox(frame, kFar, kNear, BoxStyle::kFilled), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x0E);
   EXPECT_EQ(frame.GetVoxelsXFast(4, 5), 0x0E);
@@ -86,7 +88,7 @@ TEST(DrawBoxTest, LightsOneVoxelWhereBothCornersAreOne) {
   Frame frame;
 
   EXPECT_EQ(DrawBox(frame, Voxel{7, 7, 7}, Voxel{7, 7, 7}, BoxStyle::kEdges),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0x80);
 }
@@ -95,7 +97,7 @@ TEST(DrawBoxTest, LightsOneVoxelAtTheOrigin) {
   Frame frame;
 
   EXPECT_EQ(DrawBox(frame, Voxel{0, 0, 0}, Voxel{0, 0, 0}, BoxStyle::kFilled),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x01);
 }
@@ -104,7 +106,7 @@ TEST(DrawBoxTest, FillsABoxThinAlongXWithWalls) {
   Frame frame;
 
   EXPECT_EQ(DrawBox(frame, Voxel{2, 2, 3}, Voxel{2, 4, 5}, BoxStyle::kWalls),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x04);
   EXPECT_EQ(frame.GetVoxelsXFast(3, 4), 0x04);
@@ -114,7 +116,7 @@ TEST(DrawBoxTest, OutlinesABoxThinAlongXWithEdges) {
   Frame frame;
 
   EXPECT_EQ(DrawBox(frame, Voxel{2, 2, 3}, Voxel{2, 4, 5}, BoxStyle::kEdges),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x04);
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x04);
@@ -125,7 +127,7 @@ TEST(DrawBoxTest, FillsABoxThinAlongYWithWalls) {
   Frame frame;
 
   EXPECT_EQ(DrawBox(frame, Voxel{1, 3, 3}, Voxel{3, 3, 5}, BoxStyle::kWalls),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 4), 0x0E);
 }
@@ -134,7 +136,7 @@ TEST(DrawBoxTest, OutlinesABoxThinAlongYWithEdges) {
   Frame frame;
 
   EXPECT_EQ(DrawBox(frame, Voxel{1, 3, 3}, Voxel{3, 3, 5}, BoxStyle::kEdges),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x0E);
   EXPECT_EQ(frame.GetVoxelsXFast(3, 4), 0x0A);
@@ -144,7 +146,7 @@ TEST(DrawBoxTest, FillsABoxThinAlongZWithWalls) {
   Frame frame;
 
   EXPECT_EQ(DrawBox(frame, Voxel{0, 0, 2}, Voxel{7, 7, 2}, BoxStyle::kWalls),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 2), 0xFF);
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
@@ -154,7 +156,7 @@ TEST(DrawBoxTest, OutlinesABoxThinAlongZWithEdges) {
   Frame frame;
 
   EXPECT_EQ(DrawBox(frame, Voxel{0, 0, 2}, Voxel{7, 7, 2}, BoxStyle::kEdges),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 2), 0xFF);
   EXPECT_EQ(frame.GetVoxelsXFast(3, 2), 0x81);
@@ -165,7 +167,7 @@ TEST(DrawBoxTest, KeepsTheVoxelsLitBefore) {
   frame.SetVoxelsXFast(3, 4, 0x80);
   frame.SetVoxelsXFast(0, 0, 0x01);
 
-  EXPECT_EQ(DrawBox(frame, kNear, kFar, BoxStyle::kFilled), Error::kNone);
+  EXPECT_EQ(DrawBox(frame, kNear, kFar, BoxStyle::kFilled), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 4), 0x8E);
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x01);
@@ -175,7 +177,7 @@ TEST(DrawBoxTest, KeepsTheVoxelsLitInsideAHollowBox) {
   Frame frame;
   frame.SetVoxelsXFast(3, 4, 0x04);
 
-  EXPECT_EQ(DrawBox(frame, kNear, kFar, BoxStyle::kWalls), Error::kNone);
+  EXPECT_EQ(DrawBox(frame, kNear, kFar, BoxStyle::kWalls), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 4), 0x0E);
 }
@@ -218,7 +220,7 @@ TEST(DrawBoxTest, RefusesAStyleNoEnumeratorNames) {
 TEST(DrawSphereTest, LightsNothingWithARadiusOfOne) {
   Frame frame;
 
-  EXPECT_EQ(DrawSphere(frame, 1, SphereStyle::kFilled), Error::kNone);
+  EXPECT_EQ(DrawSphere(frame, 1, SphereStyle::kFilled), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
 }
@@ -226,7 +228,7 @@ TEST(DrawSphereTest, LightsNothingWithARadiusOfOne) {
 TEST(DrawSphereTest, LightsTheEightVoxelsAroundTheCenterWithARadiusOfTwo) {
   Frame frame;
 
-  EXPECT_EQ(DrawSphere(frame, 2, SphereStyle::kFilled), Error::kNone);
+  EXPECT_EQ(DrawSphere(frame, 2, SphereStyle::kFilled), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x18);
   EXPECT_EQ(frame.GetVoxelsXFast(4, 4), 0x18);
@@ -236,7 +238,7 @@ TEST(DrawSphereTest, LightsTheEightVoxelsAroundTheCenterWithARadiusOfTwo) {
 TEST(DrawSphereTest, LightsEachRowWithinTheRadius) {
   Frame frame;
 
-  EXPECT_EQ(DrawSphere(frame, 7, SphereStyle::kFilled), Error::kNone);
+  EXPECT_EQ(DrawSphere(frame, 7, SphereStyle::kFilled), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x7E);
   EXPECT_EQ(frame.GetVoxelsXFast(1, 3), 0x3C);
@@ -248,7 +250,7 @@ TEST(DrawSphereTest, LightsEachRowWithinTheRadius) {
 TEST(DrawSphereTest, LeavesTheCornersOutWithARadiusOfTwelve) {
   Frame frame;
 
-  EXPECT_EQ(DrawSphere(frame, 12, SphereStyle::kFilled), Error::kNone);
+  EXPECT_EQ(DrawSphere(frame, 12, SphereStyle::kFilled), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x7E);
   EXPECT_EQ(frame.GetVoxelsXFast(0, 3), 0xFF);
@@ -257,7 +259,7 @@ TEST(DrawSphereTest, LeavesTheCornersOutWithARadiusOfTwelve) {
 TEST(DrawSphereTest, FillsTheCubeWithARadiusOfThirteen) {
   Frame frame;
 
-  EXPECT_EQ(DrawSphere(frame, 13, SphereStyle::kFilled), Error::kNone);
+  EXPECT_EQ(DrawSphere(frame, 13, SphereStyle::kFilled), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFF);
   EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0xFF);
@@ -266,7 +268,7 @@ TEST(DrawSphereTest, FillsTheCubeWithARadiusOfThirteen) {
 TEST(DrawSphereTest, FillsTheCubeWithTheGreatestRadius) {
   Frame frame;
 
-  EXPECT_EQ(DrawSphere(frame, 255, SphereStyle::kFilled), Error::kNone);
+  EXPECT_EQ(DrawSphere(frame, 255, SphereStyle::kFilled), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFF);
 }
@@ -274,7 +276,7 @@ TEST(DrawSphereTest, FillsTheCubeWithTheGreatestRadius) {
 TEST(DrawSphereTest, LightsTheShellButNotTheInside) {
   Frame frame;
 
-  EXPECT_EQ(DrawSphere(frame, 7, SphereStyle::kShell), Error::kNone);
+  EXPECT_EQ(DrawSphere(frame, 7, SphereStyle::kShell), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x42);
   EXPECT_EQ(frame.GetVoxelsXFast(1, 3), 0x3C);
@@ -283,7 +285,7 @@ TEST(DrawSphereTest, LightsTheShellButNotTheInside) {
 TEST(DrawSphereTest, LightsTheEightVoxelsAroundTheCenterAsTheShellOfTwo) {
   Frame frame;
 
-  EXPECT_EQ(DrawSphere(frame, 2, SphereStyle::kShell), Error::kNone);
+  EXPECT_EQ(DrawSphere(frame, 2, SphereStyle::kShell), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x18);
 }
@@ -291,7 +293,7 @@ TEST(DrawSphereTest, LightsTheEightVoxelsAroundTheCenterAsTheShellOfTwo) {
 TEST(DrawSphereTest, LightsNothingAsTheShellOfOne) {
   Frame frame;
 
-  EXPECT_EQ(DrawSphere(frame, 1, SphereStyle::kShell), Error::kNone);
+  EXPECT_EQ(DrawSphere(frame, 1, SphereStyle::kShell), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
 }
@@ -299,7 +301,7 @@ TEST(DrawSphereTest, LightsNothingAsTheShellOfOne) {
 TEST(DrawSphereTest, LightsNothingWithARadiusOfZero) {
   Frame frame;
 
-  EXPECT_EQ(DrawSphere(frame, 0, SphereStyle::kFilled), Error::kNone);
+  EXPECT_EQ(DrawSphere(frame, 0, SphereStyle::kFilled), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
 }
@@ -307,7 +309,7 @@ TEST(DrawSphereTest, LightsNothingWithARadiusOfZero) {
 TEST(DrawSphereTest, LeavesTheShellOneVoxelThick) {
   Frame frame;
 
-  EXPECT_EQ(DrawSphere(frame, 7, SphereStyle::kShell), Error::kNone);
+  EXPECT_EQ(DrawSphere(frame, 7, SphereStyle::kShell), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x42);
 }
@@ -315,7 +317,7 @@ TEST(DrawSphereTest, LeavesTheShellOneVoxelThick) {
 TEST(DrawSphereTest, LeavesTheEightVoxelsAroundTheCenterDarkInTheShellOfFour) {
   Frame frame;
 
-  EXPECT_EQ(DrawSphere(frame, 4, SphereStyle::kShell), Error::kNone);
+  EXPECT_EQ(DrawSphere(frame, 4, SphereStyle::kShell), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x24);
 }
@@ -323,7 +325,7 @@ TEST(DrawSphereTest, LeavesTheEightVoxelsAroundTheCenterDarkInTheShellOfFour) {
 TEST(DrawSphereTest, LightsTheCornersAloneAsTheShellOfFourteen) {
   Frame frame;
 
-  EXPECT_EQ(DrawSphere(frame, 14, SphereStyle::kShell), Error::kNone);
+  EXPECT_EQ(DrawSphere(frame, 14, SphereStyle::kShell), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x81);
   EXPECT_EQ(frame.GetVoxelsXFast(0, 3), 0x00);
@@ -332,7 +334,7 @@ TEST(DrawSphereTest, LightsTheCornersAloneAsTheShellOfFourteen) {
 TEST(DrawSphereTest, LightsNothingAsTheShellOfTheGreatestRadius) {
   Frame frame;
 
-  EXPECT_EQ(DrawSphere(frame, 255, SphereStyle::kShell), Error::kNone);
+  EXPECT_EQ(DrawSphere(frame, 255, SphereStyle::kShell), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00);
 }
@@ -342,7 +344,7 @@ TEST(DrawSphereTest, KeepsTheVoxelsLitBefore) {
   frame.SetVoxelsXFast(3, 3, 0x81);
   frame.SetVoxelsXFast(0, 0, 0x01);
 
-  EXPECT_EQ(DrawSphere(frame, 7, SphereStyle::kFilled), Error::kNone);
+  EXPECT_EQ(DrawSphere(frame, 7, SphereStyle::kFilled), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0xFF);
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x01);
@@ -352,7 +354,7 @@ TEST(DrawSphereTest, KeepsTheVoxelsLitInsideTheShell) {
   Frame frame;
   frame.SetVoxelsXFast(3, 3, 0x18);
 
-  EXPECT_EQ(DrawSphere(frame, 7, SphereStyle::kShell), Error::kNone);
+  EXPECT_EQ(DrawSphere(frame, 7, SphereStyle::kShell), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x5A);
 }
@@ -371,7 +373,7 @@ TEST(DrawSphereTest, RefusesAStyleNoEnumeratorNames) {
 TEST(DrawLineTest, LightsOneVoxelWhereBothEndsAreOne) {
   Frame frame;
 
-  EXPECT_EQ(DrawLine(frame, Voxel{2, 3, 4}, Voxel{2, 3, 4}), Error::kNone);
+  EXPECT_EQ(DrawLine(frame, Voxel{2, 3, 4}, Voxel{2, 3, 4}), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 4), 0x04);
 }
@@ -379,7 +381,7 @@ TEST(DrawLineTest, LightsOneVoxelWhereBothEndsAreOne) {
 TEST(DrawLineTest, LightsALineAlongX) {
   Frame frame;
 
-  EXPECT_EQ(DrawLine(frame, Voxel{1, 2, 3}, Voxel{5, 2, 3}), Error::kNone);
+  EXPECT_EQ(DrawLine(frame, Voxel{1, 2, 3}, Voxel{5, 2, 3}), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x3E);
 }
@@ -387,7 +389,7 @@ TEST(DrawLineTest, LightsALineAlongX) {
 TEST(DrawLineTest, LightsALineAlongY) {
   Frame frame;
 
-  EXPECT_EQ(DrawLine(frame, Voxel{2, 0, 3}, Voxel{2, 7, 3}), Error::kNone);
+  EXPECT_EQ(DrawLine(frame, Voxel{2, 0, 3}, Voxel{2, 7, 3}), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 3), 0x04);
   EXPECT_EQ(frame.GetVoxelsXFast(4, 3), 0x04);
@@ -398,7 +400,7 @@ TEST(DrawLineTest, LightsALineAlongY) {
 TEST(DrawLineTest, LightsALineAlongZ) {
   Frame frame;
 
-  EXPECT_EQ(DrawLine(frame, Voxel{2, 3, 0}, Voxel{2, 3, 7}), Error::kNone);
+  EXPECT_EQ(DrawLine(frame, Voxel{2, 3, 0}, Voxel{2, 3, 7}), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x04);
   EXPECT_EQ(frame.GetVoxelsXFast(3, 7), 0x04);
@@ -408,7 +410,7 @@ TEST(DrawLineTest, LightsALineAlongZ) {
 TEST(DrawLineTest, LightsTheDiagonalOfTheCube) {
   Frame frame;
 
-  EXPECT_EQ(DrawLine(frame, Voxel{0, 0, 0}, Voxel{7, 7, 7}), Error::kNone);
+  EXPECT_EQ(DrawLine(frame, Voxel{0, 0, 0}, Voxel{7, 7, 7}), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x01);
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x08);
@@ -419,7 +421,7 @@ TEST(DrawLineTest, LightsTheDiagonalOfTheCube) {
 TEST(DrawLineTest, StepsTheShorterAxisByItsError) {
   Frame frame;
 
-  EXPECT_EQ(DrawLine(frame, Voxel{0, 0, 0}, Voxel{7, 3, 0}), Error::kNone);
+  EXPECT_EQ(DrawLine(frame, Voxel{0, 0, 0}, Voxel{7, 3, 0}), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x03);
   EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x0C);
@@ -430,7 +432,7 @@ TEST(DrawLineTest, StepsTheShorterAxisByItsError) {
 TEST(DrawLineTest, StepsEveryAxisOfALineThroughTheCube) {
   Frame frame;
 
-  EXPECT_EQ(DrawLine(frame, Voxel{0, 7, 1}, Voxel{4, 0, 5}), Error::kNone);
+  EXPECT_EQ(DrawLine(frame, Voxel{0, 7, 1}, Voxel{4, 0, 5}), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(7, 1), 0x01);
   EXPECT_EQ(frame.GetVoxelsXFast(6, 2), 0x02);
@@ -448,8 +450,10 @@ TEST(DrawLineTest, LightsTheSameLineInEitherOrder) {
   Frame forward;
   Frame backward;
 
-  EXPECT_EQ(DrawLine(forward, Voxel{0, 0, 0}, Voxel{2, 1, 0}), Error::kNone);
-  EXPECT_EQ(DrawLine(backward, Voxel{2, 1, 0}, Voxel{0, 0, 0}), Error::kNone);
+  EXPECT_EQ(DrawLine(forward, Voxel{0, 0, 0}, Voxel{2, 1, 0}),
+            utl::Status::Ok());
+  EXPECT_EQ(DrawLine(backward, Voxel{2, 1, 0}, Voxel{0, 0, 0}),
+            utl::Status::Ok());
 
   EXPECT_EQ(forward.GetVoxelsXFast(0, 0), 0x01);
   EXPECT_EQ(forward.GetVoxelsXFast(1, 0), 0x06);
@@ -462,7 +466,7 @@ TEST(DrawLineTest, LightsTheSameLineInEitherOrder) {
 TEST(DrawLineTest, LightsTheSameLineInEitherOrderWithTheSameX) {
   Frame frame;
 
-  EXPECT_EQ(DrawLine(frame, Voxel{0, 1, 2}, Voxel{0, 0, 0}), Error::kNone);
+  EXPECT_EQ(DrawLine(frame, Voxel{0, 1, 2}, Voxel{0, 0, 0}), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x01);
   EXPECT_EQ(frame.GetVoxelsXFast(1, 1), 0x01);
@@ -474,7 +478,7 @@ TEST(DrawLineTest, KeepsTheVoxelsLitBefore) {
   Frame frame;
   frame.SetVoxelsXFast(2, 3, 0x80);
 
-  EXPECT_EQ(DrawLine(frame, Voxel{1, 2, 3}, Voxel{5, 2, 3}), Error::kNone);
+  EXPECT_EQ(DrawLine(frame, Voxel{1, 2, 3}, Voxel{5, 2, 3}), utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0xBE);
 }
@@ -512,7 +516,7 @@ TEST(DrawCircleTest, LightsEachRowOfALayerWithinTheRadius) {
   Frame frame;
 
   EXPECT_EQ(DrawCircle(frame, kLayerThree, 7, CircleStyle::kFilled),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 3), 0x00);
   EXPECT_EQ(frame.GetVoxelsXFast(1, 3), 0x3C);
@@ -528,7 +532,7 @@ TEST(DrawCircleTest, LightsNothingBeyondItsPlane) {
   Frame frame;
 
   EXPECT_EQ(DrawCircle(frame, kLayerThree, 7, CircleStyle::kFilled),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 4), 0x00);
   EXPECT_EQ(frame.GetVoxelsXFast(3, 2), 0x00);
@@ -538,7 +542,7 @@ TEST(DrawCircleTest, LightsACircleAcrossX) {
   Frame frame;
 
   EXPECT_EQ(DrawCircle(frame, Plane{Axis::kX, 2}, 7, CircleStyle::kFilled),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x04);
   EXPECT_EQ(frame.GetVoxelsXFast(1, 3), 0x04);
@@ -553,7 +557,7 @@ TEST(DrawCircleTest, LightsACircleAcrossY) {
   Frame frame;
 
   EXPECT_EQ(DrawCircle(frame, Plane{Axis::kY, 5}, 7, CircleStyle::kFilled),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(5, 3), 0x7E);
   EXPECT_EQ(frame.GetVoxelsXFast(5, 6), 0x3C);
@@ -566,7 +570,7 @@ TEST(DrawCircleTest, LightsACircleInTheLastPlane) {
   Frame frame;
 
   EXPECT_EQ(DrawCircle(frame, Plane{Axis::kZ, 7}, 7, CircleStyle::kFilled),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 7), 0x7E);
 }
@@ -575,7 +579,7 @@ TEST(DrawCircleTest, LightsNothingWithARadiusOfZero) {
   Frame frame;
 
   EXPECT_EQ(DrawCircle(frame, kLayerThree, 0, CircleStyle::kFilled),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
 }
@@ -584,7 +588,7 @@ TEST(DrawCircleTest, LightsNothingWithARadiusOfOne) {
   Frame frame;
 
   EXPECT_EQ(DrawCircle(frame, kLayerThree, 1, CircleStyle::kFilled),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
 }
@@ -593,7 +597,7 @@ TEST(DrawCircleTest, LightsTheFourVoxelsAroundTheCenterWithARadiusOfTwo) {
   Frame frame;
 
   EXPECT_EQ(DrawCircle(frame, kLayerThree, 2, CircleStyle::kFilled),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x18);
   EXPECT_EQ(frame.GetVoxelsXFast(4, 3), 0x18);
@@ -604,7 +608,7 @@ TEST(DrawCircleTest, LeavesTheCornersOfThePlaneOutWithARadiusOfNine) {
   Frame frame;
 
   EXPECT_EQ(DrawCircle(frame, Plane{Axis::kZ, 0}, 9, CircleStyle::kFilled),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x7E);
   EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0x7E);
@@ -614,7 +618,7 @@ TEST(DrawCircleTest, FillsThePlaneWithARadiusOfTen) {
   Frame frame;
 
   EXPECT_EQ(DrawCircle(frame, Plane{Axis::kZ, 0}, 10, CircleStyle::kFilled),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFF);
   EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0xFF);
@@ -624,7 +628,7 @@ TEST(DrawCircleTest, FillsThePlaneWithTheGreatestRadius) {
   Frame frame;
 
   EXPECT_EQ(DrawCircle(frame, Plane{Axis::kZ, 0}, 255, CircleStyle::kFilled),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFF);
 }
@@ -633,7 +637,7 @@ TEST(DrawCircleTest, LightsTheRingButNotTheInside) {
   Frame frame;
 
   EXPECT_EQ(DrawCircle(frame, kLayerThree, 7, CircleStyle::kRing),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x42);
   EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x42);
@@ -646,7 +650,7 @@ TEST(DrawCircleTest, LightsTheFourVoxelsAroundTheCenterAsTheRingOfTwo) {
   Frame frame;
 
   EXPECT_EQ(DrawCircle(frame, kLayerThree, 2, CircleStyle::kRing),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x18);
 }
@@ -655,7 +659,7 @@ TEST(DrawCircleTest, LightsNothingAsTheRingOfOne) {
   Frame frame;
 
   EXPECT_EQ(DrawCircle(frame, kLayerThree, 1, CircleStyle::kRing),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00);
 }
@@ -664,7 +668,7 @@ TEST(DrawCircleTest, LightsTheCornersAndTheirNeighboursAsTheRingOfTen) {
   Frame frame;
 
   EXPECT_EQ(DrawCircle(frame, Plane{Axis::kZ, 0}, 10, CircleStyle::kRing),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xC3);
 }
@@ -673,7 +677,7 @@ TEST(DrawCircleTest, LightsTheCornersAloneAsTheRingOfEleven) {
   Frame frame;
 
   EXPECT_EQ(DrawCircle(frame, Plane{Axis::kZ, 0}, 11, CircleStyle::kRing),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x81);
   EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0x81);
@@ -684,7 +688,7 @@ TEST(DrawCircleTest, LightsNothingAsTheRingOfTwelve) {
   Frame frame;
 
   EXPECT_EQ(DrawCircle(frame, Plane{Axis::kZ, 0}, 12, CircleStyle::kRing),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00);
 }
@@ -693,7 +697,7 @@ TEST(DrawCircleTest, LightsNothingAsTheRingOfTheGreatestRadius) {
   Frame frame;
 
   EXPECT_EQ(DrawCircle(frame, Plane{Axis::kZ, 0}, 255, CircleStyle::kRing),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00);
 }
@@ -704,7 +708,7 @@ TEST(DrawCircleTest, KeepsTheVoxelsLitBefore) {
   frame.SetVoxelsXFast(0, 3, 0x01);
 
   EXPECT_EQ(DrawCircle(frame, kLayerThree, 7, CircleStyle::kRing),
-            Error::kNone);
+            utl::Status::Ok());
 
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x5A);
   EXPECT_EQ(frame.GetVoxelsXFast(0, 3), 0x01);

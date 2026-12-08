@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include <utl/array.h>
 #include <utl/flash_span.h>
+#include <utl/status.h>
 
 #include "ledcube/Error.h"
 
@@ -162,13 +163,13 @@ uint8_t IndexOf(uint32_t code_point) {
 
 }  // namespace
 
-Error ReadGlyph(uint32_t code_point, SpriteGlyph* glyph) {
+utl::Status ReadGlyph(uint32_t code_point, SpriteGlyph* glyph) {
   uint8_t const index{IndexOf(code_point)};
   if (index >= kFontSprite5x8.size()) {
     return Error::kOutOfRange;
   }
   *glyph = utl::flash_span<SpriteGlyph>{kFontSprite5x8}[index];
-  return Error::kNone;
+  return utl::Status::Ok();
 }
 
 }  // namespace ledcube

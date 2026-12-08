@@ -12,9 +12,8 @@
  * \code{.cpp}
  * ledcube::Discard(cube.Draw([](ledcube::Frame& frame) {
  *   frame.ClearVoxels();
- *   ledcube::Discard(ledcube::DrawBox(frame, ledcube::Voxel{0, 0, 0},
- *                                     ledcube::Voxel{7, 7, 7},
- *                                     ledcube::BoxStyle::kEdges));
+ *   ledcube::DrawBox(frame, ledcube::Voxel{0, 0, 0}, ledcube::Voxel{7, 7, 7},
+ *                    ledcube::BoxStyle::kEdges);
  * }));
  * \endcode
  */
@@ -22,11 +21,11 @@
 #ifndef LEDCUBE_SRC_LEDCUBE_GRAPHICS_DRAW_H_
 #define LEDCUBE_SRC_LEDCUBE_GRAPHICS_DRAW_H_
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/status.h>
 
-#include "ledcube/Error.h"
 #include "ledcube/Frame.h"
-#include "ledcube/attributes.h"
 
 namespace ledcube {
 
@@ -48,11 +47,10 @@ enum class BoxStyle : uint8_t {
  * \param[in] corner A corner of the box.
  * \param[in] opposite The corner opposite it, which may be the same.
  * \param[in] style Which voxels of the box to light.
- * \return Error::kNone, or Error::kOutOfRange without lighting any if a corner
- *         lies beyond the cube, or no enumerator names `style`.
+ * \return Ok, or Error::kOutOfRange without lighting any if a corner lies
+ *         beyond the cube, or no enumerator names `style`.
  */
-LEDCUBE_NODISCARD Error DrawBox(Frame& frame, Voxel corner, Voxel opposite,
-                                BoxStyle style);
+utl::Status DrawBox(Frame& frame, Voxel corner, Voxel opposite, BoxStyle style);
 
 /*! \brief Which voxels of a sphere DrawSphere() lights. */
 enum class SphereStyle : uint8_t {
@@ -74,11 +72,10 @@ enum class SphereStyle : uint8_t {
  * \param[in,out] frame The frame to draw on.
  * \param[in] radius The radius, in half voxels.
  * \param[in] style Which voxels of the sphere to light.
- * \return Error::kNone, or Error::kOutOfRange without lighting any if no
- *         enumerator names `style`.
+ * \return Ok, or Error::kOutOfRange without lighting any if no enumerator names
+ *         `style`.
  */
-LEDCUBE_NODISCARD Error DrawSphere(Frame& frame, uint8_t radius,
-                                   SphereStyle style);
+utl::Status DrawSphere(Frame& frame, uint8_t radius, SphereStyle style);
 
 /*!
  * \brief Lights the voxels of the straight line between two voxels.
@@ -92,10 +89,10 @@ LEDCUBE_NODISCARD Error DrawSphere(Frame& frame, uint8_t radius,
  * \param[in,out] frame The frame to draw on.
  * \param[in] from An end of the line.
  * \param[in] to The other end, which may be the same.
- * \return Error::kNone, or Error::kOutOfRange without lighting any if an end
- *         lies beyond the cube.
+ * \return Ok, or Error::kOutOfRange without lighting any if an end lies beyond
+ *         the cube.
  */
-LEDCUBE_NODISCARD Error DrawLine(Frame& frame, Voxel from, Voxel to);
+utl::Status DrawLine(Frame& frame, Voxel from, Voxel to);
 
 /*! \brief Which voxels of a circle DrawCircle() lights. */
 enum class CircleStyle : uint8_t {
@@ -120,21 +117,19 @@ enum class CircleStyle : uint8_t {
  *
  * \code{.cpp}
  * // A ring in the bottom layer.
- * ledcube::Discard(ledcube::DrawCircle(frame,
- *                                      ledcube::Plane{ledcube::Axis::kZ, 0},
- *                                      7, ledcube::CircleStyle::kRing));
+ * ledcube::DrawCircle(frame, ledcube::Plane{ledcube::Axis::kZ, 0}, 7,
+ *                     ledcube::CircleStyle::kRing);
  * \endcode
  *
  * \param[in,out] frame The frame to draw on.
  * \param[in] plane The plane the circle lies in.
  * \param[in] radius The radius, in half voxels.
  * \param[in] style Which voxels of the circle to light.
- * \return Error::kNone, or Error::kOutOfRange without lighting any if no
- *         enumerator names the plane's axis or `style`, or the plane lies
- *         beyond the cube.
+ * \return Ok, or Error::kOutOfRange without lighting any if no enumerator names
+ *         the plane's axis or `style`, or the plane lies beyond the cube.
  */
-LEDCUBE_NODISCARD Error DrawCircle(Frame& frame, Plane plane, uint8_t radius,
-                                   CircleStyle style);
+utl::Status DrawCircle(Frame& frame, Plane plane, uint8_t radius,
+                       CircleStyle style);
 
 }  // namespace ledcube
 

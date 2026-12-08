@@ -3,8 +3,10 @@
 
 #include "ledcube/animation/Player.h"
 
+#include <Utl.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
+#include <utl/status.h>
 #include <utl/variant.h>
 
 #include "ledcube/Error.h"
@@ -69,7 +71,7 @@ class Row {
 using TestPlayer = Player<Steps, ThreeSteps, EachUpdate, Row>;
 
 // Updates `player` at `now` with the frame drawn before shown.
-Error UpdateShown(TestPlayer& player, FakeCube& cube, uint32_t now) {
+utl::Status UpdateShown(TestPlayer& player, FakeCube& cube, uint32_t now) {
   cube.waiting = false;
   return player.Update(cube, now);
 }
@@ -78,7 +80,7 @@ TEST(PlayerTest, DrawsNothingBeforeAnAnimationStarts) {
   TestPlayer player;
   FakeCube cube;
 
-  EXPECT_EQ(player.Update(cube, 100u), Error::kNone);
+  EXPECT_EQ(player.Update(cube, 100u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frames_marked, 0u);
 }
@@ -88,7 +90,7 @@ TEST(PlayerTest, DrawsTheAnimationItStarted) {
   FakeCube cube;
   player.Start<Row>(uint8_t{0x81u});
 
-  EXPECT_EQ(player.Update(cube, 100u), Error::kNone);
+  EXPECT_EQ(player.Update(cube, 100u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x81u);
   EXPECT_EQ(cube.frames_marked, 1u);
@@ -99,7 +101,7 @@ TEST(PlayerTest, MakesNoStepOnTheFirstUpdate) {
   FakeCube cube;
   player.Start<Steps>();
 
-  EXPECT_EQ(player.Update(cube, 1000u), Error::kNone);
+  EXPECT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0u);
 }
@@ -108,9 +110,9 @@ TEST(PlayerTest, HoldsAStepUntilItsTimeHasPassed) {
   TestPlayer player;
   FakeCube cube;
   player.Start<Steps>();
-  ASSERT_EQ(player.Update(cube, 1000u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(player, cube, 1009u), Error::kNone);
+  EXPECT_EQ(UpdateShown(player, cube, 1009u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0u);
 }
@@ -119,9 +121,9 @@ TEST(PlayerTest, StepsOnceItsTimeHasPassed) {
   TestPlayer player;
   FakeCube cube;
   player.Start<Steps>();
-  ASSERT_EQ(player.Update(cube, 1000u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(player, cube, 1010u), Error::kNone);
+  EXPECT_EQ(UpdateShown(player, cube, 1010u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
 }
@@ -130,9 +132,9 @@ TEST(PlayerTest, MakesOneStepAnUpdateHoweverLateItComes) {
   TestPlayer player;
   FakeCube cube;
   player.Start<Steps>();
-  ASSERT_EQ(player.Update(cube, 1000u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(player, cube, 1035u), Error::kNone);
+  EXPECT_EQ(UpdateShown(player, cube, 1035u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
 }
@@ -143,10 +145,10 @@ TEST(PlayerTest, CountsTheNextStepFromAnUpdateMoreThanAStepLate) {
   TestPlayer player;
   FakeCube cube;
   player.Start<Steps>();
-  ASSERT_EQ(player.Update(cube, 1000u), Error::kNone);
-  ASSERT_EQ(UpdateShown(player, cube, 1035u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(player, cube, 1035u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(player, cube, 1044u), Error::kNone);
+  EXPECT_EQ(UpdateShown(player, cube, 1044u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
 }
@@ -157,10 +159,10 @@ TEST(PlayerTest, CountsTheNextStepFromAnUpdateAtWhichTwoAreDue) {
   TestPlayer player;
   FakeCube cube;
   player.Start<Steps>();
-  ASSERT_EQ(player.Update(cube, 1000u), Error::kNone);
-  ASSERT_EQ(UpdateShown(player, cube, 1020u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(player, cube, 1020u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(player, cube, 1029u), Error::kNone);
+  EXPECT_EQ(UpdateShown(player, cube, 1029u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
 }
@@ -170,10 +172,10 @@ TEST(PlayerTest, KeepsTheTimeOfTheStepsAfterAnUpdateLessThanAStepLate) {
   TestPlayer player;
   FakeCube cube;
   player.Start<Steps>();
-  ASSERT_EQ(player.Update(cube, 1000u), Error::kNone);
-  ASSERT_EQ(UpdateShown(player, cube, 1013u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(player, cube, 1013u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(player, cube, 1020u), Error::kNone);
+  EXPECT_EQ(UpdateShown(player, cube, 1020u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 2u);
 }
@@ -182,9 +184,9 @@ TEST(PlayerTest, CountsTheTimeAcrossTheOverflowOfTheClock) {
   TestPlayer player;
   FakeCube cube;
   player.Start<Steps>();
-  ASSERT_EQ(player.Update(cube, 0xFFFFFFFAu), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 0xFFFFFFFAu), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(player, cube, 0x00000004u), Error::kNone);
+  EXPECT_EQ(UpdateShown(player, cube, 0x00000004u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
 }
@@ -193,10 +195,10 @@ TEST(PlayerTest, StepsAtEachUpdateWithoutATimeToAStep) {
   TestPlayer player;
   FakeCube cube;
   player.Start<EachUpdate>();
-  ASSERT_EQ(player.Update(cube, 100u), Error::kNone);
-  ASSERT_EQ(UpdateShown(player, cube, 100u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(player, cube, 100u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(player, cube, 100u), Error::kNone);
+  EXPECT_EQ(UpdateShown(player, cube, 100u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 2u);
 }
@@ -205,12 +207,12 @@ TEST(PlayerTest, MakesNoStepOnceTheAnimationIsDone) {
   TestPlayer player;
   FakeCube cube;
   player.Start<ThreeSteps>();
-  ASSERT_EQ(player.Update(cube, 0u), Error::kNone);
-  ASSERT_EQ(UpdateShown(player, cube, 10u), Error::kNone);
-  ASSERT_EQ(UpdateShown(player, cube, 20u), Error::kNone);
-  ASSERT_EQ(UpdateShown(player, cube, 30u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 0u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(player, cube, 10u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(player, cube, 20u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(player, cube, 30u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(player, cube, 40u), Error::kNone);
+  EXPECT_EQ(UpdateShown(player, cube, 40u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 3u);
 }
@@ -219,11 +221,11 @@ TEST(PlayerTest, ReportsAnAnimationThatIsDone) {
   TestPlayer player;
   FakeCube cube;
   player.Start<ThreeSteps>();
-  ASSERT_EQ(player.Update(cube, 0u), Error::kNone);
-  ASSERT_EQ(UpdateShown(player, cube, 10u), Error::kNone);
-  ASSERT_EQ(UpdateShown(player, cube, 20u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 0u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(player, cube, 10u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(player, cube, 20u), utl::Status::Ok());
 
-  ASSERT_EQ(UpdateShown(player, cube, 30u), Error::kNone);
+  ASSERT_EQ(UpdateShown(player, cube, 30u), utl::Status::Ok());
 
   EXPECT_TRUE(player.IsDone());
 }
@@ -232,10 +234,10 @@ TEST(PlayerTest, ReportsAnAnimationThatIsNotDone) {
   TestPlayer player;
   FakeCube cube;
   player.Start<ThreeSteps>();
-  ASSERT_EQ(player.Update(cube, 0u), Error::kNone);
-  ASSERT_EQ(UpdateShown(player, cube, 10u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 0u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(player, cube, 10u), utl::Status::Ok());
 
-  ASSERT_EQ(UpdateShown(player, cube, 20u), Error::kNone);
+  ASSERT_EQ(UpdateShown(player, cube, 20u), utl::Status::Ok());
 
   EXPECT_FALSE(player.IsDone());
 }
@@ -251,11 +253,11 @@ TEST(PlayerTest, StartsTheTimeAgainOnAStart) {
   TestPlayer player;
   FakeCube cube;
   player.Start<Steps>();
-  ASSERT_EQ(player.Update(cube, 1000u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
   player.Start<Steps>();
-  ASSERT_EQ(UpdateShown(player, cube, 1050u), Error::kNone);
+  ASSERT_EQ(UpdateShown(player, cube, 1050u), utl::Status::Ok());
 
-  EXPECT_EQ(UpdateShown(player, cube, 1059u), Error::kNone);
+  EXPECT_EQ(UpdateShown(player, cube, 1059u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0u);
 }
@@ -264,11 +266,11 @@ TEST(PlayerTest, MakesTheAnimationAnewOnAStart) {
   TestPlayer player;
   FakeCube cube;
   player.Start<Steps>();
-  ASSERT_EQ(player.Update(cube, 100u), Error::kNone);
-  ASSERT_EQ(UpdateShown(player, cube, 110u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(player, cube, 110u), utl::Status::Ok());
   player.Start<Steps>();
 
-  EXPECT_EQ(UpdateShown(player, cube, 115u), Error::kNone);
+  EXPECT_EQ(UpdateShown(player, cube, 115u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0u);
 }
@@ -277,10 +279,10 @@ TEST(PlayerTest, SwitchesToTheAnimationStartedNext) {
   TestPlayer player;
   FakeCube cube;
   player.Start<Steps>();
-  ASSERT_EQ(player.Update(cube, 1005u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 1005u), utl::Status::Ok());
   player.Start<Row>(uint8_t{0xFFu});
 
-  EXPECT_EQ(UpdateShown(player, cube, 1010u), Error::kNone);
+  EXPECT_EQ(UpdateShown(player, cube, 1010u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xFFu);
 }
@@ -289,10 +291,10 @@ TEST(PlayerTest, DrawsNothingAfterAStop) {
   TestPlayer player;
   FakeCube cube;
   player.Start<Row>(uint8_t{0x81u});
-  ASSERT_EQ(player.Update(cube, 100u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
   player.Stop();
 
-  EXPECT_EQ(UpdateShown(player, cube, 110u), Error::kNone);
+  EXPECT_EQ(UpdateShown(player, cube, 110u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frames_marked, 1u);
 }
@@ -301,11 +303,11 @@ TEST(PlayerTest, DrawsAgainOnAStartAfterAStop) {
   TestPlayer player;
   FakeCube cube;
   player.Start<Row>(uint8_t{0x81u});
-  ASSERT_EQ(player.Update(cube, 100u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
   player.Stop();
   player.Start<Row>(uint8_t{0x18u});
 
-  EXPECT_EQ(UpdateShown(player, cube, 110u), Error::kNone);
+  EXPECT_EQ(UpdateShown(player, cube, 110u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x18u);
 }
@@ -315,7 +317,7 @@ TEST(PlayerTest, DrawsNothingOnAStopBeforeAStart) {
   FakeCube cube;
   player.Stop();
 
-  EXPECT_EQ(player.Update(cube, 100u), Error::kNone);
+  EXPECT_EQ(player.Update(cube, 100u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frames_marked, 0u);
 }
@@ -336,10 +338,10 @@ TEST(PlayerTest, StepsWhileAFrameWaitsToBeShown) {
   TestPlayer player;
   FakeCube cube;
   player.Start<Steps>();
-  ASSERT_EQ(player.Update(cube, 100u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
   ASSERT_EQ(player.Update(cube, 110u), Error::kWrongState);
 
-  EXPECT_EQ(UpdateShown(player, cube, 115u), Error::kNone);
+  EXPECT_EQ(UpdateShown(player, cube, 115u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
 }
@@ -372,20 +374,20 @@ TEST(PlayerTest, StartsTheAnimationAtAnIndex) {
   DefaultPlayer player;
   FakeCube cube;
 
-  EXPECT_EQ(player.StartAt(1u), Error::kNone);
+  EXPECT_EQ(player.StartAt(1u), utl::Status::Ok());
 
-  ASSERT_EQ(player.Update(cube, 100u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xFFu);
 }
 
 TEST(PlayerTest, StartsTheFirstAnimationAtIndexZero) {
   DefaultPlayer player;
   FakeCube cube;
-  ASSERT_EQ(player.StartAt(0u), Error::kNone);
-  ASSERT_EQ(player.Update(cube, 1000u), Error::kNone);
+  ASSERT_EQ(player.StartAt(0u), utl::Status::Ok());
+  ASSERT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
   cube.waiting = false;
 
-  EXPECT_EQ(player.Update(cube, 1010u), Error::kNone);
+  EXPECT_EQ(player.Update(cube, 1010u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
 }
@@ -393,14 +395,14 @@ TEST(PlayerTest, StartsTheFirstAnimationAtIndexZero) {
 TEST(PlayerTest, MakesTheAnimationAnewAtAnIndex) {
   DefaultPlayer player;
   FakeCube cube;
-  ASSERT_EQ(player.StartAt(0u), Error::kNone);
-  ASSERT_EQ(player.Update(cube, 100u), Error::kNone);
+  ASSERT_EQ(player.StartAt(0u), utl::Status::Ok());
+  ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
   cube.waiting = false;
-  ASSERT_EQ(player.Update(cube, 110u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 110u), utl::Status::Ok());
   cube.waiting = false;
-  ASSERT_EQ(player.StartAt(0u), Error::kNone);
+  ASSERT_EQ(player.StartAt(0u), utl::Status::Ok());
 
-  EXPECT_EQ(player.Update(cube, 115u), Error::kNone);
+  EXPECT_EQ(player.Update(cube, 115u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0u);
 }
@@ -408,13 +410,13 @@ TEST(PlayerTest, MakesTheAnimationAnewAtAnIndex) {
 TEST(PlayerTest, RefusesAnIndexBeyondItsAnimations) {
   DefaultPlayer player;
   FakeCube cube;
-  ASSERT_EQ(player.StartAt(1u), Error::kNone);
-  ASSERT_EQ(player.Update(cube, 100u), Error::kNone);
+  ASSERT_EQ(player.StartAt(1u), utl::Status::Ok());
+  ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
   cube.waiting = false;
 
   EXPECT_EQ(player.StartAt(2u), Error::kOutOfRange);
 
-  ASSERT_EQ(player.Update(cube, 110u), Error::kNone);
+  ASSERT_EQ(player.Update(cube, 110u), utl::Status::Ok());
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xFFu);
 }
 

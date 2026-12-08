@@ -6,41 +6,42 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/bit.h>
+#include <utl/result.h>
+#include <utl/status.h>
 
 #include "ledcube/Error.h"
 
 namespace ledcube {
 
-Error Frame::SetVoxel(uint8_t x, uint8_t y, uint8_t z) {
-  Error const error{RangeError(IsInside(x, y, z))};
-  if (error == Error::kNone) {
+utl::Status Frame::SetVoxel(uint8_t x, uint8_t y, uint8_t z) {
+  utl::Status const status{RangeStatus(IsInside(x, y, z))};
+  if (status.IsOk()) {
     SetVoxelFast(x, y, z);
   }
-  return error;
+  return status;
 }
 
-Error Frame::ClearVoxel(uint8_t x, uint8_t y, uint8_t z) {
-  Error const error{RangeError(IsInside(x, y, z))};
-  if (error == Error::kNone) {
+utl::Status Frame::ClearVoxel(uint8_t x, uint8_t y, uint8_t z) {
+  utl::Status const status{RangeStatus(IsInside(x, y, z))};
+  if (status.IsOk()) {
     ClearVoxelFast(x, y, z);
   }
-  return error;
+  return status;
 }
 
-Error Frame::WriteVoxel(uint8_t x, uint8_t y, uint8_t z, bool value) {
-  Error const error{RangeError(IsInside(x, y, z))};
-  if (error == Error::kNone) {
+utl::Status Frame::WriteVoxel(uint8_t x, uint8_t y, uint8_t z, bool value) {
+  utl::Status const status{RangeStatus(IsInside(x, y, z))};
+  if (status.IsOk()) {
     WriteVoxelFast(x, y, z, value);
   }
-  return error;
+  return status;
 }
 
-Error Frame::GetVoxel(uint8_t x, uint8_t y, uint8_t z, bool* value) const {
-  Error const error{RangeError(IsInside(x, y, z))};
-  if (error == Error::kNone) {
-    *value = GetVoxelFast(x, y, z) != 0u;
+utl::Result<bool> Frame::GetVoxel(uint8_t x, uint8_t y, uint8_t z) const {
+  if (!IsInside(x, y, z)) {
+    return Error::kOutOfRange;
   }
-  return error;
+  return GetVoxelFast(x, y, z) != 0u;
 }
 
 void Frame::SetVoxelFast(uint8_t x, uint8_t y, uint8_t z) {
@@ -60,52 +61,49 @@ uint8_t Frame::GetVoxelFast(uint8_t x, uint8_t y, uint8_t z) const {
                                                       : uint8_t{0u};
 }
 
-Error Frame::GetVoxelsX(uint8_t y, uint8_t z, uint8_t* value) const {
-  Error const error{RangeError(IsInside(y, z))};
-  if (error == Error::kNone) {
-    *value = GetVoxelsXFast(y, z);
+utl::Result<uint8_t> Frame::GetVoxelsX(uint8_t y, uint8_t z) const {
+  if (!IsInside(y, z)) {
+    return Error::kOutOfRange;
   }
-  return error;
+  return GetVoxelsXFast(y, z);
 }
 
-Error Frame::SetVoxelsX(uint8_t y, uint8_t z, uint8_t value) {
-  Error const error{RangeError(IsInside(y, z))};
-  if (error == Error::kNone) {
+utl::Status Frame::SetVoxelsX(uint8_t y, uint8_t z, uint8_t value) {
+  utl::Status const status{RangeStatus(IsInside(y, z))};
+  if (status.IsOk()) {
     SetVoxelsXFast(y, z, value);
   }
-  return error;
+  return status;
 }
 
-Error Frame::GetVoxelsY(uint8_t x, uint8_t z, uint8_t* value) const {
-  Error const error{RangeError(IsInside(x, z))};
-  if (error == Error::kNone) {
-    *value = GetVoxelsYFast(x, z);
+utl::Result<uint8_t> Frame::GetVoxelsY(uint8_t x, uint8_t z) const {
+  if (!IsInside(x, z)) {
+    return Error::kOutOfRange;
   }
-  return error;
+  return GetVoxelsYFast(x, z);
 }
 
-Error Frame::SetVoxelsY(uint8_t x, uint8_t z, uint8_t value) {
-  Error const error{RangeError(IsInside(x, z))};
-  if (error == Error::kNone) {
+utl::Status Frame::SetVoxelsY(uint8_t x, uint8_t z, uint8_t value) {
+  utl::Status const status{RangeStatus(IsInside(x, z))};
+  if (status.IsOk()) {
     SetVoxelsYFast(x, z, value);
   }
-  return error;
+  return status;
 }
 
-Error Frame::GetVoxelsZ(uint8_t x, uint8_t y, uint8_t* value) const {
-  Error const error{RangeError(IsInside(x, y))};
-  if (error == Error::kNone) {
-    *value = GetVoxelsZFast(x, y);
+utl::Result<uint8_t> Frame::GetVoxelsZ(uint8_t x, uint8_t y) const {
+  if (!IsInside(x, y)) {
+    return Error::kOutOfRange;
   }
-  return error;
+  return GetVoxelsZFast(x, y);
 }
 
-Error Frame::SetVoxelsZ(uint8_t x, uint8_t y, uint8_t value) {
-  Error const error{RangeError(IsInside(x, y))};
-  if (error == Error::kNone) {
+utl::Status Frame::SetVoxelsZ(uint8_t x, uint8_t y, uint8_t value) {
+  utl::Status const status{RangeStatus(IsInside(x, y))};
+  if (status.IsOk()) {
     SetVoxelsZFast(x, y, value);
   }
-  return error;
+  return status;
 }
 
 uint8_t Frame::GetVoxelsXFast(uint8_t y, uint8_t z) const {
@@ -154,20 +152,20 @@ void Frame::SetVoxels() {
   }
 }
 
-Error Frame::SetPlane(Plane plane) {
-  Error const error{RangeError(internal::IsInside(plane))};
-  if (error == Error::kNone) {
+utl::Status Frame::SetPlane(Plane plane) {
+  utl::Status const status{RangeStatus(internal::IsInside(plane))};
+  if (status.IsOk()) {
     WritePlane(plane, true);
   }
-  return error;
+  return status;
 }
 
-Error Frame::ClearPlane(Plane plane) {
-  Error const error{RangeError(internal::IsInside(plane))};
-  if (error == Error::kNone) {
+utl::Status Frame::ClearPlane(Plane plane) {
+  utl::Status const status{RangeStatus(internal::IsInside(plane))};
+  if (status.IsOk()) {
     WritePlane(plane, false);
   }
-  return error;
+  return status;
 }
 
 // Across Y and Z the plane is whole bytes of the frame, across X one bit of

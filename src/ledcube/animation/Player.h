@@ -13,6 +13,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <utl/reference_wrapper.h>
+#include <utl/status.h>
 #include <utl/variant.h>
 
 #include "ledcube/Error.h"
@@ -147,12 +148,12 @@ class Player {
    * runs. Its time starts at the next Update(), which makes no step.
    *
    * \param[in] index Its position among `Animations`, from 0.
-   * \return Error::kNone, or Error::kOutOfRange, the animation it plays left as
-   *         it was, if `index` lies beyond `Animations`.
+   * \return Ok, or Error::kOutOfRange, the animation it plays left as it was,
+   *         if `index` lies beyond `Animations`.
    * \pre Each of `Animations` has a default constructor; the build stops where
    *      StartAt() is called otherwise.
    */
-  LEDCUBE_NODISCARD Error StartAt(uint8_t index) {
+  LEDCUBE_NODISCARD utl::Status StartAt(uint8_t index) {
     static_assert(
         internal::AllOf<internal::IsDefaultConstructible,
                         Animations...>::kValue,
@@ -164,7 +165,7 @@ class Player {
     internal::EmplaceAt<Variant, 1u, sizeof...(Animations)>::In(
         animation_, static_cast<size_t>(index) + 1u);
     timed_ = false;
-    return Error::kNone;
+    return utl::Status::Ok();
   }
 
   /*!
@@ -196,14 +197,13 @@ class Player {
    * \param[in,out] cube The cube to draw on.
    * \param[in] now The time, in milliseconds; across its overflow, the time of
    *                a step is counted right.
-   * \return Error::kNone, also when it plays nothing, or Error::kWrongState
-   *         while the frame drawn before waits to be shown, or the cube does
-   *         not run.
+   * \return Ok, also when it plays nothing, or Error::kWrongState while the
+   *         frame drawn before waits to be shown, or the cube does not run.
    */
   template <typename Cube>
-  LEDCUBE_NODISCARD Error Update(Cube& cube, uint32_t now) {
+  LEDCUBE_NODISCARD utl::Status Update(Cube& cube, uint32_t now) {
     if (IsPlayingNone()) {
-      return Error::kNone;
+      return utl::Status::Ok();
     }
     if (timed_) {
       StepIfDue(now);
@@ -212,10 +212,10 @@ class Player {
       timed_ = true;
     }
     Variant const& animation{animation_};
-    Error const drawn{cube.Draw([&animation](Frame& frame) {
+    utl::Status const drawn{cube.Draw([&animation](Frame& frame) {
       animation.visit(internal::DrawAnimation{frame});
     })};
-    if (drawn != Error::kNone) {
+    if (!drawn.IsOk()) {
       return drawn;
     }
     return cube.SetNextFrameReady();

@@ -19,8 +19,8 @@
 #include <utl/array.h>
 #include <utl/bit.h>
 #include <utl/flash_span.h>
+#include <utl/status.h>
 
-#include "ledcube/Error.h"
 #include "ledcube/attributes.h"
 #include "ledcube/font/FontPc8x8.h"
 #include "ledcube/font/FontSprite5x8.h"
@@ -152,7 +152,7 @@ void setup() {
   // both tables are read from flash.
   uint32_t const volatile degree{0xB0};
   ledcube::SpriteGlyph glyph{};
-  bool const found{ledcube::ReadGlyph(degree, &glyph) == ledcube::Error::kNone};
+  bool const found{ledcube::ReadGlyph(degree, &glyph).IsOk()};
   Check(found && (glyph.columns[1] == 0x05),
         F("ReadGlyph reads the degree sign from flash"));
   // The degree sign in UTF-8, two bytes of a text in flash, three steps in:
@@ -183,13 +183,12 @@ void setup() {
   // None of these can fail: no frame waits to be shown until ShowNextFrame()
   // marks one ready, and shows it, and the voxels lie within the cube.
   uint8_t const volatile x{3};
-  ledcube::Discard(cube.Draw([&x](ledcube::Frame& frame) {
-    ledcube::Discard(frame.SetVoxel(x, 1, 0));
-  }));
+  ledcube::Discard(
+      cube.Draw([&x](ledcube::Frame& frame) { frame.SetVoxel(x, 1, 0); }));
   ShowNextFrame();
   bool lit{false};
   ledcube::Discard(cube.Draw([&x, &lit](ledcube::Frame& frame) {
-    ledcube::Discard(frame.GetVoxel(x, 1, 0, &lit));
+    lit = frame.GetVoxel(x, 1, 0).ValueOr(false);
   }));
   Check(lit, F("LedCube shows the voxel it is given"));
 
@@ -200,8 +199,8 @@ void setup() {
   // Neither can fail: ShowNextFrame() above showed the frame it marked ready,
   // and the axis, the direction and the circle are named.
   ledcube::Discard(cube.Draw([](ledcube::Frame& frame) {
-    ledcube::Discard(ledcube::ShiftCircle(
-        frame, ledcube::Axis::kX, ledcube::RotationDirection::kClockwise, 1));
+    ledcube::ShiftCircle(frame, ledcube::Axis::kX,
+                         ledcube::RotationDirection::kClockwise, 1);
   }));
   ShowNextFrame();
   bool moved{false};

@@ -3,12 +3,13 @@
 
 #include "ledcube/text/ScrollingText.h"
 
+#include <Utl.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/status.h>
 
 #include "Arduino.h"
-#include "ledcube/Error.h"
 #include "ledcube/Frame.h"
 #include "ledcube/LedCube.h"
 #include "ledcube/animation/Player.h"
@@ -264,11 +265,11 @@ class ScrollingTextOnTheCubeTest : public ::testing::Test {
 TEST_F(ScrollingTextOnTheCubeTest, PlaysInAPlayer) {
   LedCube<13, 11, 12> cube;
   cube.Begin();
-  ASSERT_EQ(cube.Start(), Error::kNone);
+  ASSERT_EQ(cube.Start(), utl::Status::Ok());
   Player<ScrollingText> player;
   player.Start<ScrollingText>(F("Hi"), kStep);
 
-  EXPECT_EQ(player.Update(cube, 400u), Error::kNone);
+  EXPECT_EQ(player.Update(cube, 400u), utl::Status::Ok());
 
   EXPECT_TRUE(cube.next_frame_ready());
 }
@@ -291,11 +292,11 @@ class Greeting {
 TEST_F(ScrollingTextOnTheCubeTest, PlaysAsATextOfItsOwnByIndex) {
   LedCube<13, 11, 12> cube;
   cube.Begin();
-  ASSERT_EQ(cube.Start(), Error::kNone);
+  ASSERT_EQ(cube.Start(), utl::Status::Ok());
   Player<Greeting> player;
-  ASSERT_EQ(player.StartAt(0u), Error::kNone);
+  ASSERT_EQ(player.StartAt(0u), utl::Status::Ok());
 
-  EXPECT_EQ(player.Update(cube, 400u), Error::kNone);
+  EXPECT_EQ(player.Update(cube, 400u), utl::Status::Ok());
 
   EXPECT_TRUE(cube.next_frame_ready());
 }

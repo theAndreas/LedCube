@@ -8,9 +8,9 @@
 #include <avr/pgmspace.h>
 #include <stdint.h>
 #include <utl/bit.h>
+#include <utl/status.h>
 
 #include "LedCube.h"
-#include "ledcube/Error.h"
 #include "ledcube/attributes.h"
 #include "ledcube/font/FontPc8x8.h"
 
@@ -47,9 +47,9 @@ void SetChar(ledcube::Frame& frame, uint8_t code) {
 // Draws the first frame: three rows, and the glyph of the code 3.
 void DrawTheFirstFrame(ledcube::Frame& frame) {
   // None of these can fail: the rows lie within the cube.
-  ledcube::Discard(frame.SetVoxelsX(1, 1, B01111110));
-  ledcube::Discard(frame.SetVoxelsX(2, 7, B00111100));
-  ledcube::Discard(frame.SetVoxelsX(3, 5, B00011000));
+  frame.SetVoxelsX(1, 1, B01111110);
+  frame.SetVoxelsX(2, 7, B00111100);
+  frame.SetVoxelsX(3, 5, B00011000);
   SetChar(frame, 3);
 }
 
@@ -58,9 +58,8 @@ void TurnTheCircles(ledcube::Frame& frame) {
   constexpr uint8_t kCircles{4};
   for (uint8_t circle{1}; circle <= kCircles; circle++) {
     // Cannot fail: the circles 1 to 4 are those of an 8x8x8 cube.
-    ledcube::Discard(ledcube::ShiftCircle(
-        frame, ledcube::Axis::kZ, ledcube::RotationDirection::kCounterclockwise,
-        circle));
+    ledcube::ShiftCircle(frame, ledcube::Axis::kZ,
+                         ledcube::RotationDirection::kCounterclockwise, circle);
   }
 }
 
@@ -95,8 +94,8 @@ void setup() {
 void loop() {
   // Refused while the frame of the last turn waits to be shown, until the one
   // before it has had the refreshes of a turn; then the next turn is drawn.
-  ledcube::Error const drawn{cube.Draw(TurnTheCircles)};
-  if (drawn == ledcube::Error::kNone) {
+  utl::Status const drawn{cube.Draw(TurnTheCircles)};
+  if (drawn.IsOk()) {
     // Cannot fail: the cube runs since setup().
     ledcube::Discard(cube.SetNextFrameReady());
   }

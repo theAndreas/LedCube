@@ -6,6 +6,7 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/bit.h>
+#include <utl/status.h>
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
@@ -166,8 +167,8 @@ void ShiftRight(Frame& frame, bool rotate) {
   }
 }
 
-Error ShiftCircle(Frame& frame, Axis axis, RotationDirection direction,
-                  uint8_t circle) {
+utl::Status ShiftCircle(Frame& frame, Axis axis, RotationDirection direction,
+                        uint8_t circle) {
   bool const named{internal::IsNamed(axis) && IsNamed(direction)};
   bool const inside{(circle > 0u) && (circle <= kCircles)};
   if (!named || !inside) {
@@ -178,10 +179,10 @@ Error ShiftCircle(Frame& frame, Axis axis, RotationDirection direction,
   for (uint8_t depth{0u}; depth < kLedsPerSide; depth++) {
     TurnCircle(frame, Circle{axis, first, depth}, clockwise);
   }
-  return Error::kNone;
+  return utl::Status::Ok();
 }
 
-Error Rotate(Frame& frame, Axis axis, RotationDirection direction) {
+utl::Status Rotate(Frame& frame, Axis axis, RotationDirection direction) {
   bool const named{internal::IsNamed(axis) && IsNamed(direction)};
   if (!named) {
     return Error::kOutOfRange;
@@ -199,10 +200,10 @@ Error Rotate(Frame& frame, Axis axis, RotationDirection direction) {
       }
     }
   }
-  return Error::kNone;
+  return utl::Status::Ok();
 }
 
-Error Mirror(Frame& frame, Axis axis) {
+utl::Status Mirror(Frame& frame, Axis axis) {
   if (!internal::IsNamed(axis)) {
     return Error::kOutOfRange;
   }
@@ -219,7 +220,7 @@ Error Mirror(Frame& frame, Axis axis) {
       }
     }
   }
-  return Error::kNone;
+  return utl::Status::Ok();
 }
 
 }  // namespace ledcube

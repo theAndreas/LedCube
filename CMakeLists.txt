@@ -57,7 +57,7 @@ include(GoogleTest)
 # and the cases of what must not compile are no tests of their own.
 file(GLOB_RECURSE library_sources CONFIGURE_DEPENDS src/ledcube/*.cpp)
 file(GLOB_RECURSE test_sources CONFIGURE_DEPENDS test/*Test.cpp test/*_test.cpp)
-list(FILTER test_sources EXCLUDE REGEX "/test/(mock|compile_fail)/")
+list(FILTER test_sources EXCLUDE REGEX "/test/(mock|compile_fail|compile_warn)/")
 # The simulator (ROADMAP V-1), HOST_CODE of tools/project.sh: the tests build its sources to test
 # them, and ledcube_sim builds them with its main().
 file(GLOB sim_sources CONFIGURE_DEPENDS sim/*.cpp)
@@ -100,5 +100,8 @@ target_compile_options(ledcube_sim PRIVATE ${CHECK_WARNINGS} ${CHECK_INSTRUMENT}
 target_link_libraries(ledcube_sim PRIVATE ledcube_default)
 
 add_compile_fail_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_fail STANDARDS ${check_standards}
+                       INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock
+                                ${utl_SOURCE_DIR}/src)
+add_compile_warn_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_warn STANDARDS ${check_standards}
                        INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock
                                 ${utl_SOURCE_DIR}/src)
