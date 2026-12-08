@@ -12,19 +12,23 @@
 #include <avr/interrupt.h>
 #include <avr/io.h>
 #include <avr/pgmspace.h>
-#include <avr/sfr_defs.h>
 #include <avr/sleep.h>
 #include <stdint.h>
-#include <util/atomic.h>
 #include <utl/array.h>
 #include <utl/bit.h>
 #include <utl/flash_span.h>
 #include <utl/status.h>
 
 #include "ledcube/attributes.h"
+// For LEDCUBE_USE_SPI, which only #if reads.
+#include "ledcube/config.h"  // IWYU pragma: keep
 #include "ledcube/font/FontPc8x8.h"
 #include "ledcube/font/FontSprite5x8.h"
 #include "ledcube/text/ScrollingText.h"
+#if !LEDCUBE_USE_SPI
+#include <avr/sfr_defs.h>
+#include <util/atomic.h>
+#endif
 
 namespace {
 
@@ -36,11 +40,13 @@ constexpr uint8_t kStoragePin{10};
 constexpr uint8_t kChainPins{0x2Cu};
 constexpr uint8_t kClockPins{0x24u};
 
+#if !LEDCUBE_USE_SPI
 // Timer1 without a prescaler counts each cycle of the CPU.
 constexpr uint8_t kCountEachCycle{_BV(CS10)};
 // At 800 Hz per layer, as ROADMAP D-1 plans, the timer's interrupt comes every
 // 20000 cycles; Update() takes an eighth of them at most.
 constexpr uint16_t kUpdateBudget{2500u};
+#endif
 
 using Cube = ledcube::LedCube<kDataPin, kClockPin, kStoragePin>;
 
@@ -68,12 +74,14 @@ void ShowNextFrame() {
   }
 }
 
+#if !LEDCUBE_USE_SPI
 // Runs the tasks up to the one that shows the next frame.
 void RunToTheNextFrame() {
   while (cube.current_layer() < ledcube::kLayers) {
     cube.Update();
   }
 }
+#endif
 
 // Animations a Playlist makes by their default constructors: `Voxels` as the
 // row at y 0 and z 6, which no other check draws on.
@@ -119,6 +127,7 @@ uint8_t NextRowAtZ6() {
   return row;
 }
 
+#if !LEDCUBE_USE_SPI
 // The cycles of one Update(), counted by Timer1 with the interrupts off.
 uint16_t CyclesOfUpdate() {
   uint16_t cycles{0};
@@ -129,6 +138,7 @@ uint16_t CyclesOfUpdate() {
   }
   return cycles;
 }
+#endif
 
 }  // namespace
 
@@ -173,6 +183,13 @@ void setup() {
   cube.Begin();
   Check(utl::Bit<uint8_t>::ReadBitGroup(DDRB, kChainPins) == kChainPins,
         F("Begin makes the pins of the chain outputs of port B"));
+#if LEDCUBE_USE_SPI
+  // What the host's mock cannot show: that avr-libc's bits of SPCR are those
+  // the library sets.
+  Check(utl::Bit<uint8_t>::ReadBit(SPCR, MSTR) &&
+            utl::Bit<uint8_t>::ReadBit(SPCR, SPE),
+        F("Begin makes the SPI the master of its bus"));
+#endif
 
   // Cannot fail: the cube is ready after Begin().
   ledcube::Discard(cube.Start());
@@ -256,6 +273,12 @@ void setup() {
   Check(first && second, F("Playlist reads its entries from flash"));
   Check(kept, F("Playlist counts an entry of 70 s in 32 bits"));
 
+#if !LEDCUBE_USE_SPI
+  // Not with the hardware SPI: simavr ends a byte on it after 100 us, 1600
+  // cycles, where the chip takes 16, so that an Update() takes 29000 cycles
+  // there, more than the 20000 between two interrupts. Its time is still to be
+  // measured on the board (ROADMAP D-2).
+
   // The core sets Timer1 to a PWM of 8 bits; a count of each cycle is normal
   // mode, with no prescaler.
   TCCR1A = 0u;
@@ -283,6 +306,7 @@ void setup() {
   ledcube::Discard(cube.SetNextFrameReady());
   delay(20);
   Check(!cube.next_frame_ready(), F("Timer1's interrupt shows the next frame"));
+#endif
 
   Serial.print(F("failed: "));
   Serial.println(failed);

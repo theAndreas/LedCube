@@ -15,7 +15,12 @@
 
 #include "Arduino.h"
 #include "ledcube/Frame.h"
+// For LEDCUBE_USE_SPI, which only #if reads.
+#include "ledcube/config.h"  // IWYU pragma: keep
 #include "ledcube/hardware/OutputPin.h"
+#if LEDCUBE_USE_SPI
+#include "ledcube/hardware/AvrSpi.h"
+#endif
 
 namespace ledcube {
 
@@ -30,25 +35,47 @@ namespace internal {
 // every one. A layer is nine bytes, the most significant bit first: the byte
 // of the layers, bit z for the layer z, then the rows y = 0 to 7 of the layer,
 // bit x for the voxel at x; one pulse on RCLK latches them, so that the byte
-// of the layers ends in the 74HC595 farthest from SER.
+// of the layers ends in the 74HC595 farthest from SER. With LEDCUBE_USE_SPI
+// the hardware SPI shifts the bytes out, at SER on MOSI and SRCLK on SCK.
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 class ShiftRegisterChain {
+#if LEDCUBE_USE_SPI
+  static_assert((DataPin == MOSI) && (ClockPin == SCK),
+                "ShiftRegisterChain: with LEDCUBE_USE_SPI, SER is at MOSI and "
+                "SRCLK at SCK");
+  // The SPI makes MISO an input while it is the master, whatever its
+  // direction register says: a write to it would only switch its pull-up.
+  static_assert(
+      StoragePin != MISO,
+      "ShiftRegisterChain: with LEDCUBE_USE_SPI, RCLK is not at MISO");
+#endif
+
  public:
   // Makes the pins outputs, then clears the chain: a write to a pin that is
   // still an input only switches its pull-up.
   static void Begin() {
+    StorageOutput::Begin();
+#if LEDCUBE_USE_SPI
+    AvrSpi::Begin();
+#else
     DataOutput::Begin();
     ClockOutput::Begin();
-    StorageOutput::Begin();
+#endif
     Clear();
   }
 
   // Shifts a 0 into every output and latches it: the cube is dark.
   static void Clear() {
+#if LEDCUBE_USE_SPI
+    for (uint8_t i{0u}; i < kShiftRegisters; i++) {
+      Send(0u);
+    }
+#else
     DataOutput::Write(LOW);
     for (uint8_t i{0u}; i < (kShiftRegisters * kShiftRegisterWidth); i++) {
       Clock();
     }
+#endif
     Latch();
   }
 
@@ -60,7 +87,8 @@ class ShiftRegisterChain {
      * transistor of the layer shown before switches off later: for that
      * while, it would light the rows of this layer, a faint ghost one layer
      * off. Dark first, so that it switches off before the rows change; the
-     * time to shift the layer, about 1000 cycles, is time enough. The board
+     * time to shift the layer, about 1000 cycles, or about 200 through the
+     * SPI, 12 us, is time enough. The board
      * ties OE to ground (ROADMAP D-6), so only a latch of zeros darkens the
      * cube.
      */
@@ -73,9 +101,14 @@ class ShiftRegisterChain {
   }
 
  private:
+  using StorageOutput = OutputPin<StoragePin>;
+
+#if LEDCUBE_USE_SPI
+  // At 8 MHz on the Uno: a 74HC595 shifts at 25 MHz at 4.5 V.
+  static void Send(uint8_t data) { AvrSpi::Send(data); }
+#else
   using DataOutput = OutputPin<DataPin>;
   using ClockOutput = OutputPin<ClockPin>;
-  using StorageOutput = OutputPin<StoragePin>;
 
   static void Send(uint8_t data) {
     // The most significant bit first. Always that bit, the rest moved up after
@@ -94,6 +127,7 @@ class ShiftRegisterChain {
     ClockOutput::Write(HIGH);
     ClockOutput::Write(LOW);
   }
+#endif
 
   static void Latch() {
     StorageOutput::Write(HIGH);

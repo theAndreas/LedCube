@@ -11,6 +11,7 @@
 #include <string>
 
 #include "Arduino.h"
+#include "avr/io.h"
 #include "sim/ShowRunner.h"
 #include "sim/render.h"
 
@@ -21,7 +22,10 @@ using CubeSimulation = ShowRunner::CubeSimulation;
 
 class ShowTest : public ::testing::Test {
  protected:
-  void TearDown() override { mock_pins = MockPins{}; }
+  void TearDown() override {
+    mock_pins = MockPins{};
+    ResetMockSpi();
+  }
 
   // Runs `show` on `simulation` for `milliseconds`, as a sketch's loop().
   static void Play(CubeSimulation& simulation, Show& show,

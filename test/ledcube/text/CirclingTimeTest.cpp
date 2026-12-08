@@ -9,6 +9,7 @@
 #include <utl/status.h>
 
 #include "Arduino.h"
+#include "avr/io.h"
 #include "ledcube/Frame.h"
 #include "ledcube/LedCube.h"
 #include "ledcube/animation/Player.h"
@@ -236,7 +237,10 @@ TEST(CirclingTimeTest, StepsInTheTimeItIsGiven) {
 // compiling, a type that breaks the contract of Animation.h.
 class CirclingTimeOnTheCubeTest : public ::testing::Test {
  protected:
-  void TearDown() override { mock_pins = MockPins{}; }
+  void TearDown() override {
+    mock_pins = MockPins{};
+    ResetMockSpi();
+  }
 };
 
 TEST_F(CirclingTimeOnTheCubeTest, PlaysInAPlayer) {

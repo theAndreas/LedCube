@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "Arduino.h"
+#include "avr/io.h"
 #include "ledcube/Error.h"
 #include "sim/Hc595Chain.h"
 
@@ -32,7 +33,10 @@ using sim::Bytes;
 
 class LedCubeTest : public ::testing::Test {
  protected:
-  void TearDown() override { mock_pins = MockPins{}; }
+  void TearDown() override {
+    mock_pins = MockPins{};
+    ResetMockSpi();
+  }
 
   // What the shift registers took over since the last ForgetWrites().
   static std::vector<Bytes> Latched() {

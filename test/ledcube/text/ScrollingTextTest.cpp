@@ -10,6 +10,7 @@
 #include <utl/status.h>
 
 #include "Arduino.h"
+#include "avr/io.h"
 #include "ledcube/Frame.h"
 #include "ledcube/LedCube.h"
 #include "ledcube/animation/Player.h"
@@ -259,7 +260,10 @@ TEST(ScrollingTextTest, ShowsNothingOfAnEmptyText) {
 // compiling, a type that breaks the contract of Animation.h.
 class ScrollingTextOnTheCubeTest : public ::testing::Test {
  protected:
-  void TearDown() override { mock_pins = MockPins{}; }
+  void TearDown() override {
+    mock_pins = MockPins{};
+    ResetMockSpi();
+  }
 };
 
 TEST_F(ScrollingTextOnTheCubeTest, PlaysInAPlayer) {

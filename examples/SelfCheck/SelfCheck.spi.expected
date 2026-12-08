@@ -1,0 +1,15 @@
+pass kFontPc8x8 reads a row of 'A' from flash
+pass kFontPc8x8 reads a row of its last glyph but one from flash
+pass ReadGlyph reads the degree sign from flash
+pass ScrollingText reads its text from flash
+pass Sine reads its table from flash
+pass Begin makes the pins of the chain outputs of port B
+pass Begin makes the SPI the master of its bus
+pass Update leaves both clocks low
+pass LedCube shows the voxel it is given
+pass ShiftCircle turns a circle about X
+pass Player draws the animation it started
+pass SineWave reads its distances from flash
+pass Playlist reads its entries from flash
+pass Playlist counts an entry of 70 s in 32 bits
+failed: 0

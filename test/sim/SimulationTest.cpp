@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "Arduino.h"
+#include "avr/io.h"
 #include "ledcube/Frame.h"
 #include "ledcube/attributes.h"
 
@@ -21,7 +22,10 @@ using CubeSimulation = Simulation<11, 13, 10>;
 
 class SimulationTest : public ::testing::Test {
  protected:
-  void TearDown() override { mock_pins = MockPins{}; }
+  void TearDown() override {
+    mock_pins = MockPins{};
+    ResetMockSpi();
+  }
 
   // Starts the cube of `simulation`, as a sketch's setup() does.
   static void StartCube(CubeSimulation& simulation) {

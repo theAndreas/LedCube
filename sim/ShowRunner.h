@@ -20,7 +20,8 @@ namespace ledcube::sim {
 // a later advance.
 class ShowRunner {
  public:
-  // The pins of the examples; any three would do, as the mock has no board.
+  // The pins of the examples, where SER and SRCLK are those of the SPI, as its
+  // variant of the tests asks.
   static constexpr uint8_t kDataPin{11};
   static constexpr uint8_t kClockPin{13};
   static constexpr uint8_t kStoragePin{10};
