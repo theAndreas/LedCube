@@ -25,11 +25,8 @@ class LitVoxels {
   // Takes a latch of the chain: the byte of the layers, bit z for the layer z,
   // then the rows y = 0 to 7, bit x for the voxel at x, as the library shifts
   // them out. A latch of another length than the chain's 9 bytes lights
-  // nothing and leaves what the chain holds. This is not what the board
-  // shows: there the chain latches the last 72 bits shifted in, while
-  // Hc595Chain hands over the bytes since the latch before, the last one
-  // filled from its low bit, so that 65 to 71 bits come as 9 bytes and light
-  // a layer. The library shifts 72 bits for every latch.
+  // nothing and leaves what the chain holds; Hc595Chain hands over 9 bytes
+  // always, the last 72 bits shifted in, as the board latches them.
   void Latch(Bytes const& outputs);
 
   // Returns what was lit since the last look and what the chain holds now,

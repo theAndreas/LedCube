@@ -19,11 +19,26 @@
 #include "ledcube/Frame.h"  // IWYU pragma: export
 #include "ledcube/attributes.h"
 #include "ledcube/hardware/ShiftRegisterChain.h"  // IWYU pragma: export
+#include "ledcube/hardware/brightness.h"          // IWYU pragma: export
 
 namespace ledcube {
 
 /*! \brief The layers of the cube, one above the other. */
 constexpr uint8_t kLayers{kLedsPerSide};
+
+namespace internal {
+
+// The timer of a LedCube that does not dim: Update() shows each layer at once,
+// and a cube has no code of the other levels, as the level is known when
+// compiling.
+struct NoDimming {
+  static constexpr bool kDims{false};
+  static constexpr uint8_t Brightness() { return kMaxBrightness; }
+  static constexpr bool LayerWaiting() { return false; }
+  static void SetLayerWaiting(bool /*waiting*/) {}
+};
+
+}  // namespace internal
 
 /*! \brief The state of a LedCube, which Begin(), Start() and Stop() change. */
 enum class CubeState : uint8_t {
@@ -50,8 +65,12 @@ enum class CubeState : uint8_t {
  * \tparam DataPin The pin at the serial input (SER) of the first 74HC595.
  * \tparam ClockPin The pin at the shift clock (SRCLK) of every 74HC595.
  * \tparam StoragePin The pin at the storage clock (RCLK) of every 74HC595.
+ * \tparam Timer The timer that lights a layer late, for SetBrightness(), as
+ *               Atmega328pTimer1; none by default, and the cube shows each
+ *               layer at the full brightness.
  */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
+template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin,
+          typename Timer = internal::NoDimming>
 class LedCube {
  private:
   using Chain =
@@ -174,10 +193,62 @@ class LedCube {
    */
   void SetFrameDuration(uint8_t refreshes) { frame_duration_ = refreshes; }
 
+  /*!
+   * \brief Sets the brightness: the share of its time each layer is lit, by the
+   *        lightness of CIE 1931.
+   *
+   * Only for a cube given a timer that dims, as Atmega328pTimer1; for one
+   * without, the call does not compile. Below the full level, the timer's
+   * second interrupt lights each layer late, and the sketch calls Light() from
+   * it, as it calls Update() from the first:
+   *
+   * \code{.cpp}
+   * ledcube::LedCube<11, 13, 10, ledcube::Atmega328pTimer1> cube;
+   *
+   * ISR(TIMER1_COMPA_vect) { cube.Update(); }
+   * ISR(TIMER1_COMPB_vect) { cube.Light(); }
+   *
+   * cube.SetBrightness(8);  // a fifth of the time, half as bright to the eye
+   * \endcode
+   *
+   * A sketch that never sets a level below the full needs no second
+   * interrupt: the timer turns it on only then. While the level changes, one
+   * layer may stay dark for once. Called after Atmega328pTimer1::Begin(),
+   * which sets the timer up for it.
+   *
+   * The darkest levels are bounded by the board: OE of its 74HC595 is tied to
+   * ground (ROADMAP D-6), so only a latch of zeros darkens a layer, and the
+   * zeros are shifted in after the layer is lit, which the next layer's
+   * interrupt waits for. A layer is lit at least that long, with the two
+   * interrupts' entries: 38 us when bit-banged, measured in simavr, so that
+   * levels 1 to 3 light alike; some 19 us with LEDCUBE_USE_SPI, estimated, so
+   * that levels 1 and 2 light alike.
+   *
+   * \tparam Dims Whether Timer dims; a template only so that a cube without one
+   *              compiles until this is called.
+   * \param[in] level The brightness, 0 for dark to kMaxBrightness, the full and
+   *                  the level after Begin().
+   * \return Ok, or Error::kOutOfRange above kMaxBrightness, the brightness left
+   *         as it was.
+   */
+  template <bool Dims = Timer::kDims>
+  utl::Status SetBrightness(uint8_t level) {
+    static_assert(Dims,
+                  "LedCube: SetBrightness() needs a timer that dims, as "
+                  "LedCube<11, 13, 10, Atmega328pTimer1>");
+    if (level > kMaxBrightness) {
+      return Error::kOutOfRange;
+    }
+    // The timer keeps the level, which Update() and Light() ask it for.
+    Timer::SetBrightness(level);
+    return utl::Status::Ok();
+  }
+
   void Begin();
   LEDCUBE_NODISCARD utl::Status Start();
   LEDCUBE_NODISCARD utl::Status Stop();
   void Update();
+  void Light();
 };
 
 /*!
@@ -187,9 +258,10 @@ class LedCube {
  * Called once, in `setup()`. Until then, the 74HC595 show what they held at
  * power-on.
  */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-void LedCube<DataPin, ClockPin, StoragePin>::Begin() {
+template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin, typename Timer>
+void LedCube<DataPin, ClockPin, StoragePin, Timer>::Begin() {
   state_ = CubeState::kInit;
+  Timer::SetLayerWaiting(false);
   Chain::Begin();
   state_ = CubeState::kReady;
 }
@@ -200,8 +272,8 @@ void LedCube<DataPin, ClockPin, StoragePin>::Begin() {
  * \return Ok, or Error::kWrongState unless the cube is ready after Begin() or
  *         stopped.
  */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-utl::Status LedCube<DataPin, ClockPin, StoragePin>::Start() {
+template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin, typename Timer>
+utl::Status LedCube<DataPin, ClockPin, StoragePin, Timer>::Start() {
   bool const startable{(state_ == CubeState::kReady) ||
                        (state_ == CubeState::kStopped)};
   if (startable) {
@@ -219,37 +291,75 @@ utl::Status LedCube<DataPin, ClockPin, StoragePin>::Start() {
  *
  * \return Ok, or Error::kWrongState unless the cube runs.
  */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-utl::Status LedCube<DataPin, ClockPin, StoragePin>::Stop() {
+template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin, typename Timer>
+utl::Status LedCube<DataPin, ClockPin, StoragePin, Timer>::Stop() {
   if (state_ == CubeState::kRunning) {
     // First, so that an Update() from an interrupt no longer shifts while
     // the chain is cleared.
     state_ = CubeState::kStopped;
     Chain::Clear();
+    Timer::SetLayerWaiting(false);
     return utl::Status::Ok();
   }
   return Error::kWrongState;
 }
 
 /*!
- * \brief Shows the next layer of the shown frame.
+ * \brief Darkens the layer shown before and shows the next layer of the shown
+ *        frame.
  *
  * Called at a steady pace, best from a timer's interrupt:
  * each call shifts out one layer and its 64 voxels, so that a frame takes 8
  * calls, a refresh. After the top layer it shows the next frame, if
  * SetNextFrameReady() marked it so and the shown frame has had the refreshes
- * SetFrameDuration() asks. Does nothing unless the cube runs.
+ * SetFrameDuration() asks. At the full brightness it shows the layer at once,
+ * below it Light() does, at 0 nothing does. Does nothing unless the cube runs.
  */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-void LedCube<DataPin, ClockPin, StoragePin>::Update() {
+template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin, typename Timer>
+void LedCube<DataPin, ClockPin, StoragePin, Timer>::Update() {
   if (state_ == CubeState::kRunning) {
+    // First, before the frames may be swapped: the layer before is lit up to
+    // here, a time the same for every layer. A layer the level changed under
+    // before Light() came still waits in the shift registers: zeros first.
+    if (Timer::LayerWaiting()) {
+      Chain::Clear();
+      Timer::SetLayerWaiting(false);
+    } else {
+      Chain::Darken();
+    }
     uint8_t layer{current_layer_};
     if (layer >= kLayers) {
       layer = 0u;
       EndRefresh();
     }
-    Chain::ShowLayer(CurrentFrame(), layer);
+    uint_fast8_t const level{Timer::Brightness()};
+    if (level != 0u) {
+      Chain::ShiftLayer(CurrentFrame(), layer);
+      if (level == kMaxBrightness) {
+        Chain::Show();
+      } else {
+        Timer::SetLayerWaiting(true);
+      }
+    }
     current_layer_ = static_cast<uint8_t>(layer + 1u);
+  }
+}
+
+/*!
+ * \brief Lights the layer Update() shifted out, below the full brightness.
+ *
+ * Called from the timer's second interrupt, which comes as long before the
+ * next Update() as the brightness lights a layer; see SetBrightness(). Does
+ * nothing unless Update() left a layer waiting for it, so that an interrupt
+ * that comes as the level changes, or while the cube does not run, lights
+ * nothing it should not.
+ */
+template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin, typename Timer>
+void LedCube<DataPin, ClockPin, StoragePin, Timer>::Light() {
+  // Only Update() sets it, while the cube runs; Begin() and Stop() clear it.
+  if (Timer::LayerWaiting()) {
+    Chain::Show();
+    Timer::SetLayerWaiting(false);
   }
 }
 
@@ -257,8 +367,8 @@ void LedCube<DataPin, ClockPin, StoragePin>::Update() {
  * \brief Counts the refresh of the shown frame that ended, and shows the next
  *        frame if it is marked ready and the shown one has had its refreshes.
  */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-void LedCube<DataPin, ClockPin, StoragePin>::EndRefresh() {
+template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin, typename Timer>
+void LedCube<DataPin, ClockPin, StoragePin, Timer>::EndRefresh() {
   // Held at the most, so that a frame shown longer than the longest duration
   // does not count from 0 again.
   if (refreshes_shown_ < kMaxRefreshes) {
@@ -284,8 +394,8 @@ void LedCube<DataPin, ClockPin, StoragePin>::EndRefresh() {
  *
  * \return Ok, or Error::kWrongState unless the cube runs.
  */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-utl::Status LedCube<DataPin, ClockPin, StoragePin>::SetNextFrameReady() {
+template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin, typename Timer>
+utl::Status LedCube<DataPin, ClockPin, StoragePin, Timer>::SetNextFrameReady() {
   if (state_ != CubeState::kRunning) {
     return Error::kWrongState;
   }
@@ -300,8 +410,8 @@ utl::Status LedCube<DataPin, ClockPin, StoragePin>::SetNextFrameReady() {
  *
  * A sketch draws the frame after on what it sees, not on the frame before.
  */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
-void LedCube<DataPin, ClockPin, StoragePin>::ShowNextFrame() {
+template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin, typename Timer>
+void LedCube<DataPin, ClockPin, StoragePin, Timer>::ShowNextFrame() {
   current_frame_ = NextFrameIndex();
   NextFrame() = CurrentFrame();
 }

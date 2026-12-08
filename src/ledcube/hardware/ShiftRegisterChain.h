@@ -64,8 +64,48 @@ class ShiftRegisterChain {
     Clear();
   }
 
-  // Shifts a 0 into every output and latches it: the cube is dark.
+  // Shifts a 0 into every output and latches it: the cube is dark. The zeros
+  // stay in the shift registers, for Darken().
   static void Clear() {
+    ShiftZeros();
+    Latch();
+  }
+
+  // Darkens the cube at once, by a latch of the zeros that Clear() and Show()
+  // leave in the shift registers. Pre: neither ShiftLayer() since.
+  //
+  // The byte of the layers and the rows latch on the same edge, but the
+  // transistor of the layer shown before switches off later: for that while,
+  // it would light the rows of the next layer, a faint ghost one layer off.
+  // Dark first, so that it switches off before the rows change; the time to
+  // shift the layer, about 1000 cycles, or about 200 through the SPI, 12 us,
+  // is time enough. The board ties OE to ground (ROADMAP D-6), so only a latch
+  // of zeros darkens the cube; one prepared before takes a pulse on RCLK, so
+  // that the edge of a brightness below the full lies where its interrupt
+  // comes.
+  static void Darken() { Latch(); }
+
+  // Shifts the layer `layer` of `frame` into the shift registers, which go on
+  // showing what they latched before. Pre: `layer` < kLedsPerSide.
+  static void ShiftLayer(Frame const& frame, uint8_t layer) {
+    Send(utl::Bit<uint8_t>::ToMask(layer));
+    for (uint8_t y{0u}; y < kLedsPerSide; y++) {
+      Send(frame.GetVoxelsXFast(y, layer));
+    }
+  }
+
+  // Latches what ShiftLayer() shifted in, then shifts in the zeros for
+  // Darken(), which the outputs do not show until it latches them.
+  static void Show() {
+    Latch();
+    ShiftZeros();
+  }
+
+ private:
+  using StorageOutput = OutputPin<StoragePin>;
+
+  // Shifts a 0 into every output, without a latch.
+  static void ShiftZeros() {
 #if LEDCUBE_USE_SPI
     for (uint8_t i{0u}; i < kShiftRegisters; i++) {
       Send(0u);
@@ -76,32 +116,7 @@ class ShiftRegisterChain {
       Clock();
     }
 #endif
-    Latch();
   }
-
-  // Darkens the cube, then shifts out the layer `layer` of `frame` and
-  // latches it. Pre: `layer` < kLedsPerSide.
-  static void ShowLayer(Frame const& frame, uint8_t layer) {
-    /*
-     * The byte of the layers and the rows latch on the same edge, but the
-     * transistor of the layer shown before switches off later: for that
-     * while, it would light the rows of this layer, a faint ghost one layer
-     * off. Dark first, so that it switches off before the rows change; the
-     * time to shift the layer, about 1000 cycles, or about 200 through the
-     * SPI, 12 us, is time enough. The board
-     * ties OE to ground (ROADMAP D-6), so only a latch of zeros darkens the
-     * cube.
-     */
-    Clear();
-    Send(utl::Bit<uint8_t>::ToMask(layer));
-    for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-      Send(frame.GetVoxelsXFast(y, layer));
-    }
-    Latch();
-  }
-
- private:
-  using StorageOutput = OutputPin<StoragePin>;
 
 #if LEDCUBE_USE_SPI
   // At 8 MHz on the Uno: a 74HC595 shifts at 25 MHz at 4.5 V.

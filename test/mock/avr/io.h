@@ -19,6 +19,9 @@
 
 // avr-libc's names, in capitals as its macros; globals, as test/.clang-tidy
 // allows. Defined in io.cpp.
+// The status register, whose bit 7, I, turns the interrupts on.
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile SREG;
 // NOLINTNEXTLINE(readability-identifier-naming)
 extern uint8_t volatile DDRB;
 // NOLINTNEXTLINE(readability-identifier-naming)
@@ -39,6 +42,10 @@ extern uint8_t volatile TCCR1B;
 extern uint8_t volatile TIMSK1;
 // NOLINTNEXTLINE(readability-identifier-naming)
 extern uint16_t volatile OCR1A;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint16_t volatile OCR1B;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile TIFR1;
 // NOLINTNEXTLINE(readability-identifier-naming)
 extern uint16_t volatile TCNT1;
 
@@ -99,6 +106,10 @@ void ResetMockSpi();
 #define WGM12 3
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
 #define OCIE1A 1
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define OCIE1B 2
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define OCF1B 2
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
 #define SPI2X 0
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
