@@ -16,5 +16,5 @@ pass Timer1 interrupts 800 times a second
 pass Timer1's interrupt shows the next frame
 pass Timer1's second interrupt comes once a layer, dimmed
 pass Level 8 lights a layer 533 counts of Timer1
-pass Level 1 lights a layer 90 counts at most
+pass Level 1 lights a layer 70 to 90 counts
 failed: 0

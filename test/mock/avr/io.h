@@ -19,6 +19,9 @@
 
 // avr-libc's names, in capitals as its macros; globals, as test/.clang-tidy
 // allows. Defined in io.cpp.
+// The status register, whose bit 7, I, turns the interrupts on.
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile SREG;
 // NOLINTNEXTLINE(readability-identifier-naming)
 extern uint8_t volatile DDRB;
 // NOLINTNEXTLINE(readability-identifier-naming)

@@ -12,6 +12,7 @@
 #include <Utl.h>
 #include <avr/io.h>
 #include <stdint.h>
+#include <util/atomic.h>
 #include <utl/bit.h>
 
 #include "ledcube/hardware/brightness.h"
@@ -79,9 +80,9 @@ class Atmega328pTimer1 {
    *
    * \param[in] level The brightness, 0 to kMaxBrightness.
    * \pre `level` is at most kMaxBrightness.
-   * \pre No interrupt reads or writes a register of 16 bits of Timer1, as
-   *      LedCube's Update() and Light() do not: they share one place for the
-   *      high byte, which the write of OCR1B here goes through.
+   * \pre Begin() was called: the core leaves Timer1 a PWM, where OCR1B takes a
+   *      value only at the top of the count, so the next Begin() would find it
+   *      unwritten.
    */
   static void SetBrightness(uint8_t level) {
     // The interrupt off first: one that came between the level and the count
@@ -90,9 +91,11 @@ class Atmega328pTimer1 {
     LevelsBelowFull() = static_cast<uint8_t>(kMaxBrightness - level);
     bool const dims{(level != 0u) && (level < kMaxBrightness)};
     if (dims) {
-      // Written while compare match A's interrupt may come: it touches no
-      // register of 16 bits, whose high byte all of them share in one place.
-      OCR1B = LightAt(level);
+      uint16_t const light_at{LightAt(level)};
+      // Its two bytes go through one place for the high byte, which every
+      // register of 16 bits of Timer1 shares: an interrupt that read TCNT1
+      // in between would write its own high byte into OCR1B (AVR-2).
+      ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { OCR1B = light_at; }
       // A flag of TIFR1 is cleared by writing a 1 to it: a match flagged
       // before would light the next layer at once.
       TIFR1 = kCompareMatchB;

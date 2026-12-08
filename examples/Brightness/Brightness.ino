@@ -54,8 +54,9 @@ void setup() {
   ledcube::Discard(cube.Start());
   ledcube::Discard(cube.Draw([](ledcube::Frame& frame) { frame.SetVoxels(); }));
   ledcube::Discard(cube.SetNextFrameReady());
-  ledcube::Discard(cube.SetBrightness(level));
+  // The timer first: SetBrightness() sets it to light the layers late.
   ledcube::Atmega328pTimer1::Begin();
+  ledcube::Discard(cube.SetBrightness(level));
 }
 
 void loop() {

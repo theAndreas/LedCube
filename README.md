@@ -89,8 +89,8 @@ void setup() {
 latches it and shifts in the zeros for the next darkening. The board ties OE of its 74HC595 to
 ground, so only such a latch of zeros darkens a layer, and the next `Update()` waits for the zeros
 to be shifted: a layer is lit at least that long. Bit-banged, that is some 38 µs, measured by
-SelfCheck in simavr, so that levels 1 to 3 light alike; through the hardware SPI some 12 µs, so
-that every level is distinct and level 1 a little brighter than its 9 µs. A sketch that never sets
+SelfCheck in simavr, so that levels 1 to 3 light alike; through the hardware SPI some 19 µs,
+estimated, so that levels 1 and 2 light alike. A sketch that never sets
 a level below the full needs no second interrupt, and a cube without a timer takes no RAM and no
 code for the brightness; for one, `SetBrightness()` does not compile. The example `Brightness`
 fades the cube up and down.
@@ -366,13 +366,13 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | Flash, spi | RAM, default | RAM, spi |
 |---|---|---|---|---|
-| Brightness | 1390 | 1348 | 152 | 152 |
+| Brightness | 1392 | 1350 | 152 | 152 |
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
 | Demo | 3564 | 3528 | 143 | 143 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
-| SelfCheck | 10662 | 9740 | 361 | 361 |
+| SelfCheck | 10666 | 9736 | 361 | 361 |
 | SineWave | 1376 | 1340 | 150 | 150 |
 <!-- /sizes -->
 

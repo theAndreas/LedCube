@@ -8,6 +8,7 @@
 #include "Arduino.h"
 
 // Zero, as the ATmega328P's after a reset.
+uint8_t volatile SREG{0u};
 uint8_t volatile DDRB{0u};
 uint8_t volatile DDRC{0u};
 uint8_t volatile DDRD{0u};

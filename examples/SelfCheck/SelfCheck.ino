@@ -358,7 +358,8 @@ void setup() {
   ledcube::Discard(cube.SetBrightness(1u));
   delay(20);
   uint16_t const lit_at_one{LitTicks()};
-  Check(lit_at_one <= 90u, F("Level 1 lights a layer 90 counts at most"));
+  bool const at_the_bound{(lit_at_one >= 70u) && (lit_at_one <= 90u)};
+  Check(at_the_bound, F("Level 1 lights a layer 70 to 90 counts"));
 #endif
 
   Serial.print(F("failed: "));

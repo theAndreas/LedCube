@@ -694,5 +694,33 @@ TEST_F(LedCubeTest, ShiftsNothingBeforeStartThoughItDims) {
   EXPECT_TRUE(mock_pins.writes.empty());
 }
 
+// The lit time of every dimmed level ends at this edge: a shift before the
+// latch would lengthen each by the time of 72 bits.
+TEST_F(LedCubeTest, DarkensByALatchAloneAtTheStartOfATask) {
+  DimmedCube cube;
+  StartLitAt(cube, 8u);
+  ForgetWrites();
+
+  cube.Update();
+
+  ASSERT_GE(mock_pins.writes.size(), size_t{2});
+  EXPECT_EQ(mock_pins.writes[0].pin, kStoragePin);
+  EXPECT_EQ(mock_pins.writes[0].level, HIGH);
+  EXPECT_EQ(mock_pins.writes[1].pin, kStoragePin);
+  EXPECT_EQ(mock_pins.writes[1].level, LOW);
+}
+
+TEST_F(LedCubeTest, LeavesNoLayerWaitingOnBeginAgain) {
+  DimmedCube cube;
+  StartLitAt(cube, 8u);
+  cube.Update();
+  cube.Begin();
+  size_t const before{Latched().size()};
+
+  cube.Light();
+
+  EXPECT_TRUE(LatchedFrom(before).empty());
+}
+
 }  // namespace
 }  // namespace ledcube

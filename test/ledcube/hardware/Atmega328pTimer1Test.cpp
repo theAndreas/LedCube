@@ -22,6 +22,7 @@ class Atmega328pTimer1Test : public ::testing::Test {
     OCR1B = 0u;
     TCNT1 = 0u;
     TIFR1 = 0u;
+    SREG = 0u;
     Atmega328pTimer1::SetBrightness(kMaxBrightness);
     Atmega328pTimer1::SetLayerWaiting(false);
     TIMSK1 = 0u;
@@ -147,6 +148,22 @@ TEST_F(Atmega328pTimer1Test, KeepsWhetherALayerWaits) {
   Atmega328pTimer1::SetLayerWaiting(true);
 
   EXPECT_TRUE(Atmega328pTimer1::LayerWaiting());
+}
+
+TEST_F(Atmega328pTimer1Test, TurnsTheInterruptsBackOnAfterItSetsTheCount) {
+  SREG = 0x80u;
+
+  Atmega328pTimer1::SetBrightness(8u);
+
+  EXPECT_EQ(SREG, 0x80u);
+}
+
+TEST_F(Atmega328pTimer1Test, LeavesTheInterruptsOffWhereTheyWereOff) {
+  SREG = 0x00u;
+
+  Atmega328pTimer1::SetBrightness(8u);
+
+  EXPECT_EQ(SREG, 0x00u);
 }
 
 }  // namespace

@@ -213,15 +213,16 @@ class LedCube {
    *
    * A sketch that never sets a level below the full needs no second
    * interrupt: the timer turns it on only then. While the level changes, one
-   * layer may stay dark for once.
+   * layer may stay dark for once. Called after Atmega328pTimer1::Begin(),
+   * which sets the timer up for it.
    *
    * The darkest levels are bounded by the board: OE of its 74HC595 is tied to
    * ground (ROADMAP D-6), so only a latch of zeros darkens a layer, and the
    * zeros are shifted in after the layer is lit, which the next layer's
-   * interrupt waits for. A layer is lit at least that long: some 12 us with
-   * LEDCUBE_USE_SPI, where every level stays distinct and level 1, 9 us, is
-   * a little too bright; some 40 us when bit-banged, where levels 1 to 3 light
-   * alike.
+   * interrupt waits for. A layer is lit at least that long, with the two
+   * interrupts' entries: 38 us when bit-banged, measured in simavr, so that
+   * levels 1 to 3 light alike; some 19 us with LEDCUBE_USE_SPI, estimated, so
+   * that levels 1 and 2 light alike.
    *
    * \tparam Dims Whether Timer dims; a template only so that a cube without one
    *              compiles until this is called.
@@ -260,6 +261,7 @@ class LedCube {
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin, typename Timer>
 void LedCube<DataPin, ClockPin, StoragePin, Timer>::Begin() {
   state_ = CubeState::kInit;
+  Timer::SetLayerWaiting(false);
   Chain::Begin();
   state_ = CubeState::kReady;
 }
@@ -348,13 +350,14 @@ void LedCube<DataPin, ClockPin, StoragePin, Timer>::Update() {
  *
  * Called from the timer's second interrupt, which comes as long before the
  * next Update() as the brightness lights a layer; see SetBrightness(). Does
- * nothing unless a layer waits for it and the cube runs, so that an interrupt
- * that comes as the level changes lights nothing it should not.
+ * nothing unless Update() left a layer waiting for it, so that an interrupt
+ * that comes as the level changes, or while the cube does not run, lights
+ * nothing it should not.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin, typename Timer>
 void LedCube<DataPin, ClockPin, StoragePin, Timer>::Light() {
-  bool const running{state_ == CubeState::kRunning};
-  if (running && Timer::LayerWaiting()) {
+  // Only Update() sets it, while the cube runs; Begin() and Stop() clear it.
+  if (Timer::LayerWaiting()) {
     Chain::Show();
     Timer::SetLayerWaiting(false);
   }
