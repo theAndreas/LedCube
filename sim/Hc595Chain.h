@@ -23,12 +23,15 @@ namespace ledcube::sim {
 
 using Bytes = std::vector<uint8_t>;
 
-// A chain of 74HC595 on the pins given: on each rising edge of the clock it
-// shifts in the level of the data pin, and on each rising edge of the storage
-// pin it takes over the bytes shifted in since the edge before. Each byte is
-// assembled from its most significant bit, in the order the bytes were shifted
-// in. A write to a pin that is not an output switches its pull-up on the AVR
-// and drives no edge, so the chain ignores it.
+// A chain of kShiftRegisters 74HC595 on the pins given: on each rising edge of
+// the clock it shifts in the level of the data pin, each register handing its
+// top bit on to the next and the farthest dropping it, and on each rising edge
+// of the storage pin it takes over what its shift registers hold, which they
+// go on holding, as the chip's do. The bytes are in the order of the chain
+// from its far end: the first byte of nine shifted in is the first, its most
+// significant bit the first shifted. The shift registers start at 0, as Begin()
+// leaves them. A write to a pin that is not an output switches its pull-up on
+// the AVR and drives no edge, so the chain ignores it.
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 class Hc595Chain {
  public:
@@ -62,24 +65,28 @@ class Hc595Chain {
     }
     if (rising && (write.pin == StoragePin)) {
       latched_.push_back(shifted_);
-      shifted_.clear();
-      bit_count_ = 0;
     }
   }
 
  private:
+  static constexpr uint8_t kTopBit{kShiftRegisterWidth - 1u};
+
+  // Each register takes the top bit of the one nearer SER, the nearest the
+  // level of SER.
   void ShiftIn(uint8_t level) {
-    if ((bit_count_ % kShiftRegisterWidth) == 0) {
-      shifted_.push_back(0);
+    for (size_t i{0}; i < shifted_.size(); ++i) {
+      bool const last{(i + 1u) == shifted_.size()};
+      bool const carried{
+          last ? (level == HIGH)
+               : utl::Bit<uint8_t>::ReadBit(shifted_[i + 1u], kTopBit)};
+      uint8_t const moved{utl::Bit<uint8_t>::ShiftUp(shifted_[i], 1u)};
+      shifted_[i] = utl::Bit<uint8_t>::WriteBit(moved, 0u, carried);
     }
-    uint8_t const moved{utl::Bit<uint8_t>::ShiftUp(shifted_.back(), 1u)};
-    shifted_.back() = utl::Bit<uint8_t>::WriteBit(moved, 0u, level == HIGH);
-    ++bit_count_;
   }
 
   std::map<uint8_t, uint8_t> levels_;
-  Bytes shifted_;
-  size_t bit_count_{0};
+  // The parentheses inside, as braces would make a vector of the two values.
+  Bytes shifted_{Bytes(kShiftRegisters, 0u)};
   std::vector<Bytes> latched_;
 };
 

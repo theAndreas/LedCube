@@ -4,6 +4,7 @@
 #include "ledcube/hardware/ShiftRegisterChain.h"
 
 #include <gtest/gtest.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include <vector>
@@ -64,13 +65,25 @@ TEST_F(ShiftRegisterChainTest, ClearsEveryRegister) {
   Chain::Begin();
   Frame frame;
   frame.SetVoxels();
-  Chain::ShowLayer(frame, 0);
+  Chain::ShiftLayer(frame, 0);
+  Chain::Show();
   ForgetWrites();
 
   Chain::Clear();
 
   EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                                             0x00, 0x00, 0x00}}));
+}
+
+TEST_F(ShiftRegisterChainTest, ShowsNothingWhileItShiftsALayer) {
+  Chain::Begin();
+  Frame frame;
+  frame.SetVoxels();
+  ForgetWrites();
+
+  Chain::ShiftLayer(frame, 0);
+
+  EXPECT_TRUE(Latched().empty());
 }
 
 TEST_F(ShiftRegisterChainTest, ShowsTheBitOfTheLayerThenItsRows) {
@@ -80,30 +93,46 @@ TEST_F(ShiftRegisterChainTest, ShowsTheBitOfTheLayerThenItsRows) {
   frame.SetVoxelsXFast(7, 5, 0x80);
   frame.SetVoxelsXFast(3, 4, 0xFF);
   ForgetWrites();
+  Chain::ShiftLayer(frame, 5);
 
-  Chain::ShowLayer(frame, 5);
+  Chain::Show();
 
-  EXPECT_EQ(Latched(),
-            (std::vector<Bytes>{
-                {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
-                {0x20, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80}}));
+  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x20, 0x03, 0x00, 0x00, 0x00, 0x00,
+                                            0x00, 0x00, 0x80}}));
 }
 
 // The layer shown before would light the next layer's rows for as long as its
-// transistor takes to switch off, as both latch on the same edge.
-TEST_F(ShiftRegisterChainTest, DarkensTheCubeBeforeItShowsALayer) {
+// transistor takes to switch off, as both latch on the same edge; and a
+// brightness below the full darkens the layer before its time is over.
+TEST_F(ShiftRegisterChainTest, DarkensTheCubeAfterItShowedALayer) {
   Chain::Begin();
   Frame frame;
   frame.SetVoxels();
-  Chain::ShowLayer(frame, 0);
+  Chain::ShiftLayer(frame, 0);
+  Chain::Show();
   ForgetWrites();
 
-  Chain::ShowLayer(frame, 1);
+  Chain::Darken();
 
-  EXPECT_EQ(Latched(),
-            (std::vector<Bytes>{
-                {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
-                {0x02, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}}));
+  EXPECT_EQ(Latched(), (std::vector<Bytes>{{0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                            0x00, 0x00, 0x00}}));
+}
+
+// At once: a brightness of a few microseconds is the time between two
+// latches, which a shift between them would lengthen.
+TEST_F(ShiftRegisterChainTest, DarkensByALatchAlone) {
+  Chain::Begin();
+  Frame frame;
+  frame.SetVoxels();
+  Chain::ShiftLayer(frame, 0);
+  Chain::Show();
+  ForgetWrites();
+
+  Chain::Darken();
+
+  EXPECT_EQ(mock_pins.writes.size(), size_t{2});
+  EXPECT_EQ(mock_pins.writes.front().pin, kStoragePin);
+  EXPECT_EQ(mock_pins.writes.back().pin, kStoragePin);
 }
 
 #if LEDCUBE_USE_SPI
@@ -114,19 +143,20 @@ TEST_F(ShiftRegisterChainTest, MakesTheSpiTheMasterOfItsBusOnBegin) {
   EXPECT_EQ(SPCR, 0x50u);
 }
 
-TEST_F(ShiftRegisterChainTest, SendsTheZerosAndTheLayerOverTheBus) {
+TEST_F(ShiftRegisterChainTest, SendsTheLayerThenTheZerosToDarkenOverTheBus) {
   Chain::Begin();
   Frame frame;
   frame.SetVoxelsXFast(0, 5, 0x03);
   frame.SetVoxelsXFast(7, 5, 0x80);
   mock_spi.sent.clear();
 
-  Chain::ShowLayer(frame, 5);
+  Chain::ShiftLayer(frame, 5);
+  Chain::Show();
 
   EXPECT_EQ(mock_spi.sent,
-            (std::vector<uint8_t>{0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-                                  0x00, 0x00, 0x20, 0x03, 0x00, 0x00, 0x00,
-                                  0x00, 0x00, 0x00, 0x80}));
+            (std::vector<uint8_t>{0x20, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                  0x00, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                  0x00, 0x00, 0x00, 0x00}));
 }
 
 #else
@@ -135,7 +165,8 @@ TEST_F(ShiftRegisterChainTest, LeavesTheBusAlone) {
   Chain::Begin();
   Frame const frame{};
 
-  Chain::ShowLayer(frame, 0);
+  Chain::ShiftLayer(frame, 0);
+  Chain::Show();
 
   EXPECT_EQ(SPCR, 0x00u);
   EXPECT_TRUE(mock_spi.sent.empty());

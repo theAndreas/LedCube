@@ -40,6 +40,10 @@ extern uint8_t volatile TIMSK1;
 // NOLINTNEXTLINE(readability-identifier-naming)
 extern uint16_t volatile OCR1A;
 // NOLINTNEXTLINE(readability-identifier-naming)
+extern uint16_t volatile OCR1B;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile TIFR1;
+// NOLINTNEXTLINE(readability-identifier-naming)
 extern uint16_t volatile TCNT1;
 
 // The data register of the SPI. Written, it records the byte in mock_spi and,
@@ -99,6 +103,10 @@ void ResetMockSpi();
 #define WGM12 3
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
 #define OCIE1A 1
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define OCIE1B 2
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define OCF1B 2
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
 #define SPI2X 0
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)

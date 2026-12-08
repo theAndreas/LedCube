@@ -48,11 +48,20 @@ constexpr uint8_t kCountEachCycle{_BV(CS10)};
 constexpr uint16_t kUpdateBudget{2500u};
 #endif
 
-using Cube = ledcube::LedCube<kDataPin, kClockPin, kStoragePin>;
+// With Timer1, so that it dims, as SetBrightness() asks.
+using Cube = ledcube::LedCube<kDataPin, kClockPin, kStoragePin,
+                              ledcube::Atmega328pTimer1>;
 
 Cube cube;
 // The interrupts of Timer1 since the check that counts them set it to 0.
 uint8_t volatile interrupts_counted{0};
+// The interrupts of compare match B since the check that counts them set it
+// to 0.
+uint8_t volatile lights_counted{0};
+// The count of Timer1 when compare match B lit the layer last, and when
+// compare match A darkened it after; read in a critical section (AVR-2).
+uint16_t volatile lit_at{0};
+uint16_t volatile dark_at{0};
 uint8_t failed{0};
 
 // Prints "pass" or "FAIL" and what was checked, and counts a failure.
@@ -128,6 +137,19 @@ uint8_t NextRowAtZ6() {
 }
 
 #if !LEDCUBE_USE_SPI
+// The counts of Timer1 a layer was lit last, from the interrupt of compare
+// match B that lit it to that of compare match A that darkened it, at kTop.
+uint16_t LitTicks() {
+  constexpr uint16_t kCountsPerLayer{2500u};
+  uint16_t lit{0};
+  uint16_t dark{0};
+  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+    lit = lit_at;
+    dark = dark_at;
+  }
+  return kCountsPerLayer - lit + dark;
+}
+
 // The cycles of one Update(), counted by Timer1 with the interrupts off.
 uint16_t CyclesOfUpdate() {
   uint16_t cycles{0};
@@ -142,8 +164,17 @@ uint16_t CyclesOfUpdate() {
 
 }  // namespace
 
+// Timer1's second interrupt, which a brightness below the full turns on, as a
+// sketch's.
+ISR(TIMER1_COMPB_vect) {
+  lit_at = TCNT1;
+  lights_counted = static_cast<uint8_t>(lights_counted + 1u);
+  cube.Light();
+}
+
 // Timer1's interrupt, once Atmega328pTimer1::Begin() started it, as a sketch's.
 ISR(TIMER1_COMPA_vect) {
+  dark_at = TCNT1;
   interrupts_counted = static_cast<uint8_t>(interrupts_counted + 1u);
   cube.Update();
 }
@@ -306,6 +337,28 @@ void setup() {
   ledcube::Discard(cube.SetNextFrameReady());
   delay(20);
   Check(!cube.next_frame_ready(), F("Timer1's interrupt shows the next frame"));
+
+  // Cannot fail: 8 is within the levels. Compare match B then lights each
+  // layer, 80 times in 100 ms, one more or less, as for compare match A.
+  ledcube::Discard(cube.SetBrightness(8u));
+  lights_counted = 0u;
+  delay(100);
+  uint8_t const lights{lights_counted};
+  bool const each_layer{(lights >= 79u) && (lights <= 81u)};
+  Check(each_layer, F("Timer1's second interrupt comes once a layer, dimmed"));
+  // Level 8 lights a layer 533 counts of the 2500, 267 us. Timer0's interrupt
+  // of millis(), some 80 cycles, may hold either edge back by 10 counts.
+  uint16_t const lit_at_eight{LitTicks()};
+  bool const as_lit{(lit_at_eight >= 523u) && (lit_at_eight <= 543u)};
+  Check(as_lit, F("Level 8 lights a layer 533 counts of Timer1"));
+  // Level 1 would light it 18 counts, but the 72 zeros Light() shifts after
+  // the layer, at 7 cycles a bit, hold the darkening interrupt back: some 77
+  // counts, 38 us, are the least a layer is lit, bit-banged (ROADMAP D-8).
+  // Cannot fail: 1 is a level.
+  ledcube::Discard(cube.SetBrightness(1u));
+  delay(20);
+  uint16_t const lit_at_one{LitTicks()};
+  Check(lit_at_one <= 90u, F("Level 1 lights a layer 90 counts at most"));
 #endif
 
   Serial.print(F("failed: "));

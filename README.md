@@ -65,6 +65,36 @@ itself: no other device may share it. The Arduino
 IDE passes no define to a library, so set the switch in `src/ledcube/config.h`; with arduino-cli,
 `--build-property "compiler.cpp.extra_flags=-DLEDCUBE_USE_SPI=1"` sets it without a change.
 
+### Brightness
+
+A cube given a timer that dims, `ledcube::Atmega328pTimer1` on the Uno, takes 16 levels of
+brightness, from 0, dark, to `ledcube::kMaxBrightness`, 15, the full, which it starts at. Each level
+lights a layer for a share of its 1.25 ms, by the lightness of CIE 1931, so that each step looks as
+large as the one before: level 8 lights it a fifth of the time, level 1 for 9 µs. Below the full,
+Timer1's second interrupt lights each layer late, and the sketch calls `Light()` from it:
+
+```cpp
+ledcube::LedCube<11, 13, 10, ledcube::Atmega328pTimer1> cube;
+
+ISR(TIMER1_COMPA_vect) { cube.Update(); }
+ISR(TIMER1_COMPB_vect) { cube.Light(); }
+
+void setup() {
+  // Begin(), Start() and Atmega328pTimer1::Begin() as above, then:
+  ledcube::Discard(cube.SetBrightness(8));  // cannot fail: 8 is a level
+}
+```
+
+`Update()` darkens the layer before, shifts the next one out, and leaves it to `Light()`, which
+latches it and shifts in the zeros for the next darkening. The board ties OE of its 74HC595 to
+ground, so only such a latch of zeros darkens a layer, and the next `Update()` waits for the zeros
+to be shifted: a layer is lit at least that long. Bit-banged, that is some 38 µs, measured by
+SelfCheck in simavr, so that levels 1 to 3 light alike; through the hardware SPI some 12 µs, so
+that every level is distinct and level 1 a little brighter than its 9 µs. A sketch that never sets
+a level below the full needs no second interrupt, and a cube without a timer takes no RAM and no
+code for the brightness; for one, `SetBrightness()` does not compile. The example `Brightness`
+fades the cube up and down.
+
 ### Two frames
 
 The cube holds two frames of 64 bytes each: the one it shows and the next one, which the sketch
@@ -336,13 +366,14 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | Flash, spi | RAM, default | RAM, spi |
 |---|---|---|---|---|
-| CirclingText | 3364 | 3338 | 170 | 170 |
-| CirclingTime | 3682 | 3656 | 179 | 179 |
-| Demo | 3558 | 3532 | 143 | 143 |
-| FlyingText | 2760 | 2734 | 166 | 166 |
-| ScrollingText | 3426 | 3400 | 170 | 170 |
-| SelfCheck | 10070 | 9560 | 354 | 354 |
-| SineWave | 1370 | 1344 | 150 | 150 |
+| Brightness | 1390 | 1348 | 152 | 152 |
+| CirclingText | 3370 | 3334 | 170 | 170 |
+| CirclingTime | 3688 | 3652 | 179 | 179 |
+| Demo | 3564 | 3528 | 143 | 143 |
+| FlyingText | 2766 | 2730 | 166 | 166 |
+| ScrollingText | 3432 | 3396 | 170 | 170 |
+| SelfCheck | 10662 | 9740 | 361 | 361 |
+| SineWave | 1376 | 1340 | 150 | 150 |
 <!-- /sizes -->
 
 ## Developing

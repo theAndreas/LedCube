@@ -18,6 +18,8 @@ uint8_t volatile TCCR1A{0u};
 uint8_t volatile TCCR1B{0u};
 uint8_t volatile TIMSK1{0u};
 uint16_t volatile OCR1A{0u};
+uint16_t volatile OCR1B{0u};
+uint8_t volatile TIFR1{0u};
 uint16_t volatile TCNT1{0u};
 uint8_t volatile SPCR{0u};
 SpiStatusRegister SPSR;
