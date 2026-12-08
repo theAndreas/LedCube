@@ -22,6 +22,7 @@ constexpr uint8_t kWholeColumn{0xFFu};
 void PendulumWave::Step() {
   if (!done_) {
     step_ = static_cast<uint8_t>(step_ + 1u);
+    // Back at 0, the byte has wrapped: the round is over.
     done_ = step_ == 0u;
   }
 }
@@ -29,9 +30,11 @@ void PendulumWave::Step() {
 void PendulumWave::Draw(Frame& frame) const {
   frame.ClearVoxels();
   for (uint_fast8_t x{0u}; x < kLedsPerSide; x++) {
-    auto const swings{static_cast<uint8_t>(kSlowestSwings + x)};
+    auto const swings{static_cast<uint_fast8_t>(kSlowestSwings + x)};
+    // A byte, so that the angle wraps at a turn.
     auto const angle{static_cast<uint8_t>(swings * step_)};
-    frame.SetVoxelsZFast(static_cast<uint8_t>(x), ToCoordinate(Sine(angle)),
+    // From Cosine(): let go together from y 7 at angle 0.
+    frame.SetVoxelsZFast(static_cast<uint8_t>(x), ToCoordinate(Cosine(angle)),
                          kWholeColumn);
   }
 }

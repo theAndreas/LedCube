@@ -16,18 +16,20 @@
 namespace ledcube {
 
 /*!
- * \brief Eight pendulums side by side, each swinging at a slightly different
- *        pace, so that waves and patterns form among them and fall apart.
+ * \brief Eight pendulums side by side, each swinging at a pace of its own, so
+ *        that waves and patterns form among them and fall apart.
  *
- * The pendulum at x is the column at the y it has swung to, every layer, y
- * from Sine(): it swings 8 + x times in a round of 256 steps of 40 ms, 10.24
- * s, after which all meet at rest again, and it is done. A Playlist entry's
- * runs repeat it. An animation, as Animation.h says, for a Player. 2 bytes of
- * RAM.
+ * The pendulum at x is the column at the y it has swung to, every layer, so
+ * that it shows from every side: all are let go together from y 7, and the
+ * one at x swings 8 + x times in a round of 256 steps of 40 ms, 10.24 s, its
+ * y from Cosine(). Halfway through they form two rows, and at the end of the
+ * round they are in line again, where it is done; a Playlist entry's runs
+ * repeat it. An animation, as Animation.h says, for a Player. 2 bytes of RAM;
+ * in flash Cosine() with its table of 65 bytes, unless the sketch has it.
  */
 class PendulumWave {
  public:
-  /*! \brief Swings the pendulums a step on; once done, they stay at rest. */
+  /*! \brief Swings the pendulums a step on; once done, they stay in line. */
   void Step();
 
   /*!
@@ -37,7 +39,7 @@ class PendulumWave {
    */
   void Draw(Frame& frame) const;
 
-  /*! \brief Returns whether they have met at rest again after a round. */
+  /*! \brief Returns whether they are in line again after a round. */
   bool IsDone() const { return done_; }
 
   /*! \brief Returns the time of a step, 40 ms. */

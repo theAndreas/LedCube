@@ -24,7 +24,8 @@ namespace ledcube {
  * a circle. A step each 30 ms turns it by 4 of the 256ths of a turn, a turn
  * each 1.9 s; it runs on, never done, and a Playlist ends it after the
  * seconds of its entry. An animation, as Animation.h says, for a Player. A
- * byte of RAM, the phase.
+ * byte of RAM, the phase; in flash Sine() with its table of 65 bytes, unless
+ * the sketch has it.
  */
 class Helix {
  public:

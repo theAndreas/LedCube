@@ -3,7 +3,8 @@
 
 /*!
  * \file
- * \brief Sine() and Cosine() of an angle in 256ths of a turn, without `float`.
+ * \brief Sine() and Cosine() of an angle in 256ths of a turn, without `float`,
+ *        and ToCoordinate(), which turns their value into a coordinate.
  *
  * An angle is a `uint8_t`: 64 is a quarter turn, 128 a half, and 256 wraps
  * around to 0 by itself, so that a sketch turns on by adding to it. The
@@ -22,10 +23,14 @@
 
 #include <stdint.h>
 
+#include "ledcube/Frame.h"
+
 namespace ledcube {
 
 /*! \brief A quarter turn, in 256ths of a turn. */
 constexpr uint8_t kQuarterTurn{64u};
+/*! \brief Half a turn, in 256ths of a turn. */
+constexpr uint8_t kHalfTurn{2u * kQuarterTurn};
 
 /*!
  * \brief Returns the sine of `angle` times 127, rounded.
@@ -51,12 +56,19 @@ int8_t Cosine(uint8_t angle);
 /*! \cond */
 namespace internal {
 
-// The greatest value of Sine() and Cosine(), the range of their values, and
-// the greatest coordinate of the cube, as kLastCoordinate of Frame.h, which
-// this header of arithmetic does not include.
+// The greatest value of Sine() and Cosine(), and the range of their values.
 constexpr int16_t kWavePeak{127};
 constexpr int16_t kWaveRange{2 * kWavePeak};
-constexpr int16_t kTopCoordinate{7};
+
+// `wave` shifted to 0 to 254, or -1 for the -128 that no Sine() gives.
+constexpr int_fast16_t ToPositive(int8_t wave) { return wave + kWavePeak; }
+
+// `positive` scaled to 254ths of the last coordinate, half a step added, so
+// that the division by the range rounds: at most 254 * 7 + 127, 1905, within
+// an int of 16 bits (T-19).
+constexpr int_fast16_t ScaledToRound(int_fast16_t positive) {
+  return (positive * kLastCoordinate) + kWavePeak;
+}
 
 }  // namespace internal
 /*! \endcond */
@@ -72,15 +84,12 @@ constexpr int16_t kTopCoordinate{7};
  * uint8_t const y{ledcube::ToCoordinate(ledcube::Sine(angle))};
  * \endcode
  *
- * \param[in] wave The value, -127 to 127.
+ * \param[in] wave The value, -127 to 127; -128, which no Sine() gives, is 0.
  * \return (wave + 127) * 7 / 254, rounded.
  */
 constexpr uint8_t ToCoordinate(int8_t wave) {
-  // At most 254 * 7 + 127, 1905, within an int of 16 bits (T-19); half the
-  // range added before the division rounds it.
   return static_cast<uint8_t>(
-      (((wave + internal::kWavePeak) * internal::kTopCoordinate) +
-       internal::kWavePeak) /
+      internal::ScaledToRound(internal::ToPositive(wave)) /
       internal::kWaveRange);
 }
 

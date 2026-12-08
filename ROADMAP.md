@@ -111,7 +111,7 @@ Each one first as a failing test (needs T-7).
 | E-16 | Heartbeat | the sphere of E-6 pulses in a double beat, "ba-dum ... ba-dum" | own idea | open |
 | E-17 | Equalizer | columns of random heights that spring back as bars of a spectrum do, with no microphone; later fed by I-10 | own idea | open |
 | E-18 | Tetris as a demo | blocks fall and stack up, and a full layer disappears; played by itself, unlike the game in docs/Research.md | own idea, from [Research](docs/Research.md) | open |
-| E-19 | Pendulum wave | eight pendulums of a voxel each swing at slightly different frequencies, so that patterns form and fall apart again, by `Sine()` of G-3. Done as `PendulumWave`: the pendulum at x a whole column at the y `Sine()` gives, swinging 8 + x times in a round of 256 steps of 40 ms, done when all meet at rest again | own idea | done |
+| E-19 | Pendulum wave | eight pendulums of a voxel each swing at slightly different frequencies, so that patterns form and fall apart again, by `Sine()` of G-3. Done as `PendulumWave`: the pendulum at x a whole column rather than a voxel, so that it shows from every side, at the y `Cosine()` gives, let go together from y 7 and swinging 8 + x times in a round of 256 steps of 40 ms; two rows halfway, in line again at the end, where it is done | own idea | done |
 
 ### M7 – Text
 

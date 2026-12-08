@@ -22,16 +22,16 @@ void StepBy(PendulumWave& wave, uint16_t steps) {
 }
 
 // Each pendulum is the column at its x and the y it has swung to, every
-// layer: at the start all hang at y 4.
-TEST(PendulumWaveTest, StartsWithEveryPendulumAtRest) {
+// layer: at the start all are let go together from y 7.
+TEST(PendulumWaveTest, StartsWithEveryPendulumAtOneSide) {
   PendulumWave const wave;
   Frame frame;
 
   wave.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 0), 0xFFu);
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 7), 0xFFu);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsXFast(6, 0), 0x00u);
 }
 
 TEST(PendulumWaveTest, DarkensWhatItFindsFirst) {
@@ -44,8 +44,8 @@ TEST(PendulumWaveTest, DarkensWhatItFindsFirst) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
 }
 
-// The pendulum at x swings 8 + x times a round: after 16 steps the one at
-// x 0 is back at rest, the one at x 3 at the far side, y 0.
+// The pendulum at x swings 8 + x times a round: after 16 steps the ones at
+// x 0, 3, 4 and 7 have swung to y 0, 2, 4 and 7, a wave.
 TEST(PendulumWaveTest, SwingsEachPendulumAtItsOwnPace) {
   PendulumWave wave;
   StepBy(wave, 16u);
@@ -53,9 +53,23 @@ TEST(PendulumWaveTest, SwingsEachPendulumAtItsOwnPace) {
 
   wave.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsYFast(0, 0), 0x10u);
-  EXPECT_EQ(frame.GetVoxelsYFast(3, 0), 0x01u);
-  EXPECT_EQ(frame.GetVoxelsYFast(1, 0), 0x04u);
+  EXPECT_EQ(frame.GetVoxelsYFast(0, 0), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsYFast(3, 0), 0x04u);
+  EXPECT_EQ(frame.GetVoxelsYFast(4, 0), 0x10u);
+  EXPECT_EQ(frame.GetVoxelsYFast(7, 0), 0x80u);
+}
+
+// Halfway through the round, the even pendulums are back at y 7 and the odd
+// ones at y 0: two rows.
+TEST(PendulumWaveTest, FormsTwoRowsHalfwayThrough) {
+  PendulumWave wave;
+  StepBy(wave, 128u);
+  Frame frame;
+
+  wave.Draw(frame);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0x55u);
+  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xAAu);
 }
 
 TEST(PendulumWaveTest, IsNotDoneBeforeTheyMeetAgain) {
@@ -74,7 +88,7 @@ TEST(PendulumWaveTest, IsDoneOnceTheyMeetAgainAfterARound) {
   wave.Draw(frame);
 
   EXPECT_TRUE(wave.IsDone());
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 0), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0xFFu);
 }
 
 TEST(PendulumWaveTest, StaysAtItsEnd) {
@@ -85,7 +99,7 @@ TEST(PendulumWaveTest, StaysAtItsEnd) {
   wave.Draw(frame);
 
   EXPECT_TRUE(wave.IsDone());
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 0), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0xFFu);
 }
 
 TEST(PendulumWaveTest, StepsEach40Milliseconds) {

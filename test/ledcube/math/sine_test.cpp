@@ -98,7 +98,9 @@ INSTANTIATE_TEST_SUITE_P(
                       CoordinateCase{"BelowAThird", -54, 2},
                       CoordinateCase{"ZeroAHalfUp", 0, 4},
                       CoordinateCase{"AnEighthOn", 90, 6},
-                      CoordinateCase{"TheGreatest", 127, 7}),
+                      CoordinateCase{"OneBelow", 126, 7},
+                      CoordinateCase{"TheGreatest", 127, 7},
+                      CoordinateCase{"BeyondTheLeast", -128, 0}),
     NameOfCoordinate);
 
 TEST(ToCoordinateTest, IsComputedWhenCompiling) {

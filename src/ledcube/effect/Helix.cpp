@@ -6,19 +6,20 @@
 #include <stdint.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/circle.h"
 #include "ledcube/math/sine.h"
 
 namespace ledcube {
 namespace {
 
 constexpr uint8_t kAnglePerStep{4u};
-constexpr uint8_t kHalfTurn{2u * kQuarterTurn};
 // A turn over the cube's 8 layers.
 constexpr uint8_t kAnglePerLayer{32u};
 
 // Lights the voxel of layer `z` on the circle about the axis at `angle`.
 void LightOnTheCircle(Frame& frame, uint8_t angle, uint8_t z) {
-  frame.SetVoxelFast(ToCoordinate(Cosine(angle)), ToCoordinate(Sine(angle)), z);
+  Voxel const voxel{internal::OnTheCircle(angle, z)};
+  frame.SetVoxelFast(voxel.x, voxel.y, voxel.z);
 }
 
 }  // namespace

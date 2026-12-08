@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/circle.h"
 #include "ledcube/graphics/draw.h"
 #include "ledcube/math/sine.h"
 
@@ -13,12 +14,6 @@ namespace ledcube {
 namespace {
 
 constexpr uint8_t kAnglePerStep{4u};
-constexpr uint8_t kHalfTurn{2u * kQuarterTurn};
-
-// The voxel of layer `z` on the circle about the axis at `angle`.
-Voxel OnTheCircle(uint8_t angle, uint8_t z) {
-  return Voxel{ToCoordinate(Cosine(angle)), ToCoordinate(Sine(angle)), z};
-}
 
 }  // namespace
 
@@ -32,7 +27,8 @@ void SpinningPlane::Draw(Frame& frame) const {
   for (uint_fast8_t z{0u}; z < kLedsPerSide; z++) {
     auto const layer{static_cast<uint8_t>(z)};
     // Cannot fail: both ends lie within the cube.
-    DrawLine(frame, OnTheCircle(angle_, layer), OnTheCircle(opposite, layer));
+    DrawLine(frame, internal::OnTheCircle(angle_, layer),
+             internal::OnTheCircle(opposite, layer));
   }
 }
 

@@ -73,5 +73,32 @@ TEST(HelixTest, StepsEach30Milliseconds) {
   EXPECT_EQ(Helix::GetMillisecondsPerStep(), 30u);
 }
 
+// One layer up, an eighth of a turn on, counterclockwise from x towards y:
+// (6, 6) and (1, 1), and not (6, 1), where a twist the other way would lie.
+TEST(HelixTest, TwistsAnEighthOfATurnALayerCounterclockwise) {
+  Helix const helix;
+  Frame frame;
+
+  helix.Draw(frame);
+
+  EXPECT_EQ(frame.GetVoxelFast(6, 6, 1), 1u);
+  EXPECT_EQ(frame.GetVoxelFast(1, 1, 1), 1u);
+  EXPECT_EQ(frame.GetVoxelFast(6, 1, 1), 0u);
+}
+
+// 8 steps, an eighth of a turn counterclockwise: the bottom layer as layer 1
+// was, not turned the other way, nor three times as fast.
+TEST(HelixTest, TurnsAnEighthCounterclockwiseIn8Steps) {
+  Helix helix;
+  StepBy(helix, 8u);
+  Frame frame;
+
+  helix.Draw(frame);
+
+  EXPECT_EQ(frame.GetVoxelFast(6, 6, 0), 1u);
+  EXPECT_EQ(frame.GetVoxelFast(1, 1, 0), 1u);
+  EXPECT_EQ(frame.GetVoxelFast(6, 1, 0), 0u);
+}
+
 }  // namespace
 }  // namespace ledcube
