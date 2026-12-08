@@ -13,9 +13,9 @@
 namespace ledcube::sim {
 namespace {
 
-constexpr uint8_t kDataPin{13};
-constexpr uint8_t kClockPin{11};
-constexpr uint8_t kStoragePin{12};
+constexpr uint8_t kDataPin{11};
+constexpr uint8_t kClockPin{13};
+constexpr uint8_t kStoragePin{10};
 
 using Chain = Hc595Chain<kDataPin, kClockPin, kStoragePin>;
 

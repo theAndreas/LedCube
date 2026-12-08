@@ -28,7 +28,7 @@ calls the core's `digitalWrite()`, which is slower.
 #include <avr/interrupt.h>
 
 // The pins at SER, SRCLK and RCLK of the chain of 74HC595.
-ledcube::LedCube<13, 11, 12> cube;
+ledcube::LedCube<11, 13, 10> cube;
 
 // One layer per call, 800 times a second: 100 frames a second.
 ISR(TIMER1_COMPA_vect) { cube.Update(); }

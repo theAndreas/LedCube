@@ -44,7 +44,7 @@ enum class CubeState : uint8_t {
  * register, not a call of the core's `digitalWrite()`.
  *
  * \code{.cpp}
- * ledcube::LedCube<13, 11, 12> cube;  // data, clock, storage
+ * ledcube::LedCube<11, 13, 10> cube;  // data, clock, storage
  * \endcode
  *
  * \tparam DataPin The pin at the serial input (SER) of the first 74HC595.

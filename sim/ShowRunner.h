@@ -21,9 +21,9 @@ namespace ledcube::sim {
 class ShowRunner {
  public:
   // The pins of the examples; any three would do, as the mock has no board.
-  static constexpr uint8_t kDataPin{13};
-  static constexpr uint8_t kClockPin{11};
-  static constexpr uint8_t kStoragePin{12};
+  static constexpr uint8_t kDataPin{11};
+  static constexpr uint8_t kClockPin{13};
+  static constexpr uint8_t kStoragePin{10};
   using CubeSimulation = Simulation<kDataPin, kClockPin, kStoragePin>;
 
   // The most an advance runs: a browser that was in the background for

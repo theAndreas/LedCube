@@ -263,7 +263,7 @@ class ScrollingTextOnTheCubeTest : public ::testing::Test {
 };
 
 TEST_F(ScrollingTextOnTheCubeTest, PlaysInAPlayer) {
-  LedCube<13, 11, 12> cube;
+  LedCube<11, 13, 10> cube;
   cube.Begin();
   ASSERT_EQ(cube.Start(), utl::Status::Ok());
   Player<ScrollingText> player;
@@ -290,7 +290,7 @@ class Greeting {
 };
 
 TEST_F(ScrollingTextOnTheCubeTest, PlaysAsATextOfItsOwnByIndex) {
-  LedCube<13, 11, 12> cube;
+  LedCube<11, 13, 10> cube;
   cube.Begin();
   ASSERT_EQ(cube.Start(), utl::Status::Ok());
   Player<Greeting> player;

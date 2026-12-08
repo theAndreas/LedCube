@@ -28,13 +28,13 @@
 
 namespace {
 
-// The pins of the chain, as the Demo's: bits 5, 3 and 4 of port B of an
-// ATmega328P.
-constexpr uint8_t kDataPin{13};
-constexpr uint8_t kClockPin{11};
-constexpr uint8_t kStoragePin{12};
-constexpr uint8_t kChainPins{0x38u};
-constexpr uint8_t kClockPins{0x18u};
+// The pins of the chain, as the Demo's: bits 3, 5 and 2 of port B of an
+// ATmega328P, where its hardware SPI has MOSI, SCK and SS.
+constexpr uint8_t kDataPin{11};
+constexpr uint8_t kClockPin{13};
+constexpr uint8_t kStoragePin{10};
+constexpr uint8_t kChainPins{0x2Cu};
+constexpr uint8_t kClockPins{0x24u};
 
 // Timer1 without a prescaler counts each cycle of the CPU.
 constexpr uint8_t kCountEachCycle{_BV(CS10)};

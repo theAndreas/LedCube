@@ -110,7 +110,7 @@ class SineWaveOnTheCubeTest : public ::testing::Test {
 };
 
 TEST_F(SineWaveOnTheCubeTest, PlaysInAPlayer) {
-  LedCube<13, 11, 12> cube;
+  LedCube<11, 13, 10> cube;
   cube.Begin();
   ASSERT_EQ(cube.Start(), utl::Status::Ok());
   Player<SineWave> player;

@@ -17,7 +17,7 @@
 namespace ledcube::sim {
 namespace {
 
-using CubeSimulation = Simulation<13, 11, 12>;
+using CubeSimulation = Simulation<11, 13, 10>;
 
 class SimulationTest : public ::testing::Test {
  protected:

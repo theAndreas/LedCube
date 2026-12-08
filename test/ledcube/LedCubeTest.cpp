@@ -19,13 +19,13 @@ namespace ledcube {
 // Every member, not only those a test calls: gcov counts a member of a
 // template only where it is instantiated, so one no test calls would be
 // missing from the coverage, not shown as a gap (ROADMAP T-12).
-template class LedCube<13, 11, 12>;
+template class LedCube<11, 13, 10>;
 
 namespace {
 
-constexpr uint8_t kDataPin{13};
-constexpr uint8_t kClockPin{11};
-constexpr uint8_t kStoragePin{12};
+constexpr uint8_t kDataPin{11};
+constexpr uint8_t kClockPin{13};
+constexpr uint8_t kStoragePin{10};
 
 using Cube = LedCube<kDataPin, kClockPin, kStoragePin>;
 using sim::Bytes;

@@ -16,13 +16,13 @@ namespace ledcube::internal {
 
 // Every member, not only those a test calls: gcov counts a member of a
 // template only where it is instantiated (ROADMAP T-12).
-template class ShiftRegisterChain<13, 11, 12>;
+template class ShiftRegisterChain<11, 13, 10>;
 
 namespace {
 
-constexpr uint8_t kDataPin{13};
-constexpr uint8_t kClockPin{11};
-constexpr uint8_t kStoragePin{12};
+constexpr uint8_t kDataPin{11};
+constexpr uint8_t kClockPin{13};
+constexpr uint8_t kStoragePin{10};
 
 using Chain = ShiftRegisterChain<kDataPin, kClockPin, kStoragePin>;
 using sim::Bytes;
