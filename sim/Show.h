@@ -14,8 +14,10 @@
 #include "ledcube/effect/BouncingPlane.h"
 #include "ledcube/effect/CosineSurface.h"
 #include "ledcube/effect/DigitalRain.h"
+#include "ledcube/effect/Equalizer.h"
 #include "ledcube/effect/Heartbeat.h"
 #include "ledcube/effect/Helix.h"
+#include "ledcube/effect/Hourglass.h"
 #include "ledcube/effect/Lightning.h"
 #include "ledcube/effect/PendulumWave.h"
 #include "ledcube/effect/PulsingCube.h"
@@ -25,6 +27,7 @@
 #include "ledcube/effect/SineWave.h"
 #include "ledcube/effect/SpinningPlane.h"
 #include "ledcube/effect/Splash.h"
+#include "ledcube/effect/UpAndDown.h"
 #include "sim/Greeting.h"
 
 namespace ledcube::sim {
@@ -46,7 +49,8 @@ class Show {
  private:
   Playlist<SineWave, Greeting, BouncingPlane, PulsingCube, PulsingSphere,
            CosineSurface, SpinningPlane, Helix, PendulumWave, BouncingBall,
-           Heartbeat, Rain, RandomFill, Lightning, Splash, DigitalRain>
+           Heartbeat, Rain, RandomFill, Lightning, Splash, DigitalRain,
+           UpAndDown, Hourglass, Equalizer>
       playlist_;
 };
 

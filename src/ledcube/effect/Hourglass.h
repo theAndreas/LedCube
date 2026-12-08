@@ -1,0 +1,66 @@
+// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+/*!
+ * \file
+ * \brief Hourglass, sand that trickles from the top half of the cube to the
+ *        bottom.
+ */
+
+#ifndef LEDCUBE_SRC_LEDCUBE_EFFECT_HOURGLASS_H_
+#define LEDCUBE_SRC_LEDCUBE_EFFECT_HOURGLASS_H_
+
+#include <stdint.h>
+
+#include "ledcube/Frame.h"
+
+namespace ledcube {
+
+/*!
+ * \brief Sand of 120 grains, a voxel each, that trickles from the top half of
+ *        the cube through its middle to the bottom half, a grain a step.
+ *
+ * In the top half the sand fills squares about the central axis, of 8 x 8
+ * voxels in layer 7 down to 2 x 2 in layer 4, the neck, and sinks from the
+ * middle of its surface; in the bottom half it piles up from the middle of
+ * the bottom layer into the same shape upside down, while a stream falls
+ * through the middle. All has fallen after 120 steps of 50 ms; after 10 more
+ * the hourglass turns over about the x axis, a quarter a step, and is done
+ * after 132 steps, 6.6 s, with the sand at the top again, where the next run
+ * starts. No chance. An animation, as Animation.h says, for a Player. A byte
+ * of RAM; a table of 5 bytes in flash.
+ */
+class Hourglass {
+ public:
+  /*!
+   * \brief Lets a grain fall, the sand rest or the hourglass turn; once done,
+   *        stays with the sand at the top.
+   */
+  void Step();
+
+  /*!
+   * \brief Draws the sand on `frame`, which it darkens first.
+   *
+   * \param[in,out] frame The frame to draw on.
+   */
+  void Draw(Frame& frame) const;
+
+  /*! \brief Returns whether the sand has fallen and the hourglass turned. */
+  bool IsDone() const;
+
+  /*! \brief Returns the time of a step, 50 ms. */
+  static constexpr uint16_t GetMillisecondsPerStep() {
+    return kMillisecondsPerStep;
+  }
+
+ private:
+  static constexpr uint16_t kMillisecondsPerStep{50u};
+
+  // The steps made: a grain falls at each of the first 120, the hourglass
+  // turns at the 131st and 132nd.
+  uint8_t steps_{0u};
+};
+
+}  // namespace ledcube
+
+#endif  // LEDCUBE_SRC_LEDCUBE_EFFECT_HOURGLASS_H_
