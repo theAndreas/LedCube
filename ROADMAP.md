@@ -99,9 +99,9 @@ Each one first as a failing test (needs T-7).
 | E-4 | Growing/bouncing box | a box grows from a corner, bounces around | LEDcubeSoftware `growingBox`, `bouncingBox`, `outline_shrink` | open |
 | E-5 | Bouncing plane | a plane moves back and forth along X/Y/Z. Done as `BouncingPlane`: along z, then x, then y, each from 0 to 7 and back to 0, a voxel each 60 ms, a state machine of the phases bouncing, turning and done, done once back at y 0, 44 steps, 2.6 s, so that an entry's runs repeat it | Led_Cube_MK2 `bouncePlane` | done |
 | E-6 | Pulsing cube | a cube grows and shrinks from the center; as a variant a sphere, by `DrawSphere()` of G-1, which grows from the center and shrinks again. Done as `PulsingCube`, the edges of a cube from the eight voxels about the center to the cube's edges and back by `DrawBox()`, 0.6 s, and as `PulsingSphere`, a shell of radius 3 to 8 half voxels and back by `DrawSphere()`, 0.8 s, as 2 lights the same eight voxels as 3; each done after its round. What they share with the plane, a position going up and back, is `internal::BackAndForth` | Led_Cube_MK2 `cubePulse`; the sphere an own idea | done |
-| E-7 | Helix/spiral | a rotating double helix | Led_Cube_MK2 `helix`, cube.cpp `spiral`, RGBCubeMK4 `Spiral` | open |
+| E-7 | Helix/spiral | a rotating double helix. Done as `Helix`: two strands opposite, a voxel each a layer on the circle that `Cosine()` and `Sine()` give, twisting a turn over the height and turning 4 of 256 each 30 ms; never done | Led_Cube_MK2 `helix`, cube.cpp `spiral`, RGBCubeMK4 `Spiral` | done |
 | E-8 | Random fill/clear | voxels randomly on/off until full/empty | LEDcubeSoftware `randomFill`, cube.cpp `random_expand` | open |
-| E-9 | Spinning plane | an upright plane through the central axis turns about it, as a windmill, a line of each layer by `DrawLine()` of G-1 between two ends that `Sine()` and `Cosine()` of G-3 place on a circle | cube.cpp `spin`, RGBCubeMK4 `Spin` | open |
+| E-9 | Spinning plane | an upright plane through the central axis turns about it, as a windmill, a line of each layer by `DrawLine()` of G-1 between two ends that `Sine()` and `Cosine()` of G-3 place on a circle. Done as `SpinningPlane`, as described, the ends placed by `ToCoordinate()` of `math/sine.h`, which the helix and the pendulums share; 4 of 256 each 30 ms, never done. The cube has no middle voxel, so the plane passes half a voxel beside the axis | cube.cpp `spin`, RGBCubeMK4 `Spin` | done |
 | E-10 | Up and down | voxels of the top layer drop one by one to the bottom and rise again, each held at either end for a while | CHR `effect_axis_updown_randsuspend` (idea only) | open |
 | E-11 | Raindrop with a splash | a drop falls, and where it hits the bottom a ring spreads out, by `DrawCircle()` of G-1 in layer 0 | own idea, from E-3 | open |
 | E-12 | Bouncing ball | a small ball falls under gravity and bounces off the bottom, each time a little lower, in integer steps | own idea | open |
@@ -111,7 +111,7 @@ Each one first as a failing test (needs T-7).
 | E-16 | Heartbeat | the sphere of E-6 pulses in a double beat, "ba-dum ... ba-dum" | own idea | open |
 | E-17 | Equalizer | columns of random heights that spring back as bars of a spectrum do, with no microphone; later fed by I-10 | own idea | open |
 | E-18 | Tetris as a demo | blocks fall and stack up, and a full layer disappears; played by itself, unlike the game in docs/Research.md | own idea, from [Research](docs/Research.md) | open |
-| E-19 | Pendulum wave | eight pendulums of a voxel each swing at slightly different frequencies, so that patterns form and fall apart again, by `Sine()` of G-3 | own idea | open |
+| E-19 | Pendulum wave | eight pendulums of a voxel each swing at slightly different frequencies, so that patterns form and fall apart again, by `Sine()` of G-3. Done as `PendulumWave`: the pendulum at x a whole column at the y `Sine()` gives, swinging 8 + x times in a round of 256 steps of 40 ms, done when all meet at rest again | own idea | done |
 
 ### M7 – Text
 
