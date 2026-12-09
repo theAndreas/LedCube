@@ -83,7 +83,7 @@ class LedCube {
 
   // Update() may run in a timer's interrupt and the rest in the sketch: what
   // both write, or one writes and the other reads, is volatile, a byte, which
-  // the AVR reads and writes at once (CodingStyle H-6). The frames and
+  // the AVR reads and writes at once (coding-style.md H-6). The frames and
   // current_frame_ are not: the sketch draws the next frame only while
   // next_frame_ready_ is false, and Update() swaps and copies only while it is
   // true, so that the flag hands them over, and __atomic_signal_fence() keeps
@@ -217,7 +217,7 @@ class LedCube {
    * which sets the timer up for it.
    *
    * The darkest levels are bounded by the board: OE of its 74HC595 is tied to
-   * ground (ROADMAP D-6), so only a latch of zeros darkens a layer, and the
+   * ground (roadmap.md D-6), so only a latch of zeros darkens a layer, and the
    * zeros are shifted in after the layer is lit, which the next layer's
    * interrupt waits for. A layer is lit at least that long, with the two
    * interrupts' entries: 38 us when bit-banged, measured in simavr, so that

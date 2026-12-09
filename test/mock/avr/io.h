@@ -55,7 +55,7 @@ extern uint16_t volatile TCNT1;
 // so the model of the 74HC595 in sim/, which reads the edges of the pins, sees
 // from the bus what it sees from bit-banging. Then SPSR reports the byte out,
 // also where the chip would never finish, so that a test fails rather than
-// hangs. Behaviour of the chip, beyond the core's that Testing.md TS-20 allows
+// hangs. Behaviour of the chip, beyond the core's that testing.md TS-20 allows
 // the mock: without it no test could read what the chain shows through the
 // SPI. The wire takes the most significant bit first in any case, so a wrong
 // SPCR is caught by the tests of its value alone.

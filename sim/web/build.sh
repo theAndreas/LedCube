@@ -3,7 +3,7 @@
 # Copyright 2026 Andreas Burnickl
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Builds the simulator for the browser (ROADMAP V-2) into build/web: the library, the mock of the
+# Builds the simulator for the browser (roadmap.md V-2) into build/web: the library, the mock of the
 # core and sim/ as WebAssembly by Emscripten, beside the page of sim/web/ that shows the cube in
 # 3D. Emscripten comes as the emsdk of EMSDK_VERSION, installed into build/emsdk-<version> at
 # the first run, about 1.8 GB, so that another version comes into a folder of its own; Utl from

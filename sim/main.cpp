@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The simulator (ROADMAP V-1): the library's animations in a terminal, as the
-// cube shows them. `make sim` builds and starts it; Ctrl+C ends it.
+// The simulator (roadmap.md V-1): the library's animations in a terminal, as
+// the cube shows them. `make sim` builds and starts it; Ctrl+C ends it.
 
 #include <stdint.h>
 

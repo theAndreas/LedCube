@@ -38,9 +38,9 @@
  * writes its own: its phases in an `enum class`, Step() going to the
  * function of the phase it is in, and each change of phase a function with a
  * name, so that it reads as its phases do. The `switch` names each phase and
- * has no `default`, so that the compiler reports one added (CodingStyle
+ * has no `default`, so that the compiler reports one added (coding-style.md
  * T-15); as the phase is private and holds a named one alone, the branch of
- * none named is excluded from the coverage, with that reason (Testing.md
+ * none named is excluded from the coverage, with that reason (testing.md
  * TS-4):
  *
  * \code{.cpp}

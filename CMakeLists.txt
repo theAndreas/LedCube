@@ -52,13 +52,13 @@ target_include_directories(utl SYSTEM INTERFACE ${utl_SOURCE_DIR}/src)
 find_package(GTest REQUIRED)
 include(GoogleTest)
 
-# Recursive, as a module has a folder of its own (docs/CodingStyle.md F-12). A test is named as
-# the class it tests and Test, or a family of functions and _test (Testing.md TS-5); the mock
+# Recursive, as a module has a folder of its own (docs/coding-style.md F-12). A test is named as
+# the class it tests and Test, or a family of functions and _test (testing.md TS-5); the mock
 # and the cases of what must not compile are no tests of their own.
 file(GLOB_RECURSE library_sources CONFIGURE_DEPENDS src/ledcube/*.cpp)
 file(GLOB_RECURSE test_sources CONFIGURE_DEPENDS test/*Test.cpp test/*_test.cpp)
 list(FILTER test_sources EXCLUDE REGEX "/test/(mock|compile_fail|compile_warn)/")
-# The simulator (ROADMAP V-1), HOST_CODE of tools/project.sh: the tests build its sources to test
+# The simulator (roadmap.md V-1), HOST_CODE of tools/project.sh: the tests build its sources to test
 # them, and ledcube_sim builds them with its main().
 file(GLOB sim_sources CONFIGURE_DEPENDS sim/*.cpp)
 list(FILTER sim_sources EXCLUDE REGEX "/sim/main\\.cpp$")

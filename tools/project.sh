@@ -49,7 +49,7 @@
 #   COVERAGE_MINIMUM     the percentages of lines, branches and conditions of src/ the tests
 #                        have to reach, in that order; 100 100 100 if not set. Lower only for
 #                        a project brought in below them, at what it reaches, and raised as
-#                        it reaches more (Testing.md TS-4)
+#                        it reaches more (testing.md TS-4)
 #   HOST_CODE            folders of code that runs on the host beside the library, as a
 #                        simulator, built by CMakeLists.txt: tools/lint.sh formats and checks
 #                        them as src/, tools/tidy.sh reads them with the tests
@@ -105,7 +105,7 @@ SIMAVR_FREQUENCY="16000000"
 #       checked) echo "-DLEDCUBE_CHECK_ACCESS=1" ;;
 #     esac
 #   }
-# spi: the chain shifted out through the hardware SPI, ROADMAP D-2.
+# spi: the chain shifted out through the hardware SPI, roadmap.md D-2.
 VARIANTS=(default spi)
 TIDY_VARIANTS=(default spi)
 variant_flags() {
@@ -114,11 +114,11 @@ variant_flags() {
   esac
 }
 
-# The only example yet; a SelfCheck for simavr is still to be written (ROADMAP.md).
+# The only example yet; a SelfCheck for simavr is still to be written (docs/roadmap.md).
 DATABASE_EXAMPLE="Demo"
 SELF_CHECK_EXAMPLE="SelfCheck"
 
-# The simulator, which shows the cube in a terminal (ROADMAP V-1): linted and read by clang-tidy
+# The simulator, which shows the cube in a terminal (roadmap.md V-1): linted and read by clang-tidy
 # as src/ is, tested in test/sim/.
 HOST_CODE=(sim)
 
