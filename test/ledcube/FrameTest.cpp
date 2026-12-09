@@ -344,7 +344,7 @@ TEST(FrameTest, RefusesToClearAPlaneBeyondTheCube) {
 
 TEST(FrameTest, RefusesToSetAPlaneAcrossAnAxisItDoesNotName) {
   Frame frame;
-  // A value no enumerator names, which SetPlane() refuses (CodingStyle T-15).
+  // SetPlane() refuses a value no enumerator names (coding-style.md T-15).
   Axis const unnamed{static_cast<Axis>(3)};
 
   EXPECT_EQ(frame.SetPlane(Plane{unnamed, 0}), Error::kOutOfRange);
@@ -355,7 +355,7 @@ TEST(FrameTest, RefusesToSetAPlaneAcrossAnAxisItDoesNotName) {
 TEST(FrameTest, RefusesToClearAPlaneAcrossAnAxisItDoesNotName) {
   Frame frame;
   frame.SetVoxels();
-  // A value no enumerator names, which ClearPlane() refuses (CodingStyle T-15).
+  // ClearPlane() refuses a value no enumerator names (coding-style.md T-15).
   Axis const unnamed{static_cast<Axis>(3)};
 
   EXPECT_EQ(frame.ClearPlane(Plane{unnamed, 0}), Error::kOutOfRange);

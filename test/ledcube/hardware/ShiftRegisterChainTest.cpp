@@ -18,7 +18,7 @@
 namespace ledcube::internal {
 
 // Every member, not only those a test calls: gcov counts a member of a
-// template only where it is instantiated (ROADMAP T-12).
+// template only where it is instantiated (roadmap.md T-12).
 template class ShiftRegisterChain<11, 13, 10>;
 
 namespace {

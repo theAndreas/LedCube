@@ -22,7 +22,7 @@ namespace ledcube {
 
 // Every member, not only those a test calls: gcov counts a member of a
 // template only where it is instantiated, so one no test calls would be
-// missing from the coverage, not shown as a gap (ROADMAP T-12).
+// missing from the coverage, not shown as a gap (roadmap.md T-12).
 template class LedCube<11, 13, 10>;
 template class LedCube<11, 13, 10, Atmega328pTimer1>;
 

@@ -394,7 +394,7 @@ TEST(TransformTest, TurnsTheCircleOfEveryPlaneAboutY) {
 
 TEST(TransformTest, RefusesAnAxisItDoesNotName) {
   Frame frame;
-  // A value no enumerator names, which ShiftCircle() refuses (CodingStyle
+  // A value no enumerator names, which ShiftCircle() refuses (coding-style.md
   // T-15).
   Axis const unnamed{static_cast<Axis>(3)};
 
@@ -404,7 +404,7 @@ TEST(TransformTest, RefusesAnAxisItDoesNotName) {
 
 TEST(TransformTest, RefusesADirectionItDoesNotName) {
   Frame frame;
-  // As the axis above (CodingStyle T-15).
+  // As the axis above (coding-style.md T-15).
   RotationDirection const unnamed{static_cast<RotationDirection>(2)};
 
   EXPECT_EQ(ShiftCircle(frame, Axis::kZ, unnamed, 1), Error::kOutOfRange);
@@ -486,7 +486,7 @@ TEST(TransformTest, GivesTheFrameBackAfterFourQuarterTurns) {
 TEST(TransformTest, RefusesToRotateAboutAnAxisItDoesNotName) {
   Frame frame;
   frame.SetVoxelFast(0, 3, 4);
-  // A value no enumerator names, which Rotate() refuses (CodingStyle T-15).
+  // A value no enumerator names, which Rotate() refuses (coding-style.md T-15).
   Axis const unnamed{static_cast<Axis>(3)};
 
   EXPECT_EQ(Rotate(frame, unnamed, RotationDirection::kClockwise),
@@ -498,7 +498,7 @@ TEST(TransformTest, RefusesToRotateAboutAnAxisItDoesNotName) {
 TEST(TransformTest, RefusesToRotateInADirectionItDoesNotName) {
   Frame frame;
   frame.SetVoxelFast(0, 3, 4);
-  // A value no enumerator names, which Rotate() refuses (CodingStyle T-15).
+  // A value no enumerator names, which Rotate() refuses (coding-style.md T-15).
   RotationDirection const unnamed{static_cast<RotationDirection>(2)};
 
   EXPECT_EQ(Rotate(frame, Axis::kZ, unnamed), Error::kOutOfRange);
@@ -549,7 +549,7 @@ TEST(TransformTest, MirrorsTheVoxelsAtTheFarEdgeAsWell) {
 TEST(TransformTest, RefusesToMirrorAcrossAnAxisItDoesNotName) {
   Frame frame;
   frame.SetVoxelFast(1, 2, 3);
-  // A value no enumerator names, which Mirror() refuses (CodingStyle T-15).
+  // A value no enumerator names, which Mirror() refuses (coding-style.md T-15).
   Axis const unnamed{static_cast<Axis>(3)};
 
   EXPECT_EQ(Mirror(frame, unnamed), Error::kOutOfRange);

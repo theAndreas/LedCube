@@ -44,8 +44,8 @@ constexpr uint8_t kClockPins{0x24u};
 #if !LEDCUBE_USE_SPI
 // Timer1 without a prescaler counts each cycle of the CPU.
 constexpr uint8_t kCountEachCycle{_BV(CS10)};
-// At 800 Hz per layer, as ROADMAP D-1 plans, the timer's interrupt comes every
-// 20000 cycles; Update() takes an eighth of them at most.
+// At 800 Hz per layer, as roadmap.md D-1 plans, the timer's interrupt comes
+// every 20000 cycles; Update() takes an eighth of them at most.
 constexpr uint16_t kUpdateBudget{2500u};
 #endif
 
@@ -339,7 +339,7 @@ void setup() {
   // Not with the hardware SPI: simavr ends a byte on it after 100 us, 1600
   // cycles, where the chip takes 16, so that an Update() takes 29000 cycles
   // there, more than the 20000 between two interrupts. Its time is still to be
-  // measured on the board (ROADMAP D-2).
+  // measured on the board (roadmap.md D-2).
 
   // The core sets Timer1 to a PWM of 8 bits; a count of each cycle is normal
   // mode, with no prescaler.
@@ -384,7 +384,7 @@ void setup() {
   Check(as_lit, F("Level 8 lights a layer 533 counts of Timer1"));
   // Level 1 would light it 18 counts, but the 72 zeros Light() shifts after
   // the layer, at 7 cycles a bit, hold the darkening interrupt back: some 77
-  // counts, 38 us, are the least a layer is lit, bit-banged (ROADMAP D-8).
+  // counts, 38 us, are the least a layer is lit, bit-banged (roadmap.md D-8).
   // Cannot fail: 1 is a level.
   ledcube::Discard(cube.SetBrightness(1u));
   delay(20);

@@ -44,9 +44,9 @@ enum class Error : uint8_t {
  * \brief The name of the group, `"ledcube"`, in flash; its address is the
  *        group.
  */
-// A declaration of a text in a C array, as CodingStyle T-20 keeps one, defined
-// once in Error.cpp, as utl::ErrorGroup asks; there it is constexpr, so it is
-// initialized at compile time (M-4).
+// A declaration of a text in a C array, as coding-style.md T-20 keeps one,
+// defined once in Error.cpp, as utl::ErrorGroup asks; there it is constexpr, so
+// it is initialized at compile time (M-4).
 // NOLINTNEXTLINE(modernize-avoid-c-arrays,bugprone-dynamic-static-initializers)
 extern char const kErrorGroup[] PROGMEM;
 

@@ -9,7 +9,7 @@
 
 namespace ledcube {
 
-// NOLINTNEXTLINE(modernize-avoid-c-arrays): a text, as CodingStyle T-20 keeps
+// NOLINTNEXTLINE(modernize-avoid-c-arrays): a text, coding-style.md T-20
 constexpr char kErrorGroup[] PROGMEM = "ledcube";
 
 constexpr utl::ErrorTable<Error> kErrors PROGMEM{kErrorGroup};

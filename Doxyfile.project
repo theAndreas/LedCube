@@ -8,4 +8,4 @@
 
 # The README links to the roadmap and the roadmap to the research notes, so they are pages of
 # the reference as well.
-INPUT                  += ROADMAP.md docs/Research.md
+INPUT                  += docs/roadmap.md docs/research.md

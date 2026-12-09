@@ -27,8 +27,8 @@ namespace internal {
  * Through its registers SPCR, SPSR and SPDR, which every classic AVR has,
  * rather than the core's SPI library: its `begin()` brings the core's
  * `pinMode()` and `digitalWrite()` and their tables, 374 bytes of flash on the
- * Uno (ROADMAP D-2), where this takes the pins through OutputPin. It takes the
- * bus for itself, at 8 MHz on the Uno: no other device may share it.
+ * Uno (roadmap.md D-2), where this takes the pins through OutputPin. It takes
+ * the bus for itself, at 8 MHz on the Uno: no other device may share it.
  */
 class AvrSpi {
  public:

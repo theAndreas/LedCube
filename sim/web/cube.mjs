@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The simulator in the browser (ROADMAP V-2): advances the show of the
+// The simulator in the browser (roadmap.md V-2): advances the show of the
 // WebAssembly by the time that passed, at each frame the browser draws, and
 // shows what the cube lit as 512 LEDs in 3D. The cube is turned by dragging
 // and zoomed by scrolling. The front, the left and the top are those the

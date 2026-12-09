@@ -447,7 +447,7 @@ make check    # all of it, warnings as errors, as CI
 The table of flash and RAM above is checked against the build: `make check` fails where it
 differs from what `make examples` measures, and `make sizes FIX=1` writes the measured table in.
 [examples/SelfCheck](examples/SelfCheck) runs in simavr what only the board shows. The plan lies
-in [ROADMAP.md](ROADMAP.md).
+in [docs/roadmap.md](docs/roadmap.md).
 
 `make sim` shows the cube without the board, in the terminal: the library on the host plays a sine
 wave and a text, and [sim/](sim) reads back from its pins what the cube would light, each layer

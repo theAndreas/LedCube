@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The simulator as the browser calls it (ROADMAP V-2): C functions, which
+// The simulator as the browser calls it (roadmap.md V-2): C functions, which
 // Emscripten exports from the WebAssembly as `_SimulatorBegin` and so on. They
 // drive one ShowRunner, which JavaScript advances from requestAnimationFrame by
 // the time that passed; as nothing in the library blocks, no call waits.
