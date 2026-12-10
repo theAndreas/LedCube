@@ -6,6 +6,6 @@
 #   IMAGE_PATH             = docs
 #   PREDEFINED             += PREFIX_CHECK_ACCESS=1
 
-# The README links to the roadmap and the roadmap to the research notes, so they are pages of
-# the reference as well.
-INPUT                  += docs/roadmap.md docs/research.md
+# The README links to the roadmap and the rework of the board, and the roadmap to the research
+# notes, so they are pages of the reference as well.
+INPUT                  += docs/roadmap.md docs/research.md docs/oe-rework.md
