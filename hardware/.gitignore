@@ -1,0 +1,5 @@
+# KiCad: its local history and the settings of each user.
+.history/
+*.kicad_prl
+fp-info-cache
+*-backups/

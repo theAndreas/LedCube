@@ -396,8 +396,9 @@ the SPI.
 
 ### The boards
 
-[hardware/](hardware) holds the Eagle files of two boards, each with three 74HC595 chained on
-the board. `595_3x2891` drives 24 columns, three rows of a layer, through three UDN2981 source
+[hardware/](hardware) holds two boards, each with three 74HC595 chained on the board, as the
+Eagle files they were drawn in and their import into KiCad, in the board's folder `KiCad/`
+(roadmap.md D-9). `595_3x2891` drives 24 columns, three rows of a layer, through three UDN2981 source
 drivers. `595_2x2891` drives 16 columns, two rows, through two UDN2981, and the eight layers
 through eight transistors at the outputs of its third 74HC595: BSS84 in the schematic, which
 cannot sink the current of a layer, so the board as built differs there (roadmap.md D-6). A
