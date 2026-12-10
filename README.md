@@ -415,8 +415,9 @@ at JP1. The schematic leaves the serial output of its last 74HC595 (QH', pin 9) 
 from it to SER of the next board makes the chain. OE of every 74HC595 is tied to ground and
 SRCLR to VCC, so the outputs are always on: the cube shows what the registers hold at power-on
 until `Begin()` clears them, and a brightness below full can come from software alone.
-[docs/oe-rework.md](docs/oe-rework.md) brings OE of one 74HC595 out to a pin, by a rework of the
-2x board, for a dimming in hardware that the library does not drive yet (roadmap.md D-10).
+[docs/oe-rework.md](docs/oe-rework.md) brings OE of one 74HC595 out to a pin, by an adapter in
+the socket of one 74HC595 of the 2x board, for a dimming in hardware that the library does not
+drive yet (roadmap.md D-10).
 
 ## Flash and RAM
 
