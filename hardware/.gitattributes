@@ -1,0 +1,4 @@
+# KiCad writes CRLF on Windows; the repository keeps its files with LF, so that a diff shows
+# the lines that changed.
+*.kicad_* text eol=lf
+*-lib-table text eol=lf

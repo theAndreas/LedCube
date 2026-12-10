@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "LED_CUBE_595-import-fps") (type "KiCad") (uri "${KIPRJMOD}/LED_CUBE_595-import-fps.pretty") (options "kicad_import_cache=1") (descr ""))
+)
