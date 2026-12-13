@@ -154,6 +154,34 @@ without the board (from I-8).
 | V-1 | In the terminal: the library against the mock instead of the hardware, the template's `HOST_CODE` in `sim/`. What the cube writes to its pins goes through a model of the chain of 74HC595, taken from the tests, and a layer looks as its last latch lit it, dark unless one lit it since the last look or the chain still holds it, as an eye blends the layers: a refresh that hangs shows the layer it holds. Each look shows the layers from above side by side and the front, 25 a second, in a time of its own: `Update()` 800 times a second, the sketch's loop once a millisecond. `make sim` plays SineWave and a text by a Playlist. Replaces `extras/CodeBlocksSim` | own `LedCube_Cb`, xythobuz CubeControl | done |
 | V-2 | In the browser, on V-1: the same show, the library, the mock and `sim/` built by Emscripten into WebAssembly, which exports C functions to begin the show, advance it, read the time and look at the cube as 64 bytes. JavaScript advances it from `requestAnimationFrame` by the time that passed: since nothing blocks (H-1), no Asyncify is needed. The show runs in whole refreshes of 10 ms, the rest at the next frame, a second at most at once, as after a tab in the background. three.js draws the 512 LEDs, turned by dragging. `make web` installs the emsdk, pinned, into `build/emsdk-<version>`, builds into `build/web`, checks the WebAssembly by a smoke test in Node.js and serves the page. The Wokwi part and ledcube-webgl were not taken: three.js alone draws the cube in a hundred lines. Quadrum as an editor is I-17 | [fastled-wasm](https://github.com/jandelgado/fastled-wasm) (MIT), [three.js](https://threejs.org) (MIT) | done |
 
+### M9 – A second controller
+
+The library on a controller other than an AVR, an STM32 first, for what may not fit the Uno
+(M10). Sorted as [Wordclock](https://github.com/theAndreas/Wordclock) sorts its `platform/`, but
+within `src/` and chosen by `#if`: the Arduino builders compile all of a library's `src/` for
+every board, and know no folder per target.
+
+| Id | Item | Source | Status |
+|---|---|---|---|
+| U-1 | An STM32 as a second target in `tools/project.sh`, without dimming, to see whether the library and Utl compile there: both name `avr` alone as their architecture, and include `<avr/pgmspace.h>`, which STM32duino is expected to bring. The pins go through the core's `digitalWrite()`, as `OutputPin` has it on any board but an ATmega328P, and the sketch calls `Update()` 800 times a second from a `HardwareTimer`. `LEDCUBE_USE_SPI` stays 0, as `AvrSpi` writes an AVR's registers. No run in simavr, and the README's table of sizes stays the Uno's. Open: the board, proposed the Black Pill (STM32F411CE) | own decision | open |
+| U-2 | What only an AVR has, out of `ledcube/hardware/` into `ledcube/platform/avr/`: `AvrSpi`, `Atmega328pOutputPin`, `layer_clock`, `Atmega328pTimer1` and `Atmega328pTimer1Oe`. What holds for every controller stays: `brightness`, `ShiftRegisterChain` and `OutputPin`, which chooses the platform. The classes keep their names, so a sketch that includes `LedCube.h` changes nothing; one that includes a moved header takes its new path. After U-1, so that a second platform shows where the line runs | Wordclock `platform/` | open |
+| U-3 | `Stm32Timer` in `ledcube/platform/stm32/`, the clock of the layers that dims, with the functions a `LedCube` calls of `Atmega328pTimer1`: a second compare channel of the same timer calls `Light()`. Tested on the host against a mock of `HardwareTimer`. What both timers decide alike, as when a layer waits for `Light()`, moves into `ledcube/hardware/` | Wordclock `platform/rp2350/test/stubs` | open |
+| U-4 | The cube on a controller of 3.3 V: a 74HC595 at 5 V takes about 3.5 V for HIGH, so SER, SRCLK and RCLK go through a buffer with TTL inputs at 5 V, as a 74AHCT125, to check against the datasheets. /OE of D-10 as the fourth line, its pull-up to 5 V on the buffer's output or at a pin that tolerates 5 V, and dark from power-on as before | own idea | open |
+| U-5 | Faster pins and SPI on the STM32, `digitalWriteFast()` in `OutputPin` and a counterpart of `AvrSpi`, only if U-1 measures that `Update()` takes too long | own idea | open |
+
+### M10 – Firmware and control program
+
+The cube as a device, controlled by messages from a program on the PC, as Wordclock has them. A
+project of its own, `LedCubeFirmware`, that takes LedCube as a submodule in `extern/`, as
+Wordclock takes Utl; the library stays one for sketches (Decisions). W-1 to W-3 need no board.
+
+| Id | Item | Source | Status |
+|---|---|---|---|
+| W-1 | Whether it fits the Uno, 32 KB of flash and 2 KB of RAM, before the choice of the controller. Known: `examples/Effects`, all 19 effects in a playlist, takes 10.5 KB and 217 bytes. Left to measure: the texts, `Serial` with its buffers, the parser and its catalog, and the stack. If it does not fit: the catalog on the PC alone, fewer effects, or the controller of M9 | the README's table of sizes | open |
+| W-2 | The project and its messages: Wordclock's lines, `<number> -<option><value>`, the values echoed, no option as a query, `Error=<code>:<option>`, with parser and catalog of Wordclock adapted, tested on the host. First draft of the messages: 1 action (start, stop, next effect, clear, save), 2 brightness (0 to 15, 0 to 255 with /OE), 3 effect (number, speed), 4 playlist (on or off, in order or shuffled), 5 text (scrolling, circling or flying, speed), 6 voxel, 7 time, for `CirclingTime`, 8 status (version, uptime, free memory). Without Wordclock's colour, clock modes, night switch and network. Open: a text from RAM, as the library's texts but `CirclingTime` read from flash; a speed of an effect, where it has none to set; whole frames by TPM2, I-7 | Wordclock `src/Communication/`, `docs/serial-commands.md` | open |
+| W-3 | The control program in wxWidgets, with the firmware simulated within it, as Wordclock's simulator: the cube drawn in 3D from the model of the 74HC595 chain of V-1, a console, the dialog that puts a message together from the catalog, and the answers read back into names | Wordclock `platform/simulator/` | open |
+| W-4 | The firmware on the controller W-1 chooses, and the serial port as a second connection of W-3, chosen in its window, so that the same messages reach the real cube; Wordclock's simulator opens no port. To measure: whether the UART loses bytes beside the interrupt of the layers, as in I-7. Settings kept in the EEPROM, or in flash where there is none | Wordclock, own idea | open |
+
 ## Ideas, not yet decided
 
 | Id | Idea | Source |
@@ -186,7 +214,10 @@ without the board (from I-8).
 - **Animations**: the architecture of RGBCubeMK4, the math of cube.cpp, effect ideas from
   LEDcubeSoftware and led_cube_1.2.
 - **Text**: from MaxMatrix (task and proportional font).
-- **PC connection**, later: ideas from xythobuz.
+- **PC connection**: messages and a control program after Wordclock (M10); for streaming frames,
+  ideas from xythobuz (I-7).
+- **A library, not a firmware**: LedCube stays what a sketch includes. A firmware is a project of
+  its own on top of it (M10), so that sketches and the install as an Arduino library stay.
 
 ## Reference projects
 
