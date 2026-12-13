@@ -434,11 +434,13 @@ which light no LED (roadmap.md D-6): make no board from them. A cube takes the 3
 Each board takes SRCLK, RCLK, GND and SER at pins 1 to 4 of its connector SV5, and its supply
 at JP1. The schematic leaves the serial output of its last 74HC595 (QH', pin 9) open: a wire
 from it to SER of the next board makes the chain. OE of every 74HC595 is tied to ground and
-SRCLR to VCC, so the outputs are always on: the cube shows what the registers hold at power-on
+SRCLR to VCC on the boards as built, so the outputs are always on: the cube shows what the registers hold at power-on
 until `Begin()` clears them, and a brightness below full can come from software alone.
 [docs/oe-rework.md](docs/oe-rework.md) brings OE of one 74HC595 out to a pin, by an adapter in
 the socket of one 74HC595 of the 2x board, for the 256 levels of `ledcube::Atmega328pTimer1Oe`
-(roadmap.md D-10).
+(roadmap.md D-10). The files of `595_2x2891` in KiCad
+have that on the board, for one made anew: OE of its third 74HC595 at pin 5 of SV5, with a pull-up,
+and a resistor at the gate of each MOSFET. Pins 1 to 4 stay as they were.
 
 ## Flash and RAM
 
