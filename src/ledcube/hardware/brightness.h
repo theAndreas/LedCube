@@ -23,6 +23,15 @@ namespace ledcube {
  */
 constexpr uint8_t kMaxBrightness{15u};
 
+/*!
+ * \brief The full brightness of a cube that dims through OE, as with
+ *        Atmega328pTimer1Oe; 0 is dark.
+ *
+ * 256 levels, each 17th of them as bright as one of the 16: 17 times a level of
+ * those is the same brightness here.
+ */
+constexpr uint8_t kMaxFineBrightness{255u};
+
 namespace internal {
 
 /*!
@@ -35,6 +44,18 @@ namespace internal {
  * \pre `level` is at most kMaxBrightness; beyond, it reads past the table.
  */
 uint16_t ToLitFraction(uint8_t level);
+
+/*!
+ * \brief Returns the share of a layer's time `level` of 256 lights it, in
+ *        65536ths.
+ *
+ * On a straight line between the two nearest levels of ToLitFraction(), so that
+ * it takes no table of its own. 0 at level 0, 65535 at the full level; the
+ * darkest level, 1, is 28, 0.04% of the time.
+ *
+ * \param[in] level The level, 0 to kMaxFineBrightness.
+ */
+uint16_t ToFineLitFraction(uint8_t level);
 
 }  // namespace internal
 }  // namespace ledcube

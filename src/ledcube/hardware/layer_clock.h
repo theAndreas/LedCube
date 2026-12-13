@@ -63,13 +63,20 @@ inline void StopLightingLayersLate() {
   utl::Bit<uint8_t>::ClearBits(TIMSK1, kCompareMatchB);
 }
 
+// Returns the count at which a layer is lit, so that it is lit for
+// `lit_fraction` of its time, in kFractionsPerLayer, until compare match A at
+// kTop darkens it.
+inline uint16_t ToLightAt(uint16_t lit_fraction) {
+  uint_fast32_t const lit_counts{(lit_fraction * kCountsPerLayer) /
+                                 kFractionsPerLayer};
+  return static_cast<uint16_t>(kTop - lit_counts);
+}
+
 // Turns the interrupt of compare match B on, so that a layer it lights is lit
 // for `lit_fraction` of its time, in kFractionsPerLayer, until compare match A
 // at kTop darkens it. Pre: the interrupt is off.
 inline void LightLayersLate(uint16_t lit_fraction) {
-  uint_fast32_t const lit_counts{(lit_fraction * kCountsPerLayer) /
-                                 kFractionsPerLayer};
-  uint16_t const light_at{static_cast<uint16_t>(kTop - lit_counts)};
+  uint16_t const light_at{ToLightAt(lit_fraction)};
   // Its two bytes go through one place for the high byte, which every
   // register of 16 bits of Timer1 shares: an interrupt that read TCNT1
   // in between would write its own high byte into OCR1B (AVR-2).

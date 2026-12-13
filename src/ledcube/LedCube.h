@@ -69,9 +69,10 @@ enum class CubeState : uint8_t {
  * \tparam DataPin The pin at the serial input (SER) of the first 74HC595.
  * \tparam ClockPin The pin at the shift clock (SRCLK) of every 74HC595.
  * \tparam StoragePin The pin at the storage clock (RCLK) of every 74HC595.
- * \tparam Timer The timer that lights a layer late, for SetBrightness(), as
- *               Atmega328pTimer1; none by default, and the cube shows each
- *               layer at the full brightness.
+ * \tparam Timer The timer the cube dims through, for SetBrightness(), as
+ *               Atmega328pTimer1, or Atmega328pTimer1Oe for a cube with a pin
+ *               at OE; none by default, and the cube shows each layer at the
+ *               full brightness.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin,
           typename Timer = internal::NoDimming>
@@ -226,14 +227,15 @@ class LedCube {
    * interrupt waits for. A layer is lit at least that long, with the two
    * interrupts' entries: 38 us when bit-banged, measured in simavr, so that
    * levels 1 to 3 light alike; some 19 us with LEDCUBE_USE_SPI, estimated, so
-   * that levels 1 and 2 light alike.
+   * that levels 1 and 2 light alike. With a pin at OE, Atmega328pTimer1Oe has
+   * no such bound and takes 256 levels.
    *
    * \tparam Dims Whether Timer dims; a template only so that a cube without one
    *              compiles until this is called.
-   * \param[in] level The brightness, 0 for dark to kMaxBrightness, the full and
-   *                  the level after Begin().
-   * \return Ok, or Error::kOutOfRange above kMaxBrightness, the brightness left
-   *         as it was.
+   * \param[in] level The brightness, 0 for dark to the timer's kMaxBrightness,
+   *                  the full and the level after Begin().
+   * \return Ok, or Error::kOutOfRange above the timer's kMaxBrightness, the
+   *         brightness left as it was.
    */
   template <bool Dims = Timer::kDims>
   utl::Status SetBrightness(uint8_t level) {
