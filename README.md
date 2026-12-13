@@ -470,6 +470,25 @@ make tests    # the tests on the host
 make check    # all of it, warnings as errors, as CI
 ```
 
+The dev container builds, and the host flashes. On Linux the variant **LedCube (Linux, with the
+Arduino)** flashes as well: it hands `/dev/ttyUSB0` to the container, so it starts only with the
+board plugged in. The host gives its user access to the board once, here for one with a CH340, whose
+ids `lsusb` shows, and the board is then plugged in anew:
+
+```bash
+echo 'SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", TAG+="uaccess"' |
+  sudo tee /etc/udev/rules.d/70-arduino-ch340.rules
+sudo udevadm control --reload
+```
+
+In the container, with the pins of an example adapted to the cube:
+
+```bash
+arduino-cli compile --fqbn arduino:avr:uno --library . examples/Demo
+arduino-cli upload --fqbn arduino:avr:uno --port /dev/ttyUSB0 examples/Demo
+arduino-cli monitor --port /dev/ttyUSB0 --config baudrate=115200
+```
+
 The table of flash and RAM above is checked against the build: `make check` fails where it
 differs from what `make examples` measures, and `make sizes FIX=1` writes the measured table in.
 [examples/SelfCheck](examples/SelfCheck) runs in simavr what only the board shows. The plan lies
