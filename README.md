@@ -97,6 +97,27 @@ a level below the full needs no second interrupt, and a cube without a timer tak
 code for the brightness; for one, `SetBrightness()` does not compile. The example `Brightness`
 fades the cube up and down.
 
+With OE of the layers' 74HC595 at a pin, as the adapter of [docs/oe-rework.md](docs/oe-rework.md)
+brings it out, `ledcube::Atmega328pTimer1Oe` dims without that bound, in 256 levels, up to
+`Timer::kMaxBrightness`, 255:
+
+```cpp
+using Timer = ledcube::Atmega328pTimer1Oe<9>;  // OE at D9, or any other free pin
+ledcube::LedCube<11, 13, 10, Timer> cube;
+
+// Both interrupts as above, and in setup(), after cube.Begin() and cube.Start():
+Timer::Begin();
+ledcube::Discard(cube.SetBrightness(1));  // cannot fail: 1 is a level
+```
+
+Each 17th level is as bright as one of the 16: 136 is their 8. Level 1 lights a layer 0.7 µs, as
+measured in simavr, where the latches of zeros alone come to 38 µs. Up to level 58 `Update()` lights
+the layer by a pulse at OE and waits for its end, 48 µs at most; above, `Light()` lights it late, as
+before. The brightest levels, from about 250, light alike, as the time to shift a layer is always
+dark. Until `Timer::Begin()` the pull-up of the adapter keeps the cube dark. With OE at D10 and the
+hardware SPI, which makes that pin an output, call `digitalWrite(10, HIGH)` before `cube.Begin()`;
+otherwise the cube shows what its 74HC595 held at power-on for a few microseconds.
+
 ### Two frames
 
 The cube holds two frames of 64 bytes each: the one it shows and the next one, which the sketch
@@ -416,8 +437,8 @@ from it to SER of the next board makes the chain. OE of every 74HC595 is tied to
 SRCLR to VCC, so the outputs are always on: the cube shows what the registers hold at power-on
 until `Begin()` clears them, and a brightness below full can come from software alone.
 [docs/oe-rework.md](docs/oe-rework.md) brings OE of one 74HC595 out to a pin, by an adapter in
-the socket of one 74HC595 of the 2x board, for a dimming in hardware that the library does not
-drive yet (roadmap.md D-10).
+the socket of one 74HC595 of the 2x board, for the 256 levels of `ledcube::Atmega328pTimer1Oe`
+(roadmap.md D-10).
 
 ## Flash and RAM
 
@@ -433,7 +454,7 @@ What the examples take on the Uno:
 | Effects | 10546 | 10506 | 217 | 217 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
-| SelfCheck | 12598 | 11668 | 331 | 331 |
+| SelfCheck | 13384 | 11804 | 468 | 465 |
 | SineWave | 1376 | 1340 | 150 | 150 |
 <!-- /sizes -->
 

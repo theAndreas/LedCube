@@ -7,6 +7,8 @@
 
 #include <string>
 
+#include "util/delay_basic.h"
+
 MockPins mock_pins;
 MockSerial Serial;
 
@@ -16,6 +18,10 @@ void digitalWrite(uint8_t pin, uint8_t val) {
   bool const mode_set{mock_pins.modes.count(pin) != 0u};
   uint8_t const mode{mode_set ? mock_pins.modes[pin] : uint8_t{INPUT}};
   mock_pins.writes.push_back(PinWrite{pin, val, mode});
+}
+
+void _delay_loop_1(uint8_t count) {
+  mock_pins.delays.push_back(PinDelay{mock_pins.writes.size(), count});
 }
 
 size_t Print::print(__FlashStringHelper const* text) {

@@ -51,6 +51,13 @@ class ShiftRegisterChain {
 #endif
 
  public:
+  // Whether `pin` is one of the chain's, which nothing else may take; MISO as
+  // well with the SPI, which makes it an input.
+  static constexpr bool TakesPin(uint8_t pin) {
+    return (pin == DataPin) || (pin == ClockPin) || (pin == StoragePin) ||
+           (LEDCUBE_USE_SPI && (pin == MISO));
+  }
+
   // Makes the pins outputs, then clears the chain: a write to a pin that is
   // still an input only switches its pull-up.
   static void Begin() {

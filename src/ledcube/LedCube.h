@@ -34,6 +34,10 @@ namespace internal {
 struct NoDimming {
   static constexpr bool kDims{false};
   static constexpr uint8_t Brightness() { return kMaxBrightness; }
+  template <typename Chain>
+  static void Show(uint8_t /*level*/) {
+    Chain::Show();
+  }
   static constexpr bool LayerWaiting() { return false; }
   static void SetLayerWaiting(bool /*waiting*/) {}
 };
@@ -65,9 +69,10 @@ enum class CubeState : uint8_t {
  * \tparam DataPin The pin at the serial input (SER) of the first 74HC595.
  * \tparam ClockPin The pin at the shift clock (SRCLK) of every 74HC595.
  * \tparam StoragePin The pin at the storage clock (RCLK) of every 74HC595.
- * \tparam Timer The timer that lights a layer late, for SetBrightness(), as
- *               Atmega328pTimer1; none by default, and the cube shows each
- *               layer at the full brightness.
+ * \tparam Timer The timer the cube dims through, for SetBrightness(), as
+ *               Atmega328pTimer1, or Atmega328pTimer1Oe for a cube with a pin
+ *               at OE; none by default, and the cube shows each layer at the
+ *               full brightness.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin,
           typename Timer = internal::NoDimming>
@@ -199,8 +204,9 @@ class LedCube {
    *
    * Only for a cube given a timer that dims, as Atmega328pTimer1; for one
    * without, the call does not compile. Below the full level, the timer's
-   * second interrupt lights each layer late, and the sketch calls Light() from
-   * it, as it calls Update() from the first:
+   * second interrupt lights each layer late, but for the dark levels of
+   * Atmega328pTimer1Oe, which Update() lights itself, and the sketch calls
+   * Light() from it, as it calls Update() from the first:
    *
    * \code{.cpp}
    * ledcube::LedCube<11, 13, 10, ledcube::Atmega328pTimer1> cube;
@@ -213,30 +219,32 @@ class LedCube {
    *
    * A sketch that never sets a level below the full needs no second
    * interrupt: the timer turns it on only then. While the level changes, one
-   * layer may stay dark for once. Called after Atmega328pTimer1::Begin(),
-   * which sets the timer up for it.
+   * layer may stay dark for once with Atmega328pTimer1, none with
+   * Atmega328pTimer1Oe. Called after the timer's Begin(), which sets the timer
+   * up for it.
    *
-   * The darkest levels are bounded by the board: OE of its 74HC595 is tied to
-   * ground (roadmap.md D-6), so only a latch of zeros darkens a layer, and the
-   * zeros are shifted in after the layer is lit, which the next layer's
-   * interrupt waits for. A layer is lit at least that long, with the two
-   * interrupts' entries: 38 us when bit-banged, measured in simavr, so that
-   * levels 1 to 3 light alike; some 19 us with LEDCUBE_USE_SPI, estimated, so
-   * that levels 1 and 2 light alike.
+   * The darkest levels of Atmega328pTimer1 are bounded by the board: OE of its
+   * 74HC595 is tied to ground (roadmap.md D-6), so only a latch of zeros
+   * darkens a layer, and the zeros are shifted in after the layer is lit, which
+   * the next layer's interrupt waits for. A layer is lit at least that long,
+   * with the two interrupts' entries: 38 us when bit-banged, measured in
+   * simavr, so that levels 1 to 3 light alike; some 19 us with LEDCUBE_USE_SPI,
+   * estimated, so that levels 1 and 2 light alike. With a pin at OE,
+   * Atmega328pTimer1Oe has no such bound and takes 256 levels.
    *
    * \tparam Dims Whether Timer dims; a template only so that a cube without one
    *              compiles until this is called.
-   * \param[in] level The brightness, 0 for dark to kMaxBrightness, the full and
-   *                  the level after Begin().
-   * \return Ok, or Error::kOutOfRange above kMaxBrightness, the brightness left
-   *         as it was.
+   * \param[in] level The brightness, 0 for dark to the timer's kMaxBrightness,
+   *                  the full and the level after Begin().
+   * \return Ok, or Error::kOutOfRange above the timer's kMaxBrightness, the
+   *         brightness left as it was.
    */
   template <bool Dims = Timer::kDims>
   utl::Status SetBrightness(uint8_t level) {
     static_assert(Dims,
                   "LedCube: SetBrightness() needs a timer that dims, as "
                   "LedCube<11, 13, 10, Atmega328pTimer1>");
-    if (level > kMaxBrightness) {
+    if (level > Timer::kMaxBrightness) {
       return Error::kOutOfRange;
     }
     // The timer keeps the level, which Update() and Light() ask it for.
@@ -313,7 +321,9 @@ utl::Status LedCube<DataPin, ClockPin, StoragePin, Timer>::Stop() {
  * calls, a refresh. After the top layer it shows the next frame, if
  * SetNextFrameReady() marked it so and the shown frame has had the refreshes
  * SetFrameDuration() asks. At the full brightness it shows the layer at once,
- * below it Light() does, at 0 nothing does. Does nothing unless the cube runs.
+ * below it Light() does, at 0 nothing does; at the dark levels of
+ * Atmega328pTimer1Oe it lights the layer itself and waits until it is dark
+ * again, 48 us at most. Does nothing unless the cube runs.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin, typename Timer>
 void LedCube<DataPin, ClockPin, StoragePin, Timer>::Update() {
@@ -335,18 +345,15 @@ void LedCube<DataPin, ClockPin, StoragePin, Timer>::Update() {
     uint_fast8_t const level{Timer::Brightness()};
     if (level != 0u) {
       Chain::ShiftLayer(CurrentFrame(), layer);
-      if (level == kMaxBrightness) {
-        Chain::Show();
-      } else {
-        Timer::SetLayerWaiting(true);
-      }
+      Timer::template Show<Chain>(level);
     }
     current_layer_ = static_cast<uint8_t>(layer + 1u);
   }
 }
 
 /*!
- * \brief Lights the layer Update() shifted out, below the full brightness.
+ * \brief Lights the layer Update() shifted out and left waiting for it, below
+ *        the full brightness.
  *
  * Called from the timer's second interrupt, which comes as long before the
  * next Update() as the brightness lights a layer; see SetBrightness(). Does

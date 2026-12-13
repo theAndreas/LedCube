@@ -57,10 +57,17 @@ struct PinWrite {
   uint8_t mode;  // what pinMode() had set the pin to, INPUT as after reset
 };
 
+// One call of avr-libc's _delay_loop_1(), of util/delay_basic.h.
+struct PinDelay {
+  size_t writes_before;  // the writes to the pins before it
+  uint8_t loops;
+};
+
 // What the sketch would have done to the pins.
 struct MockPins {
   std::map<uint8_t, uint8_t> modes;  // the mode pinMode() set last, by pin
   std::vector<PinWrite> writes;      // each digitalWrite(), in order
+  std::vector<PinDelay> delays;      // each _delay_loop_1(), in order
 };
 
 // A global, as test/.clang-tidy allows.
