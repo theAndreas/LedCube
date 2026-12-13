@@ -34,9 +34,9 @@ still keep the layers off from power-on until the sketch starts.
 
 The resistors go to GND, pin 8 of IC3. The column drivers are UDN2981, which only source
 current, so the layer transistors must sink it to GND; a layer is lit at HIGH, as the library
-drives it, so they are N-channel with their source at GND. The board as built differs from its
-files there: they show the BSS84, P-channel, with its source at VCC, which would light no LED
-with the UDN2981 (D-6). The transistors cannot be reached in the cube, so this follows from how
+drives it, so they are N-channel with their source at GND. The files of
+KiCad show them so; the Eagle files show the BSS84, P-channel, with its source at VCC, which would
+light no LED with the UDN2981 (D-6). The transistors cannot be reached in the cube, so this follows from how
 the cube works rather than from a measurement; the check below confirms it.
 
 ## The pins of IC3
