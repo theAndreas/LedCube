@@ -54,6 +54,13 @@ using Cube = ledcube::LedCube<kDataPin, kClockPin, kStoragePin,
                               ledcube::Atmega328pTimer1>;
 
 Cube cube;
+
+// The same chain with OE at D9, bit 1 of port B, which a pulse dims by.
+constexpr uint8_t kOutputEnablePin{9};
+constexpr uint8_t kOutputEnableBit{PB1};
+using OeTimer = ledcube::Atmega328pTimer1Oe<kOutputEnablePin>;
+ledcube::LedCube<kDataPin, kClockPin, kStoragePin, OeTimer> oe_cube;
+
 // The interrupts of Timer1 since the check that counts them set it to 0.
 uint8_t volatile interrupts_counted{0};
 // The interrupts of compare match B since the check that counts them set it
@@ -154,6 +161,23 @@ uint16_t LitTicks() {
     dark = dark_at;
   }
   return kCountsPerLayer - lit + dark;
+}
+
+// The cycles of the Update() of `oe_cube` that shows layer 1 at `level`,
+// counted by Timer1 with the interrupts off.
+uint16_t CyclesOfUpdateByOe(uint8_t level) {
+  // Cannot fail: each of the 256 is a level.
+  ledcube::Discard(oe_cube.SetBrightness(level));
+  while (oe_cube.current_layer() != 1u) {
+    oe_cube.Update();
+  }
+  uint16_t cycles{0};
+  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+    TCNT1 = 0u;
+    oe_cube.Update();
+    cycles = TCNT1;
+  }
+  return cycles;
 }
 
 // The cycles of one Update(), counted by Timer1 with the interrupts off.
@@ -391,6 +415,24 @@ void setup() {
   uint16_t const lit_at_one{LitTicks()};
   bool const at_the_bound{(lit_at_one >= 70u) && (lit_at_one <= 90u)};
   Check(at_the_bound, F("Level 1 lights a layer 70 to 90 counts"));
+#endif
+
+  // The other cube takes the chain and Timer1 over, without its interrupts.
+  oe_cube.Begin();
+  OeTimer::Begin();
+  TIMSK1 = 0u;
+  bool const is_output{utl::Bit<uint8_t>::ReadBit(DDRB, kOutputEnableBit)};
+  bool const is_high{utl::Bit<uint8_t>::ReadBit(PORTB, kOutputEnableBit)};
+  Check(is_output && !is_high, F("OE is an output at low after Begin"));
+#if !LEDCUBE_USE_SPI
+  TCCR1B = kCountEachCycle;
+  // Cannot fail: the cube is ready after Begin().
+  ledcube::Discard(oe_cube.Start());
+  // 253 loops of 3 cycles at level 58, 2 at level 1; nothing else differs.
+  uint16_t const longest{CyclesOfUpdateByOe(58u)};
+  uint16_t const shortest{CyclesOfUpdateByOe(1u)};
+  Check((longest - shortest) == 753u,
+        F("A pulse at OE takes 753 cycles more at level 58 than at 1"));
 #endif
 
   Serial.print(F("failed: "));

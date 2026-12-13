@@ -7,8 +7,9 @@ hardware, without that bound (D-10). It is a small perfboard in the socket of IC
 `595_2x2891`, with the 74HC595 on top: the board itself stays as it is and in the cube, and
 taking the adapter out undoes it.
 
-The library does not drive /OE yet (D-10). Until it does, a sketch holds the pin low, or the
-cube stays dark.
+A cube given `ledcube::Atmega328pTimer1Oe` as its timer drives /OE and takes 256 levels of
+brightness. A sketch that does not, as every example, has to hold the pin low, or the cube stays
+dark.
 
 ## Why one 74HC595 is enough
 
@@ -24,6 +25,12 @@ than pull them to the level that switches a transistor off. A MOSFET's gate keep
 a transistor that was on would stay on. A resistor from each gate to its transistor's source
 switches it off. 10 kOhm and a gate of some tens of pF take well under a microsecond. While /OE
 is low, an output that drives a gate against its resistor gives 0.5 mA at 5 V.
+
+That holds for a small MOSFET. One of low on-resistance has a larger gate: on the first cube with
+the adapter a layer went on for some 10 us after /OE rose, derived from its current. So the library
+ends a short pulse by a latch of zeros while /OE is still low: the 74HC595 then empties the gate
+itself, and the columns go dark too, whose UDN2981 took 63 mA with /OE high alone. The resistors
+still keep the layers off from power-on until the sketch starts.
 
 The resistors go to GND, pin 8 of IC3. The column drivers are UDN2981, which only source
 current, so the layer transistors must sink it to GND; a layer is lit at HIGH, as the library
@@ -117,15 +124,23 @@ row 8   pin 9   x              pin 8   SIP 1, common
    showing what the 74HC595 happen to hold.
 4. **Pin 13 of the socket shortened** below the adapter, after soldering, so that it stays out of
    the socket on the board: /OE then comes from the adapter, not from the ground of the board.
-5. **A wire from the D9 pin to the controller**, beside the cable at SV5: on the Uno to D9, OC1A,
-   which Timer1 can switch by itself (D-10). The examples have RCLK at D10, SER at D11 and SRCLK
-   at D13.
+5. **A wire from the D9 pin to the controller**, beside the cable at SV5: on the Uno to D9, or to
+   any other pin the chain does not take, as the library switches it by software. The examples have
+   RCLK at D10, SER at D11 and SRCLK at D13; with the hardware SPI, D12 is taken as well.
 6. **Pull IC3 from the board's socket, put it into the adapter, and the adapter into the socket**,
    pin 1 where pin 1 was. IC3 is the 74HC595 at the end of the board away from SV5, beside SV4,
    the eight-pin connector to the layers; unlike IC1 and IC2, no UDN2981 and no row of resistors
    follow it. The layer transistors are on the solder side, below it.
-7. **In the sketch, until the library drives /OE:** D9 an output and low, after `cube.Begin()`
-   has cleared the chain.
+7. **In the sketch**, the pin as the parameter of the timer, whose `Begin()` after `cube.Begin()`
+   turns the outputs on:
+
+   ```cpp
+   using Timer = ledcube::Atmega328pTimer1Oe<9>;
+   ledcube::LedCube<11, 13, 10, Timer> cube;
+   ```
+
+   The README shows the rest, under Brightness. A sketch that takes another timer makes the pin an
+   output and low itself, after `cube.Begin()` has cleared the chain:
 
    ```cpp
    pinMode(9, OUTPUT);

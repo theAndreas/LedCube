@@ -54,6 +54,20 @@ TEST_F(ShiftRegisterChainTest, MakesItsPinsOutputsOnBegin) {
   EXPECT_EQ(mock_pins.modes[kStoragePin], OUTPUT);
 }
 
+TEST_F(ShiftRegisterChainTest, TakesThePinsItIsGiven) {
+  EXPECT_TRUE(Chain::TakesPin(kDataPin));
+  EXPECT_TRUE(Chain::TakesPin(kClockPin));
+  EXPECT_TRUE(Chain::TakesPin(kStoragePin));
+}
+
+TEST_F(ShiftRegisterChainTest, LeavesAnyOtherPin) {
+  EXPECT_FALSE(Chain::TakesPin(9u));
+}
+
+TEST_F(ShiftRegisterChainTest, TakesMisoOnlyWithTheSpi) {
+  EXPECT_EQ(Chain::TakesPin(MISO), LEDCUBE_USE_SPI == 1);
+}
+
 TEST_F(ShiftRegisterChainTest, ClearsEveryRegisterOnBegin) {
   Chain::Begin();
 
