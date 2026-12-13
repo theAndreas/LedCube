@@ -114,7 +114,9 @@ Each 17th level is as bright as one of the 16: 136 is their 8. Level 1 lights a 
 measured in simavr, where the latches of zeros alone come to 38 µs. Up to level 58 `Update()` lights
 the layer by a pulse at OE and waits for its end, 48 µs at most; above, `Light()` lights it late, as
 before. The brightest levels, from about 250, light alike, as the time to shift a layer is always
-dark. Until `Timer::Begin()` the pull-up of the adapter keeps the cube dark.
+dark. Until `Timer::Begin()` the pull-up of the adapter keeps the cube dark. With OE at D10 and the
+hardware SPI, which makes that pin an output, call `digitalWrite(10, HIGH)` before `cube.Begin()`;
+otherwise the cube shows what its 74HC595 held at power-on for a few microseconds.
 
 ### Two frames
 
@@ -452,7 +454,7 @@ What the examples take on the Uno:
 | Effects | 10546 | 10506 | 217 | 217 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
-| SelfCheck | 13286 | 11804 | 467 | 465 |
+| SelfCheck | 13384 | 11804 | 468 | 465 |
 | SineWave | 1376 | 1340 | 150 | 150 |
 <!-- /sizes -->
 

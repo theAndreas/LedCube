@@ -204,8 +204,9 @@ class LedCube {
    *
    * Only for a cube given a timer that dims, as Atmega328pTimer1; for one
    * without, the call does not compile. Below the full level, the timer's
-   * second interrupt lights each layer late, and the sketch calls Light() from
-   * it, as it calls Update() from the first:
+   * second interrupt lights each layer late, but for the dark levels of
+   * Atmega328pTimer1Oe, which Update() lights itself, and the sketch calls
+   * Light() from it, as it calls Update() from the first:
    *
    * \code{.cpp}
    * ledcube::LedCube<11, 13, 10, ledcube::Atmega328pTimer1> cube;
@@ -218,17 +219,18 @@ class LedCube {
    *
    * A sketch that never sets a level below the full needs no second
    * interrupt: the timer turns it on only then. While the level changes, one
-   * layer may stay dark for once. Called after Atmega328pTimer1::Begin(),
-   * which sets the timer up for it.
+   * layer may stay dark for once with Atmega328pTimer1, none with
+   * Atmega328pTimer1Oe. Called after the timer's Begin(), which sets the timer
+   * up for it.
    *
-   * The darkest levels are bounded by the board: OE of its 74HC595 is tied to
-   * ground (roadmap.md D-6), so only a latch of zeros darkens a layer, and the
-   * zeros are shifted in after the layer is lit, which the next layer's
-   * interrupt waits for. A layer is lit at least that long, with the two
-   * interrupts' entries: 38 us when bit-banged, measured in simavr, so that
-   * levels 1 to 3 light alike; some 19 us with LEDCUBE_USE_SPI, estimated, so
-   * that levels 1 and 2 light alike. With a pin at OE, Atmega328pTimer1Oe has
-   * no such bound and takes 256 levels.
+   * The darkest levels of Atmega328pTimer1 are bounded by the board: OE of its
+   * 74HC595 is tied to ground (roadmap.md D-6), so only a latch of zeros
+   * darkens a layer, and the zeros are shifted in after the layer is lit, which
+   * the next layer's interrupt waits for. A layer is lit at least that long,
+   * with the two interrupts' entries: 38 us when bit-banged, measured in
+   * simavr, so that levels 1 to 3 light alike; some 19 us with LEDCUBE_USE_SPI,
+   * estimated, so that levels 1 and 2 light alike. With a pin at OE,
+   * Atmega328pTimer1Oe has no such bound and takes 256 levels.
    *
    * \tparam Dims Whether Timer dims; a template only so that a cube without one
    *              compiles until this is called.
@@ -319,7 +321,9 @@ utl::Status LedCube<DataPin, ClockPin, StoragePin, Timer>::Stop() {
  * calls, a refresh. After the top layer it shows the next frame, if
  * SetNextFrameReady() marked it so and the shown frame has had the refreshes
  * SetFrameDuration() asks. At the full brightness it shows the layer at once,
- * below it Light() does, at 0 nothing does. Does nothing unless the cube runs.
+ * below it Light() does, at 0 nothing does; at the dark levels of
+ * Atmega328pTimer1Oe it lights the layer itself and waits until it is dark
+ * again, 48 us at most. Does nothing unless the cube runs.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin, typename Timer>
 void LedCube<DataPin, ClockPin, StoragePin, Timer>::Update() {
@@ -348,7 +352,8 @@ void LedCube<DataPin, ClockPin, StoragePin, Timer>::Update() {
 }
 
 /*!
- * \brief Lights the layer Update() shifted out, below the full brightness.
+ * \brief Lights the layer Update() shifted out and left waiting for it, below
+ *        the full brightness.
  *
  * Called from the timer's second interrupt, which comes as long before the
  * next Update() as the brightness lights a layer; see SetBrightness(). Does

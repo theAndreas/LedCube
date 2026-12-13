@@ -11,12 +11,10 @@
 #define LEDCUBE_SRC_LEDCUBE_HARDWARE_ATMEGA328PTIMER1OE_H_
 
 #include <Arduino.h>
-#include <Utl.h>
 #include <avr/io.h>
 #include <stdint.h>
 #include <util/atomic.h>
 #include <util/delay_basic.h>
-#include <utl/bit.h>
 
 #include "ledcube/hardware/OutputPin.h"
 #include "ledcube/hardware/brightness.h"
@@ -51,7 +49,10 @@ namespace ledcube {
  * Atmega328pTimer1. Up to level 58 Update() lights a layer by a pulse at OE,
  * from 0.7 us at level 1 to 48 us, on the Uno, and waits for its end; above,
  * Light() lights it late, as with Atmega328pTimer1. From the pull-up the cube
- * is dark from power-on until Begin().
+ * is dark from power-on until Begin(), but for OE at D10 with LEDCUBE_USE_SPI:
+ * the SPI makes that pin, SS, an output at low in LedCube::Begin(), and the
+ * cube shows what its 74HC595 held until they are cleared, a few microseconds.
+ * `digitalWrite(10, HIGH)` before LedCube::Begin() keeps it dark.
  *
  * Timer1 is then taken: the Servo library, and `analogWrite()` on pins 9 and
  * 10, which use it as well, no longer work.
@@ -86,7 +87,8 @@ class Atmega328pTimer1Oe {
    * By a pulse at OE up to level 58, by the interrupt of compare match B above;
    * at the full level and at 0 by neither, as Update() shows the layer at once,
    * or shows none. The layer lit meanwhile keeps the level before, so that a
-   * sketch can fade the cube level by level with no layer left dark.
+   * sketch can fade the cube level by level with no layer left dark; only at 0
+   * a layer that still waits for LedCube::Light() stays dark.
    * LedCube::SetBrightness() calls it.
    *
    * \param[in] level The brightness, 0 to kMaxBrightness.
@@ -98,9 +100,14 @@ class Atmega328pTimer1Oe {
     uint8_t const pulse_loops{ToPulseLoops(lit_fraction)};
     uint16_t const light_at{internal::ToLightAt(lit_fraction)};
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
-      LevelsBelowFull() = static_cast<uint8_t>(kMaxBrightness - level);
+      internal::LevelsBelowFull() =
+          static_cast<uint8_t>(kMaxBrightness - level);
       PulseLoops() = pulse_loops;
       LightAt() = light_at;
+      if (level == 0u) {
+        // Update() does not call Show() at 0, which turns it off otherwise.
+        internal::StopLightingLayersLate();
+      }
     }
   }
 
@@ -149,7 +156,7 @@ class Atmega328pTimer1Oe {
    * Read by LedCube::Update(), in the interrupt: a byte.
    */
   static uint8_t Brightness() {
-    return static_cast<uint8_t>(kMaxBrightness - LevelsBelowFull());
+    return static_cast<uint8_t>(kMaxBrightness - internal::LevelsBelowFull());
   }
 
  private:
@@ -163,12 +170,6 @@ class Atmega328pTimer1Oe {
   static_assert(F_CPU >= kLeastClock,
                 "Atmega328pTimer1Oe: below 8 MHz, level 1 takes less than a "
                 "loop of _delay_loop_1()");
-
-  // As Atmega328pTimer1's.
-  static uint8_t volatile& LevelsBelowFull() {
-    static uint8_t volatile levels{0u};
-    return levels;
-  }
 
   // The time of a pulse in loops of _delay_loop_1(); 0 where the level takes
   // none.
@@ -188,9 +189,9 @@ class Atmega328pTimer1Oe {
   // the least time Light() can light a layer, some 620 cycles when bit-banged,
   // so that no level falls between the two.
   static uint8_t ToPulseLoops(uint16_t lit_fraction) {
-    uint32_t const cycles{(lit_fraction * kCyclesPerLayer) /
-                          internal::kFractionsPerLayer};
-    uint32_t const loops{cycles / kCyclesPerLoop};
+    uint_fast32_t const cycles{(lit_fraction * kCyclesPerLayer) /
+                               internal::kFractionsPerLayer};
+    uint_fast32_t const loops{cycles / kCyclesPerLoop};
     return (loops <= kMaxLoops) ? static_cast<uint8_t>(loops) : uint8_t{0u};
   }
 
@@ -199,11 +200,7 @@ class Atmega328pTimer1Oe {
   template <typename Chain>
   static void ShowLate() {
     uint16_t const light_at{LightAt()};
-    OCR1B = light_at;
-    // A flag of TIFR1 is cleared by writing a 1 to it: a match of the count
-    // before would light the layer at once.
-    TIFR1 = internal::kCompareMatchB;
-    utl::Bit<uint8_t>::SetBits(TIMSK1, internal::kCompareMatchB);
+    internal::LightLayersLate(light_at);
     // A match from here on is flagged, and Light() follows on this interrupt.
     if (TCNT1 >= light_at) {
       Chain::Show();

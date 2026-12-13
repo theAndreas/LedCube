@@ -74,10 +74,11 @@ class Atmega328pTimer1 {
     // The interrupt off first: one that came between the level and the count
     // would light a layer of the new level at the old time.
     internal::StopLightingLayersLate();
-    LevelsBelowFull() = static_cast<uint8_t>(kMaxBrightness - level);
+    internal::LevelsBelowFull() = static_cast<uint8_t>(kMaxBrightness - level);
     bool const dims{(level != 0u) && (level < kMaxBrightness)};
     if (dims) {
-      internal::LightLayersLate(internal::ToLitFraction(level));
+      uint16_t const lit_fraction{internal::ToLitFraction(level)};
+      internal::LightLayersLate(internal::ToLightAt(lit_fraction));
     }
   }
 
@@ -122,18 +123,7 @@ class Atmega328pTimer1 {
    * Read by LedCube::Update() and Light(), in the interrupts: a byte.
    */
   static uint8_t Brightness() {
-    return static_cast<uint8_t>(kMaxBrightness - LevelsBelowFull());
-  }
-
- private:
-  // The levels the brightness lies below the full: 0 for the full, so that it
-  // starts as the full in .bss, with no value to copy from flash. A static of
-  // a function in the header, not a member defined in a .cpp, which every
-  // sketch would link, a byte of RAM, whether it dims or not; this one only a
-  // sketch that dims takes. Initialized when compiling, so with no guard.
-  static uint8_t volatile& LevelsBelowFull() {
-    static uint8_t volatile levels{0u};
-    return levels;
+    return static_cast<uint8_t>(kMaxBrightness - internal::LevelsBelowFull());
   }
 };
 

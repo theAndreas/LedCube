@@ -205,6 +205,16 @@ TEST_F(Atmega328pTimer1OeTest, NeedsNoSecondInterruptAtTheFullLevel) {
   EXPECT_EQ(TIMSK1, 0x02u);
 }
 
+TEST_F(Atmega328pTimer1OeTest, NeedsNoSecondInterruptAtZero) {
+  Cube cube;
+  StartLitAt(cube, 136u);
+  ASSERT_EQ(cube.SetBrightness(0u), utl::Status::Ok());
+
+  cube.Update();
+
+  EXPECT_EQ(TIMSK1, 0x02u);
+}
+
 // A change of the level while a layer waits for Light() left it dark, a flicker
 // as the cube fades.
 TEST_F(Atmega328pTimer1OeTest, LightsTheLayerThatWaitsThoughTheLevelChanges) {
