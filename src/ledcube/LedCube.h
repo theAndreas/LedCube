@@ -34,6 +34,10 @@ namespace internal {
 struct NoDimming {
   static constexpr bool kDims{false};
   static constexpr uint8_t Brightness() { return kMaxBrightness; }
+  template <typename Chain>
+  static void Show(uint8_t /*level*/) {
+    Chain::Show();
+  }
   static constexpr bool LayerWaiting() { return false; }
   static void SetLayerWaiting(bool /*waiting*/) {}
 };
@@ -236,7 +240,7 @@ class LedCube {
     static_assert(Dims,
                   "LedCube: SetBrightness() needs a timer that dims, as "
                   "LedCube<11, 13, 10, Atmega328pTimer1>");
-    if (level > kMaxBrightness) {
+    if (level > Timer::kMaxBrightness) {
       return Error::kOutOfRange;
     }
     // The timer keeps the level, which Update() and Light() ask it for.
@@ -335,11 +339,7 @@ void LedCube<DataPin, ClockPin, StoragePin, Timer>::Update() {
     uint_fast8_t const level{Timer::Brightness()};
     if (level != 0u) {
       Chain::ShiftLayer(CurrentFrame(), layer);
-      if (level == kMaxBrightness) {
-        Chain::Show();
-      } else {
-        Timer::SetLayerWaiting(true);
-      }
+      Timer::template Show<Chain>(level);
     }
     current_layer_ = static_cast<uint8_t>(layer + 1u);
   }
