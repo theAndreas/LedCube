@@ -7,6 +7,9 @@ hardware, without that bound (D-10). It is a small perfboard in the socket of IC
 `595_2x2891`, with the 74HC595 on top: the board itself stays as it is and in the cube, and
 taking the adapter out undoes it.
 
+It is for a board as built. The files of `595_2x2891` in KiCad have all of it on the board since: a
+board made from them needs no adapter, and takes /OE at pin 5 of SV5 (D-11).
+
 A cube given `ledcube::Atmega328pTimer1Oe` as its timer drives /OE and takes 256 levels of
 brightness. A sketch that does not, as every example, has to hold the pin low, or the cube stays
 dark.
