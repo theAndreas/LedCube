@@ -400,10 +400,9 @@ the SPI.
 Eagle files they were drawn in and their import into KiCad, in the board's folder `KiCad/`
 (roadmap.md D-9). `595_3x2891` drives 24 columns, three rows of a layer, through three UDN2981 source
 drivers. `595_2x2891` drives 16 columns, two rows, through two UDN2981, and the eight layers
-through eight N-channel MOSFETs at the outputs of its third 74HC595, as its schematic in KiCad shows
-them, with the IRLML6344 as a proposal. Its layout and the Eagle files still show BSS84 with their
-source at VCC, which light no LED: a board made from them needs the rework of roadmap.md D-6. A
-cube takes the 3x board twice and the 2x board once, in this order from SER:
+through eight N-channel MOSFETs at the outputs of its third 74HC595, as the files of KiCad show
+them, with the IRLML6344 as a proposal. The Eagle files still show BSS84 with their source at VCC,
+which light no LED (roadmap.md D-6): make no board from them. A cube takes the 3x board twice and the 2x board once, in this order from SER:
 
 | In the chain | Board | Its three 74HC595 hold |
 |---|---|---|
