@@ -229,13 +229,18 @@ class Playlist {
    * begins a round anew from its seed. The order comes from a Xorshift32 of
    * `seed`: a sketch gives it what differs from one start to the next, as the
    * noise of `analogRead()` of a pin that is not connected, in `setup()`.
+   * The generator is the playlist's own, not the one SeedEffects() seeds: so
+   * the order follows from `seed` alone, however many numbers the effects
+   * draw meanwhile, which depends on when each frame is drawn. One noise
+   * value may seed both.
    *
    * \code{.cpp}
    * void setup() {
    *   // ... the cube and Timer1, as the README shows
+   *   uint32_t const noise{static_cast<uint32_t>(analogRead(A0))};
+   *   ledcube::SeedEffects(noise);
    *   // Cannot fail: kShow has fewer than 33 entries.
-   *   ledcube::Discard(
-   *       playlist.Shuffle(static_cast<uint32_t>(analogRead(A0))));
+   *   ledcube::Discard(playlist.Shuffle(noise));
    * }
    * \endcode
    *
