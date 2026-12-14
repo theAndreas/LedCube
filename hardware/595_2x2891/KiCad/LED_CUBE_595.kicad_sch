@@ -437,525 +437,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "LED_CUBE_595-eagle-import:IRLML6344"
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "Q"
-				(at 2.54 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.778 1.5113)
-					)
-					(justify left bottom)
-				)
-			)
-			(property "Value" ""
-				(at 2.54 -2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.778 1.5113)
-					)
-					(justify left bottom)
-				)
-			)
-			(property "Footprint" "LED_CUBE_595:SOT23"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IRLML6344-DataSheet-v01_01-EN.pdf"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "N-channel MOSFET, 30 V, 5 A, 29 mOhm at 4.5 V; a proposal, as the type in the cube as built is unknown"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_locked" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "IRLML6344_1_0"
-				(polyline
-					(pts
-						(xy -2.54 2.54) (xy -2.54 -2.54)
-					)
-					(stroke
-						(width 0.254)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start -2.032 1.27)
-					(end -1.524 2.54)
-					(stroke
-						(width -0.0001)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(rectangle
-					(start -2.032 -0.762)
-					(end -1.524 0.762)
-					(stroke
-						(width -0.0001)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(rectangle
-					(start -2.032 -2.54)
-					(end -1.524 -1.27)
-					(stroke
-						(width -0.0001)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.524 2.032) (xy 0 2.032)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.524 0) (xy -0.508 0)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.524 -2.032) (xy 0 -2.032)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.508 0.381) (xy -0.508 -0.381)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.508 -0.381) (xy -1.524 0)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.635 0.127) (xy -1.016 0)
-					)
-					(stroke
-						(width 0.254)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.635 -0.127) (xy -0.635 0.127)
-					)
-					(stroke
-						(width 0.254)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.508 0) (xy -0.381 0)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.143 0) (xy -0.635 -0.127)
-					)
-					(stroke
-						(width 0.254)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.381 0) (xy 0 0)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 0 2.794)
-					(radius 0.3592)
-					(stroke
-						(width -0.0001)
-						(type solid)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(circle
-					(center 0 2.032)
-					(radius 0.3592)
-					(stroke
-						(width -0.0001)
-						(type solid)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 2.032) (xy 0 2.794)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.524 0) (xy -0.508 0.381)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 0) (xy 0 2.032)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 -2.032) (xy 0 -2.54)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 -3.048) (xy 1.27 -3.048)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 0 -3.048)
-					(radius 0.3592)
-					(stroke
-						(width -0.0001)
-						(type solid)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.762 -0.762) (xy 1.778 -0.762)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.762 0) (xy 1.778 0)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.016 -0.127) (xy 1.524 -0.127)
-					)
-					(stroke
-						(width 0.254)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 2.794) (xy 0 2.794)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 -0.762) (xy 0.762 0)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 0) (xy 1.27 2.794)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 -0.508) (xy 1.016 -0.127)
-					)
-					(stroke
-						(width 0.254)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 -0.254) (xy 1.27 0)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 -3.048) (xy 1.27 -0.254)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.524 -0.127) (xy 1.27 -0.508)
-					)
-					(stroke
-						(width 0.254)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.778 0) (xy 1.27 -0.762)
-					)
-					(stroke
-						(width 0.1524)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(pin passive line
-					(at -5.08 2.54 0)
-					(length 2.54)
-					(name "G"
-						(effects
-							(font
-								(size 0 0)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 0 0)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 5.08 270)
-					(length 2.54)
-					(name "S"
-						(effects
-							(font
-								(size 0 0)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 0 0)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -5.08 90)
-					(length 2.54)
-					(name "D"
-						(effects
-							(font
-								(size 0 0)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 0 0)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "LED_CUBE_595-eagle-import:C-EU025-025X050"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -1209,6 +690,525 @@
 						)
 					)
 					(number "1"
+						(effects
+							(font
+								(size 0 0)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "LED_CUBE_595-eagle-import:IRLML6344"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Q"
+				(at 2.54 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.778 1.5113)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Value" ""
+				(at 2.54 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.778 1.5113)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Footprint" "LED_CUBE_595:SOT23"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IRLML6344-DataSheet-v01_01-EN.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "N-channel MOSFET, 30 V, 5 A, 29 mOhm at 4.5 V; a proposal, as the type in the cube as built is unknown"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "IRLML6344_1_0"
+				(polyline
+					(pts
+						(xy -2.54 2.54) (xy -2.54 -2.54)
+					)
+					(stroke
+						(width 0.254)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -2.032 1.27)
+					(end -1.524 2.54)
+					(stroke
+						(width -0.0001)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(rectangle
+					(start -2.032 -0.762)
+					(end -1.524 0.762)
+					(stroke
+						(width -0.0001)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(rectangle
+					(start -2.032 -2.54)
+					(end -1.524 -1.27)
+					(stroke
+						(width -0.0001)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.524 2.032) (xy 0 2.032)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.524 0) (xy -0.508 0.381)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.524 0) (xy -0.508 0)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.524 -2.032) (xy 0 -2.032)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.143 0) (xy -0.635 -0.127)
+					)
+					(stroke
+						(width 0.254)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.635 0.127) (xy -1.016 0)
+					)
+					(stroke
+						(width 0.254)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.635 -0.127) (xy -0.635 0.127)
+					)
+					(stroke
+						(width 0.254)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.508 0.381) (xy -0.508 -0.381)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.508 0) (xy -0.381 0)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.508 -0.381) (xy -1.524 0)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.381 0) (xy 0 0)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 2.794)
+					(radius 0.3592)
+					(stroke
+						(width -0.0001)
+						(type solid)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 0 2.032)
+					(radius 0.3592)
+					(stroke
+						(width -0.0001)
+						(type solid)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.032) (xy 0 2.794)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 2.032)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -2.032) (xy 0 -2.54)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -3.048) (xy 1.27 -3.048)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 -3.048)
+					(radius 0.3592)
+					(stroke
+						(width -0.0001)
+						(type solid)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 0) (xy 1.778 0)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -0.762) (xy 1.778 -0.762)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.016 -0.127) (xy 1.524 -0.127)
+					)
+					(stroke
+						(width 0.254)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 2.794) (xy 0 2.794)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0) (xy 1.27 2.794)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -0.254) (xy 1.27 0)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -0.508) (xy 1.016 -0.127)
+					)
+					(stroke
+						(width 0.254)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -0.762) (xy 0.762 0)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -3.048) (xy 1.27 -0.254)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.524 -0.127) (xy 1.27 -0.508)
+					)
+					(stroke
+						(width 0.254)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.778 0) (xy 1.27 -0.762)
+					)
+					(stroke
+						(width 0.1524)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 2.54)
+					(name "G"
+						(effects
+							(font
+								(size 0 0)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 0 0)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 5.08 270)
+					(length 2.54)
+					(name "S"
+						(effects
+							(font
+								(size 0 0)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 0 0)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -5.08 90)
+					(length 2.54)
+					(name "D"
+						(effects
+							(font
+								(size 0 0)
+							)
+						)
+					)
+					(number "3"
 						(effects
 							(font
 								(size 0 0)
@@ -2917,10 +2917,22 @@
 		(uuid "0c4fc02d-5fa4-486f-851e-169325ff7e30")
 	)
 	(junction
+		(at 66.04 193.04)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "0c7d4a79-e2ed-50fa-9ce6-cbfad56c2e65")
+	)
+	(junction
 		(at 152.4 119.38)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "0dee9bf9-d1b7-4beb-8a2d-155027fc80e7")
+	)
+	(junction
+		(at 76.2 193.04)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "0e19342f-d67b-5f51-9f19-2b81206b765b")
 	)
 	(junction
 		(at 152.4 144.78)
@@ -2983,10 +2995,22 @@
 		(uuid "7987ec2f-b961-4ea6-9eff-41560001d15b")
 	)
 	(junction
+		(at 96.52 193.04)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7e8ab709-c0fe-5c9a-b54e-28ca3e82516c")
+	)
+	(junction
 		(at 39.37 91.44)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "88e8578f-d61e-43c8-9f05-d8e27c2cc4f3")
+	)
+	(junction
+		(at 86.36 193.04)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "92def1f1-69b7-576f-9a23-ee4d956964d8")
 	)
 	(junction
 		(at 86.36 38.1)
@@ -2999,6 +3023,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b2764b5b-4003-4c81-a74d-b0f6e26331b9")
+	)
+	(junction
+		(at 45.72 193.04)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b7460ac3-65c2-546d-9dc5-2045e2a04e3a")
 	)
 	(junction
 		(at 152.4 170.18)
@@ -3041,6 +3071,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "dabb4249-8f63-4314-bccb-bed1399b4465")
+	)
+	(junction
+		(at 55.88 193.04)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "e5b94d50-6a3c-545d-80af-253df9a01da7")
 	)
 	(wire
 		(pts
@@ -3164,6 +3200,16 @@
 	)
 	(wire
 		(pts
+			(xy 66.04 180.34) (xy 66.04 177.8)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "10e03172-556f-5d59-8aac-7a939e9a0c25")
+	)
+	(wire
+		(pts
 			(xy 59.69 91.44) (xy 52.07 91.44)
 		)
 		(stroke
@@ -3191,6 +3237,16 @@
 			(type solid)
 		)
 		(uuid "124d7848-89c3-4927-988c-e6e269b90684")
+	)
+	(wire
+		(pts
+			(xy 106.68 180.34) (xy 106.68 177.8)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "14615e3c-c85a-56aa-b6a1-7573ada4fa74")
 	)
 	(wire
 		(pts
@@ -3314,6 +3370,16 @@
 	)
 	(wire
 		(pts
+			(xy 35.56 190.5) (xy 35.56 193.04)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "217bd92a-c7c6-509d-a0b5-4df535cb98d4")
+	)
+	(wire
+		(pts
 			(xy 142.24 142.24) (xy 157.48 142.24)
 		)
 		(stroke
@@ -3414,6 +3480,16 @@
 	)
 	(wire
 		(pts
+			(xy 86.36 193.04) (xy 96.52 193.04)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "363b09f9-71a3-53d8-b0e7-d2f9f042b963")
+	)
+	(wire
+		(pts
 			(xy 160.02 154.94) (xy 142.24 154.94)
 		)
 		(stroke
@@ -3431,6 +3507,16 @@
 			(type solid)
 		)
 		(uuid "3cc11dea-5191-4894-a916-9edbe380b6e2")
+	)
+	(wire
+		(pts
+			(xy 106.68 190.5) (xy 106.68 193.04)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "3cd792bd-be4b-56af-9a16-e2cc6e986f79")
 	)
 	(wire
 		(pts
@@ -3501,6 +3587,16 @@
 			(type solid)
 		)
 		(uuid "4fb4aa06-4115-41e1-a8d0-cd9cd7cf4840")
+	)
+	(wire
+		(pts
+			(xy 86.36 180.34) (xy 86.36 177.8)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "50a64a29-fe76-52e1-a4f4-c58de4488cf6")
 	)
 	(wire
 		(pts
@@ -3584,6 +3680,16 @@
 	)
 	(wire
 		(pts
+			(xy 96.52 180.34) (xy 96.52 177.8)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "5ccb3aa4-e0ad-5e27-8627-722fb9eb403b")
+	)
+	(wire
+		(pts
 			(xy 59.69 114.3) (xy 59.69 119.38)
 		)
 		(stroke
@@ -3601,6 +3707,16 @@
 			(type solid)
 		)
 		(uuid "5fe4c143-fec9-44db-a657-fa48156cb530")
+	)
+	(wire
+		(pts
+			(xy 96.52 190.5) (xy 96.52 193.04)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "6122ced9-ff01-534b-9bcc-ba854b1826fc")
 	)
 	(wire
 		(pts
@@ -3704,6 +3820,16 @@
 	)
 	(wire
 		(pts
+			(xy 45.72 193.04) (xy 55.88 193.04)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "6e0143fb-4f9e-54e0-ba57-4c4a58e34bc4")
+	)
+	(wire
+		(pts
 			(xy 132.08 147.32) (xy 132.08 116.84)
 		)
 		(stroke
@@ -3751,6 +3877,16 @@
 			(type solid)
 		)
 		(uuid "77eec5c7-b5d2-490f-ba6f-4b0c8e9189b1")
+	)
+	(wire
+		(pts
+			(xy 76.2 180.34) (xy 76.2 177.8)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "7a72f9c0-746a-5bbd-8cce-c7f1ff371dd9")
 	)
 	(wire
 		(pts
@@ -3804,6 +3940,16 @@
 	)
 	(wire
 		(pts
+			(xy 55.88 180.34) (xy 55.88 177.8)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "845e13a2-265a-5c49-936b-b58899c11085")
+	)
+	(wire
+		(pts
 			(xy 46.99 91.44) (xy 52.07 91.44)
 		)
 		(stroke
@@ -3844,6 +3990,26 @@
 	)
 	(wire
 		(pts
+			(xy 45.72 157.48) (xy 48.26 157.48)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "8a0a7082-f515-5bdf-88bf-7c589a1cdb2f")
+	)
+	(wire
+		(pts
+			(xy 76.2 193.04) (xy 86.36 193.04)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "8ad02196-88c1-5017-8bdf-ab1d83a482fa")
+	)
+	(wire
+		(pts
 			(xy 137.16 147.32) (xy 132.08 147.32)
 		)
 		(stroke
@@ -3871,6 +4037,16 @@
 			(type solid)
 		)
 		(uuid "8de30d23-2ade-4b92-a5ab-4f16836dda11")
+	)
+	(wire
+		(pts
+			(xy 78.74 25.4) (xy 81.28 25.4)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "8e8e388b-bc7c-53e8-9cbb-05632c27f26c")
 	)
 	(wire
 		(pts
@@ -4084,6 +4260,16 @@
 	)
 	(wire
 		(pts
+			(xy 45.72 154.94) (xy 45.72 157.48)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "aa509f91-5166-540c-9926-0c75cca601c0")
+	)
+	(wire
+		(pts
 			(xy 129.54 119.38) (xy 116.84 119.38)
 		)
 		(stroke
@@ -4141,6 +4327,16 @@
 			(type solid)
 		)
 		(uuid "afc08a53-cd63-4730-8bcd-9b82134c2f14")
+	)
+	(wire
+		(pts
+			(xy 35.56 193.04) (xy 45.72 193.04)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "b1d5459e-c319-556e-be73-f5d4562b53b5")
 	)
 	(wire
 		(pts
@@ -4204,6 +4400,16 @@
 	)
 	(wire
 		(pts
+			(xy 66.04 193.04) (xy 76.2 193.04)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "bdbadd2b-d320-5615-919f-3511d50c92c6")
+	)
+	(wire
+		(pts
 			(xy 93.98 86.36) (xy 83.82 86.36)
 		)
 		(stroke
@@ -4234,6 +4440,36 @@
 	)
 	(wire
 		(pts
+			(xy 55.88 193.04) (xy 66.04 193.04)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "bf77a000-7be2-52ff-945e-2cc4efef6caa")
+	)
+	(wire
+		(pts
+			(xy 45.72 190.5) (xy 45.72 193.04)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "c09fc007-d3a2-5a9a-a8ad-deaf8f612f85")
+	)
+	(wire
+		(pts
+			(xy 96.52 193.04) (xy 106.68 193.04)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "c585d4ad-9577-5bf9-9a6a-827575e6bc41")
+	)
+	(wire
+		(pts
 			(xy 52.07 91.44) (xy 52.07 93.98)
 		)
 		(stroke
@@ -4251,6 +4487,16 @@
 			(type solid)
 		)
 		(uuid "cb575d25-cd46-459d-b390-a863f1e44616")
+	)
+	(wire
+		(pts
+			(xy 66.04 190.5) (xy 66.04 193.04)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "cb67150f-5fd0-5933-a6ad-ba9020901c5c")
 	)
 	(wire
 		(pts
@@ -4284,6 +4530,16 @@
 	)
 	(wire
 		(pts
+			(xy 76.2 190.5) (xy 76.2 193.04)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "d001e447-7bb9-55d4-bc74-27ee16941ed8")
+	)
+	(wire
+		(pts
 			(xy 142.24 193.04) (xy 167.64 193.04)
 		)
 		(stroke
@@ -4291,6 +4547,26 @@
 			(type solid)
 		)
 		(uuid "d0f54e93-72ee-4a05-8a15-f0a42956df63")
+	)
+	(wire
+		(pts
+			(xy 55.88 190.5) (xy 55.88 193.04)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "d7b2edfe-0e99-58a2-88d2-c76720b0c027")
+	)
+	(wire
+		(pts
+			(xy 35.56 180.34) (xy 35.56 177.8)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "d89c788a-6b22-57fd-91ca-e7280516293d")
 	)
 	(wire
 		(pts
@@ -4454,6 +4730,36 @@
 	)
 	(wire
 		(pts
+			(xy 86.36 190.5) (xy 86.36 193.04)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "ef456628-15e6-5171-be3c-44355cfb11aa")
+	)
+	(wire
+		(pts
+			(xy 45.72 180.34) (xy 45.72 177.8)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "effb3628-dac0-5f27-a1cc-d28d79c366f0")
+	)
+	(wire
+		(pts
+			(xy 93.98 132.08) (xy 88.9 132.08)
+		)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(uuid "f0127e72-d975-5a09-bc77-e97403229c20")
+	)
+	(wire
+		(pts
 			(xy 167.64 193.04) (xy 167.64 137.16)
 		)
 		(stroke
@@ -4552,15 +4858,195 @@
 		)
 		(uuid "ff79343e-0a1c-4629-aeb9-273b7e01f8ab")
 	)
-	(wire
-		(pts
-			(xy 93.98 132.08) (xy 88.9 132.08)
+	(label "GATE3"
+		(at 55.88 177.8 90)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
 		)
-		(stroke
-			(width 0.1524)
-			(type solid)
+		(uuid "12201d3c-ffa0-5377-9a5f-11f45fed3f38")
+	)
+	(label "GATE8"
+		(at 106.68 177.8 90)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
 		)
-		(uuid "f0127e72-d975-5a09-bc77-e97403229c20")
+		(uuid "25c293fc-acbb-58d2-beb1-a89be0b248b1")
+	)
+	(label "GATE7"
+		(at 116.84 124.46 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
+		)
+		(uuid "2bc74fba-f7e8-56d0-a7e7-77b0cc54900b")
+	)
+	(label "GATE4"
+		(at 116.84 116.84 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
+		)
+		(uuid "3de84ef5-ec0b-5470-b66b-89c7781033aa")
+	)
+	(label "GATE6"
+		(at 116.84 121.92 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
+		)
+		(uuid "558e0222-1421-5c43-bf0a-e8d5da99375c")
+	)
+	(label "GATE5"
+		(at 116.84 119.38 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
+		)
+		(uuid "5aedd0e7-9312-5f12-89bd-f26a5efcb1d6")
+	)
+	(label "GATE7"
+		(at 96.52 177.8 90)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
+		)
+		(uuid "6660792a-acbb-5afd-a39d-6c52a114836b")
+	)
+	(label "GATE3"
+		(at 116.84 114.3 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
+		)
+		(uuid "7152b3df-ea95-56c1-bd36-8afb317c5ce6")
+	)
+	(label "GATE5"
+		(at 76.2 177.8 90)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
+		)
+		(uuid "7f94d874-18e6-51ae-b7a8-0c66ec173502")
+	)
+	(label "OE"
+		(at 48.26 157.48 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
+		)
+		(uuid "817c902d-46c5-5518-8690-fe0b989ebd85")
+	)
+	(label "GATE8"
+		(at 116.84 127 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
+		)
+		(uuid "b173e624-1e96-58da-8ecd-4c5501b63edc")
+	)
+	(label "GATE1"
+		(at 35.56 177.8 90)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
+		)
+		(uuid "b4d2d293-59f1-5156-89a1-4fb86b965287")
+	)
+	(label "GATE4"
+		(at 66.04 177.8 90)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
+		)
+		(uuid "b5c2b674-ae3e-531d-a89c-5549a549bf8c")
+	)
+	(label "OE"
+		(at 88.9 132.08 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
+		)
+		(uuid "bca8158d-26bc-5c27-8792-bf5480fa42a4")
+	)
+	(label "GATE2"
+		(at 116.84 111.76 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
+		)
+		(uuid "c158beeb-5bbd-53b0-a0a0-4e187471ed1f")
+	)
+	(label "GATE1"
+		(at 116.84 109.22 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
+		)
+		(uuid "d0fa05b5-0105-51f9-894b-b3ef9b88ca55")
+	)
+	(label "OE"
+		(at 81.28 25.4 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
+		)
+		(uuid "e7140d77-fa07-5c92-8c88-7b520a88296f")
+	)
+	(label "GATE6"
+		(at 86.36 177.8 90)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
+		)
+		(uuid "ead2f9ce-7712-5db8-90d5-d69d16b8a4fe")
+	)
+	(label "GATE2"
+		(at 45.72 177.8 90)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left bottom)
+		)
+		(uuid "efa3f229-6010-59e1-a487-2fc66c039c6d")
 	)
 	(global_label "QH_OUT"
 		(shape output)
@@ -4585,1377 +5071,6 @@
 			)
 		)
 	)
-	(label "OE"
-		(at 88.9 132.08 0)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "bca8158d-26bc-5c27-8792-bf5480fa42a4")
-	)
-	(wire
-		(pts
-			(xy 78.74 25.4) (xy 81.28 25.4)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "8e8e388b-bc7c-53e8-9cbb-05632c27f26c")
-	)
-	(label "OE"
-		(at 81.28 25.4 0)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "e7140d77-fa07-5c92-8c88-7b520a88296f")
-	)
-	(label "GATE1"
-		(at 116.84 109.22 0)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "d0fa05b5-0105-51f9-894b-b3ef9b88ca55")
-	)
-	(wire
-		(pts
-			(xy 35.56 180.34) (xy 35.56 177.8)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "d89c788a-6b22-57fd-91ca-e7280516293d")
-	)
-	(label "GATE1"
-		(at 35.56 177.8 90)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "b4d2d293-59f1-5156-89a1-4fb86b965287")
-	)
-	(symbol
-		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
-		(at 35.56 185.42 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "490ac7f2-aeff-556e-a7b7-c28ee61bba8c")
-		(property "Reference" "R18"
-			(at 37.465 184.15 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "10k"
-			(at 37.465 186.69 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
-			(at 35.56 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 35.56 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Pulls the gate of Q1 to GND while OE is high"
-			(at 35.56 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "86ec793d-6c26-5136-ad39-13db44bf9761")
-		)
-		(pin "2"
-			(uuid "9e395df8-8855-5825-a982-37980f30f96b")
-		)
-		(instances
-			(project "LED_CUBE_595"
-				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
-					(reference "R18")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 35.56 190.5) (xy 35.56 193.04)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "217bd92a-c7c6-509d-a0b5-4df535cb98d4")
-	)
-	(label "GATE2"
-		(at 116.84 111.76 0)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "c158beeb-5bbd-53b0-a0a0-4e187471ed1f")
-	)
-	(wire
-		(pts
-			(xy 45.72 180.34) (xy 45.72 177.8)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "effb3628-dac0-5f27-a1cc-d28d79c366f0")
-	)
-	(label "GATE2"
-		(at 45.72 177.8 90)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "efa3f229-6010-59e1-a487-2fc66c039c6d")
-	)
-	(symbol
-		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
-		(at 45.72 185.42 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "7d5cfaf6-452b-521f-8b0f-b0c156dfafd1")
-		(property "Reference" "R19"
-			(at 47.625 184.15 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "10k"
-			(at 47.625 186.69 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
-			(at 45.72 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 45.72 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Pulls the gate of Q2 to GND while OE is high"
-			(at 45.72 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "faa1902a-a093-59f8-98de-8e6d40277dda")
-		)
-		(pin "2"
-			(uuid "7376b2bd-39c4-56ef-9756-d50e32a3ba9b")
-		)
-		(instances
-			(project "LED_CUBE_595"
-				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
-					(reference "R19")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 45.72 190.5) (xy 45.72 193.04)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "c09fc007-d3a2-5a9a-a8ad-deaf8f612f85")
-	)
-	(wire
-		(pts
-			(xy 35.56 193.04) (xy 45.72 193.04)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "b1d5459e-c319-556e-be73-f5d4562b53b5")
-	)
-	(junction
-		(at 45.72 193.04)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "b7460ac3-65c2-546d-9dc5-2045e2a04e3a")
-	)
-	(label "GATE3"
-		(at 116.84 114.3 0)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "7152b3df-ea95-56c1-bd36-8afb317c5ce6")
-	)
-	(wire
-		(pts
-			(xy 55.88 180.34) (xy 55.88 177.8)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "845e13a2-265a-5c49-936b-b58899c11085")
-	)
-	(label "GATE3"
-		(at 55.88 177.8 90)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "12201d3c-ffa0-5377-9a5f-11f45fed3f38")
-	)
-	(symbol
-		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
-		(at 55.88 185.42 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "c0053f4e-8906-5d75-af61-c100ccbf8956")
-		(property "Reference" "R20"
-			(at 57.785 184.15 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "10k"
-			(at 57.785 186.69 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
-			(at 55.88 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 55.88 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Pulls the gate of Q3 to GND while OE is high"
-			(at 55.88 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "88d89dbb-fa93-5a86-8c1c-632dfdaf02c4")
-		)
-		(pin "2"
-			(uuid "3ef6bf0a-0ec7-5f64-a2ad-1700373e2c64")
-		)
-		(instances
-			(project "LED_CUBE_595"
-				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
-					(reference "R20")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 55.88 190.5) (xy 55.88 193.04)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "d7b2edfe-0e99-58a2-88d2-c76720b0c027")
-	)
-	(wire
-		(pts
-			(xy 45.72 193.04) (xy 55.88 193.04)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "6e0143fb-4f9e-54e0-ba57-4c4a58e34bc4")
-	)
-	(junction
-		(at 55.88 193.04)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "e5b94d50-6a3c-545d-80af-253df9a01da7")
-	)
-	(label "GATE4"
-		(at 116.84 116.84 0)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "3de84ef5-ec0b-5470-b66b-89c7781033aa")
-	)
-	(wire
-		(pts
-			(xy 66.04 180.34) (xy 66.04 177.8)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "10e03172-556f-5d59-8aac-7a939e9a0c25")
-	)
-	(label "GATE4"
-		(at 66.04 177.8 90)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "b5c2b674-ae3e-531d-a89c-5549a549bf8c")
-	)
-	(symbol
-		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
-		(at 66.04 185.42 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "21f218ed-cd90-5eff-8a38-4c5f907d4c58")
-		(property "Reference" "R21"
-			(at 67.945 184.15 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "10k"
-			(at 67.945 186.69 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
-			(at 66.04 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 66.04 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Pulls the gate of Q4 to GND while OE is high"
-			(at 66.04 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "0018a747-13f9-5d03-b563-2ac4891a764f")
-		)
-		(pin "2"
-			(uuid "9edd59ea-13f9-51a2-a8b0-6b375d811ce6")
-		)
-		(instances
-			(project "LED_CUBE_595"
-				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
-					(reference "R21")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 66.04 190.5) (xy 66.04 193.04)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "cb67150f-5fd0-5933-a6ad-ba9020901c5c")
-	)
-	(wire
-		(pts
-			(xy 55.88 193.04) (xy 66.04 193.04)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "bf77a000-7be2-52ff-945e-2cc4efef6caa")
-	)
-	(junction
-		(at 66.04 193.04)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "0c7d4a79-e2ed-50fa-9ce6-cbfad56c2e65")
-	)
-	(label "GATE5"
-		(at 116.84 119.38 0)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "5aedd0e7-9312-5f12-89bd-f26a5efcb1d6")
-	)
-	(wire
-		(pts
-			(xy 76.2 180.34) (xy 76.2 177.8)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "7a72f9c0-746a-5bbd-8cce-c7f1ff371dd9")
-	)
-	(label "GATE5"
-		(at 76.2 177.8 90)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "7f94d874-18e6-51ae-b7a8-0c66ec173502")
-	)
-	(symbol
-		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
-		(at 76.2 185.42 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "9324c6f1-b408-5ccb-b315-99d7e005d34a")
-		(property "Reference" "R22"
-			(at 78.105 184.15 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "10k"
-			(at 78.105 186.69 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
-			(at 76.2 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 76.2 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Pulls the gate of Q5 to GND while OE is high"
-			(at 76.2 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "3d5f62d7-3529-5518-a3d0-e7c717fc5eb5")
-		)
-		(pin "2"
-			(uuid "762a65f2-6c03-5419-89b7-340f413a541d")
-		)
-		(instances
-			(project "LED_CUBE_595"
-				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
-					(reference "R22")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 76.2 190.5) (xy 76.2 193.04)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "d001e447-7bb9-55d4-bc74-27ee16941ed8")
-	)
-	(wire
-		(pts
-			(xy 66.04 193.04) (xy 76.2 193.04)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "bdbadd2b-d320-5615-919f-3511d50c92c6")
-	)
-	(junction
-		(at 76.2 193.04)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "0e19342f-d67b-5f51-9f19-2b81206b765b")
-	)
-	(label "GATE6"
-		(at 116.84 121.92 0)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "558e0222-1421-5c43-bf0a-e8d5da99375c")
-	)
-	(wire
-		(pts
-			(xy 86.36 180.34) (xy 86.36 177.8)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "50a64a29-fe76-52e1-a4f4-c58de4488cf6")
-	)
-	(label "GATE6"
-		(at 86.36 177.8 90)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "ead2f9ce-7712-5db8-90d5-d69d16b8a4fe")
-	)
-	(symbol
-		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
-		(at 86.36 185.42 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "2361148d-d5ee-585c-b11f-65c71435fb6f")
-		(property "Reference" "R23"
-			(at 88.265 184.15 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "10k"
-			(at 88.265 186.69 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
-			(at 86.36 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 86.36 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Pulls the gate of Q6 to GND while OE is high"
-			(at 86.36 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "5444ccc8-8673-5af3-bc71-c79ecaf3de93")
-		)
-		(pin "2"
-			(uuid "0c9db1cd-ecb9-5c85-9760-f9eb172b28db")
-		)
-		(instances
-			(project "LED_CUBE_595"
-				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
-					(reference "R23")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 86.36 190.5) (xy 86.36 193.04)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "ef456628-15e6-5171-be3c-44355cfb11aa")
-	)
-	(wire
-		(pts
-			(xy 76.2 193.04) (xy 86.36 193.04)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "8ad02196-88c1-5017-8bdf-ab1d83a482fa")
-	)
-	(junction
-		(at 86.36 193.04)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "92def1f1-69b7-576f-9a23-ee4d956964d8")
-	)
-	(label "GATE7"
-		(at 116.84 124.46 0)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "2bc74fba-f7e8-56d0-a7e7-77b0cc54900b")
-	)
-	(wire
-		(pts
-			(xy 96.52 180.34) (xy 96.52 177.8)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "5ccb3aa4-e0ad-5e27-8627-722fb9eb403b")
-	)
-	(label "GATE7"
-		(at 96.52 177.8 90)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "6660792a-acbb-5afd-a39d-6c52a114836b")
-	)
-	(symbol
-		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
-		(at 96.52 185.42 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "87bae660-7053-5d10-a9cb-2a82625cd862")
-		(property "Reference" "R24"
-			(at 98.425 184.15 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "10k"
-			(at 98.425 186.69 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
-			(at 96.52 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 96.52 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Pulls the gate of Q7 to GND while OE is high"
-			(at 96.52 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "ee6192d5-e955-5d76-ad47-b52f50cadc28")
-		)
-		(pin "2"
-			(uuid "7fad11fa-1cb5-5cbc-a290-c52dea1c7506")
-		)
-		(instances
-			(project "LED_CUBE_595"
-				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
-					(reference "R24")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 96.52 190.5) (xy 96.52 193.04)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "6122ced9-ff01-534b-9bcc-ba854b1826fc")
-	)
-	(wire
-		(pts
-			(xy 86.36 193.04) (xy 96.52 193.04)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "363b09f9-71a3-53d8-b0e7-d2f9f042b963")
-	)
-	(junction
-		(at 96.52 193.04)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "7e8ab709-c0fe-5c9a-b54e-28ca3e82516c")
-	)
-	(label "GATE8"
-		(at 116.84 127 0)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "b173e624-1e96-58da-8ecd-4c5501b63edc")
-	)
-	(wire
-		(pts
-			(xy 106.68 180.34) (xy 106.68 177.8)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "14615e3c-c85a-56aa-b6a1-7573ada4fa74")
-	)
-	(label "GATE8"
-		(at 106.68 177.8 90)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "25c293fc-acbb-58d2-beb1-a89be0b248b1")
-	)
-	(symbol
-		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
-		(at 106.68 185.42 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "1efb1744-08c4-583b-8c28-99b106875bdc")
-		(property "Reference" "R25"
-			(at 108.585 184.15 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "10k"
-			(at 108.585 186.69 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
-			(at 106.68 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 106.68 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Pulls the gate of Q8 to GND while OE is high"
-			(at 106.68 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "33382ba0-ed55-517f-8a6b-0e776094e916")
-		)
-		(pin "2"
-			(uuid "230d919d-c990-58aa-bb42-87cf17cee1ce")
-		)
-		(instances
-			(project "LED_CUBE_595"
-				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
-					(reference "R25")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 106.68 190.5) (xy 106.68 193.04)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "3cd792bd-be4b-56af-9a16-e2cc6e986f79")
-	)
-	(wire
-		(pts
-			(xy 96.52 193.04) (xy 106.68 193.04)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "c585d4ad-9577-5bf9-9a6a-827575e6bc41")
-	)
-	(symbol
-		(lib_id "LED_CUBE_595-eagle-import:GND")
-		(at 76.2 195.58 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "5d515649-df53-5e8d-b5fc-8e53577c8abe")
-		(property "Reference" "#GND7"
-			(at 76.2 195.58 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 73.66 198.12 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 76.2 195.58 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 76.2 195.58 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 76.2 195.58 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e99599cd-d0cc-5053-a02c-d03d1c40a60a")
-		)
-		(instances
-			(project "LED_CUBE_595"
-				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
-					(reference "#GND7")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "LED_CUBE_595-eagle-import:VCC")
-		(at 45.72 142.24 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "c02e1eaa-1db5-55c5-9d3b-a9df8af93436")
-		(property "Reference" "#P+4"
-			(at 45.72 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 43.18 144.78 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 45.72 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 45.72 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 45.72 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e361d9cf-a89a-598c-b055-7dd86084e9f9")
-		)
-		(instances
-			(project "LED_CUBE_595"
-				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
-					(reference "#P+4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
-		(at 45.72 149.86 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "6069154a-ea41-5c9a-a8a6-934a85aacab7")
-		(property "Reference" "R26"
-			(at 47.625 148.59 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "10k"
-			(at 47.625 151.13 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
-			(at 45.72 149.86 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 45.72 149.86 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Keeps the layers dark from power-on until the controller drives OE"
-			(at 45.72 149.86 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "02b5746c-1a3d-555e-8e57-c63fb2cafdf0")
-		)
-		(pin "2"
-			(uuid "c944b912-c957-5eab-bd91-f48580716fad")
-		)
-		(instances
-			(project "LED_CUBE_595"
-				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
-					(reference "R26")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 45.72 154.94) (xy 45.72 157.48)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "aa509f91-5166-540c-9926-0c75cca601c0")
-	)
-	(wire
-		(pts
-			(xy 45.72 157.48) (xy 48.26 157.48)
-		)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(uuid "8a0a7082-f515-5bdf-88bf-7c589a1cdb2f")
-	)
-	(label "OE"
-		(at 48.26 157.48 0)
-		(effects
-			(font
-				(size 1.016 1.016)
-			)
-			(justify left bottom)
-		)
-		(uuid "817c902d-46c5-5518-8690-fe0b989ebd85")
-	)
 	(symbol
 		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
 		(at 149.86 81.28 0)
@@ -5978,7 +5093,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 84.582 0)
 			(hide yes)
 			(show_name no)
@@ -6033,6 +5148,84 @@
 			(project "LED_CUBE_595"
 				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
 					(reference "R17")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 46.99 40.64 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0a057bcc-07f8-4a81-9719-b8a78db1d754")
+		(property "Reference" "#FLG01"
+			(at 48.895 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 51.435 40.64 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 46.99 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 46.99 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 46.99 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e9c14176-b9f7-4887-96b7-9693d6aecc84")
+		)
+		(instances
+			(project "LED_CUBE_595"
+				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
+					(reference "#FLG01")
 					(unit 1)
 				)
 			)
@@ -6138,7 +5331,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "74595NLS"
+		(property "Value" "74HC595"
 			(at 99.06 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6461,7 +5654,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "74595NLS"
+		(property "Value" "74HC595"
 			(at 54.61 121.92 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6725,6 +5918,249 @@
 		)
 	)
 	(symbol
+		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
+		(at 106.68 185.42 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1efb1744-08c4-583b-8c28-99b106875bdc")
+		(property "Reference" "R25"
+			(at 108.585 184.15 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "10k"
+			(at 108.585 186.69 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 106.68 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 106.68 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Pulls the gate of Q8 to GND while OE is high"
+			(at 106.68 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "33382ba0-ed55-517f-8a6b-0e776094e916")
+		)
+		(pin "2"
+			(uuid "230d919d-c990-58aa-bb42-87cf17cee1ce")
+		)
+		(instances
+			(project "LED_CUBE_595"
+				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
+					(reference "R25")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
+		(at 66.04 185.42 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "21f218ed-cd90-5eff-8a38-4c5f907d4c58")
+		(property "Reference" "R21"
+			(at 67.945 184.15 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "10k"
+			(at 67.945 186.69 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 66.04 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 66.04 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Pulls the gate of Q4 to GND while OE is high"
+			(at 66.04 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0018a747-13f9-5d03-b563-2ac4891a764f")
+		)
+		(pin "2"
+			(uuid "9edd59ea-13f9-51a2-a8b0-6b375d811ce6")
+		)
+		(instances
+			(project "LED_CUBE_595"
+				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
+					(reference "R21")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
+		(at 86.36 185.42 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2361148d-d5ee-585c-b11f-65c71435fb6f")
+		(property "Reference" "R23"
+			(at 88.265 184.15 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "10k"
+			(at 88.265 186.69 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 86.36 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 86.36 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Pulls the gate of Q6 to GND while OE is high"
+			(at 86.36 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5444ccc8-8673-5af3-bc71-c79ecaf3de93")
+		)
+		(pin "2"
+			(uuid "0c9db1cd-ecb9-5c85-9760-f9eb172b28db")
+		)
+		(instances
+			(project "LED_CUBE_595"
+				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
+					(reference "R23")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "LED_CUBE_595-eagle-import:IRLML6344")
 		(at 142.24 175.26 0)
 		(unit 1)
@@ -6830,7 +6266,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "UDN298A1"
+		(property "Value" "UDN2981A"
 			(at 124.46 50.8 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7115,7 +6551,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "74595NLS"
+		(property "Value" "74HC595"
 			(at 99.06 137.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7238,7 +6674,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "C-EU025-025X050"
+		(property "Value" "100nF"
 			(at 48.514 108.839 0)
 			(hide yes)
 			(show_name no)
@@ -7320,7 +6756,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "UDN298A1"
+		(property "Value" "UDN2981A"
 			(at 124.46 88.9 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7724,7 +7160,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "C-EU025-025X050"
+		(property "Value" "100nF"
 			(at 33.274 108.839 0)
 			(hide yes)
 			(show_name no)
@@ -7806,7 +7242,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 79.502 0)
 			(hide yes)
 			(show_name no)
@@ -7861,6 +7297,87 @@
 			(project "LED_CUBE_595"
 				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
 					(reference "R15")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
+		(at 35.56 185.42 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "490ac7f2-aeff-556e-a7b7-c28ee61bba8c")
+		(property "Reference" "R18"
+			(at 37.465 184.15 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "10k"
+			(at 37.465 186.69 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 35.56 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 35.56 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Pulls the gate of Q1 to GND while OE is high"
+			(at 35.56 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "86ec793d-6c26-5136-ad39-13db44bf9761")
+		)
+		(pin "2"
+			(uuid "9e395df8-8855-5825-a982-37980f30f96b")
+		)
+		(instances
+			(project "LED_CUBE_595"
+				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
+					(reference "R18")
 					(unit 1)
 				)
 			)
@@ -7972,7 +7489,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 31.242 0)
 			(hide yes)
 			(show_name no)
@@ -8033,6 +7550,165 @@
 		)
 	)
 	(symbol
+		(lib_id "LED_CUBE_595-eagle-import:GND")
+		(at 76.2 195.58 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5d515649-df53-5e8d-b5fc-8e53577c8abe")
+		(property "Reference" "#GND7"
+			(at 76.2 195.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 73.66 198.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 76.2 195.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 76.2 195.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 76.2 195.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e99599cd-d0cc-5053-a02c-d03d1c40a60a")
+		)
+		(instances
+			(project "LED_CUBE_595"
+				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
+					(reference "#GND7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
+		(at 45.72 149.86 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6069154a-ea41-5c9a-a8a6-934a85aacab7")
+		(property "Reference" "R26"
+			(at 47.625 148.59 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "10k"
+			(at 47.625 151.13 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 45.72 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 45.72 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Keeps the layers dark from power-on until the controller drives OE"
+			(at 45.72 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "02b5746c-1a3d-555e-8e57-c63fb2cafdf0")
+		)
+		(pin "2"
+			(uuid "c944b912-c957-5eab-bd91-f48580716fad")
+		)
+		(instances
+			(project "LED_CUBE_595"
+				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
+					(reference "R26")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
 		(at 149.86 33.02 0)
 		(unit 1)
@@ -8054,7 +7730,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 36.322 0)
 			(hide yes)
 			(show_name no)
@@ -8214,7 +7890,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 41.402 0)
 			(hide yes)
 			(show_name no)
@@ -8380,7 +8056,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 71.882 0)
 			(hide yes)
 			(show_name no)
@@ -8442,6 +8118,87 @@
 	)
 	(symbol
 		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
+		(at 45.72 185.42 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7d5cfaf6-452b-521f-8b0f-b0c156dfafd1")
+		(property "Reference" "R19"
+			(at 47.625 184.15 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "10k"
+			(at 47.625 186.69 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 45.72 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 45.72 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Pulls the gate of Q2 to GND while OE is high"
+			(at 45.72 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "faa1902a-a093-59f8-98de-8e6d40277dda")
+		)
+		(pin "2"
+			(uuid "7376b2bd-39c4-56ef-9756-d50e32a3ba9b")
+		)
+		(instances
+			(project "LED_CUBE_595"
+				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
+					(reference "R19")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
 		(at 149.86 78.74 0)
 		(unit 1)
 		(body_style 1)
@@ -8462,7 +8219,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 82.042 0)
 			(hide yes)
 			(show_name no)
@@ -8544,7 +8301,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 74.422 0)
 			(hide yes)
 			(show_name no)
@@ -8626,7 +8383,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 69.342 0)
 			(hide yes)
 			(show_name no)
@@ -8681,6 +8438,87 @@
 			(project "LED_CUBE_595"
 				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
 					(reference "R11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
+		(at 96.52 185.42 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "87bae660-7053-5d10-a9cb-2a82625cd862")
+		(property "Reference" "R24"
+			(at 98.425 184.15 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "10k"
+			(at 98.425 186.69 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 96.52 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 96.52 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Pulls the gate of Q7 to GND while OE is high"
+			(at 96.52 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ee6192d5-e955-5d76-ad47-b52f50cadc28")
+		)
+		(pin "2"
+			(uuid "7fad11fa-1cb5-5cbc-a290-c52dea1c7506")
+		)
+		(instances
+			(project "LED_CUBE_595"
+				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
+					(reference "R24")
 					(unit 1)
 				)
 			)
@@ -8792,7 +8630,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "74595NLS"
+		(property "Value" "74HC595"
 			(at 62.23 121.92 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8894,6 +8732,87 @@
 		)
 	)
 	(symbol
+		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
+		(at 76.2 185.42 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9324c6f1-b408-5ccb-b315-99d7e005d34a")
+		(property "Reference" "R22"
+			(at 78.105 184.15 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "10k"
+			(at 78.105 186.69 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 76.2 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 76.2 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Pulls the gate of Q5 to GND while OE is high"
+			(at 76.2 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3d5f62d7-3529-5518-a3d0-e7c717fc5eb5")
+		)
+		(pin "2"
+			(uuid "762a65f2-6c03-5419-89b7-340f413a541d")
+		)
+		(instances
+			(project "LED_CUBE_595"
+				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
+					(reference "R22")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "LED_CUBE_595-eagle-import:74595NLS")
 		(at 52.07 104.14 0)
 		(unit 2)
@@ -8915,7 +8834,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "74595NLS"
+		(property "Value" "74HC595"
 			(at 46.99 121.92 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9038,7 +8957,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 76.962 0)
 			(hide yes)
 			(show_name no)
@@ -9120,7 +9039,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 38.862 0)
 			(hide yes)
 			(show_name no)
@@ -9202,7 +9121,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "C-EU025-025X050"
+		(property "Value" "100nF"
 			(at 40.894 108.839 0)
 			(hide yes)
 			(show_name no)
@@ -9284,7 +9203,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 66.802 0)
 			(hide yes)
 			(show_name no)
@@ -9707,6 +9626,243 @@
 		)
 	)
 	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 46.99 50.8 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "bfb52ff8-f911-4550-bc70-349e12bc22f5")
+		(property "Reference" "#FLG02"
+			(at 48.895 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 51.435 50.8 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 46.99 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 46.99 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 46.99 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "24078255-b40b-47db-9fad-74576867d2f8")
+		)
+		(instances
+			(project "LED_CUBE_595"
+				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
+					(reference "#FLG02")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "LED_CUBE_595-eagle-import:R-EU_0204/2V")
+		(at 55.88 185.42 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c0053f4e-8906-5d75-af61-c100ccbf8956")
+		(property "Reference" "R20"
+			(at 57.785 184.15 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "10k"
+			(at 57.785 186.69 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 55.88 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 55.88 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Pulls the gate of Q3 to GND while OE is high"
+			(at 55.88 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "88d89dbb-fa93-5a86-8c1c-632dfdaf02c4")
+		)
+		(pin "2"
+			(uuid "3ef6bf0a-0ec7-5f64-a2ad-1700373e2c64")
+		)
+		(instances
+			(project "LED_CUBE_595"
+				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
+					(reference "R20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "LED_CUBE_595-eagle-import:VCC")
+		(at 45.72 142.24 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c02e1eaa-1db5-55c5-9d3b-a9df8af93436")
+		(property "Reference" "#P+4"
+			(at 45.72 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VCC"
+			(at 43.18 144.78 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 45.72 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 45.72 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 45.72 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e361d9cf-a89a-598c-b055-7dd86084e9f9")
+		)
+		(instances
+			(project "LED_CUBE_595"
+				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
+					(reference "#P+4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "LED_CUBE_595-eagle-import:74595NLS")
 		(at 104.14 73.66 0)
 		(unit 1)
@@ -9728,7 +9884,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "74595NLS"
+		(property "Value" "74HC595"
 			(at 99.06 91.44 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9929,7 +10085,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 43.942 0)
 			(hide yes)
 			(show_name no)
@@ -10133,7 +10289,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 33.782 0)
 			(hide yes)
 			(show_name no)
@@ -10382,7 +10538,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 28.702 0)
 			(hide yes)
 			(show_name no)
@@ -10464,7 +10620,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 46.482 0)
 			(hide yes)
 			(show_name no)
@@ -10519,162 +10675,6 @@
 			(project "LED_CUBE_595"
 				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
 					(reference "R8")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 46.99 40.64 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "0a057bcc-07f8-4a81-9719-b8a78db1d754")
-		(property "Reference" "#FLG01"
-			(at 48.895 40.64 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 51.435 40.64 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 46.99 40.64 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 46.99 40.64 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 46.99 40.64 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e9c14176-b9f7-4887-96b7-9693d6aecc84")
-		)
-		(instances
-			(project "LED_CUBE_595"
-				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
-					(reference "#FLG01")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 46.99 50.8 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "bfb52ff8-f911-4550-bc70-349e12bc22f5")
-		(property "Reference" "#FLG02"
-			(at 48.895 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 51.435 50.8 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 46.99 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 46.99 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 46.99 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "24078255-b40b-47db-9fad-74576867d2f8")
-		)
-		(instances
-			(project "LED_CUBE_595"
-				(path "/77c9765f-6da2-44c4-b7a5-c21c8cb29d66"
-					(reference "#FLG02")
 					(unit 1)
 				)
 			)
