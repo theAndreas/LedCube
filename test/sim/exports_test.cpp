@@ -10,6 +10,7 @@
 
 #include "Arduino.h"
 #include "avr/io.h"
+#include "ledcube/effect/random.h"
 #include "sim/rows.h"
 
 namespace ledcube::sim {
@@ -20,6 +21,7 @@ class ExportsTest : public ::testing::Test {
   void TearDown() override {
     mock_pins = MockPins{};
     ResetMockSpi();
+    SeedEffects(1u);
   }
 
   // The rows the last SimulatorLook() pointed to.
@@ -65,6 +67,26 @@ TEST_F(ExportsTest, StartsTheShowOverOnBegin) {
 
   EXPECT_EQ(SimulatorNow(), 0u);
   EXPECT_EQ(rows, Rows{});
+}
+
+// The first number of a Xorshift32 of seed 7, as the effects draw it.
+constexpr uint32_t kFirstOfSeed7{4190030125u};
+
+TEST_F(ExportsTest, SeedsTheChanceOfTheEffects) {
+  SimulatorSeed(7u);
+
+  uint32_t const drawn{internal::EffectRandom()()};
+
+  EXPECT_EQ(drawn, kFirstOfSeed7);
+}
+
+TEST_F(ExportsTest, KeepsTheSeedOverBegin) {
+  SimulatorSeed(7u);
+
+  SimulatorBegin();
+  uint32_t const drawn{internal::EffectRandom()()};
+
+  EXPECT_EQ(drawn, kFirstOfSeed7);
 }
 
 }  // namespace

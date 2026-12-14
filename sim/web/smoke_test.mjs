@@ -28,6 +28,8 @@ function look() {
   return Array.from(simulator.HEAPU8.subarray(pointer, pointer + ROWS));
 }
 
+check(typeof simulator._SimulatorSeed === 'function', 'the seed is exported');
+simulator._SimulatorSeed(1);
 simulator._SimulatorBegin();
 check(look().every((row) => row === 0), 'the cube is dark once begun');
 

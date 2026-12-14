@@ -22,6 +22,9 @@ const DARK = new THREE.Color(0x26303c);
 const BACKGROUND = new THREE.Color(0x0b0f14);
 
 const simulator = await createSimulator();
+// The low 32 bits of the clock, so that the random effects differ from one
+// visit to the next.
+simulator._SimulatorSeed(Date.now() >>> 0);
 simulator._SimulatorBegin();
 
 const container = document.getElementById('cube');
