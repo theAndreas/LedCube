@@ -417,13 +417,12 @@ the SPI.
 
 ### The boards
 
-[hardware/](hardware) holds two boards, each with three 74HC595 chained on the board, as the
-Eagle files they were drawn in and their import into KiCad, in the board's folder `KiCad/`
+[hardware/](hardware) holds two boards, each with three 74HC595 chained on the board, as
+KiCad files, in the board's folder `KiCad/`, imported from the Eagle files they were drawn in
 (roadmap.md D-9). `595_3x2891` drives 24 columns, three rows of a layer, through three UDN2981 source
 drivers. `595_2x2891` drives 16 columns, two rows, through two UDN2981, and the eight layers
 through eight N-channel MOSFETs at the outputs of its third 74HC595, as the files of KiCad show
-them, with the IRLML6344 as a proposal. The Eagle files still show BSS84 with their source at VCC,
-which light no LED (roadmap.md D-6): make no board from them. A cube takes the 3x board twice and the 2x board once, in this order from SER:
+them, with the IRLML6344 as a proposal. A cube takes the 3x board twice and the 2x board once, in this order from SER:
 
 | In the chain | Board | Its three 74HC595 hold |
 |---|---|---|
