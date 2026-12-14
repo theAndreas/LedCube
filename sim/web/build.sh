@@ -20,7 +20,7 @@ readonly EMSDK_DIR="${ROOT_DIR}/build/emsdk-${EMSDK_VERSION}"
 readonly WEB_DIR="${ROOT_DIR}/build/web"
 readonly UTL_DIR="${ROOT_DIR}/build/host/_deps/utl-src/src"
 # What JavaScript calls, sim/exports.h, and what it reads the rows from.
-readonly EXPORTED_FUNCTIONS="_SimulatorBegin,_SimulatorAdvance,_SimulatorNow,_SimulatorLook"
+readonly EXPORTED_FUNCTIONS="_SimulatorSeed,_SimulatorBegin,_SimulatorAdvance,_SimulatorNow,_SimulatorLook"
 readonly EXPORTED_RUNTIME_METHODS="HEAPU8"
 
 # Installs and activates the emsdk of EMSDK_VERSION, unless it is there; the install, once,

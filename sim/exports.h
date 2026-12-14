@@ -15,6 +15,10 @@ namespace ledcube::sim {
 
 extern "C" {
 
+// Seeds the chance of the effects, as SeedEffects(): called before
+// SimulatorBegin(), so that the show differs from one start to the next.
+void SimulatorSeed(uint32_t seed);
+
 // Starts the show over: a new cube, begun and started, dark, at the time 0.
 void SimulatorBegin();
 

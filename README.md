@@ -497,7 +497,9 @@ in [docs/roadmap.md](docs/roadmap.md).
 
 `make sim` shows the cube without the board, in the terminal: the library on the host plays a sine
 wave and a text, and [sim/](sim) reads back from its pins what the cube would light, each layer
-from above, the front at the bottom, and the cube from the front. Ctrl+C ends it. `make web` shows
+from above, the front at the bottom, and the cube from the front. Ctrl+C ends it. The effects
+of chance differ from one start to the next; the seed is shown below the cube, and
+`build/host/ledcube_sim --seed N` plays the show of seed N again. `make web` shows
 the same in the browser, in 3D, at http://localhost:8000; the page loads three.js from the
 internet. The first run installs Emscripten into `build/emsdk-<version>`, about 1.8 GB.
 

@@ -5,6 +5,7 @@
 
 #include <stdint.h>
 
+#include "ledcube/effect/random.h"
 #include "sim/ShowRunner.h"
 #include "sim/rows.h"
 
@@ -22,6 +23,8 @@ ShowRunner& Runner() {
 }  // namespace
 
 extern "C" {
+
+void SimulatorSeed(uint32_t seed) { SeedEffects(seed); }
 
 void SimulatorBegin() {
   Runner() = ShowRunner{};
