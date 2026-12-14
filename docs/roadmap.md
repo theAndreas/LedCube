@@ -171,9 +171,10 @@ every board, and know no folder per target.
 
 ### M10 – Firmware and control program
 
-The cube as a device, controlled by messages from a program on the PC, as Wordclock has them. A
-project of its own, `LedCubeFirmware`, that takes LedCube as a submodule in `extern/`, as
-Wordclock takes Utl; the library stays one for sketches (Decisions). W-1 to W-3 need no board.
+The cube as a device, controlled by messages from a program on the PC, as Wordclock has them. The
+firmware lies in `extras/firmware/` of this repository, so that it changes with the library in
+one pull request; the library stays one for sketches (Decisions). How CI and `make check` build
+it, and where the control program lies, is decided with W-2 and W-3. W-1 to W-3 need no board.
 
 | Id | Item | Source | Status |
 |---|---|---|---|
@@ -216,8 +217,11 @@ Wordclock takes Utl; the library stays one for sketches (Decisions). W-1 to W-3 
 - **Text**: from MaxMatrix (task and proportional font).
 - **PC connection**: messages and a control program after Wordclock (M10); for streaming frames,
   ideas from xythobuz (I-7).
-- **A library, not a firmware**: LedCube stays what a sketch includes. A firmware is a project of
-  its own on top of it (M10), so that sketches and the install as an Arduino library stay.
+- **A library, not a firmware**: LedCube stays what a sketch includes, and keeps its name, as
+  every sketch includes it by that name. The firmware of M10 builds on it from `extras/firmware/`,
+  which the Library Manager ships but compiles into no sketch, rather than from a repository of
+  its own: no submodule, and a change of the library is tested with the firmware in the same
+  pull request. It can still move out, with its history, once it grows.
 
 ## Reference projects
 
