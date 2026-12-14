@@ -3193,6 +3193,7 @@
 			(drill 0.8128)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
+			(net "QH_OUT")
 			(solder_mask_margin 0.1016)
 			(thermal_bridge_angle 0)
 			(uuid "aa01acd6-7c03-4fae-ad61-420237338240")
@@ -10176,7 +10177,7 @@
 	)
 	(dimension
 		(type aligned)
-		(layer "F.Cu")
+		(layer "Dwgs.User")
 		(uuid "0c7c5977-62e4-4637-afef-aaaf1cdfd157")
 		(pts
 			(xy 98.8186 120.2386) (xy 98.8186 89.7686)
@@ -10200,7 +10201,7 @@
 		)
 		(gr_text "30.47 mm"
 			(at 95.1356 105.0036 90)
-			(layer "F.Cu")
+			(layer "Dwgs.User")
 			(uuid "0c7c5977-62e4-4637-afef-aaaf1cdfd157")
 			(effects
 				(font
@@ -10212,7 +10213,7 @@
 	)
 	(dimension
 		(type aligned)
-		(layer "F.Cu")
+		(layer "Dwgs.User")
 		(uuid "2250a824-0440-4cda-8dd9-a06df45ea842")
 		(pts
 			(xy 98.8186 89.7686) (xy 198.1836 89.7686)
@@ -10236,7 +10237,7 @@
 		)
 		(gr_text "99.36 mm"
 			(at 148.5011 86.0756 0)
-			(layer "F.Cu")
+			(layer "Dwgs.User")
 			(uuid "2250a824-0440-4cda-8dd9-a06df45ea842")
 			(effects
 				(font
@@ -13939,7 +13940,7 @@
 		(size 1.778)
 		(drill 0.8)
 		(layers "F.Cu" "B.Cu")
-		(net "N$71")
+		(net "QH_OUT")
 		(uuid "d27b7e08-a922-4ff7-922c-98ab0cc2de2d")
 	)
 	(segment
@@ -13947,7 +13948,7 @@
 		(end 171.2086 95.4736)
 		(width 0.4064)
 		(layer "B.Cu")
-		(net "N$71")
+		(net "QH_OUT")
 		(uuid "01d21b31-8334-4eaf-8bd6-a6ceb120de0e")
 	)
 	(embedded_fonts no)
