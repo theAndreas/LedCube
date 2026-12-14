@@ -374,7 +374,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -515,7 +515,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -656,7 +656,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -2091,7 +2091,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -2232,7 +2232,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -2373,7 +2373,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "C-EU025-025X050"
+		(property "Value" "100nF"
 			(at -2.286 2.794 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -2636,7 +2636,7 @@
 				(justify right top)
 			)
 		)
-		(property "Value" "UDN298A1"
+		(property "Value" "UDN2981A"
 			(at -9.525 0.635 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -3000,7 +3000,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -3958,7 +3958,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -4099,7 +4099,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -4240,7 +4240,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -4381,7 +4381,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -4522,7 +4522,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -4663,7 +4663,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -4804,7 +4804,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -4945,7 +4945,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -5086,7 +5086,7 @@
 				(justify right top)
 			)
 		)
-		(property "Value" "74595NLS"
+		(property "Value" "74HC595"
 			(at -7.493 0.635 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -5426,7 +5426,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -5567,7 +5567,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -5708,7 +5708,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -5849,7 +5849,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -5990,7 +5990,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -6131,7 +6131,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -6272,7 +6272,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -7230,7 +7230,7 @@
 				(justify right top)
 			)
 		)
-		(property "Value" "74595NLS"
+		(property "Value" "74HC595"
 			(at -7.493 0.635 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -7570,7 +7570,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -7711,7 +7711,7 @@
 				(justify right top)
 			)
 		)
-		(property "Value" "UDN298A1"
+		(property "Value" "UDN2981A"
 			(at -9.525 0.635 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -8075,7 +8075,7 @@
 				(justify right top)
 			)
 		)
-		(property "Value" "74595NLS"
+		(property "Value" "74HC595"
 			(at -7.493 0.635 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -8415,7 +8415,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -8556,7 +8556,7 @@
 				(justify right top)
 			)
 		)
-		(property "Value" "UDN298A1"
+		(property "Value" "UDN2981A"
 			(at -9.525 0.635 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -8920,7 +8920,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "C-EU025-025X050"
+		(property "Value" "100nF"
 			(at -2.286 2.794 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -9183,7 +9183,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at -2.1336 2.3114 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -9324,7 +9324,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "C-EU025-025X050"
+		(property "Value" "100nF"
 			(at -2.286 2.794 0)
 			(unlocked yes)
 			(layer "F.Fab")

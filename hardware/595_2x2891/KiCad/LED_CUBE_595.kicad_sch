@@ -5093,7 +5093,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 84.582 0)
 			(hide yes)
 			(show_name no)
@@ -5331,7 +5331,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "74595NLS"
+		(property "Value" "74HC595"
 			(at 99.06 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5654,7 +5654,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "74595NLS"
+		(property "Value" "74HC595"
 			(at 54.61 121.92 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6266,7 +6266,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "UDN298A1"
+		(property "Value" "UDN2981A"
 			(at 124.46 50.8 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6551,7 +6551,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "74595NLS"
+		(property "Value" "74HC595"
 			(at 99.06 137.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6674,7 +6674,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "C-EU025-025X050"
+		(property "Value" "100nF"
 			(at 48.514 108.839 0)
 			(hide yes)
 			(show_name no)
@@ -6756,7 +6756,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "UDN298A1"
+		(property "Value" "UDN2981A"
 			(at 124.46 88.9 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7160,7 +7160,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "C-EU025-025X050"
+		(property "Value" "100nF"
 			(at 33.274 108.839 0)
 			(hide yes)
 			(show_name no)
@@ -7242,7 +7242,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 79.502 0)
 			(hide yes)
 			(show_name no)
@@ -7489,7 +7489,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 31.242 0)
 			(hide yes)
 			(show_name no)
@@ -7730,7 +7730,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 36.322 0)
 			(hide yes)
 			(show_name no)
@@ -7890,7 +7890,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 41.402 0)
 			(hide yes)
 			(show_name no)
@@ -8056,7 +8056,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 71.882 0)
 			(hide yes)
 			(show_name no)
@@ -8219,7 +8219,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 82.042 0)
 			(hide yes)
 			(show_name no)
@@ -8301,7 +8301,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 74.422 0)
 			(hide yes)
 			(show_name no)
@@ -8383,7 +8383,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 69.342 0)
 			(hide yes)
 			(show_name no)
@@ -8630,7 +8630,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "74595NLS"
+		(property "Value" "74HC595"
 			(at 62.23 121.92 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8834,7 +8834,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "74595NLS"
+		(property "Value" "74HC595"
 			(at 46.99 121.92 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8957,7 +8957,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 76.962 0)
 			(hide yes)
 			(show_name no)
@@ -9039,7 +9039,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 38.862 0)
 			(hide yes)
 			(show_name no)
@@ -9121,7 +9121,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "C-EU025-025X050"
+		(property "Value" "100nF"
 			(at 40.894 108.839 0)
 			(hide yes)
 			(show_name no)
@@ -9203,7 +9203,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 66.802 0)
 			(hide yes)
 			(show_name no)
@@ -9884,7 +9884,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "74595NLS"
+		(property "Value" "74HC595"
 			(at 99.06 91.44 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10085,7 +10085,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 43.942 0)
 			(hide yes)
 			(show_name no)
@@ -10289,7 +10289,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 33.782 0)
 			(hide yes)
 			(show_name no)
@@ -10538,7 +10538,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 28.702 0)
 			(hide yes)
 			(show_name no)
@@ -10620,7 +10620,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "R-EU_0204/2V"
+		(property "Value" "per LED"
 			(at 146.05 46.482 0)
 			(hide yes)
 			(show_name no)
