@@ -54,6 +54,24 @@ inline uint8_t LitLayers(Frame const& frame) {
   return layers;
 }
 
+// The columns along z of `frame` that light at least `least` voxels and at
+// most `most`.
+inline uint8_t CountColumnsLighting(Frame const& frame, uint8_t least,
+                                    uint8_t most) {
+  uint8_t columns{0u};
+  for (uint8_t y{0u}; y < kLedsPerSide; y++) {
+    for (uint8_t x{0u}; x < kLedsPerSide; x++) {
+      uint8_t lit{0u};
+      for (uint8_t z{0u}; z < kLedsPerSide; z++) {
+        lit = static_cast<uint8_t>(lit + frame.GetVoxelFast(x, y, z));
+      }
+      bool const within{(lit >= least) && (lit <= most)};
+      columns = static_cast<uint8_t>(columns + (within ? 1u : 0u));
+    }
+  }
+  return columns;
+}
+
 }  // namespace ledcube
 
 #endif  // LEDCUBE_TEST_SUPPORT_FRAMES_H_
