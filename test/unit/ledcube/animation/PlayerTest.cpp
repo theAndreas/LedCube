@@ -27,12 +27,12 @@ TEST(PlayerTest, DrawsNothingBeforeAnAnimationStarts) {
   EXPECT_EQ(cube.frames_marked, 0u);
 }
 
-// Tests a Row of 0x81, the ends of the row, drawn and marked at the first
+// Tests a FixedRow of 0x81, the ends of the row, drawn and marked at the first
 // Update().
 TEST(PlayerTest, DrawsTheAnimationItStarted) {
   TestPlayer player;
   CubeFake cube;
-  player.Start<Row>(uint8_t{0x81u});
+  player.Start<FixedRow>(uint8_t{0x81u});
 
   EXPECT_EQ(player.Update(cube, 100u), utl::Status::Ok());
 
@@ -258,7 +258,7 @@ TEST(PlayerTest, SwitchesToTheAnimationStartedNext) {
   CubeFake cube;
   player.Start<Steps>();
   ASSERT_EQ(player.Update(cube, 1005u), utl::Status::Ok());
-  player.Start<Row>(uint8_t{0xFFu});
+  player.Start<FixedRow>(uint8_t{0xFFu});
 
   EXPECT_EQ(UpdateShown(player, cube, 1010u), utl::Status::Ok());
 
@@ -269,7 +269,7 @@ TEST(PlayerTest, SwitchesToTheAnimationStartedNext) {
 TEST(PlayerTest, DrawsNothingAfterAStop) {
   TestPlayer player;
   CubeFake cube;
-  player.Start<Row>(uint8_t{0x81u});
+  player.Start<FixedRow>(uint8_t{0x81u});
   ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
   player.Stop();
 
@@ -282,10 +282,10 @@ TEST(PlayerTest, DrawsNothingAfterAStop) {
 TEST(PlayerTest, DrawsAgainOnAStartAfterAStop) {
   TestPlayer player;
   CubeFake cube;
-  player.Start<Row>(uint8_t{0x81u});
+  player.Start<FixedRow>(uint8_t{0x81u});
   ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
   player.Stop();
-  player.Start<Row>(uint8_t{0x18u});
+  player.Start<FixedRow>(uint8_t{0x18u});
 
   EXPECT_EQ(UpdateShown(player, cube, 110u), utl::Status::Ok());
 
@@ -309,7 +309,7 @@ TEST(PlayerTest, ReportsAFrameThatWaitsToBeShown) {
   TestPlayer player;
   CubeFake cube;
   cube.waiting = true;
-  player.Start<Row>(uint8_t{0x81u});
+  player.Start<FixedRow>(uint8_t{0x81u});
 
   EXPECT_EQ(player.Update(cube, 100u), Error::kWrongState);
 
@@ -341,7 +341,7 @@ TEST(PlayerTest, ReportsACubeThatDoesNotRun) {
   TestPlayer player;
   CubeFake cube;
   cube.running = false;
-  player.Start<Row>(uint8_t{0x81u});
+  player.Start<FixedRow>(uint8_t{0x81u});
 
   EXPECT_EQ(player.Update(cube, 100u), Error::kWrongState);
 }

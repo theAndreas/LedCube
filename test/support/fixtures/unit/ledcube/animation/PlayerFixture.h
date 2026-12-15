@@ -55,9 +55,9 @@ class EachUpdate {
 };
 
 // Draws the row it is made with, at y 0 and z 0, whatever its steps.
-class Row {
+class FixedRow {
  public:
-  explicit Row(uint8_t voxels) : voxels_{voxels} {}
+  explicit FixedRow(uint8_t voxels) : voxels_{voxels} {}
   void Step() {}
   void Draw(Frame& frame) const { frame.SetVoxelsXFast(0, 0, voxels_); }
   [[nodiscard]] static bool IsDone() { return false; }
@@ -67,7 +67,7 @@ class Row {
   uint8_t voxels_;
 };
 
-using TestPlayer = Player<Steps, ThreeSteps, EachUpdate, Row>;
+using TestPlayer = Player<Steps, ThreeSteps, EachUpdate, FixedRow>;
 
 // Updates `player` at `now` with the frame drawn before shown.
 inline utl::Status UpdateShown(TestPlayer& player, CubeFake& cube,
