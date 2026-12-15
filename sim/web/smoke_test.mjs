@@ -3,7 +3,8 @@
 //
 // A smoke test of the simulator's WebAssembly in Node.js, as sim/web/build.sh
 // runs it: that the functions of sim/exports.h are there and do what the page
-// asks of them. What they compute is tested on the host, in test/sim/.
+// asks of them. What they compute is tested on the host, in test/unit/sim/
+// and test/multi_unit/sim/.
 //
 //   node sim/web/smoke_test.mjs build/web/simulator.mjs
 

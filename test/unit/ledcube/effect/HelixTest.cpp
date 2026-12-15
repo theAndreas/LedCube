@@ -1,0 +1,108 @@
+// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include "ledcube/effect/Helix.h"
+
+#include <gtest/gtest.h>
+#include <stdint.h>
+
+#include "ledcube/Frame.h"
+#include "ledcube/animation/Animation.h"
+#include "test/support/fixtures/unit/ledcube/effect/HelixFixture.h"
+
+namespace ledcube {
+namespace {
+
+// Tests, where the compiler checks it, that it has the members a Player calls,
+// of the types Animation.h names.
+TEST(HelixTest, MeetsTheContractOfAnAnimation) {
+  static_assert(internal::IsAnimation<Helix>::kValue,
+                "Helix is an animation a Player can play");
+}
+
+// Tests layer 0 before a step, where the two strands lie opposite, at (7, 4)
+// and (0, 4).
+TEST(HelixTest, StartsWithTheStrandsOppositeAtTheBottom) {
+  Helix const helix;
+  Frame frame;
+
+  helix.Draw(frame);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(4, 0), 0x81u);
+}
+
+// Tests layer 2, a quarter turn on: the strands at (4, 7) and (4, 0).
+TEST(HelixTest, TwistsAQuarterTurnEachTwoLayers) {
+  Helix const helix;
+  Frame frame;
+
+  helix.Draw(frame);
+
+  EXPECT_EQ(frame.GetVoxelsYFast(4, 2), 0x81u);
+}
+
+// Tests a frame lit in full, of which two voxels a layer stay lit: in layer 4,
+// half a turn on, (0, 4) and (7, 4).
+TEST(HelixTest, LightsTwoVoxelsALayer) {
+  Helix const helix;
+  Frame frame;
+  frame.SetVoxels();
+
+  helix.Draw(frame);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(4, 4), 0x81u);
+  EXPECT_EQ(frame.GetVoxelsXFast(3, 4), 0x00u);
+}
+
+// Tests 16 steps, a quarter turn: the bottom layer as layer 2 was.
+TEST(HelixTest, TurnsAQuarterIn16Steps) {
+  Helix helix;
+  StepBy(helix, 16u);
+  Frame frame;
+
+  helix.Draw(frame);
+
+  EXPECT_EQ(frame.GetVoxelsYFast(4, 0), 0x81u);
+}
+
+// Tests a helix, which runs on and on: its end is the Playlist's seconds.
+TEST(HelixTest, IsNeverDone) {
+  static_assert(!Helix::IsDone(), "a helix runs on");
+  EXPECT_FALSE(Helix::IsDone());
+}
+
+// Tests the time of a step, also where the compiler computes it.
+TEST(HelixTest, StepsEach30Milliseconds) {
+  static_assert(Helix::GetMillisecondsPerStep() == 30u, "30 ms");
+  EXPECT_EQ(Helix::GetMillisecondsPerStep(), 30u);
+}
+
+// Tests layer 1, an eighth of a turn on, counterclockwise from x towards y:
+// (6, 6) and (1, 1), and not (6, 1), where a twist the other way would lie.
+TEST(HelixTest, TwistsAnEighthOfATurnALayerCounterclockwise) {
+  Helix const helix;
+  Frame frame;
+
+  helix.Draw(frame);
+
+  EXPECT_EQ(frame.GetVoxelFast(6, 6, 1), 1u);
+  EXPECT_EQ(frame.GetVoxelFast(1, 1, 1), 1u);
+  EXPECT_EQ(frame.GetVoxelFast(6, 1, 1), 0u);
+}
+
+// Tests 8 steps, an eighth of a turn counterclockwise: the bottom layer as
+// layer 1 was, not turned the other way, nor three times as fast.
+TEST(HelixTest, TurnsAnEighthCounterclockwiseIn8Steps) {
+  Helix helix;
+  StepBy(helix, 8u);
+  Frame frame;
+
+  helix.Draw(frame);
+
+  EXPECT_EQ(frame.GetVoxelFast(6, 6, 0), 1u);
+  EXPECT_EQ(frame.GetVoxelFast(1, 1, 0), 1u);
+  EXPECT_EQ(frame.GetVoxelFast(6, 1, 0), 0u);
+}
+
+}  // namespace
+}  // namespace ledcube
