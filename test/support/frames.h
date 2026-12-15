@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Reads a frame for the tests that check what the cube shows: how much of it
-// is lit and where, and where two frames differ.
+// is lit and where, where two frames differ, and what a text shows.
 
 #ifndef LEDCUBE_TEST_SUPPORT_FRAMES_H_
 #define LEDCUBE_TEST_SUPPORT_FRAMES_H_
@@ -25,6 +25,18 @@ inline uint16_t CountLit(Frame const& frame) {
     }
   }
   return lit;
+}
+
+// The column at `x` and `y` of `frame` as a glyph's column: bit 0 the top
+// voxel, z 7, and bit 7 the bottom one.
+inline uint8_t GlyphColumnAt(Frame const& frame, uint8_t x, uint8_t y) {
+  uint8_t column{0u};
+  for (uint8_t z{0u}; z < kLedsPerSide; z++) {
+    uint8_t const position{static_cast<uint8_t>(kLastCoordinate - z)};
+    bool const lit{frame.GetVoxelFast(x, y, z) != 0u};
+    column = utl::Bit<uint8_t>::WriteBit(column, position, lit);
+  }
+  return column;
 }
 
 // The voxels one of `a` and `b` lights and the other does not.
@@ -52,6 +64,19 @@ inline uint8_t LitLayers(Frame const& frame) {
     }
   }
   return layers;
+}
+
+// The planes along x `frame` lights a voxel in, plane x as bit x.
+inline uint8_t LitPlanesAlongX(Frame const& frame) {
+  uint8_t planes{0u};
+  for (uint8_t x{0u}; x < kLedsPerSide; x++) {
+    for (uint8_t y{0u}; y < kLedsPerSide; y++) {
+      if (GlyphColumnAt(frame, x, y) != 0u) {
+        planes = utl::Bit<uint8_t>::SetBit(planes, x);
+      }
+    }
+  }
+  return planes;
 }
 
 // The columns along z of `frame` that light at least `least` voxels and at

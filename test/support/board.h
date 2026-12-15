@@ -140,6 +140,33 @@ class CleanBoard : public ::testing::Test {
     }
     return seen;
   }
+
+  /*
+   * Plays `player`, started at the time 0 with steps of
+   * `milliseconds_per_step`, on `board` up to halfway between its step `step`
+   * and the next, step 0 the time before its first, and returns what the
+   * cube shows over a refresh there.
+   */
+  template <typename... Animations>
+  static Frame SeeAtStep(Board& board, Player<Animations...>& player,
+                         uint16_t milliseconds_per_step, uint32_t step) {
+    uint32_t const halfway{(step * milliseconds_per_step) +
+                           (milliseconds_per_step / 2u)};
+    Play(board, player, halfway - board.now());
+    return SeenOverARefresh(board, [&player, &board](uint32_t now) {
+      Discard(player.Update(board.cube(), now));
+    });
+  }
+
+  // Runs `board` with `loop` as the sketch's loop() a millisecond at a time
+  // until `player` is done, for a minute at most.
+  template <typename Loop, typename... Animations>
+  static void RunUntilDone(Board& board, Player<Animations...> const& player,
+                           Loop const& loop) {
+    for (uint32_t ran{0u}; !player.IsDone() && (ran < 60000u); ran++) {
+      board.Run(1u, loop);
+    }
+  }
 };
 
 }  // namespace ledcube
