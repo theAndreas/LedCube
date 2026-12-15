@@ -12,6 +12,8 @@
 namespace ledcube::sim {
 namespace {
 
+// Tests a dark frame, so that the layout alone shows: the names of the
+// layers above them, and two spaces between two layers.
 TEST(RenderTest, ShowsADarkCubeAsEightLayersSideBySide) {
   Frame const frame{};
 
@@ -38,6 +40,8 @@ TEST(RenderTest, ShowsADarkCubeAsEightLayersSideBySide) {
             "........  ........\n");
 }
 
+// Tests two opposite corners and a voxel whose x, y and z all differ, so that
+// a swap of two axes shows.
 TEST(RenderTest, ShowsALayerFromAboveWithTheFrontAtTheBottom) {
   Frame frame{};
   frame.SetVoxelFast(0, 0, 0);
@@ -67,6 +71,8 @@ TEST(RenderTest, ShowsALayerFromAboveWithTheFrontAtTheBottom) {
             "........  ........\n");
 }
 
+// Tests the bottom left corner of the front, and a voxel behind its top right
+// corner, which the front shows as its own.
 TEST(RenderTest, ShowsTheFrontWithTheTopLayerAtTheTop) {
   Frame frame{};
   frame.SetVoxelFast(0, 0, 0);
@@ -86,6 +92,8 @@ TEST(RenderTest, ShowsTheFrontWithTheTopLayerAtTheTop) {
             "#.......\n");
 }
 
+// Tests a voxel deep in the cube, at x 6, which the front shows at its y and
+// z.
 TEST(RenderTest, ShowsAVoxelAtTheFrontWhereverItLiesBehindIt) {
   Frame frame{};
   frame.SetVoxelFast(6, 3, 4);

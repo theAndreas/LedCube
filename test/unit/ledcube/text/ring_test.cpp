@@ -4,32 +4,15 @@
 #include "ledcube/text/ring.h"
 
 #include <gtest/gtest.h>
-#include <stdint.h>
-
-#include <ostream>
-#include <string>
 
 #include "ledcube/text/glyph.h"
+#include "test/support/fixtures/unit/ledcube/text/ring_fixture.h"
 
 namespace ledcube::internal {
 namespace {
 
-// An index of the ring's track and the column it lies at.
-struct RingCase {
-  char const* name;
-  uint8_t index;
-  uint8_t x;
-  uint8_t y;
-};
-
-void PrintTo(RingCase const& sample, std::ostream* out) { *out << sample.name; }
-
-std::string NameOfRing(::testing::TestParamInfo<RingCase> const& info) {
-  return info.param.name;
-}
-
-class ColumnOnRingTest : public ::testing::TestWithParam<RingCase> {};
-
+// Tests the first and the last index of each side, where an index that is off
+// by one at a corner lands on the wrong side.
 TEST_P(ColumnOnRingTest, PlacesTheIndexOnTheRing) {
   RingCase const& sample{GetParam()};
 
@@ -51,6 +34,8 @@ INSTANTIATE_TEST_SUITE_P(
                       RingCase{"TheLastBesideTheStart", 27u, 1u, 7u}),
     NameOfRing);
 
+// Tests the length: 8 columns on each of the 4 sides, less the 4 corners that
+// two sides share.
 TEST(RingTest, TakesTheTwentyEightColumnsOfTheCubesEdge) {
   EXPECT_EQ(kRing.length, 28u);
 }

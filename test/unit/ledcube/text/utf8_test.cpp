@@ -9,34 +9,17 @@
 #include <utl/flash_string_view.h>
 #include <utl/string_view.h>
 
-#include <ostream>
-#include <string>
-
 #include "Arduino.h"
+#include "test/support/fixtures/unit/ledcube/text/utf8_fixture.h"
 
 namespace ledcube::internal {
 namespace {
 
-// A text, the code point decoded at its start, and the bytes it took.
-struct DecodeCase {
-  char const* name;
-  char const* text;
-  uint32_t code_point;
-  size_t length;
-};
-
-// The case's name, which ctest shows: GoogleTest would print the struct's
-// bytes, its pointers among them, which differ from run to run.
-void PrintTo(DecodeCase const& sample, std::ostream* out) {
-  *out << sample.name;
-}
-
-std::string NameOfDecode(::testing::TestParamInfo<DecodeCase> const& info) {
-  return info.param.name;
-}
-
-class DecodeUtf8Test : public ::testing::TestWithParam<DecodeCase> {};
-
+/*
+ * Tests the least and the largest code point of each length, and each way a
+ * sequence can be wrong: a byte where none may stand, one cut short, an
+ * overlong form, a surrogate and a code point beyond Unicode.
+ */
 TEST_P(DecodeUtf8Test, DecodesTheCodePointAndMovesPastIt) {
   DecodeCase const& sample{GetParam()};
   // The mock's flash is RAM, as F() makes its texts there.
@@ -94,6 +77,8 @@ INSTANTIATE_TEST_SUITE_P(
                    1u}),
     NameOfDecode);
 
+// Tests a start after the 'A', where the o with umlaut is decoded, not the
+// text's first character.
 TEST(DecodeUtf8Test, DecodesFromThePositionItIsGiven) {
   utl::flash_string_view const text{F("A\xC3\xB6Z")};
   size_t position{1u};
@@ -104,7 +89,8 @@ TEST(DecodeUtf8Test, DecodesFromThePositionItIsGiven) {
   EXPECT_EQ(position, 3u);
 }
 
-// The view's end cuts the sequence, not the text's '\0' beyond it.
+// Tests a view that ends inside a sequence of two bytes: its end cuts the
+// sequence, not the text's '\0' beyond it.
 TEST(DecodeUtf8Test, StopsAtTheEndOfTheView) {
   utl::flash_string_view const text{F("\xC3\xA4"), 1u};
   size_t position{0u};
@@ -115,6 +101,7 @@ TEST(DecodeUtf8Test, StopsAtTheEndOfTheView) {
   EXPECT_EQ(position, 1u);
 }
 
+// Tests a text in RAM, a utl::string_view, decoded as one in flash is.
 TEST(DecodeUtf8Test, DecodesATextInRam) {
   utl::string_view const text{"A\xC3\xB6Z", 4u};
   size_t position{1u};
@@ -125,7 +112,8 @@ TEST(DecodeUtf8Test, DecodesATextInRam) {
   EXPECT_EQ(position, 3u);
 }
 
-// The view's end cuts the sequence in RAM as in flash.
+// Tests a view in RAM that ends inside a sequence of two bytes, which its end
+// cuts as in flash.
 TEST(DecodeUtf8Test, StopsAtTheEndOfAViewInRam) {
   utl::string_view const text{"\xC3\xA4", 1u};
   size_t position{0u};

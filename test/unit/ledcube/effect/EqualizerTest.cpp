@@ -8,31 +8,20 @@
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Animation.h"
-#include "ledcube/effect/random.h"
+#include "test/support/fixtures/unit/ledcube/effect/EqualizerFixture.h"
 
 namespace ledcube {
 namespace {
 
-static_assert(internal::IsAnimation<Equalizer>::kValue,
-              "Equalizer is an animation a Player can play");
-
-void StepBy(Equalizer& equalizer, uint8_t steps) {
-  for (uint8_t i{0u}; i < steps; i++) {
-    equalizer.Step();
-  }
+// Tests, where the compiler checks it, that it has the members a Player calls,
+// of the types Animation.h names.
+TEST_F(EqualizerTest, MeetsTheContractOfAnAnimation) {
+  static_assert(internal::IsAnimation<Equalizer>::kValue,
+                "Equalizer is an animation a Player can play");
 }
 
-// Each test seeds the effects with 1: at the first step the bars, 2 x 2
-// columns each, from (0, 0) along x and then y, rise to 2, 5, 1 and 7, the
-// one at (0, 2) stays down, and the one at (6, 4) rises to 8; at the second,
-// the one at (0, 0) draws less and springs back to 1, while the one at
-// (4, 0) rises to 2; at the third, that one draws 2, no higher than it
-// stands, and springs back to 1.
-class EqualizerTest : public ::testing::Test {
- protected:
-  void SetUp() override { SeedEffects(1u); }
-};
-
+// Tests a frame lit in full before the first step: every bar at height 0
+// darkens its columns.
 TEST_F(EqualizerTest, StartsWithEveryBarDown) {
   Equalizer const equalizer;
   Frame frame;
@@ -44,6 +33,8 @@ TEST_F(EqualizerTest, StartsWithEveryBarDown) {
   EXPECT_EQ(frame.GetVoxelsZFast(7, 7), 0x00u);
 }
 
+// Tests seed 1 at the first step: the bars at (0, 0) and (6, 0) rise to the
+// heights they draw, 2 and 7.
 TEST_F(EqualizerTest, RaisesABarToTheHeightItDraws) {
   Equalizer equalizer;
   StepBy(equalizer, 1u);
@@ -55,6 +46,8 @@ TEST_F(EqualizerTest, RaisesABarToTheHeightItDraws) {
   EXPECT_EQ(frame.GetVoxelsZFast(6, 0), 0x7Fu);
 }
 
+// Tests the other three columns of the bar at (6, 0), 7 high at the first step
+// of seed 1.
 TEST_F(EqualizerTest, LightsTheFourColumnsOfABar) {
   Equalizer equalizer;
   StepBy(equalizer, 1u);
@@ -67,6 +60,8 @@ TEST_F(EqualizerTest, LightsTheFourColumnsOfABar) {
   EXPECT_EQ(frame.GetVoxelsZFast(7, 0), 0x7Fu);
 }
 
+// Tests the bar at (0, 2), which draws a height of 0 at the first step of seed
+// 1.
 TEST_F(EqualizerTest, KeepsABarDownThatDrawsNothing) {
   Equalizer equalizer;
   StepBy(equalizer, 1u);
@@ -77,6 +72,8 @@ TEST_F(EqualizerTest, KeepsABarDownThatDrawsNothing) {
   EXPECT_EQ(frame.GetVoxelsZFast(0, 2), 0x00u);
 }
 
+// Tests the bar at (0, 0) at the second step of seed 1: it draws less than its
+// 2 and falls back to 1.
 TEST_F(EqualizerTest, LetsABarThatDrawsLessSpringBack) {
   Equalizer equalizer;
   StepBy(equalizer, 2u);
@@ -87,6 +84,8 @@ TEST_F(EqualizerTest, LetsABarThatDrawsLessSpringBack) {
   EXPECT_EQ(frame.GetVoxelsZFast(0, 0), 0x01u);
 }
 
+// Tests the bar at (4, 0) at the third step of seed 1: at 2, it draws 2, no
+// higher, and falls back to 1.
 TEST_F(EqualizerTest, LetsABarThatDrawsNoHigherSpringBack) {
   Equalizer equalizer;
   StepBy(equalizer, 3u);
@@ -97,6 +96,8 @@ TEST_F(EqualizerTest, LetsABarThatDrawsNoHigherSpringBack) {
   EXPECT_EQ(frame.GetVoxelsZFast(4, 0), 0x01u);
 }
 
+// Tests the bar at (6, 4), which draws the greatest height, 8, at the first
+// step of seed 1.
 TEST_F(EqualizerTest, RaisesABarToTheTop) {
   Equalizer equalizer;
   StepBy(equalizer, 1u);
@@ -107,11 +108,13 @@ TEST_F(EqualizerTest, RaisesABarToTheTop) {
   EXPECT_EQ(frame.GetVoxelsZFast(6, 4), 0xFFu);
 }
 
+// Tests the bars, which play on and on: their end is the Playlist's seconds.
 TEST(EqualizerNeverDoneTest, IsNeverDone) {
   static_assert(!Equalizer::IsDone(), "the bars play on and on");
   EXPECT_FALSE(Equalizer::IsDone());
 }
 
+// Tests the time of a step, also where the compiler computes it.
 TEST(EqualizerNeverDoneTest, StepsEach80Milliseconds) {
   static_assert(Equalizer::GetMillisecondsPerStep() == 80u, "80 ms");
   EXPECT_EQ(Equalizer::GetMillisecondsPerStep(), 80u);

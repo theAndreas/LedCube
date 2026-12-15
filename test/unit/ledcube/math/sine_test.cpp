@@ -4,33 +4,17 @@
 #include "ledcube/math/sine.h"
 
 #include <gtest/gtest.h>
-#include <stdint.h>
 
-#include <ostream>
-#include <string>
+#include "test/support/fixtures/unit/ledcube/math/sine_fixture.h"
 
 namespace ledcube {
 namespace {
 
-// An angle in 256ths of a turn and its sine or cosine times 127, rounded.
-struct AngleCase {
-  char const* name;
-  uint8_t angle;
-  int8_t expected;
-};
-
-// The case's name, which ctest shows: GoogleTest would print the struct's
-// bytes, its pointer to the name among them, which differ from run to run.
-void PrintTo(AngleCase const& sample, std::ostream* out) {
-  *out << sample.name;
-}
-
-std::string NameOf(::testing::TestParamInfo<AngleCase> const& info) {
-  return info.param.name;
-}
-
-class SineTest : public ::testing::TestWithParam<AngleCase> {};
-
+/*
+ * Tests each eighth of a turn, and the steps beside a quarter, a half and
+ * the end of the turn, where the table of a quarter wave is mirrored for the
+ * other quarters.
+ */
 TEST_P(SineTest, ReturnsTheSineOfTheAngle) {
   AngleCase const& sample{GetParam()};
 
@@ -52,10 +36,10 @@ INSTANTIATE_TEST_SUITE_P(
                       AngleCase{"ThreeQuarters", 192, -127},
                       AngleCase{"SevenEighths", 224, -90},
                       AngleCase{"TheLastStep", 255, -3}),
-    NameOf);
+    NameOfAngle);
 
-class CosineTest : public ::testing::TestWithParam<AngleCase> {};
-
+// Tests each quarter turn, an eighth and the last step: the cosine is the
+// sine a quarter turn further, which wraps around past the end of the turn.
 TEST_P(CosineTest, ReturnsTheCosineOfTheAngle) {
   AngleCase const& sample{GetParam()};
 
@@ -69,21 +53,10 @@ INSTANTIATE_TEST_SUITE_P(Angles, CosineTest,
                                            AngleCase{"AHalf", 128, -127},
                                            AngleCase{"ThreeQuarters", 192, 0},
                                            AngleCase{"TheLastStep", 255, 127}),
-                         NameOf);
+                         NameOfAngle);
 
-struct CoordinateCase {
-  char const* name;
-  int8_t wave;
-  uint8_t expected;
-};
-
-std::string NameOfCoordinate(
-    ::testing::TestParamInfo<CoordinateCase> const& info) {
-  return info.param.name;
-}
-
-class ToCoordinateTest : public ::testing::TestWithParam<CoordinateCase> {};
-
+// Tests both ends, one step inside each, the middle that rounds up, and
+// -128, which no Sine() gives.
 TEST_P(ToCoordinateTest, ScalesTheWaveToACoordinateRounded) {
   CoordinateCase const& sample{GetParam()};
 
@@ -103,6 +76,8 @@ INSTANTIATE_TEST_SUITE_P(
                       CoordinateCase{"BeyondTheLeast", -128, 0}),
     NameOfCoordinate);
 
+// Tests the greatest value where the compiler computes it, and the least at
+// run time.
 TEST(ToCoordinateTest, IsComputedWhenCompiling) {
   static_assert(ToCoordinate(127) == 7u, "the greatest, the far edge");
   EXPECT_EQ(ToCoordinate(-127), 0u);

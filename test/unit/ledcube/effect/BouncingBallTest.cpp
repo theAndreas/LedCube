@@ -8,20 +8,20 @@
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Animation.h"
+#include "test/support/fixtures/unit/ledcube/effect/BouncingBallFixture.h"
 
 namespace ledcube {
 namespace {
 
-static_assert(internal::IsAnimation<BouncingBall>::kValue,
-              "BouncingBall is an animation a Player can play");
-
-void StepBy(BouncingBall& ball, uint8_t steps) {
-  for (uint8_t i{0u}; i < steps; i++) {
-    ball.Step();
-  }
+// Tests, where the compiler checks it, that it has the members a Player calls,
+// of the types Animation.h names.
+TEST(BouncingBallTest, MeetsTheContractOfAnAnimation) {
+  static_assert(internal::IsAnimation<BouncingBall>::kValue,
+                "BouncingBall is an animation a Player can play");
 }
 
-// The ball is the 2 x 2 x 2 voxels about the central axis, its bottom at z.
+// Tests the ball before a step, the 2 x 2 x 2 voxels about the central axis,
+// its bottom in layer 6.
 TEST(BouncingBallTest, StartsAtTheTop) {
   BouncingBall const ball;
   Frame frame;
@@ -33,6 +33,7 @@ TEST(BouncingBallTest, StartsAtTheTop) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 5), 0x00u);
 }
 
+// Tests a frame lit in full, of which only the ball may stay lit.
 TEST(BouncingBallTest, DarkensWhatItFindsFirst) {
   BouncingBall const ball;
   Frame frame;
@@ -43,7 +44,7 @@ TEST(BouncingBallTest, DarkensWhatItFindsFirst) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
 }
 
-// A speed that grows by 1 of 64ths of a voxel each step: after 10 steps it
+// Tests 10 steps of a speed that grows by 1 of 64ths of a voxel each: the ball
 // has fallen 55, to a height of 329, layer 5.
 TEST(BouncingBallTest, FallsFasterAndFaster) {
   BouncingBall ball;
@@ -56,7 +57,7 @@ TEST(BouncingBallTest, FallsFasterAndFaster) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 7), 0x00u);
 }
 
-// After 24 steps its bottom is at a height of 84, still layer 1.
+// Tests 24 steps: its bottom at a height of 84, still layer 1.
 TEST(BouncingBallTest, IsAboveTheBottomAfter24Steps) {
   BouncingBall ball;
   StepBy(ball, 24u);
@@ -68,6 +69,8 @@ TEST(BouncingBallTest, IsAboveTheBottomAfter24Steps) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x00u);
 }
 
+// Tests step 28, at which the ball would pass the bottom and bounces there
+// instead.
 TEST(BouncingBallTest, HitsTheBottomAfter28Steps) {
   BouncingBall ball;
   StepBy(ball, 28u);
@@ -79,8 +82,8 @@ TEST(BouncingBallTest, HitsTheBottomAfter28Steps) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 1), 0x18u);
 }
 
-// It bounces off at three quarters of its speed, 21 of 28: 10 steps on it is
-// at a height of 155, layer 2.
+// Tests 10 steps after the bounce, at three quarters of its speed, 21 of 28: a
+// height of 155, layer 2.
 TEST(BouncingBallTest, BouncesUpAtThreeQuartersOfItsSpeed) {
   BouncingBall ball;
   StepBy(ball, 38u);
@@ -92,6 +95,7 @@ TEST(BouncingBallTest, BouncesUpAtThreeQuartersOfItsSpeed) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 1), 0x00u);
 }
 
+// Tests step 97, the last before it comes to rest.
 TEST(BouncingBallTest, IsNotDoneWhileItStillBounces) {
   BouncingBall ball;
 
@@ -100,8 +104,8 @@ TEST(BouncingBallTest, IsNotDoneWhileItStillBounces) {
   EXPECT_FALSE(ball.IsDone());
 }
 
-// Its third bounce would be 10 of 64ths a step, which rises 45 of them, too
-// slow to rise a voxel: it comes to rest.
+// Tests step 98, its third bounce: 10 of 64ths a step, which rises 45 of them,
+// too slow to rise a voxel, so it comes to rest.
 TEST(BouncingBallTest, IsDoneOnceItComesToRestOnTheBottom) {
   BouncingBall ball;
 
@@ -110,6 +114,7 @@ TEST(BouncingBallTest, IsDoneOnceItComesToRestOnTheBottom) {
   EXPECT_TRUE(ball.IsDone());
 }
 
+// Tests steps past its end, which leave the ball at rest on the bottom.
 TEST(BouncingBallTest, StaysAtItsEnd) {
   BouncingBall ball;
   StepBy(ball, 150u);
@@ -121,6 +126,7 @@ TEST(BouncingBallTest, StaysAtItsEnd) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x18u);
 }
 
+// Tests the time of a step, also where the compiler computes it.
 TEST(BouncingBallTest, StepsEach20Milliseconds) {
   static_assert(BouncingBall::GetMillisecondsPerStep() == 20u, "20 ms");
   EXPECT_EQ(BouncingBall::GetMillisecondsPerStep(), 20u);

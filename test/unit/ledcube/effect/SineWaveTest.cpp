@@ -8,29 +8,18 @@
 #include <stdint.h>
 #include <utl/status.h>
 
-#include <ostream>
-#include <string>
-
 #include "Arduino.h"
 #include "avr/io.h"
 #include "ledcube/Frame.h"
 #include "ledcube/LedCube.h"
 #include "ledcube/animation/Player.h"
+#include "test/support/fixtures/unit/ledcube/effect/SineWaveFixture.h"
 
 namespace ledcube {
 namespace {
 
-// Steps `wave` as a Player does in `milliseconds`, a step each 4 ms.
-void StepFor(SineWave& wave, uint32_t milliseconds) {
-  uint32_t const steps{milliseconds / SineWave::GetMillisecondsPerStep()};
-  for (uint32_t step{0u}; step < steps; step++) {
-    wave.Step();
-  }
-}
-
-// A column (x, y) reads as a byte, bit z for the voxel at z: each holds one
-// voxel, at the height of the wave there.
-
+// Tests the wave before a step, a column (x, y) read as a byte, bit z for the
+// voxel at z: each holds one voxel, at the height of the wave there.
 TEST(SineWaveTest, LightsOneVoxelInEachColumnAtTheStart) {
   SineWave wave;
   Frame frame;
@@ -45,6 +34,7 @@ TEST(SineWaveTest, LightsOneVoxelInEachColumnAtTheStart) {
   EXPECT_EQ(frame.GetVoxelsZFast(7, 7), 0x01u);
 }
 
+// Tests a frame lit in full, of which one voxel a column stays lit.
 TEST(SineWaveTest, DarkensWhatTheFrameHeldBefore) {
   SineWave wave;
   Frame frame;
@@ -57,6 +47,7 @@ TEST(SineWaveTest, DarkensWhatTheFrameHeldBefore) {
   EXPECT_EQ(frame.GetVoxelsZFast(0, 3), 0x40u);
 }
 
+// Tests 400 ms, 100 steps: the column (3, 3) at the top, (5, 1) at the bottom.
 TEST(SineWaveTest, RaisesTheWaveWithTheTime) {
   SineWave wave;
   Frame frame;
@@ -69,8 +60,8 @@ TEST(SineWaveTest, RaisesTheWaveWithTheTime) {
   EXPECT_EQ(frame.GetVoxelsZFast(5, 1), 0x01u);
 }
 
-// The column (2, 3) lies 56 steps of 4 ms farther out than (3, 3), so it
-// reaches the height (3, 3) had 224 ms later.
+// Tests the column (2, 3), 56 steps of 4 ms farther out than (3, 3): it reaches
+// the height (3, 3) had 224 ms later.
 TEST(SineWaveTest, MovesTheWaveOutward) {
   SineWave wave;
   Frame frame;
@@ -81,6 +72,7 @@ TEST(SineWaveTest, MovesTheWaveOutward) {
   EXPECT_EQ(frame.GetVoxelsZFast(2, 3), 0x80u);
 }
 
+// Tests 1024 ms after 400 ms, a turn of the phase: the columns as at 400 ms.
 TEST(SineWaveTest, RepeatsTheWaveEach1024Milliseconds) {
   SineWave wave;
   Frame frame;
@@ -92,12 +84,13 @@ TEST(SineWaveTest, RepeatsTheWaveEach1024Milliseconds) {
   EXPECT_EQ(frame.GetVoxelsZFast(2, 3), 0x08u);
 }
 
+// Tests the time of a step, also where the compiler computes it.
 TEST(SineWaveTest, StepsEachFourMilliseconds) {
   static_assert(SineWave::GetMillisecondsPerStep() == 4u, "4 ms");
   EXPECT_EQ(SineWave::GetMillisecondsPerStep(), 4u);
 }
 
-// A wave runs on and on: its end is the Playlist's seconds.
+// Tests a wave, which runs on and on: its end is the Playlist's seconds.
 TEST(SineWaveTest, IsNeverDone) {
   static_assert(!SineWave::IsDone(), "a wave runs on");
   EXPECT_FALSE(SineWave::IsDone());
@@ -113,6 +106,8 @@ class SineWaveOnTheCubeTest : public ::testing::Test {
   }
 };
 
+// Tests the wave as a sketch plays it, in a Player on a running cube: an update
+// hands the cube a frame.
 TEST_F(SineWaveOnTheCubeTest, PlaysInAPlayer) {
   LedCube<11, 13, 10> cube;
   cube.Begin();
@@ -125,28 +120,8 @@ TEST_F(SineWaveOnTheCubeTest, PlaysInAPlayer) {
   EXPECT_TRUE(cube.next_frame_ready());
 }
 
-/*
- * Each column of a quarter, and so each entry of the table of distances: the
- * column rises from layer 3 to layer 4 where the wave's angle there turns
- * from 0 to 1, at the step of the phase that equals its distance and the step
- * after, 4 ms later. A distance one step off moves both.
- */
-struct StepCase {
-  char const* name;
-  uint8_t x;
-  uint8_t y;
-  uint32_t last_below;
-  uint32_t first_above;
-};
-
-void PrintTo(StepCase const& sample, std::ostream* out) { *out << sample.name; }
-
-std::string NameOf(::testing::TestParamInfo<StepCase> const& info) {
-  return info.param.name;
-}
-
-class SineWaveStepTest : public ::testing::TestWithParam<StepCase> {};
-
+// Tests each column of a quarter at the step that equals its distance: still in
+// layer 3.
 TEST_P(SineWaveStepTest, HoldsTheColumnBelowTheMiddleUpToItsDistance) {
   StepCase const& sample{GetParam()};
   SineWave wave;
@@ -158,6 +133,7 @@ TEST_P(SineWaveStepTest, HoldsTheColumnBelowTheMiddleUpToItsDistance) {
   EXPECT_EQ(frame.GetVoxelsZFast(sample.x, sample.y), 0x08u);
 }
 
+// Tests each column of a quarter a step, 4 ms, later: in layer 4.
 TEST_P(SineWaveStepTest, RaisesTheColumnAboveTheMiddleAStepLater) {
   StepCase const& sample{GetParam()};
   SineWave wave;

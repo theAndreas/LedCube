@@ -10,21 +10,20 @@
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Animation.h"
+#include "test/support/fixtures/unit/ledcube/effect/HeartbeatFixture.h"
 
 namespace ledcube {
 namespace {
 
-static_assert(internal::IsAnimation<Heartbeat>::kValue,
-              "Heartbeat is an animation a Player can play");
-
-void StepBy(Heartbeat& heart, uint8_t steps) {
-  for (uint8_t i{0u}; i < steps; i++) {
-    heart.Step();
-  }
+// Tests, where the compiler checks it, that it has the members a Player calls,
+// of the types Animation.h names.
+TEST(HeartbeatTest, MeetsTheContractOfAnAnimation) {
+  static_assert(internal::IsAnimation<Heartbeat>::kValue,
+                "Heartbeat is an animation a Player can play");
 }
 
-// The row at y 2 and z 2 tells the radii apart: none at 3, 0x18 at 5, 0x3C
-// at 6, 0x66 at 7.
+// Tests the picture before a step, the shell of radius 3 half voxels: the eight
+// voxels about the center.
 TEST(HeartbeatTest, StartsAtRest) {
   Heartbeat const heart;
   Frame frame;
@@ -35,6 +34,7 @@ TEST(HeartbeatTest, StartsAtRest) {
   EXPECT_EQ(frame.GetVoxelsXFast(2, 2), 0x00u);
 }
 
+// Tests a frame lit in full, of which only the shell may stay lit.
 TEST(HeartbeatTest, DarkensWhatItFindsFirst) {
   Heartbeat const heart;
   Frame frame;
@@ -58,6 +58,8 @@ std::string NameOf(::testing::TestParamInfo<PictureCase> const& info) {
 
 class HeartbeatPictureTest : public ::testing::TestWithParam<PictureCase> {};
 
+// Tests each picture of a beat by the row at y 2 and z 2, which tells the radii
+// apart: none at 3, 0x18 at 5, 0x3C at 6, 0x66 at 7.
 TEST_P(HeartbeatPictureTest, DrawsThePictureOfTheBeat) {
   PictureCase const& sample{GetParam()};
   Heartbeat heart;
@@ -87,6 +89,7 @@ INSTANTIATE_TEST_SUITE_P(
         PictureCase{"TheLast", 20u, 0x00u}),
     NameOf);
 
+// Tests step 19, the picture before the last.
 TEST(HeartbeatTest, IsNotDoneBeforeItsLastPicture) {
   Heartbeat heart;
 
@@ -95,7 +98,7 @@ TEST(HeartbeatTest, IsNotDoneBeforeItsLastPicture) {
   EXPECT_FALSE(heart.IsDone());
 }
 
-// 20 steps of 40 ms, 0.8 s, 75 beats a minute.
+// Tests step 20, the last picture: 20 steps of 40 ms, 0.8 s, 75 beats a minute.
 TEST(HeartbeatTest, IsDoneAtItsLastPicture) {
   Heartbeat heart;
 
@@ -104,6 +107,7 @@ TEST(HeartbeatTest, IsDoneAtItsLastPicture) {
   EXPECT_TRUE(heart.IsDone());
 }
 
+// Tests steps past its end, which leave it at rest.
 TEST(HeartbeatTest, StaysAtItsEnd) {
   Heartbeat heart;
   StepBy(heart, 30u);
@@ -115,6 +119,7 @@ TEST(HeartbeatTest, StaysAtItsEnd) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x18u);
 }
 
+// Tests the time of a step, also where the compiler computes it.
 TEST(HeartbeatTest, StepsEach40Milliseconds) {
   static_assert(Heartbeat::GetMillisecondsPerStep() == 40u, "40 ms");
   EXPECT_EQ(Heartbeat::GetMillisecondsPerStep(), 40u);

@@ -9,26 +9,19 @@
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Animation.h"
 #include "ledcube/effect/random.h"
+#include "test/support/fixtures/unit/ledcube/effect/LightningFixture.h"
 
 namespace ledcube {
 namespace {
 
-static_assert(internal::IsAnimation<Lightning>::kValue,
-              "Lightning is an animation a Player can play");
-
-void StepBy(Lightning& lightning, uint8_t steps) {
-  for (uint8_t i{0u}; i < steps; i++) {
-    lightning.Step();
-  }
+// Tests, where the compiler checks it, that it has the members a Player calls,
+// of the types Animation.h names.
+TEST_F(LightningTest, MeetsTheContractOfAnAnimation) {
+  static_assert(internal::IsAnimation<Lightning>::kValue,
+                "Lightning is an animation a Player can play");
 }
 
-// Each test seeds the effects with 1: the bolt runs from (3, 4, 7) through
-// (5, 3, 5), (4, 2, 3) and (4, 1, 1) to (2, 2, 0).
-class LightningTest : public ::testing::Test {
- protected:
-  void SetUp() override { SeedEffects(1u); }
-};
-
+// Tests a frame lit in full before the first step, at which the bolt strikes.
 TEST_F(LightningTest, IsDarkBeforeItStrikes) {
   Lightning const lightning;
   Frame frame;
@@ -40,6 +33,8 @@ TEST_F(LightningTest, IsDarkBeforeItStrikes) {
   EXPECT_EQ(frame.GetVoxelFast(0, 0, 0), 0u);
 }
 
+// Tests the first step of seed 1: the five points of the bolt, in layers 7, 5,
+// 3, 1 and 0.
 TEST_F(LightningTest, StrikesFromTheTopToTheBottomAtTheFirstStep) {
   Lightning lightning;
   StepBy(lightning, 1u);
@@ -54,6 +49,8 @@ TEST_F(LightningTest, StrikesFromTheTopToTheBottomAtTheFirstStep) {
   EXPECT_EQ(frame.GetVoxelFast(2, 2, 0), 1u);
 }
 
+// Tests a voxel between two points of the bolt of seed 1, which the points
+// alone would not light.
 TEST_F(LightningTest, DrawsALineBetweenTwoPoints) {
   Lightning lightning;
   StepBy(lightning, 1u);
@@ -65,6 +62,8 @@ TEST_F(LightningTest, DrawsALineBetweenTwoPoints) {
   EXPECT_EQ(frame.GetVoxelFast(4, 3, 6), 1u);
 }
 
+// Tests a second Lightning after a first has struck: it takes the next numbers
+// of the generator, another bolt.
 TEST_F(LightningTest, StrikesANewBoltAtTheNextRun) {
   Lightning first;
   StepBy(first, 1u);
@@ -81,6 +80,7 @@ TEST_F(LightningTest, StrikesANewBoltAtTheNextRun) {
   EXPECT_EQ(frame.GetVoxelFast(3, 4, 7), 0u);
 }
 
+// Tests a bolt that turns past x 0, the edge of the cube, which seed 9 gives.
 TEST_F(LightningTest, KeepsABoltThatTurnsBelowZeroAtZero) {
   // Seed 9 turns x from 0 to -1 at layer 3: the bolt runs from (2, 2, 7)
   // through (0, 2, 5), (0, 1, 3) and (2, 2, 1) to (4, 2, 0).
@@ -95,6 +95,7 @@ TEST_F(LightningTest, KeepsABoltThatTurnsBelowZeroAtZero) {
   EXPECT_EQ(frame.GetVoxelFast(4, 2, 0), 1u);
 }
 
+// Tests a bolt that turns past x 7, the other edge, which seed 4 gives.
 TEST_F(LightningTest, KeepsABoltThatTurnsAboveSevenAtSeven) {
   // Seed 4 turns x from 7 to 9 at layer 0: the bolt runs from (2, 4, 7)
   // through (4, 5, 5), (5, 5, 3) and (7, 3, 1) to (7, 4, 0).
@@ -109,6 +110,7 @@ TEST_F(LightningTest, KeepsABoltThatTurnsAboveSevenAtSeven) {
   EXPECT_EQ(frame.GetVoxelFast(7, 4, 0), 1u);
 }
 
+// Tests step 2, the second of the two the bolt is lit first.
 TEST_F(LightningTest, LightsTheBoltForTwoSteps) {
   Lightning lightning;
   StepBy(lightning, 2u);
@@ -119,6 +121,7 @@ TEST_F(LightningTest, LightsTheBoltForTwoSteps) {
   EXPECT_EQ(frame.GetVoxelFast(2, 2, 0), 1u);
 }
 
+// Tests step 3, at which the bolt goes dark between its two flashes.
 TEST_F(LightningTest, FlickersOutAtTheThirdStep) {
   Lightning lightning;
   StepBy(lightning, 3u);
@@ -130,6 +133,7 @@ TEST_F(LightningTest, FlickersOutAtTheThirdStep) {
   EXPECT_EQ(frame.GetVoxelFast(2, 2, 0), 0u);
 }
 
+// Tests step 4, at which the bolt flashes again where it was.
 TEST_F(LightningTest, StrikesTheSameBoltAgainAtTheFourthStep) {
   Lightning lightning;
   StepBy(lightning, 4u);
@@ -141,6 +145,7 @@ TEST_F(LightningTest, StrikesTheSameBoltAgainAtTheFourthStep) {
   EXPECT_EQ(frame.GetVoxelFast(2, 2, 0), 1u);
 }
 
+// Tests step 5, the first of the dark after the flashes.
 TEST_F(LightningTest, GoesOutAfterIt) {
   Lightning lightning;
   StepBy(lightning, 5u);
@@ -151,6 +156,7 @@ TEST_F(LightningTest, GoesOutAfterIt) {
   EXPECT_EQ(frame.GetVoxelFast(2, 2, 0), 0u);
 }
 
+// Tests step 9, the last of the dark after the flashes.
 TEST_F(LightningTest, IsNotDoneDuringTheDarkAfter) {
   Lightning lightning;
 
@@ -159,6 +165,7 @@ TEST_F(LightningTest, IsNotDoneDuringTheDarkAfter) {
   EXPECT_FALSE(lightning.IsDone());
 }
 
+// Tests step 10, the end of a strike.
 TEST_F(LightningTest, IsDoneAfterTenSteps) {
   Lightning lightning;
 
@@ -167,6 +174,7 @@ TEST_F(LightningTest, IsDoneAfterTenSteps) {
   EXPECT_TRUE(lightning.IsDone());
 }
 
+// Tests steps past its end, which leave it dark.
 TEST_F(LightningTest, StaysDarkAtItsEnd) {
   Lightning lightning;
   StepBy(lightning, 20u);
@@ -178,6 +186,7 @@ TEST_F(LightningTest, StaysDarkAtItsEnd) {
   EXPECT_EQ(frame.GetVoxelFast(2, 2, 0), 0u);
 }
 
+// Tests the time of a step, also where the compiler computes it.
 TEST_F(LightningTest, StepsEach50Milliseconds) {
   static_assert(Lightning::GetMillisecondsPerStep() == 50u, "50 ms");
   EXPECT_EQ(Lightning::GetMillisecondsPerStep(), 50u);

@@ -12,70 +12,12 @@
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
 #include "test/support/fakes/CubeFake.h"
+#include "test/support/fixtures/unit/ledcube/animation/PlayerFixture.h"
 
 namespace ledcube {
 namespace {
 
-// A step each 10 ms, for the animations below but EachUpdate.
-constexpr uint16_t kStepTime{10u};
-
-// Draws how many steps it made, as the row at y 0 and z 0; never done.
-class Steps {
- public:
-  void Step() { ++steps_; }
-  void Draw(Frame& frame) const { frame.SetVoxelsXFast(0, 0, steps_); }
-  [[nodiscard]] static bool IsDone() { return false; }
-  [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return kStepTime; }
-
- private:
-  uint8_t steps_{0u};
-};
-
-// As Steps, but done once it made 3.
-class ThreeSteps {
- public:
-  void Step() { ++steps_; }
-  void Draw(Frame& frame) const { frame.SetVoxelsXFast(0, 0, steps_); }
-  [[nodiscard]] bool IsDone() const { return steps_ == 3u; }
-  [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return kStepTime; }
-
- private:
-  uint8_t steps_{0u};
-};
-
-// As Steps, with no time to a step: one at each Update().
-class EachUpdate {
- public:
-  void Step() { ++steps_; }
-  void Draw(Frame& frame) const { frame.SetVoxelsXFast(0, 0, steps_); }
-  [[nodiscard]] static bool IsDone() { return false; }
-  [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return 0u; }
-
- private:
-  uint8_t steps_{0u};
-};
-
-// Draws the row it is made with, at y 0 and z 0, whatever its steps.
-class Row {
- public:
-  explicit Row(uint8_t voxels) : voxels_{voxels} {}
-  void Step() {}
-  void Draw(Frame& frame) const { frame.SetVoxelsXFast(0, 0, voxels_); }
-  [[nodiscard]] static bool IsDone() { return false; }
-  [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return kStepTime; }
-
- private:
-  uint8_t voxels_;
-};
-
-using TestPlayer = Player<Steps, ThreeSteps, EachUpdate, Row>;
-
-// Updates `player` at `now` with the frame drawn before shown.
-utl::Status UpdateShown(TestPlayer& player, CubeFake& cube, uint32_t now) {
-  cube.waiting = false;
-  return player.Update(cube, now);
-}
-
+// Tests an Update() before any Start(), which is Ok and marks no frame.
 TEST(PlayerTest, DrawsNothingBeforeAnAnimationStarts) {
   TestPlayer player;
   CubeFake cube;
@@ -85,6 +27,8 @@ TEST(PlayerTest, DrawsNothingBeforeAnAnimationStarts) {
   EXPECT_EQ(cube.frames_marked, 0u);
 }
 
+// Tests a Row of 0x81, the ends of the row, drawn and marked at the first
+// Update().
 TEST(PlayerTest, DrawsTheAnimationItStarted) {
   TestPlayer player;
   CubeFake cube;
@@ -96,6 +40,8 @@ TEST(PlayerTest, DrawsTheAnimationItStarted) {
   EXPECT_EQ(cube.frames_marked, 1u);
 }
 
+// Tests the first Update() after Start(), which only sets when the steps
+// count from.
 TEST(PlayerTest, MakesNoStepOnTheFirstUpdate) {
   TestPlayer player;
   CubeFake cube;
@@ -106,6 +52,7 @@ TEST(PlayerTest, MakesNoStepOnTheFirstUpdate) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0u);
 }
 
+// Tests an Update() 9 ms after the first, 1 ms short of a step of 10 ms.
 TEST(PlayerTest, HoldsAStepUntilItsTimeHasPassed) {
   TestPlayer player;
   CubeFake cube;
@@ -117,6 +64,7 @@ TEST(PlayerTest, HoldsAStepUntilItsTimeHasPassed) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0u);
 }
 
+// Tests an Update() 10 ms after the first, a step of 10 ms exactly.
 TEST(PlayerTest, StepsOnceItsTimeHasPassed) {
   TestPlayer player;
   CubeFake cube;
@@ -128,6 +76,8 @@ TEST(PlayerTest, StepsOnceItsTimeHasPassed) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
 }
 
+// Tests an Update() 35 ms after the first, with three steps due: it makes
+// one, so that the animation slows rather than jumps.
 TEST(PlayerTest, MakesOneStepAnUpdateHoweverLateItComes) {
   TestPlayer player;
   CubeFake cube;
@@ -139,8 +89,12 @@ TEST(PlayerTest, MakesOneStepAnUpdateHoweverLateItComes) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
 }
 
-// With more than one step due, it drops those it missed and counts the next
-// from the late Update(), at 1035 ms: due at 1045, not at 1040.
+/*
+ * Tests the step after an Update() with more than one due: it drops those it
+ * missed and counts the next from the late Update().
+ * - At 1035 ms it makes one step; the next is due at 1045, not at 1040.
+ * - At 1044 ms it makes none.
+ */
 TEST(PlayerTest, CountsTheNextStepFromAnUpdateMoreThanAStepLate) {
   TestPlayer player;
   CubeFake cube;
@@ -153,8 +107,11 @@ TEST(PlayerTest, CountsTheNextStepFromAnUpdateMoreThanAStepLate) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
 }
 
-// At 1020, two steps are due, the one at 1010 and the one at 1020: it makes
-// one and counts the next from 1020, due at 1030.
+/*
+ * Tests an Update() two steps late exactly, the edge of more than a step.
+ * - At 1020 ms the steps of 1010 and 1020 are due: it makes one.
+ * - At 1029 ms it makes none, as the next counts from 1020, due at 1030.
+ */
 TEST(PlayerTest, CountsTheNextStepFromAnUpdateAtWhichTwoAreDue) {
   TestPlayer player;
   CubeFake cube;
@@ -167,7 +124,12 @@ TEST(PlayerTest, CountsTheNextStepFromAnUpdateAtWhichTwoAreDue) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
 }
 
-// Less than a step late, it keeps the steps' time: due at 1020, not 1023.
+/*
+ * Tests an Update() less than a step late, after which the steps keep their
+ * time.
+ * - At 1013 ms it makes the step due at 1010.
+ * - At 1020 ms it makes the next, due at 1020, not at 1023.
+ */
 TEST(PlayerTest, KeepsTheTimeOfTheStepsAfterAnUpdateLessThanAStepLate) {
   TestPlayer player;
   CubeFake cube;
@@ -180,6 +142,8 @@ TEST(PlayerTest, KeepsTheTimeOfTheStepsAfterAnUpdateLessThanAStepLate) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 2u);
 }
 
+// Tests a step of 10 ms from 6 ms before the clock overflows to 4 ms after,
+// counted as a difference.
 TEST(PlayerTest, CountsTheTimeAcrossTheOverflowOfTheClock) {
   TestPlayer player;
   CubeFake cube;
@@ -191,6 +155,8 @@ TEST(PlayerTest, CountsTheTimeAcrossTheOverflowOfTheClock) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
 }
 
+// Tests an animation of 0 ms a step, updated three times at once: the first
+// Update() sets the time, each of the other two makes a step.
 TEST(PlayerTest, StepsAtEachUpdateWithoutATimeToAStep) {
   TestPlayer player;
   CubeFake cube;
@@ -203,6 +169,7 @@ TEST(PlayerTest, StepsAtEachUpdateWithoutATimeToAStep) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 2u);
 }
 
+// Tests an Update() a step after ThreeSteps made its 3 steps and is done.
 TEST(PlayerTest, MakesNoStepOnceTheAnimationIsDone) {
   TestPlayer player;
   CubeFake cube;
@@ -217,6 +184,7 @@ TEST(PlayerTest, MakesNoStepOnceTheAnimationIsDone) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 3u);
 }
 
+// Tests IsDone() right after the step that makes ThreeSteps done, its third.
 TEST(PlayerTest, ReportsAnAnimationThatIsDone) {
   TestPlayer player;
   CubeFake cube;
@@ -230,6 +198,7 @@ TEST(PlayerTest, ReportsAnAnimationThatIsDone) {
   EXPECT_TRUE(player.IsDone());
 }
 
+// Tests IsDone() after the second step of ThreeSteps, one short of done.
 TEST(PlayerTest, ReportsAnAnimationThatIsNotDone) {
   TestPlayer player;
   CubeFake cube;
@@ -242,13 +211,18 @@ TEST(PlayerTest, ReportsAnAnimationThatIsNotDone) {
   EXPECT_FALSE(player.IsDone());
 }
 
+// Tests a Player never started, which has nothing left to play.
 TEST(PlayerTest, ReportsDoneWhileItPlaysNone) {
   TestPlayer const player;
 
   EXPECT_TRUE(player.IsDone());
 }
 
-// The new one's first Update() makes no step, and its next counts from it.
+/*
+ * Tests a Start() while one plays, which starts the time of the steps anew.
+ * - At 1050 ms the first Update() after it makes no step.
+ * - At 1059 ms it makes none, as the steps count from 1050.
+ */
 TEST(PlayerTest, StartsTheTimeAgainOnAStart) {
   TestPlayer player;
   CubeFake cube;
@@ -262,6 +236,8 @@ TEST(PlayerTest, StartsTheTimeAgainOnAStart) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0u);
 }
 
+// Tests a Start() of the type it plays, after a step: the animation is made
+// anew, its steps back at 0.
 TEST(PlayerTest, MakesTheAnimationAnewOnAStart) {
   TestPlayer player;
   CubeFake cube;
@@ -275,6 +251,8 @@ TEST(PlayerTest, MakesTheAnimationAnewOnAStart) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0u);
 }
 
+// Tests a Start() of another animation while one plays, whose row shows at
+// the next Update().
 TEST(PlayerTest, SwitchesToTheAnimationStartedNext) {
   TestPlayer player;
   CubeFake cube;
@@ -287,6 +265,7 @@ TEST(PlayerTest, SwitchesToTheAnimationStartedNext) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xFFu);
 }
 
+// Tests an Update() after Stop(), which marks no frame beyond the first.
 TEST(PlayerTest, DrawsNothingAfterAStop) {
   TestPlayer player;
   CubeFake cube;
@@ -299,6 +278,7 @@ TEST(PlayerTest, DrawsNothingAfterAStop) {
   EXPECT_EQ(cube.frames_marked, 1u);
 }
 
+// Tests a Start() after Stop(), whose animation draws at the next Update().
 TEST(PlayerTest, DrawsAgainOnAStartAfterAStop) {
   TestPlayer player;
   CubeFake cube;
@@ -312,6 +292,7 @@ TEST(PlayerTest, DrawsAgainOnAStartAfterAStop) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x18u);
 }
 
+// Tests a Stop() before any Start(), which leaves it playing none.
 TEST(PlayerTest, DrawsNothingOnAStopBeforeAStart) {
   TestPlayer player;
   CubeFake cube;
@@ -322,6 +303,8 @@ TEST(PlayerTest, DrawsNothingOnAStopBeforeAStart) {
   EXPECT_EQ(cube.frames_marked, 0u);
 }
 
+// Tests a cube whose frame drawn before waits: kWrongState, and nothing
+// drawn or marked.
 TEST(PlayerTest, ReportsAFrameThatWaitsToBeShown) {
   TestPlayer player;
   CubeFake cube;
@@ -334,6 +317,12 @@ TEST(PlayerTest, ReportsAFrameThatWaitsToBeShown) {
   EXPECT_EQ(cube.frames_marked, 0u);
 }
 
+/*
+ * Tests that the animation steps while the frame drawn before waits, so that
+ * its time goes on.
+ * - At 110 ms, the frame waiting, it makes the step and draws none.
+ * - At 115 ms, the frame shown, it draws that step and makes no other.
+ */
 TEST(PlayerTest, StepsWhileAFrameWaitsToBeShown) {
   TestPlayer player;
   CubeFake cube;
@@ -346,6 +335,8 @@ TEST(PlayerTest, StepsWhileAFrameWaitsToBeShown) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
 }
 
+// Tests a cube that does not run, whose SetNextFrameReady() refuses the
+// frame.
 TEST(PlayerTest, ReportsACubeThatDoesNotRun) {
   TestPlayer player;
   CubeFake cube;
@@ -355,21 +346,8 @@ TEST(PlayerTest, ReportsACubeThatDoesNotRun) {
   EXPECT_EQ(player.Update(cube, 100u), Error::kWrongState);
 }
 
-// Draws the whole row at y 0 and z 0, as it is made; never done.
-class Full {
- public:
-  void Step() {}
-  void Draw(Frame& frame) const { frame.SetVoxelsXFast(0, 0, voxels_); }
-  [[nodiscard]] static bool IsDone() { return false; }
-  [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return kStepTime; }
-
- private:
-  uint8_t voxels_{0xFFu};
-};
-
-// For StartAt(), which makes each animation by its default constructor.
-using DefaultPlayer = Player<Steps, Full>;
-
+// Tests StartAt() of 1, Full, the second animation, drawn at the next
+// Update().
 TEST(PlayerTest, StartsTheAnimationAtAnIndex) {
   DefaultPlayer player;
   CubeFake cube;
@@ -380,6 +358,7 @@ TEST(PlayerTest, StartsTheAnimationAtAnIndex) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xFFu);
 }
 
+// Tests StartAt() of 0, Steps, which steps as after Start<Steps>().
 TEST(PlayerTest, StartsTheFirstAnimationAtIndexZero) {
   DefaultPlayer player;
   CubeFake cube;
@@ -392,6 +371,8 @@ TEST(PlayerTest, StartsTheFirstAnimationAtIndexZero) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
 }
 
+// Tests StartAt() of the index it plays, after a step: the animation is made
+// anew, its steps back at 0.
 TEST(PlayerTest, MakesTheAnimationAnewAtAnIndex) {
   DefaultPlayer player;
   CubeFake cube;
@@ -407,6 +388,11 @@ TEST(PlayerTest, MakesTheAnimationAnewAtAnIndex) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0u);
 }
 
+/*
+ * Tests StartAt() of 2, one past the last of its two animations.
+ * - StartAt(2) returns kOutOfRange.
+ * - Full, which it played before, still draws.
+ */
 TEST(PlayerTest, RefusesAnIndexBeyondItsAnimations) {
   DefaultPlayer player;
   CubeFake cube;
@@ -420,8 +406,8 @@ TEST(PlayerTest, RefusesAnIndexBeyondItsAnimations) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xFFu);
 }
 
-// The visitors take no animation as well, as a variant's visit asks, though
-// the Player neither steps nor draws then.
+// Tests the overload for a monostate, which a variant's visit asks for,
+// though the Player steps none.
 TEST(StepAnimationTest, StepsNothingForNoAnimation) {
   utl::monostate none{};
   internal::StepAnimation const step{};
@@ -431,10 +417,14 @@ TEST(StepAnimationTest, StepsNothingForNoAnimation) {
   SUCCEED();
 }
 
+// Tests the overload for a monostate, which a variant's visit asks for,
+// though the Player times no step of none.
 TEST(StepTimeOfTest, IsNoTimeForNoAnimation) {
   EXPECT_EQ(internal::StepTimeOf{}(utl::monostate{}), 0u);
 }
 
+// Tests the overload for a monostate, which Draw() takes before a Start():
+// the frame, all lit, stays as it is.
 TEST(DrawAnimationTest, DrawsNothingForNoAnimation) {
   Frame frame;
   frame.SetVoxels();
@@ -444,6 +434,8 @@ TEST(DrawAnimationTest, DrawsNothingForNoAnimation) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFFu);
 }
 
+// Tests Draw() twice on a frame of its own, after one step: each draws the
+// step as it is, and makes none.
 TEST(PlayerTest, DrawsTheAnimationOnAFrameWithoutAStep) {
   TestPlayer player;
   player.Start<Steps>();

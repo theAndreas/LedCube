@@ -4,34 +4,16 @@
 #include "ledcube/graphics/VoxelOrder.h"
 
 #include <gtest/gtest.h>
-#include <stdint.h>
 
 #include "ledcube/Frame.h"
+#include "test/support/fixtures/unit/ledcube/graphics/VoxelOrderFixture.h"
+#include "test/support/frames.h"
 
 namespace ledcube::internal {
 namespace {
 
-// Lights the next `count` voxels of `order` on `frame`.
-void LightNext(VoxelOrder& order, Frame& frame, uint16_t count) {
-  for (uint16_t i{0u}; i < count; i++) {
-    Voxel const voxel{order.Next()};
-    frame.SetVoxelFast(voxel.x, voxel.y, voxel.z);
-  }
-}
-
-uint16_t CountLit(Frame const& frame) {
-  uint16_t lit{0u};
-  for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-      for (uint8_t x{0u}; x < kLedsPerSide; x++) {
-        lit = static_cast<uint16_t>(lit + frame.GetVoxelFast(x, y, z));
-      }
-    }
-  }
-  return lit;
-}
-
-// The LFSR from 1: the voxel 1, at x 1, then 272, at x 0, y 2 and z 4.
+// Tests the LFSR from 1: the voxel 1, at x 1, then 272, at x 0, y 2 and z 4,
+// the taps flipped in as the 1 shifts out.
 TEST(VoxelOrderTest, GivesTheVoxelsOfTheLfsrFromItsStart) {
   VoxelOrder order{1u};
 
@@ -46,7 +28,8 @@ TEST(VoxelOrderTest, GivesTheVoxelsOfTheLfsrFromItsStart) {
   EXPECT_EQ(second.z, 4u);
 }
 
-// From 138, the voxel at x 2, y 1 and z 2.
+// Tests a start of 138, a state with a bit in each coordinate: the voxel at
+// x 2, y 1 and z 2.
 TEST(VoxelOrderTest, StartsWhereItIsTold) {
   VoxelOrder order{138u};
 
@@ -57,6 +40,8 @@ TEST(VoxelOrderTest, StartsWhereItIsTold) {
   EXPECT_EQ(first.z, 2u);
 }
 
+// Tests that 512 voxels in turn light 512, so that none comes twice: the 511
+// states of the LFSR and the voxel 0.
 TEST(VoxelOrderTest, GivesEveryVoxelOnceIn512) {
   VoxelOrder order{138u};
   Frame frame;
@@ -66,6 +51,11 @@ TEST(VoxelOrderTest, GivesEveryVoxelOnceIn512) {
   EXPECT_EQ(CountLit(frame), 512u);
 }
 
+/*
+ * Tests the voxel 0, which no state of the LFSR is:
+ * - the first 511 voxels leave it dark;
+ * - the 512th is it.
+ */
 TEST(VoxelOrderTest, GivesTheVoxelZeroLast) {
   VoxelOrder order{138u};
   Frame frame;

@@ -15,109 +15,12 @@
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Transition.h"
 #include "test/support/fakes/CubeFake.h"
+#include "test/support/fixtures/unit/ledcube/animation/PlaylistFixture.h"
 
 namespace ledcube {
 namespace {
 
-// A step each 10 ms, for each of the animations below.
-constexpr uint16_t kStepTime{10u};
-
-// Draws `Voxels` as the row at y 0 and z 0; never done.
-template <uint8_t Voxels>
-struct Half {
-  void Step() {}
-  void Draw(Frame& frame) const { frame.SetVoxelsXFast(0, 0, Voxels); }
-  [[nodiscard]] static bool IsDone() { return false; }
-  [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return kStepTime; }
-};
-
-using Low = Half<0x0Fu>;
-using High = Half<0xF0u>;
-
-// Draws how many steps it made, as the row at y 1 and z 0; never done.
-class Counter {
- public:
-  void Step() { ++steps_; }
-  void Draw(Frame& frame) const { frame.SetVoxelsXFast(1, 0, steps_); }
-  [[nodiscard]] static bool IsDone() { return false; }
-  [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return kStepTime; }
-
- private:
-  uint8_t steps_{0u};
-};
-
-// Draws how many steps it made, as the row at y 2 and z 0; done after 2.
-class Short {
- public:
-  void Step() { ++steps_; }
-  void Draw(Frame& frame) const { frame.SetVoxelsXFast(2, 0, steps_); }
-  [[nodiscard]] bool IsDone() const { return steps_ == 2u; }
-  [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return kStepTime; }
-
- private:
-  uint8_t steps_{0u};
-};
-
-using TestPlaylist = Playlist<Low, High, Counter, Short>;
-
-// Low for 2 s, High for 1 s, the Counter for 3 s.
-constexpr utl::array<PlaylistEntry, 3> kShow PROGMEM{
-    {{0u, 2u, 0u}, {1u, 1u, 0u}, {2u, 3u, 0u}}};
-
-// Low with no limit of time, then High.
-constexpr utl::array<PlaylistEntry, 2> kEndless PROGMEM{
-    {{0u, 0u, 0u}, {1u, 1u, 0u}}};
-
-// Low for the longest time an entry has, then High.
-constexpr utl::array<PlaylistEntry, 2> kLongest PROGMEM{
-    {{0u, 65535u, 0u}, {1u, 1u, 0u}}};
-
-// Short twice, each to its end, then High.
-constexpr utl::array<PlaylistEntry, 2> kShortTwice PROGMEM{
-    {{3u, 0u, 2u}, {1u, 1u, 0u}}};
-
-// Short twice, then Low for 1 s, and again.
-constexpr utl::array<PlaylistEntry, 2> kShortTwiceThenLow PROGMEM{
-    {{3u, 0u, 2u}, {0u, 1u, 0u}}};
-
-// Short anew at each end, for 1 s, then High.
-constexpr utl::array<PlaylistEntry, 2> kShortForASecond PROGMEM{
-    {{3u, 1u, 0u}, {1u, 1u, 0u}}};
-
-// An animation the Playlist has not.
-constexpr utl::array<PlaylistEntry, 1> kNotGiven PROGMEM{{{9u, 1u, 0u}}};
-
-// Low for 1 s, then an animation the Playlist has not, then High.
-constexpr utl::array<PlaylistEntry, 3> kNotGivenSecond PROGMEM{
-    {{0u, 1u, 0u}, {9u, 1u, 0u}, {1u, 1u, 0u}}};
-
-// The Counter alone, for 1 s each time.
-constexpr utl::array<PlaylistEntry, 1> kCounterAlone PROGMEM{{{2u, 1u, 0u}}};
-
-// Low for 1 s, then High for 1 s after a wipe along x of 0.8 s, a plane a
-// 0.1 s.
-constexpr utl::array<PlaylistEntry, 2> kWipeIntoHigh PROGMEM{
-    {{0u, 1u, 0u}, {1u, 1u, 0u, Transition::kWipeAlongX, 8u}}};
-
-// The Counter for 1 s after a dissolve of 1 s.
-constexpr utl::array<PlaylistEntry, 1> kDissolveIntoCounter PROGMEM{
-    {{2u, 1u, 0u, Transition::kDissolve, 10u}}};
-
-// Short twice after a dissolve of 1 s, then High.
-constexpr utl::array<PlaylistEntry, 2> kDissolveIntoShortTwice PROGMEM{
-    {{3u, 0u, 2u, Transition::kDissolve, 10u}, {1u, 1u, 0u}}};
-
-// Low for 1 s, then an animation the Playlist has not, after a dissolve, then
-// High.
-constexpr utl::array<PlaylistEntry, 3> kDissolveIntoNotGiven PROGMEM{
-    {{0u, 1u, 0u}, {9u, 1u, 0u, Transition::kDissolve, 10u}, {1u, 1u, 0u}}};
-
-// Updates `playlist` at `now` with the frame drawn before shown.
-utl::Status UpdateShown(TestPlaylist& playlist, CubeFake& cube, uint32_t now) {
-  cube.waiting = false;
-  return playlist.Update(cube, now);
-}
-
+// Tests the first Update(), which starts the first entry, Low.
 TEST(PlaylistTest, PlaysTheFirstEntryAtTheStart) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShow}};
   CubeFake cube;
@@ -127,6 +30,7 @@ TEST(PlaylistTest, PlaysTheFirstEntryAtTheStart) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
 }
 
+// Tests an Update() 1 ms short of the 2 s of the first entry.
 TEST(PlaylistTest, KeepsAnEntryForItsSeconds) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShow}};
   CubeFake cube;
@@ -137,6 +41,8 @@ TEST(PlaylistTest, KeepsAnEntryForItsSeconds) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
 }
 
+// Tests an Update() at the 2 s of the first entry exactly, which starts the
+// second, High.
 TEST(PlaylistTest, PlaysTheNextEntryAfterItsSeconds) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShow}};
   CubeFake cube;
@@ -147,6 +53,8 @@ TEST(PlaylistTest, PlaysTheNextEntryAfterItsSeconds) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
 }
 
+// Tests the third entry, the Counter, started at 4000 ms and made anew: a
+// step later it shows 1.
 TEST(PlaylistTest, StartsTheNextAnimationAnew) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShow}};
   CubeFake cube;
@@ -159,6 +67,8 @@ TEST(PlaylistTest, StartsTheNextAnimationAnew) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(1, 0), 1u);
 }
 
+// Tests the end of the last entry, the 3 s of the Counter, at 7000 ms, after
+// which the first plays again.
 TEST(PlaylistTest, StartsOverAfterTheLastEntry) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShow}};
   CubeFake cube;
@@ -171,6 +81,8 @@ TEST(PlaylistTest, StartsOverAfterTheLastEntry) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
 }
 
+// Tests the 2 s of the first entry from 1024 ms before the clock overflows
+// to 976 ms after, counted as a difference.
 TEST(PlaylistTest, CountsTheSecondsAcrossTheOverflowOfTheClock) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShow}};
   CubeFake cube;
@@ -181,6 +93,8 @@ TEST(PlaylistTest, CountsTheSecondsAcrossTheOverflowOfTheClock) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
 }
 
+// Tests an entry of 65535 s, the longest, 1 ms before its end: its time in
+// milliseconds needs 32 bits.
 TEST(PlaylistTest, KeepsAnEntryForTheLongestSeconds) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kLongest}};
   CubeFake cube;
@@ -191,6 +105,7 @@ TEST(PlaylistTest, KeepsAnEntryForTheLongestSeconds) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
 }
 
+// Tests an entry of 65535 s, the longest, at its end, when the next plays.
 TEST(PlaylistTest, PlaysTheNextEntryAfterTheLongestSeconds) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kLongest}};
   CubeFake cube;
@@ -201,7 +116,12 @@ TEST(PlaylistTest, PlaysTheNextEntryAfterTheLongestSeconds) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
 }
 
+// Tests an entry of no seconds and an animation never done, which plays on
+// for good: still at 0xF0000000 ms.
 TEST(PlaylistTest, KeepsAnEntryOfNoSecondsWhileItsAnimationRuns) {
+  // Low with no limit of time, then High.
+  static constexpr utl::array<PlaylistEntry, 2> kEndless PROGMEM{
+      {{0u, 0u, 0u}, {1u, 1u, 0u}}};
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kEndless}};
   CubeFake cube;
   ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
@@ -211,8 +131,11 @@ TEST(PlaylistTest, KeepsAnEntryOfNoSecondsWhileItsAnimationRuns) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
 }
 
-// Short is done at 1020 ms, after its 2 steps; the next Update() starts it
-// anew, its steps at 0.
+/*
+ * Tests the second of the two runs of an entry, which starts Short anew.
+ * - At 1020 ms Short is done, after its 2 steps.
+ * - At 1030 ms its next run starts it anew, its steps at 0; High waits.
+ */
 TEST(PlaylistTest, StartsAnEntryAnewForItsNextRun) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShortTwice}};
   CubeFake cube;
@@ -227,6 +150,11 @@ TEST(PlaylistTest, StartsAnEntryAnewForItsNextRun) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x00u);
 }
 
+/*
+ * Tests an entry of two runs, which ends with the second.
+ * - The first run of Short ends at 1020 ms, the second, from 1030, at 1050.
+ * - At 1060 ms the next entry, High, starts.
+ */
 TEST(PlaylistTest, PlaysTheNextEntryAfterItsRuns) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShortTwice}};
   CubeFake cube;
@@ -242,10 +170,16 @@ TEST(PlaylistTest, PlaysTheNextEntryAfterItsRuns) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
 }
 
-// Short's two runs end at 1060, Low's second at 2060; Short starts again
-// with its runs counted anew: at 2090, a step into its second run, its first
-// done at 2080.
+/*
+ * Tests an entry played a second time, whose runs count from 0 again.
+ * - The two runs of Short end at 1060 ms, and the 1 s of Low at 2060.
+ * - Short starts again; its first run is done at 2080.
+ * - At 2090 ms Short starts its second run, rather than Low.
+ */
 TEST(PlaylistTest, CountsTheRunsOfAnEntryAnewEachTimeItStarts) {
+  // Short twice, then Low for 1 s, and again.
+  static constexpr utl::array<PlaylistEntry, 2> kShortTwiceThenLow PROGMEM{
+      {{3u, 0u, 2u}, {0u, 1u, 0u}}};
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShortTwiceThenLow}};
   CubeFake cube;
   ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
@@ -265,6 +199,11 @@ TEST(PlaylistTest, CountsTheRunsOfAnEntryAnewEachTimeItStarts) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
 }
 
+/*
+ * Tests an entry of no runs and 1 s, which starts Short anew at each end.
+ * - Short is done at 1020 ms, starts anew at 1030, and is done at 1050.
+ * - At 1060 ms it starts anew once more, its steps at 0; High waits.
+ */
 TEST(PlaylistTest, StartsAnEntryOfNoRunsAnewAtEachEnd) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShortForASecond}};
   CubeFake cube;
@@ -281,6 +220,8 @@ TEST(PlaylistTest, StartsAnEntryOfNoRunsAnewAtEachEnd) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x00u);
 }
 
+// Tests an entry of no runs at the end of its 1 s, which ends it in the
+// middle of a run of Short.
 TEST(PlaylistTest, EndsTheRunsOfAnEntryAtItsSeconds) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShortForASecond}};
   CubeFake cube;
@@ -292,6 +233,7 @@ TEST(PlaylistTest, EndsTheRunsOfAnEntryAtItsSeconds) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
 }
 
+// Tests a playlist of no entries, whose Update() is Ok and marks no frame.
 TEST(PlaylistTest, DrawsNothingFromAnEmptyPlaylist) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{}};
   CubeFake cube;
@@ -301,7 +243,12 @@ TEST(PlaylistTest, DrawsNothingFromAnEmptyPlaylist) {
   EXPECT_EQ(cube.frames_marked, 0u);
 }
 
+// Tests a first entry of animation 9, beyond the 4 it has: kOutOfRange, and
+// no frame marked.
 TEST(PlaylistTest, ReportsAnEntryOfAnAnimationItHasNot) {
+  // An animation the Playlist has not.
+  static constexpr utl::array<PlaylistEntry, 1> kNotGiven PROGMEM{
+      {{9u, 1u, 0u}}};
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kNotGiven}};
   CubeFake cube;
 
@@ -310,6 +257,8 @@ TEST(PlaylistTest, ReportsAnEntryOfAnAnimationItHasNot) {
   EXPECT_EQ(cube.frames_marked, 0u);
 }
 
+// Tests a second entry of an animation it has not, which leaves the frame of
+// Low, marked before, as it was.
 TEST(PlaylistTest, LeavesTheFrameBeforeForAnEntryOfAnAnimationItHasNot) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kNotGivenSecond}};
   CubeFake cube;
@@ -321,6 +270,8 @@ TEST(PlaylistTest, LeavesTheFrameBeforeForAnEntryOfAnAnimationItHasNot) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
 }
 
+// Tests the Update() 1 ms after the one that refused an entry, which starts
+// the entry after it, High.
 TEST(PlaylistTest, PlaysTheEntryAfterOneOfAnAnimationItHasNotAtTheNextUpdate) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kNotGivenSecond}};
   CubeFake cube;
@@ -332,7 +283,12 @@ TEST(PlaylistTest, PlaysTheEntryAfterOneOfAnAnimationItHasNotAtTheNextUpdate) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
 }
 
+// Tests a playlist of one entry at the end of its 1 s: the Counter starts
+// again, made anew, its steps back at 0.
 TEST(PlaylistTest, StartsItsOnlyEntryAgainAfterItsSeconds) {
+  // The Counter alone, for 1 s each time.
+  static constexpr utl::array<PlaylistEntry, 1> kCounterAlone PROGMEM{
+      {{2u, 1u, 0u}}};
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kCounterAlone}};
   CubeFake cube;
   ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
@@ -343,6 +299,8 @@ TEST(PlaylistTest, StartsItsOnlyEntryAgainAfterItsSeconds) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(1, 0), 0u);
 }
 
+// Tests a cube whose frame drawn before waits: the first Update() returns
+// kWrongState, as the Player's does.
 TEST(PlaylistTest, ReportsAFrameThatWaitsToBeShown) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShow}};
   CubeFake cube;
@@ -351,55 +309,12 @@ TEST(PlaylistTest, ReportsAFrameThatWaitsToBeShown) {
   EXPECT_EQ(playlist.Update(cube, 1000u), Error::kWrongState);
 }
 
-// The shuffled order. Each entry marks the row at y 0 and z 0 with its own
-// bit, entry i with bit i, for a second.
-using MarkedPlaylist =
-    Playlist<Half<0x01u>, Half<0x02u>, Half<0x04u>, Half<0x08u>>;
-
-constexpr utl::array<PlaylistEntry, 4> kFour PROGMEM{
-    {{0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}}};
-
-constexpr utl::array<PlaylistEntry, 1> kOne PROGMEM{{{0u, 1u, 0u}}};
-
-// One entry more than a shuffle takes, the four in turn.
-constexpr utl::array<PlaylistEntry, 33> kThirtyThree PROGMEM{
-    {{0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u},
-     {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u},
-     {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u},
-     {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u},
-     {0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u},
-     {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u},
-     {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}}};
-
-// Entry 3 names an animation the playlist has not.
-constexpr utl::array<PlaylistEntry, 4> kFourWithOneNotGiven PROGMEM{
-    {{0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {9u, 1u, 0u}}};
-
-// As many entries as a shuffle takes, the last alone of animation 1.
-constexpr utl::array<PlaylistEntry, 32> kThirtyTwo PROGMEM{
-    {{0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-     {0u, 1u, 0u}, {1u, 1u, 0u}}};
-
-// A seed of 0 takes the state of Marsaglia's paper, whose numbers are
-// 723471715, 2497366906, 2064144800, 2008045182, 3532304609 and 374114282,
-// each taken modulo the entries not yet played this round.
-constexpr uint32_t kSeed{0u};
-
-// The mark of the entry that plays after an Update() at `now`.
-uint8_t MarkAt(MarkedPlaylist& playlist, CubeFake& cube, uint32_t now) {
-  cube.waiting = false;
-  utl::Status const updated{playlist.Update(cube, now)};
-  EXPECT_EQ(updated, utl::Status::Ok());
-  return cube.frame.GetVoxelsXFast(0, 0);
-}
-
-// 723471715 % 4 is 3; 2497366906 % 3 is 1 of 0, 1 and 2; 2064144800 % 2 is
-// 0 of 0 and 2; 2 is left.
+/*
+ * Tests a round of four entries shuffled from the seed 0, each played once.
+ * - 723471715 % 4 is 3: entry 3 first.
+ * - 2497366906 % 3 is 1, of 0, 1 and 2: entry 1.
+ * - 2064144800 % 2 is 0, of 0 and 2: entry 0; 2 is left.
+ */
 TEST(PlaylistShuffleTest, PlaysEachEntryOnceARoundInAnOrderOfChance) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
   CubeFake cube;
@@ -416,9 +331,12 @@ TEST(PlaylistShuffleTest, PlaysEachEntryOnceARoundInAnOrderOfChance) {
   EXPECT_EQ(fourth, 0x04u);
 }
 
-// A seed of 1 gives 1359758873, 3761132862 and 2075758394: 1359758873 % 4
-// is 1; 3761132862 % 3 is 0 of 0, 2 and 3; 2075758394 % 2 is 0 of 2 and 3;
-// 3 is left.
+/*
+ * Tests the seed 1, which plays the four entries in another order.
+ * - 1359758873 % 4 is 1: entry 1 first.
+ * - 3761132862 % 3 is 0, of 0, 2 and 3: entry 0.
+ * - 2075758394 % 2 is 0, of 2 and 3: entry 2; 3 is left.
+ */
 TEST(PlaylistShuffleTest, PlaysAnotherOrderForAnotherSeed) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
   CubeFake cube;
@@ -435,9 +353,12 @@ TEST(PlaylistShuffleTest, PlaysAnotherOrderForAnotherSeed) {
   EXPECT_EQ(fourth, 0x08u);
 }
 
-// The first round ends with entry 2. 3532304609 % 3 is 2 of 0, 1 and 3,
-// which leave 2 out; 374114282 % 3 is 2 of 0, 1 and 2, as 2 is in the round
-// again.
+/*
+ * Tests the first entry of a second round, never the last of the first.
+ * - The first round, from the seed 0, ends with entry 2.
+ * - 3532304609 % 3 is 2, of 0, 1 and 3, which leave 2 out: entry 3.
+ * - 374114282 % 3 is 2, of 0, 1 and 2, as 2 is in the round again.
+ */
 TEST(PlaylistShuffleTest, StartsTheNextRoundWithAnotherEntryThanTheLast) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
   CubeFake cube;
@@ -454,8 +375,12 @@ TEST(PlaylistShuffleTest, StartsTheNextRoundWithAnotherEntryThanTheLast) {
   EXPECT_EQ(sixth, 0x04u);
 }
 
-// Entry 0 plays when the order is shuffled, and counts as played: 723471715
-// % 3 is 1 of 1, 2 and 3; 2497366906 % 2 is 0 of 1 and 3; 3 is left.
+/*
+ * Tests Shuffle() while entry 0 plays, which counts it as played in the
+ * round it begins.
+ * - 723471715 % 3 is 1, of 1, 2 and 3: entry 2.
+ * - 2497366906 % 2 is 0, of 1 and 3: entry 1; 3 is left.
+ */
 TEST(PlaylistShuffleTest, CountsTheEntryItPlaysAsPlayedWhenShuffledLater) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
   CubeFake cube;
@@ -471,9 +396,13 @@ TEST(PlaylistShuffleTest, CountsTheEntryItPlaysAsPlayedWhenShuffledLater) {
   EXPECT_EQ(fourth, 0x08u);
 }
 
-// Entries 3 and 1 have played. Shuffled again, the round begins anew from
-// the seed, with entry 1, which plays, as played: 723471715 % 3 is 1 of 0, 2
-// and 3. The round played on would have drawn 2064144800 % 2, 0 of 0 and 2.
+/*
+ * Tests Shuffle() again with the same seed, which begins the round anew
+ * rather than going on with it.
+ * - Entries 3 and 1 have played; 1, which plays, counts as played.
+ * - 723471715 % 3 is 1, of 0, 2 and 3: entry 2.
+ * - The round played on would have drawn 2064144800 % 2, 0 of 0 and 2.
+ */
 TEST(PlaylistShuffleTest, BeginsTheRoundAnewWhenShuffledAgain) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
   CubeFake cube;
@@ -487,8 +416,8 @@ TEST(PlaylistShuffleTest, BeginsTheRoundAnewWhenShuffledAgain) {
   EXPECT_EQ(third, 0x04u);
 }
 
-// 723471715 % 4 draws entry 3, of an animation the playlist has not; the
-// next call draws on among 0, 1 and 2, and the round passes entry 3.
+// Tests a first draw, 723471715 % 4, of entry 3, whose animation it has
+// not: kOutOfRange, and no frame marked.
 TEST(PlaylistShuffleTest, ReportsADrawnEntryOfAnAnimationItHasNot) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFourWithOneNotGiven}};
   CubeFake cube;
@@ -499,8 +428,12 @@ TEST(PlaylistShuffleTest, ReportsADrawnEntryOfAnAnimationItHasNot) {
   EXPECT_EQ(cube.frames_marked, 0u);
 }
 
-// 2497366906 % 3 is 1 of 0, 1 and 2; 2064144800 % 2 is 0 of 0 and 2; 2 is
-// left, and entry 3 is not drawn again.
+/*
+ * Tests the draws after entry 3, of an animation it has not, which counts as
+ * played in its round.
+ * - 2497366906 % 3 is 1, of 0, 1 and 2: entry 1.
+ * - 2064144800 % 2 is 0, of 0 and 2: entry 0; 2 is left, 3 not drawn.
+ */
 TEST(PlaylistShuffleTest, DrawsOnPastAnEntryOfAnAnimationItHasNot) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFourWithOneNotGiven}};
   CubeFake cube;
@@ -516,7 +449,10 @@ TEST(PlaylistShuffleTest, DrawsOnPastAnEntryOfAnAnimationItHasNot) {
   EXPECT_EQ(fourth, 0x04u);
 }
 
+// Tests a shuffle of one entry, whose next round begins with the one that
+// played last, as there is no other.
 TEST(PlaylistShuffleTest, PlaysItsOnlyEntryAgainEachRound) {
+  static constexpr utl::array<PlaylistEntry, 1> kOne PROGMEM{{{0u, 1u, 0u}}};
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kOne}};
   CubeFake cube;
   ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
@@ -527,9 +463,18 @@ TEST(PlaylistShuffleTest, PlaysItsOnlyEntryAgainEachRound) {
   EXPECT_EQ(second, 0x01u);
 }
 
-// A seed of 19 gives 2653139167 first, which is 31 modulo 32: the last
-// entry, the highest bit of the round.
+// Tests the seed 19, whose first number, 2653139167, is 31 modulo 32: the
+// last of 32 entries, the highest bit of the round.
 TEST(PlaylistShuffleTest, DrawsTheLastOfThirtyTwoEntries) {
+  // As many entries as a shuffle takes, the last alone of animation 1.
+  static constexpr utl::array<PlaylistEntry, 32> kThirtyTwo PROGMEM{
+      {{0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+       {0u, 1u, 0u}, {1u, 1u, 0u}}};
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyTwo}};
   CubeFake cube;
   ASSERT_EQ(playlist.Shuffle(19u), utl::Status::Ok());
@@ -539,12 +484,15 @@ TEST(PlaylistShuffleTest, DrawsTheLastOfThirtyTwoEntries) {
   EXPECT_EQ(first, 0x02u);
 }
 
+// Tests a table of 33 entries, one more than the bits of a round.
 TEST(PlaylistShuffleTest, RefusesToShuffleMoreThanThirtyTwoEntries) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
 
   EXPECT_EQ(playlist.Shuffle(kSeed), Error::kOutOfRange);
 }
 
+// Tests a table of 33 entries after a refused Shuffle(): its first two
+// entries play in order.
 TEST(PlaylistShuffleTest, PlaysOnInOrderWhereItCannotShuffle) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
   CubeFake cube;
@@ -557,6 +505,8 @@ TEST(PlaylistShuffleTest, PlaysOnInOrderWhereItCannotShuffle) {
   EXPECT_EQ(second, 0x02u);
 }
 
+// Tests a shuffled playlist of no entries, which has none to draw: Ok, and
+// no frame marked.
 TEST(PlaylistShuffleTest, DrawsNothingFromAnEmptyPlaylist) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{}};
   CubeFake cube;
@@ -567,6 +517,8 @@ TEST(PlaylistShuffleTest, DrawsNothingFromAnEmptyPlaylist) {
   EXPECT_EQ(cube.frames_marked, 0u);
 }
 
+// Tests the Update() that starts the wipe into High, at 2000 ms: no plane
+// reached yet, the row of Low stays.
 TEST(PlaylistTest, KeepsThePictureBeforeAtTheStartOfATransition) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
   playlist.UseTransitions();
@@ -578,6 +530,8 @@ TEST(PlaylistTest, KeepsThePictureBeforeAtTheStartOfATransition) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
 }
 
+// Tests the wipe along x after its first plane, 0.1 s: the voxel at x 0 is
+// the dark one of High, the rest of Low: 0x0E.
 TEST(PlaylistTest, TakesOverTheNextEntrysPictureAsItsTransitionGoes) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
   playlist.UseTransitions();
@@ -590,6 +544,7 @@ TEST(PlaylistTest, TakesOverTheNextEntrysPictureAsItsTransitionGoes) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Eu);
 }
 
+// Tests the end of the wipe, 0.8 s after it began, when High shows.
 TEST(PlaylistTest, ShowsTheNextEntryOnceItsTransitionIsOver) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
   playlist.UseTransitions();
@@ -602,6 +557,8 @@ TEST(PlaylistTest, ShowsTheNextEntryOnceItsTransitionIsOver) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
 }
 
+// Tests the 1 s of High, counted from the end of its transition at 2800 ms,
+// 1 ms short of its end.
 TEST(PlaylistTest, KeepsAnEntryForItsSecondsAfterItsTransition) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
   playlist.UseTransitions();
@@ -615,6 +572,8 @@ TEST(PlaylistTest, KeepsAnEntryForItsSecondsAfterItsTransition) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
 }
 
+// Tests the end of the 1 s of High after its transition, at 3800 ms, when
+// Low plays again, by a cut.
 TEST(PlaylistTest, PlaysTheNextEntryAfterTheSecondsAfterItsTransition) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
   playlist.UseTransitions();
@@ -628,6 +587,8 @@ TEST(PlaylistTest, PlaysTheNextEntryAfterTheSecondsAfterItsTransition) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
 }
 
+// Tests the Counter at the end of the dissolve into it, 1 s: its picture
+// stood still meanwhile, with no step made.
 TEST(PlaylistTest, HoldsTheNextAnimationStillDuringItsTransition) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kDissolveIntoCounter}};
   playlist.UseTransitions();
@@ -640,6 +601,11 @@ TEST(PlaylistTest, HoldsTheNextAnimationStillDuringItsTransition) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(1, 0), 0u);
 }
 
+/*
+ * Tests the Counter after the dissolve into it, which ends at 1000 ms.
+ * - At 1010 ms the first Update() of the Player sets the time of the steps.
+ * - At 1020 ms the Counter makes its first step.
+ */
 TEST(PlaylistTest, StepsTheNextAnimationOnceItsTransitionIsOver) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kDissolveIntoCounter}};
   playlist.UseTransitions();
@@ -653,7 +619,15 @@ TEST(PlaylistTest, StepsTheNextAnimationOnceItsTransitionIsOver) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(1, 0), 1u);
 }
 
+/*
+ * Tests the second run of an entry of a dissolve, which starts by a cut.
+ * - The dissolve ends at 1000 ms, and the first run of Short at 1030.
+ * - At 1040 ms its second run starts, drawn at once, its steps at 0.
+ */
 TEST(PlaylistTest, StartsTheNextRunOfAnEntryWithoutItsTransition) {
+  // Short twice after a dissolve of 1 s, then High.
+  static constexpr utl::array<PlaylistEntry, 2> kDissolveIntoShortTwice PROGMEM{
+      {{3u, 0u, 2u, Transition::kDissolve, 10u}, {1u, 1u, 0u}}};
   TestPlaylist playlist{
       utl::flash_span<PlaylistEntry>{kDissolveIntoShortTwice}};
   playlist.UseTransitions();
@@ -670,6 +644,8 @@ TEST(PlaylistTest, StartsTheNextRunOfAnEntryWithoutItsTransition) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(2, 0), 0u);
 }
 
+// Tests an Update() at 2100 ms while the frame drawn before waits: the first
+// plane of the wipe is not drawn.
 TEST(PlaylistTest, DrawsNoTransitionWhileTheFrameDrawnBeforeWaits) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
   playlist.UseTransitions();
@@ -682,6 +658,8 @@ TEST(PlaylistTest, DrawsNoTransitionWhileTheFrameDrawnBeforeWaits) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
 }
 
+// Tests an entry of a wipe without UseTransitions(), which starts High by a
+// cut, at once.
 TEST(PlaylistTest, CutsIntoAnEntryOfATransitionUnlessTurnedOn) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
   CubeFake cube;
@@ -692,6 +670,8 @@ TEST(PlaylistTest, CutsIntoAnEntryOfATransitionUnlessTurnedOn) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
 }
 
+// Tests UseTransitions() while High, begun by a cut, plays: it ends after
+// its 1 s, and Low plays at 3000 ms.
 TEST(PlaylistTest, PlaysTheTransitionsFromTheNextEntryOnOnceTurnedOn) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
   CubeFake cube;
@@ -704,6 +684,8 @@ TEST(PlaylistTest, PlaysTheTransitionsFromTheNextEntryOnOnceTurnedOn) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
 }
 
+// Tests UseTransitions() while the Counter, begun by a cut, plays: it steps
+// on, not held by the dissolve its entry names.
 TEST(PlaylistTest, StepsTheEntryItPlaysOnOnceTransitionsAreTurnedOn) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kDissolveIntoCounter}};
   CubeFake cube;
@@ -717,7 +699,13 @@ TEST(PlaylistTest, StepsTheEntryItPlaysOnOnceTransitionsAreTurnedOn) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(1, 0), 3u);
 }
 
+// Tests an entry of a dissolve and an animation it has not: refused at
+// 2000 ms, it starts no dissolve, and High plays by a cut at 2010.
 TEST(PlaylistTest, StartsNoTransitionIntoAnEntryItCannotPlay) {
+  // Low for 1 s, then an animation the Playlist has not, after a dissolve, then
+  // High.
+  static constexpr utl::array<PlaylistEntry, 3> kDissolveIntoNotGiven PROGMEM{
+      {{0u, 1u, 0u}, {9u, 1u, 0u, Transition::kDissolve, 10u}, {1u, 1u, 0u}}};
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kDissolveIntoNotGiven}};
   playlist.UseTransitions();
   CubeFake cube;
@@ -729,6 +717,8 @@ TEST(PlaylistTest, StartsNoTransitionIntoAnEntryItCannotPlay) {
   EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
 }
 
+// Tests the wipe after a frame refused at 2100 ms: at 2200 it draws both
+// planes it has reached, x 0 and 1: 0x0C.
 TEST(PlaylistTest, CatchesUpOnATransitionAfterARefusedFrame) {
   TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
   playlist.UseTransitions();

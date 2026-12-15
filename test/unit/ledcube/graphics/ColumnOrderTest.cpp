@@ -3,30 +3,16 @@
 
 #include "ledcube/graphics/ColumnOrder.h"
 
-#include <Utl.h>
 #include <gtest/gtest.h>
-#include <stdint.h>
-#include <utl/bit.h>
 
 #include "ledcube/Frame.h"
+#include "test/support/fixtures/unit/ledcube/graphics/ColumnOrderFixture.h"
 
 namespace ledcube::internal {
 namespace {
 
-using Places = utl::Bit<uint64_t>;
-
-// The places the order gives the 64 columns, a bit each.
-uint64_t PlacesTakenBy(ColumnOrder const& order) {
-  uint64_t taken{0u};
-  for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    for (uint8_t x{0u}; x < kLedsPerSide; x++) {
-      uint8_t const place{order.PlaceOf(Voxel{x, y, 0u})};
-      taken = Places::SetBit(taken, place);
-    }
-  }
-  return taken;
-}
-
+// Tests four columns of the key 0x619, among them those at the first and the
+// last place, so that a change of a round or of the shuffle shows.
 TEST(ColumnOrderTest, PlacesTheColumnsByTheKey) {
   ColumnOrder const order{0x619u};
 
@@ -36,6 +22,8 @@ TEST(ColumnOrderTest, PlacesTheColumnsByTheKey) {
   EXPECT_EQ(order.PlaceOf(Voxel{4u, 4u, 0u}), 63u);
 }
 
+// Tests the key 0 on the two columns that 0x619 places first and last, so that
+// the key is read at all.
 TEST(ColumnOrderTest, PlacesThemOtherwiseByAnotherKey) {
   ColumnOrder const order{0x000u};
 
@@ -43,20 +31,22 @@ TEST(ColumnOrderTest, PlacesThemOtherwiseByAnotherKey) {
   EXPECT_EQ(order.PlaceOf(Voxel{4u, 4u, 0u}), 15u);
 }
 
+// Tests 0xF619, which differs from 0x619 in its highest 4 bits alone.
 TEST(ColumnOrderTest, ReadsOnlyTheLowest12BitsOfTheKey) {
   ColumnOrder const order{0xF619u};
 
   EXPECT_EQ(order.PlaceOf(Voxel{7u, 0u, 0u}), 0u);
 }
 
+// Tests a voxel at z 5 of the column that the key 0x619 places first.
 TEST(ColumnOrderTest, ReadsNotTheZOfAColumn) {
   ColumnOrder const order{0x619u};
 
   EXPECT_EQ(order.PlaceOf(Voxel{7u, 0u, 5u}), 0u);
 }
 
-class ColumnOrderKeyTest : public ::testing::TestWithParam<uint16_t> {};
-
+// Tests that the 64 columns take all 64 places, for the lowest and the highest
+// key and two between them.
 TEST_P(ColumnOrderKeyTest, GivesEachColumnAPlaceOfItsOwn) {
   ColumnOrder const order{GetParam()};
 

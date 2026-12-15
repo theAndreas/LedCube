@@ -6,19 +6,20 @@
 #include <gtest/gtest.h>
 #include <stdint.h>
 
+#include "test/support/fixtures/unit/ledcube/effect/BackAndForthFixture.h"
+
 namespace ledcube::internal {
 namespace {
 
-// Made of a `last` known only at run time, as an effect's member is made
-// when the effect is, so that the constructor runs at all.
-BackAndForth MadeTo(uint8_t last) { return BackAndForth{last}; }
-
+// Tests the position before the first step, of one made at run time, as an
+// effect's member is.
 TEST(BackAndForthTest, StartsAtZero) {
   BackAndForth const bounce{MadeTo(3u)};
 
   EXPECT_EQ(bounce.position(), 0u);
 }
 
+// Tests a last of 3, reached in as many steps.
 TEST(BackAndForthTest, CountsUpToItsLast) {
   BackAndForth bounce{3u};
 
@@ -29,6 +30,7 @@ TEST(BackAndForthTest, CountsUpToItsLast) {
   EXPECT_EQ(bounce.position(), 3u);
 }
 
+// Tests the step after the last, which goes down rather than past it.
 TEST(BackAndForthTest, TurnsBackAtItsLast) {
   BackAndForth bounce{3u};
   bounce.Step();
@@ -40,6 +42,8 @@ TEST(BackAndForthTest, TurnsBackAtItsLast) {
   EXPECT_EQ(bounce.position(), 2u);
 }
 
+// Tests a last of 2: two steps up and two down, of which only the last ends the
+// round.
 TEST(BackAndForthTest, EndsARoundBackAtZero) {
   BackAndForth bounce{2u};
   ASSERT_FALSE(bounce.Step());
@@ -50,6 +54,8 @@ TEST(BackAndForthTest, EndsARoundBackAtZero) {
   EXPECT_EQ(bounce.position(), 0u);
 }
 
+// Tests a last of 1, the least, whose round is two steps: the third goes up
+// again.
 TEST(BackAndForthTest, GoesUpAgainAfterARound) {
   BackAndForth bounce{1u};
   ASSERT_FALSE(bounce.Step());

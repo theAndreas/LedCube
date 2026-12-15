@@ -5,46 +5,22 @@
 
 #include <Utl.h>
 #include <gtest/gtest.h>
-#include <stdint.h>
-#include <utl/array.h>
 #include <utl/status.h>
 
-#include <ostream>
-#include <string>
-
 #include "ledcube/Error.h"
+#include "test/support/fixtures/unit/ledcube/font/FontSprite5x8Fixture.h"
 
 namespace ledcube {
 namespace {
 
-using Columns = utl::array<uint8_t, 5>;
-
-// The table holds the ASCII characters from the space to DEL, the umlauts and
-// the degree sign.
+// Tests the size of the table: the 96 ASCII characters from the space to DEL,
+// the six umlauts and the degree sign.
 TEST(FontSprite5x8Test, HoldsAGlyphForEachCharacterItHas) {
   EXPECT_EQ(kFontSprite5x8.size(), 103u);
 }
 
-// A code point and the glyph the font has for it.
-struct GlyphCase {
-  char const* name;
-  uint32_t code_point;
-  uint8_t width;
-  Columns columns;
-};
-
-// The case's name, which ctest shows: GoogleTest would print the struct's
-// bytes, its pointer to the name among them, which differ from run to run.
-void PrintTo(GlyphCase const& sample, std::ostream* out) {
-  *out << sample.name;
-}
-
-std::string NameOfGlyph(::testing::TestParamInfo<GlyphCase> const& info) {
-  return info.param.name;
-}
-
-class ReadGlyphTest : public ::testing::TestWithParam<GlyphCase> {};
-
+// Tests the first and the last glyph of ASCII, a letter, and each glyph
+// beyond ASCII, whose code point is not its place in the table.
 TEST_P(ReadGlyphTest, ReadsTheGlyphOfTheCodePoint) {
   GlyphCase const& sample{GetParam()};
   SpriteGlyph glyph{};
@@ -72,22 +48,11 @@ INSTANTIATE_TEST_SUITE_P(
         GlyphCase{"SmallUe", 0xFC, 4, {{0x3C, 0x42, 0x42, 0x7C, 0x00}}}),
     NameOfGlyph);
 
-// A code point the font has no glyph for.
-struct MissingCase {
-  char const* name;
-  uint32_t code_point;
-};
-
-void PrintTo(MissingCase const& sample, std::ostream* out) {
-  *out << sample.name;
-}
-
-std::string NameOfMissing(::testing::TestParamInfo<MissingCase> const& info) {
-  return info.param.name;
-}
-
-class ReadGlyphMissingTest : public ::testing::TestWithParam<MissingCase> {};
-
+/*
+ * Tests the code points on both sides of each range the font has, one beyond
+ * Latin-1 whose low byte is that of a glyph, and the largest. The glyph read
+ * into holds what no glyph of the font holds, so that a write to it shows.
+ */
 TEST_P(ReadGlyphMissingTest, ReturnsOutOfRangeAndLeavesTheGlyph) {
   MissingCase const& sample{GetParam()};
   SpriteGlyph glyph{2, {{0x01, 0x02, 0x03, 0x04, 0x05}}};

@@ -7,23 +7,13 @@
 #include <gtest/gtest.h>
 #include <stdint.h>
 
+#include "test/support/fixtures/unit/ledcube/hardware/layer_clock_fixture.h"
+
 namespace ledcube::internal {
 namespace {
 
-class LayerClockTest : public ::testing::Test {
- protected:
-  void TearDown() override {
-    TCCR1A = 0u;
-    TCCR1B = 0u;
-    TIMSK1 = 0u;
-    TIFR1 = 0u;
-    OCR1A = 0u;
-    OCR1B = 0u;
-    TCNT1 = 0u;
-    SREG = 0u;
-  }
-};
-
+// Tests the three that make the rate: the top of 2499, the clock by 8 with a
+// clear on the match, and OCIE1A, 2500 counts a layer at 2 MHz.
 TEST_F(LayerClockTest, Interrupts800TimesASecondFromBeginOn) {
   BeginLayerClock();
 
@@ -32,18 +22,27 @@ TEST_F(LayerClockTest, Interrupts800TimesASecondFromBeginOn) {
   EXPECT_EQ(TIMSK1, 0x02u);
 }
 
+// Tests a share of 0, lit at the top, where compare match A darkens it.
 TEST_F(LayerClockTest, LightsALayerOfNoTimeAtTheEndOfTheCount) {
   EXPECT_EQ(ToLightAt(0u), 2499u);
 }
 
+// Tests a share of 32768 of 65536, lit 1250 of the 2500 counts before the top.
 TEST_F(LayerClockTest, LightsALayerOfHalfTheTimeInTheMiddleOfTheCount) {
   EXPECT_EQ(ToLightAt(32768u), 1249u);
 }
 
+// Tests the greatest share, 65535, lit 2499 counts before the top: from 0 on.
 TEST_F(LayerClockTest, LightsALayerOfTheLongestTimeAtTheStartOfTheCount) {
   EXPECT_EQ(ToLightAt(65535u), 0u);
 }
 
+/*
+ * Tests the count of a layer lit half its time, with OCIE1A on before.
+ * - OCR1B takes the count.
+ * - OCF1B is written 1, which clears a match flagged before.
+ * - OCIE1B is set beside OCIE1A, which stays.
+ */
 TEST_F(LayerClockTest, LightsLayersLateAtTheCountItIsGiven) {
   TIMSK1 = 0x02u;
 
@@ -54,6 +53,7 @@ TEST_F(LayerClockTest, LightsLayersLateAtTheCountItIsGiven) {
   EXPECT_EQ(TIMSK1, 0x06u);
 }
 
+// Tests both interrupts on, of which B goes off: A still clocks the layers.
 TEST_F(LayerClockTest, StopsTheInterruptOfCompareMatchBAlone) {
   TIMSK1 = 0x06u;
 

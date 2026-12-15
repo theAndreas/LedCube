@@ -4,33 +4,22 @@
 #include "sim/Hc595Chain.h"
 
 #include <gtest/gtest.h>
-#include <stdint.h>
 
 #include <vector>
 
 #include "Arduino.h"
+#include "test/support/fixtures/unit/sim/Hc595ChainFixture.h"
 
 namespace ledcube::sim {
 namespace {
 
-constexpr uint8_t kDataPin{11};
-constexpr uint8_t kClockPin{13};
-constexpr uint8_t kStoragePin{10};
-
-using Chain = Hc595Chain<kDataPin, kClockPin, kStoragePin>;
-
-// A rising and a falling edge of the clock: one bit shifted in.
-void ClockPulse(Chain& chain) {
-  chain.Apply(PinWrite{kClockPin, HIGH, OUTPUT});
-  chain.Apply(PinWrite{kClockPin, LOW, OUTPUT});
-}
-
-void ClockPulses(Chain& chain, uint8_t count) {
-  for (uint8_t i{0}; i < count; ++i) {
-    ClockPulse(chain);
-  }
-}
-
+/*
+ * Tests two bits shifted in, a 1 and then a 0, so that the data level counts
+ * only at the rising edge:
+ * - data high, a pulse of the clock: a 1 shifted in;
+ * - data low, a rising edge: a 0 shifted in, the 1 moved up to bit 1;
+ * - the latch shows 0x02 in the register nearest SER, the last byte.
+ */
 TEST(Hc595ChainTest, ShiftsInTheDataLevelOnARisingEdgeOfTheClock) {
   Chain chain;
 
@@ -45,6 +34,8 @@ TEST(Hc595ChainTest, ShiftsInTheDataLevelOnARisingEdgeOfTheClock) {
                                                   0x00, 0x00, 0x00, 0x02}}));
 }
 
+// Tests the storage pin written high twice and then low, which is one rising
+// edge and so one latch.
 TEST(Hc595ChainTest, LatchesOnARisingEdgeOfTheStoragePinOnly) {
   Chain chain;
 
@@ -56,6 +47,8 @@ TEST(Hc595ChainTest, LatchesOnARisingEdgeOfTheStoragePinOnly) {
                                                   0x00, 0x00, 0x00, 0x00}}));
 }
 
+// Tests a rising edge of the clock on a pin that is an input, which switches
+// a pull-up on the AVR and shifts in nothing.
 TEST(Hc595ChainTest, IgnoresAWriteToAPinThatIsNoOutput) {
   Chain chain;
 
@@ -67,6 +60,8 @@ TEST(Hc595ChainTest, IgnoresAWriteToAPinThatIsNoOutput) {
                                                   0x00, 0x00, 0x00, 0x00}}));
 }
 
+// Tests nine bits of 1, one more than a register holds: the ninth pushes the
+// first into bit 0 of the register beyond.
 TEST(Hc595ChainTest, HandsTheTopBitOnToTheNextRegister) {
   Chain const chain{
       {PinWrite{kDataPin, HIGH, OUTPUT}, PinWrite{kClockPin, HIGH, OUTPUT},
@@ -84,6 +79,8 @@ TEST(Hc595ChainTest, HandsTheTopBitOnToTheNextRegister) {
                                                   0x00, 0x00, 0x01, 0xFF}}));
 }
 
+// Tests three bits of 1 latched, then one more shifted in and latched again:
+// the second latch shows four, as a latch empties no shift register.
 TEST(Hc595ChainTest, KeepsWhatItShiftedInAcrossALatch) {
   Chain const chain{
       {PinWrite{kDataPin, HIGH, OUTPUT}, PinWrite{kClockPin, HIGH, OUTPUT},
@@ -99,6 +96,7 @@ TEST(Hc595ChainTest, KeepsWhatItShiftedInAcrossALatch) {
                 {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0F}}));
 }
 
+// Tests TakeLatched() twice after one latch, the second of which finds none.
 TEST(Hc595ChainTest, HandsOverWhatItLatchedOnce) {
   Chain chain{{PinWrite{kStoragePin, HIGH, OUTPUT}}};
 
@@ -110,8 +108,8 @@ TEST(Hc595ChainTest, HandsOverWhatItLatchedOnce) {
   EXPECT_EQ(second, (std::vector<Bytes>{}));
 }
 
-// Seventy-three bits: the first, a 1, is handed on out of the farthest
-// register, which QH' leaves open on the board, and gone.
+// Tests 73 bits, a 1 and then 72 zeros: the 1 is handed on out of the
+// farthest register, which QH' leaves open on the board, and gone.
 TEST(Hc595ChainTest, DropsTheTopBitOfTheFarthestRegister) {
   Chain chain;
   chain.Apply(PinWrite{kDataPin, HIGH, OUTPUT});

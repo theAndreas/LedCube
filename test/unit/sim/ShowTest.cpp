@@ -36,6 +36,8 @@ class ShowTest : public ::testing::Test {
   }
 };
 
+// Tests the front one refresh after 12.36 s, when the greeting has followed
+// the wave and its first letter stands on the front.
 TEST_F(ShowTest, PlaysTheGreetingOnTheFrontAfterTheWave) {
   CubeSimulation simulation;
   Show show;

@@ -8,27 +8,19 @@
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Animation.h"
-#include "ledcube/effect/random.h"
+#include "test/support/fixtures/unit/ledcube/effect/RainFixture.h"
 
 namespace ledcube {
 namespace {
 
-static_assert(internal::IsAnimation<Rain>::kValue,
-              "Rain is an animation a Player can play");
-
-void StepBy(Rain& rain, uint8_t steps) {
-  for (uint8_t i{0u}; i < steps; i++) {
-    rain.Step();
-  }
+// Tests, where the compiler checks it, that it has the members a Player calls,
+// of the types Animation.h names.
+TEST_F(RainTest, MeetsTheContractOfAnAnimation) {
+  static_assert(internal::IsAnimation<Rain>::kValue,
+                "Rain is an animation a Player can play");
 }
 
-// Each test seeds the effects with 1, so that it knows the drops: the first
-// to come in falls at x 1 and y 7.
-class RainTest : public ::testing::Test {
- protected:
-  void SetUp() override { SeedEffects(1u); }
-};
-
+// Tests a frame lit in full before the first step, which brings the drops.
 TEST_F(RainTest, ShowsNoDropAtFirst) {
   Rain const rain;
   Frame frame;
@@ -40,6 +32,8 @@ TEST_F(RainTest, ShowsNoDropAtFirst) {
   EXPECT_EQ(frame.GetVoxelsZFast(0, 0), 0x00u);
 }
 
+// Tests the first step of seed 1, at which the first drop comes in at x 1 and y
+// 7.
 TEST_F(RainTest, LetsTheFirstDropInAtTheTop) {
   Rain rain;
   StepBy(rain, 1u);
@@ -50,6 +44,7 @@ TEST_F(RainTest, LetsTheFirstDropInAtTheTop) {
   EXPECT_EQ(frame.GetVoxelsZFast(1, 7), 0x80u);
 }
 
+// Tests the second step of seed 1: the first drop a layer lower.
 TEST_F(RainTest, LetsADropFallALayerAStep) {
   Rain rain;
   StepBy(rain, 2u);
@@ -60,7 +55,7 @@ TEST_F(RainTest, LetsADropFallALayerAStep) {
   EXPECT_EQ(frame.GetVoxelsZFast(1, 7), 0x40u);
 }
 
-// After 8 steps twelve drops have come in, the first at the bottom.
+// Tests step 8 of seed 1: twelve drops have come in, the first at the bottom.
 TEST_F(RainTest, LetsADropReachTheBottom) {
   Rain rain;
   StepBy(rain, 8u);
@@ -73,7 +68,8 @@ TEST_F(RainTest, LetsADropReachTheBottom) {
   EXPECT_EQ(frame.GetVoxelsZFast(7, 7), 0x40u);
 }
 
-// A step after the bottom the drop is gone, to come in again elsewhere.
+// Tests step 9 of seed 1, a step after the bottom: the first drop is gone, to
+// come in again elsewhere.
 TEST_F(RainTest, TakesADropAwayAfterTheBottom) {
   Rain rain;
   StepBy(rain, 9u);
@@ -84,6 +80,8 @@ TEST_F(RainTest, TakesADropAwayAfterTheBottom) {
   EXPECT_EQ(frame.GetVoxelsZFast(1, 7), 0x00u);
 }
 
+// Tests step 11 of seed 1, at which the drop comes in again at the top, at x 4
+// and y 3.
 TEST_F(RainTest, LetsTheDropComeInAgain) {
   Rain rain;
   StepBy(rain, 11u);
@@ -94,11 +92,13 @@ TEST_F(RainTest, LetsTheDropComeInAgain) {
   EXPECT_EQ(frame.GetVoxelsZFast(4, 3), 0x80u);
 }
 
+// Tests rain, which falls on and on: its end is the Playlist's seconds.
 TEST(RainNeverDoneTest, IsNeverDone) {
   static_assert(!Rain::IsDone(), "rain falls on and on");
   EXPECT_FALSE(Rain::IsDone());
 }
 
+// Tests the time of a step, also where the compiler computes it.
 TEST(RainNeverDoneTest, StepsEach60Milliseconds) {
   static_assert(Rain::GetMillisecondsPerStep() == 60u, "60 ms");
   EXPECT_EQ(Rain::GetMillisecondsPerStep(), 60u);
