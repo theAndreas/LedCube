@@ -11,7 +11,7 @@
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
-#include "test/ledcube/FakeCube.h"
+#include "test/support/fakes/CubeFake.h"
 
 namespace ledcube {
 namespace {
@@ -71,14 +71,14 @@ class Row {
 using TestPlayer = Player<Steps, ThreeSteps, EachUpdate, Row>;
 
 // Updates `player` at `now` with the frame drawn before shown.
-utl::Status UpdateShown(TestPlayer& player, FakeCube& cube, uint32_t now) {
+utl::Status UpdateShown(TestPlayer& player, CubeFake& cube, uint32_t now) {
   cube.waiting = false;
   return player.Update(cube, now);
 }
 
 TEST(PlayerTest, DrawsNothingBeforeAnAnimationStarts) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
 
   EXPECT_EQ(player.Update(cube, 100u), utl::Status::Ok());
 
@@ -87,7 +87,7 @@ TEST(PlayerTest, DrawsNothingBeforeAnAnimationStarts) {
 
 TEST(PlayerTest, DrawsTheAnimationItStarted) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<Row>(uint8_t{0x81u});
 
   EXPECT_EQ(player.Update(cube, 100u), utl::Status::Ok());
@@ -98,7 +98,7 @@ TEST(PlayerTest, DrawsTheAnimationItStarted) {
 
 TEST(PlayerTest, MakesNoStepOnTheFirstUpdate) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<Steps>();
 
   EXPECT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
@@ -108,7 +108,7 @@ TEST(PlayerTest, MakesNoStepOnTheFirstUpdate) {
 
 TEST(PlayerTest, HoldsAStepUntilItsTimeHasPassed) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<Steps>();
   ASSERT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
 
@@ -119,7 +119,7 @@ TEST(PlayerTest, HoldsAStepUntilItsTimeHasPassed) {
 
 TEST(PlayerTest, StepsOnceItsTimeHasPassed) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<Steps>();
   ASSERT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
 
@@ -130,7 +130,7 @@ TEST(PlayerTest, StepsOnceItsTimeHasPassed) {
 
 TEST(PlayerTest, MakesOneStepAnUpdateHoweverLateItComes) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<Steps>();
   ASSERT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
 
@@ -143,7 +143,7 @@ TEST(PlayerTest, MakesOneStepAnUpdateHoweverLateItComes) {
 // from the late Update(), at 1035 ms: due at 1045, not at 1040.
 TEST(PlayerTest, CountsTheNextStepFromAnUpdateMoreThanAStepLate) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<Steps>();
   ASSERT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
   ASSERT_EQ(UpdateShown(player, cube, 1035u), utl::Status::Ok());
@@ -157,7 +157,7 @@ TEST(PlayerTest, CountsTheNextStepFromAnUpdateMoreThanAStepLate) {
 // one and counts the next from 1020, due at 1030.
 TEST(PlayerTest, CountsTheNextStepFromAnUpdateAtWhichTwoAreDue) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<Steps>();
   ASSERT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
   ASSERT_EQ(UpdateShown(player, cube, 1020u), utl::Status::Ok());
@@ -170,7 +170,7 @@ TEST(PlayerTest, CountsTheNextStepFromAnUpdateAtWhichTwoAreDue) {
 // Less than a step late, it keeps the steps' time: due at 1020, not 1023.
 TEST(PlayerTest, KeepsTheTimeOfTheStepsAfterAnUpdateLessThanAStepLate) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<Steps>();
   ASSERT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
   ASSERT_EQ(UpdateShown(player, cube, 1013u), utl::Status::Ok());
@@ -182,7 +182,7 @@ TEST(PlayerTest, KeepsTheTimeOfTheStepsAfterAnUpdateLessThanAStepLate) {
 
 TEST(PlayerTest, CountsTheTimeAcrossTheOverflowOfTheClock) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<Steps>();
   ASSERT_EQ(player.Update(cube, 0xFFFFFFFAu), utl::Status::Ok());
 
@@ -193,7 +193,7 @@ TEST(PlayerTest, CountsTheTimeAcrossTheOverflowOfTheClock) {
 
 TEST(PlayerTest, StepsAtEachUpdateWithoutATimeToAStep) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<EachUpdate>();
   ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
   ASSERT_EQ(UpdateShown(player, cube, 100u), utl::Status::Ok());
@@ -205,7 +205,7 @@ TEST(PlayerTest, StepsAtEachUpdateWithoutATimeToAStep) {
 
 TEST(PlayerTest, MakesNoStepOnceTheAnimationIsDone) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<ThreeSteps>();
   ASSERT_EQ(player.Update(cube, 0u), utl::Status::Ok());
   ASSERT_EQ(UpdateShown(player, cube, 10u), utl::Status::Ok());
@@ -219,7 +219,7 @@ TEST(PlayerTest, MakesNoStepOnceTheAnimationIsDone) {
 
 TEST(PlayerTest, ReportsAnAnimationThatIsDone) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<ThreeSteps>();
   ASSERT_EQ(player.Update(cube, 0u), utl::Status::Ok());
   ASSERT_EQ(UpdateShown(player, cube, 10u), utl::Status::Ok());
@@ -232,7 +232,7 @@ TEST(PlayerTest, ReportsAnAnimationThatIsDone) {
 
 TEST(PlayerTest, ReportsAnAnimationThatIsNotDone) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<ThreeSteps>();
   ASSERT_EQ(player.Update(cube, 0u), utl::Status::Ok());
   ASSERT_EQ(UpdateShown(player, cube, 10u), utl::Status::Ok());
@@ -251,7 +251,7 @@ TEST(PlayerTest, ReportsDoneWhileItPlaysNone) {
 // The new one's first Update() makes no step, and its next counts from it.
 TEST(PlayerTest, StartsTheTimeAgainOnAStart) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<Steps>();
   ASSERT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
   player.Start<Steps>();
@@ -264,7 +264,7 @@ TEST(PlayerTest, StartsTheTimeAgainOnAStart) {
 
 TEST(PlayerTest, MakesTheAnimationAnewOnAStart) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<Steps>();
   ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
   ASSERT_EQ(UpdateShown(player, cube, 110u), utl::Status::Ok());
@@ -277,7 +277,7 @@ TEST(PlayerTest, MakesTheAnimationAnewOnAStart) {
 
 TEST(PlayerTest, SwitchesToTheAnimationStartedNext) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<Steps>();
   ASSERT_EQ(player.Update(cube, 1005u), utl::Status::Ok());
   player.Start<Row>(uint8_t{0xFFu});
@@ -289,7 +289,7 @@ TEST(PlayerTest, SwitchesToTheAnimationStartedNext) {
 
 TEST(PlayerTest, DrawsNothingAfterAStop) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<Row>(uint8_t{0x81u});
   ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
   player.Stop();
@@ -301,7 +301,7 @@ TEST(PlayerTest, DrawsNothingAfterAStop) {
 
 TEST(PlayerTest, DrawsAgainOnAStartAfterAStop) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<Row>(uint8_t{0x81u});
   ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
   player.Stop();
@@ -314,7 +314,7 @@ TEST(PlayerTest, DrawsAgainOnAStartAfterAStop) {
 
 TEST(PlayerTest, DrawsNothingOnAStopBeforeAStart) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Stop();
 
   EXPECT_EQ(player.Update(cube, 100u), utl::Status::Ok());
@@ -324,7 +324,7 @@ TEST(PlayerTest, DrawsNothingOnAStopBeforeAStart) {
 
 TEST(PlayerTest, ReportsAFrameThatWaitsToBeShown) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   cube.waiting = true;
   player.Start<Row>(uint8_t{0x81u});
 
@@ -336,7 +336,7 @@ TEST(PlayerTest, ReportsAFrameThatWaitsToBeShown) {
 
 TEST(PlayerTest, StepsWhileAFrameWaitsToBeShown) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   player.Start<Steps>();
   ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
   ASSERT_EQ(player.Update(cube, 110u), Error::kWrongState);
@@ -348,7 +348,7 @@ TEST(PlayerTest, StepsWhileAFrameWaitsToBeShown) {
 
 TEST(PlayerTest, ReportsACubeThatDoesNotRun) {
   TestPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   cube.running = false;
   player.Start<Row>(uint8_t{0x81u});
 
@@ -372,7 +372,7 @@ using DefaultPlayer = Player<Steps, Full>;
 
 TEST(PlayerTest, StartsTheAnimationAtAnIndex) {
   DefaultPlayer player;
-  FakeCube cube;
+  CubeFake cube;
 
   EXPECT_EQ(player.StartAt(1u), utl::Status::Ok());
 
@@ -382,7 +382,7 @@ TEST(PlayerTest, StartsTheAnimationAtAnIndex) {
 
 TEST(PlayerTest, StartsTheFirstAnimationAtIndexZero) {
   DefaultPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   ASSERT_EQ(player.StartAt(0u), utl::Status::Ok());
   ASSERT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
   cube.waiting = false;
@@ -394,7 +394,7 @@ TEST(PlayerTest, StartsTheFirstAnimationAtIndexZero) {
 
 TEST(PlayerTest, MakesTheAnimationAnewAtAnIndex) {
   DefaultPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   ASSERT_EQ(player.StartAt(0u), utl::Status::Ok());
   ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
   cube.waiting = false;
@@ -409,7 +409,7 @@ TEST(PlayerTest, MakesTheAnimationAnewAtAnIndex) {
 
 TEST(PlayerTest, RefusesAnIndexBeyondItsAnimations) {
   DefaultPlayer player;
-  FakeCube cube;
+  CubeFake cube;
   ASSERT_EQ(player.StartAt(1u), utl::Status::Ok());
   ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
   cube.waiting = false;
@@ -447,7 +447,7 @@ TEST(DrawAnimationTest, DrawsNothingForNoAnimation) {
 TEST(PlayerTest, DrawsTheAnimationOnAFrameWithoutAStep) {
   TestPlayer player;
   player.Start<Steps>();
-  FakeCube cube;
+  CubeFake cube;
   ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
   ASSERT_EQ(UpdateShown(player, cube, 110u), utl::Status::Ok());
   Frame frame;

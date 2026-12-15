@@ -13,7 +13,7 @@
 #include "ledcube/Frame.h"
 #include "ledcube/LedCube.h"
 #include "ledcube/animation/Player.h"
-#include "test/ledcube/text/ring_rows.h"
+#include "test/support/ring_rows.h"
 
 namespace ledcube {
 namespace {

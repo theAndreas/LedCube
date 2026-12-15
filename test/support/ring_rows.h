@@ -4,8 +4,8 @@
 // Reads the side faces of a frame as rows of columns, for the tests of the
 // texts that circle the cube.
 
-#ifndef LEDCUBE_TEST_LEDCUBE_TEXT_RING_ROWS_H_
-#define LEDCUBE_TEST_LEDCUBE_TEXT_RING_ROWS_H_
+#ifndef LEDCUBE_TEST_SUPPORT_RING_ROWS_H_
+#define LEDCUBE_TEST_SUPPORT_RING_ROWS_H_
 
 #include <stdint.h>
 #include <utl/array.h>
@@ -67,4 +67,4 @@ constexpr uint8_t kRight{7u};
 
 }  // namespace ledcube
 
-#endif  // LEDCUBE_TEST_LEDCUBE_TEXT_RING_ROWS_H_
+#endif  // LEDCUBE_TEST_SUPPORT_RING_ROWS_H_

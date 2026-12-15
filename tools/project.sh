@@ -119,7 +119,7 @@ DATABASE_EXAMPLE="Demo"
 SELF_CHECK_EXAMPLE="SelfCheck"
 
 # The simulator, which shows the cube in a terminal (roadmap.md V-1): linted and read by clang-tidy
-# as src/ is, tested in test/sim/.
+# as src/ is, tested in test/unit/sim/.
 HOST_CODE=(sim)
 
 # The libraries the library depends on, as library.properties pins them, for arduino-cli; the

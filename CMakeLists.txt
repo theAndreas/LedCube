@@ -52,18 +52,15 @@ target_include_directories(utl SYSTEM INTERFACE ${utl_SOURCE_DIR}/src)
 find_package(GTest REQUIRED)
 include(GoogleTest)
 
-# Recursive, as a module has a folder of its own (docs/coding-style.md F-12). A test is named as
-# the class it tests and Test, or a family of functions and _test (testing.md TS-5); the mock
-# and the cases of what must not compile are no tests of their own.
+# Recursive, as a module has a folder of its own (docs/coding-style.md F-12).
 file(GLOB_RECURSE library_sources CONFIGURE_DEPENDS src/ledcube/*.cpp)
-file(GLOB_RECURSE test_sources CONFIGURE_DEPENDS test/*Test.cpp test/*_test.cpp)
-list(FILTER test_sources EXCLUDE REGEX "/test/(mock|compile_fail|compile_warn)/")
 # The simulator (roadmap.md V-1), HOST_CODE of tools/project.sh: the tests build its sources to test
 # them, and ledcube_sim builds them with its main().
 file(GLOB sim_sources CONFIGURE_DEPENDS sim/*.cpp)
 list(FILTER sim_sources EXCLUDE REGEX "/sim/main\\.cpp$")
 
-# One library and one test program per variant: a switch that changes what is compiled makes
+# One library and its test programs, one per level of test (add_host_tests() of
+# cmake/checks.cmake), per variant: a switch that changes what is compiled makes
 # a build of its own. A variant is added with its defines, as add_variant(checked
 # LEDCUBE_CHECK_ACCESS=1), and in tools/project.sh for the examples.
 function(add_variant name)
@@ -78,16 +75,16 @@ function(add_variant name)
                                                   ${CHECK_INSTRUMENT})
   target_link_options(ledcube_${name} PUBLIC ${CHECK_INSTRUMENT})
 
-  add_executable(ledcube_test_${name} ${test_sources} ${sim_sources})
-  target_compile_features(ledcube_test_${name} PRIVATE ${test_standard})
-  # The root, so that a test includes its helpers as "test/...", as Google wants an include
-  # to name the directory.
-  target_include_directories(ledcube_test_${name} PRIVATE ${CMAKE_SOURCE_DIR})
-  target_compile_options(ledcube_test_${name} PRIVATE ${CHECK_WARNINGS}
-                                                       ${CHECK_INSTRUMENT})
-  target_link_libraries(ledcube_test_${name} PRIVATE ledcube_${name}
-                                                      GTest::gtest_main)
-  gtest_discover_tests(ledcube_test_${name} TEST_PREFIX ${name}/)
+  # The simulator on top of the library, which the tests take as theirs, as add_host_tests()
+  # links one library: its tests lie in test/unit/sim/, and the library's tests read the pins
+  # back through its model of the 74HC595 chain.
+  add_library(ledcube_host_${name} STATIC ${sim_sources})
+  target_compile_features(ledcube_host_${name} PRIVATE ${test_standard})
+  target_include_directories(ledcube_host_${name} PRIVATE ${CMAKE_SOURCE_DIR})
+  target_compile_options(ledcube_host_${name} PRIVATE ${CHECK_WARNINGS} ${CHECK_INSTRUMENT})
+  target_link_libraries(ledcube_host_${name} PUBLIC ledcube_${name})
+
+  add_host_tests(VARIANT ${name} LIBRARY ledcube_host_${name} FEATURE ${test_standard})
 endfunction()
 
 add_variant(default)

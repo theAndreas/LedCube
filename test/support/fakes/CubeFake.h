@@ -3,8 +3,8 @@
 //
 // A cube as a Player or a Playlist drives it, for the tests on the host.
 
-#ifndef LEDCUBE_TEST_LEDCUBE_FAKECUBE_H_
-#define LEDCUBE_TEST_LEDCUBE_FAKECUBE_H_
+#ifndef LEDCUBE_TEST_SUPPORT_FAKES_CUBEFAKE_H_
+#define LEDCUBE_TEST_SUPPORT_FAKES_CUBEFAKE_H_
 
 #include <Utl.h>
 #include <stdint.h>
@@ -17,7 +17,7 @@ namespace ledcube {
 
 // Draw() lends its frame unless one waits to be shown, as LedCube's does, and
 // SetNextFrameReady() marks it waiting, unless the cube does not run.
-struct FakeCube {
+struct CubeFake {
   template <typename Drawing>
   utl::Status Draw(Drawing const& drawing) {
     if (waiting) {
@@ -44,4 +44,4 @@ struct FakeCube {
 
 }  // namespace ledcube
 
-#endif  // LEDCUBE_TEST_LEDCUBE_FAKECUBE_H_
+#endif  // LEDCUBE_TEST_SUPPORT_FAKES_CUBEFAKE_H_
