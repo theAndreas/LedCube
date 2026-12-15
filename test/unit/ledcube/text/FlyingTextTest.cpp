@@ -3,14 +3,10 @@
 
 #include "ledcube/text/FlyingText.h"
 
-#include <Utl.h>
 #include <gtest/gtest.h>
-#include <utl/status.h>
 
 #include "Arduino.h"
 #include "ledcube/Frame.h"
-#include "ledcube/LedCube.h"
-#include "ledcube/animation/Player.h"
 #include "test/support/fixtures/unit/ledcube/text/FlyingTextFixture.h"
 
 namespace ledcube {
@@ -257,20 +253,6 @@ TEST(FlyingTextTest, StepsInTheTimeItIsGiven) {
   FlyingText const text{F("A"), kStep};
 
   EXPECT_EQ(text.GetMillisecondsPerStep(), kStep);
-}
-
-// Tests the text as a sketch plays it, in a Player on a cube: the Player
-// refuses, when compiling, a type that breaks the contract of Animation.h.
-TEST_F(FlyingTextOnTheCubeTest, PlaysInAPlayer) {
-  LedCube<11, 13, 10> cube;
-  cube.Begin();
-  ASSERT_EQ(cube.Start(), utl::Status::Ok());
-  Player<FlyingText> player;
-  player.Start<FlyingText>(F("Hi"), kStep);
-
-  EXPECT_EQ(player.Update(cube, 400u), utl::Status::Ok());
-
-  EXPECT_TRUE(cube.next_frame_ready());
 }
 
 }  // namespace

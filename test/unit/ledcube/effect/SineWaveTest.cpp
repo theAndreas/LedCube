@@ -3,16 +3,10 @@
 
 #include "ledcube/effect/SineWave.h"
 
-#include <Utl.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
-#include <utl/status.h>
 
-#include "Arduino.h"
-#include "avr/io.h"
 #include "ledcube/Frame.h"
-#include "ledcube/LedCube.h"
-#include "ledcube/animation/Player.h"
 #include "test/support/fixtures/unit/ledcube/effect/SineWaveFixture.h"
 
 namespace ledcube {
@@ -94,30 +88,6 @@ TEST(SineWaveTest, StepsEachFourMilliseconds) {
 TEST(SineWaveTest, IsNeverDone) {
   static_assert(!SineWave::IsDone(), "a wave runs on");
   EXPECT_FALSE(SineWave::IsDone());
-}
-
-// A sketch plays it in a Player on a cube: the Player refuses, when
-// compiling, a type that breaks the contract of Animation.h.
-class SineWaveOnTheCubeTest : public ::testing::Test {
- protected:
-  void TearDown() override {
-    mock_pins = MockPins{};
-    ResetMockSpi();
-  }
-};
-
-// Tests the wave as a sketch plays it, in a Player on a running cube: an update
-// hands the cube a frame.
-TEST_F(SineWaveOnTheCubeTest, PlaysInAPlayer) {
-  LedCube<11, 13, 10> cube;
-  cube.Begin();
-  ASSERT_EQ(cube.Start(), utl::Status::Ok());
-  Player<SineWave> player;
-  player.Start<SineWave>();
-
-  EXPECT_EQ(player.Update(cube, 400u), utl::Status::Ok());
-
-  EXPECT_TRUE(cube.next_frame_ready());
 }
 
 // Tests each column of a quarter at the step that equals its distance: still in

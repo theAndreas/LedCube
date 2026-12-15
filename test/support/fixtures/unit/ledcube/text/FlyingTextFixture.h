@@ -6,12 +6,9 @@
 #ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_TEXT_FLYINGTEXTFIXTURE_H_
 #define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_TEXT_FLYINGTEXTFIXTURE_H_
 
-#include <gtest/gtest.h>
 #include <stdint.h>
 #include <utl/array.h>
 
-#include "Arduino.h"
-#include "avr/io.h"
 #include "ledcube/Frame.h"
 #include "ledcube/text/FlyingText.h"
 
@@ -58,16 +55,6 @@ inline void StepTimes(FlyingText& text, uint8_t steps) {
     text.Step();
   }
 }
-
-// Puts the mock's pins and SPI back as they were, after a test that played on
-// the cube.
-class FlyingTextOnTheCubeTest : public ::testing::Test {
- protected:
-  void TearDown() override {
-    mock_pins = MockPins{};
-    ResetMockSpi();
-  }
-};
 
 }  // namespace ledcube
 

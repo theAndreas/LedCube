@@ -6,11 +6,8 @@
 #ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_TEXT_CIRCLINGTIMEFIXTURE_H_
 #define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_TEXT_CIRCLINGTIMEFIXTURE_H_
 
-#include <gtest/gtest.h>
 #include <stdint.h>
 
-#include "Arduino.h"
-#include "avr/io.h"
 #include "ledcube/text/CirclingTime.h"
 #include "test/support/ring_rows.h"
 
@@ -30,16 +27,6 @@ inline void StepTimes(CirclingTime& time, uint8_t steps) {
     time.Step();
   }
 }
-
-// Puts the mock's pins and SPI back as they were, after a test that played on
-// the cube.
-class CirclingTimeOnTheCubeTest : public ::testing::Test {
- protected:
-  void TearDown() override {
-    mock_pins = MockPins{};
-    ResetMockSpi();
-  }
-};
 
 }  // namespace ledcube
 

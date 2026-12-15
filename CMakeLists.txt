@@ -76,8 +76,8 @@ function(add_variant name)
   target_link_options(ledcube_${name} PUBLIC ${CHECK_INSTRUMENT})
 
   # The simulator on top of the library, which the tests take as theirs, as add_host_tests()
-  # links one library: its tests lie in test/unit/sim/, and the library's tests read the pins
-  # back through its model of the 74HC595 chain.
+  # links one library: its tests lie in test/unit/sim/ and test/multi_unit/sim/, and the
+  # library's tests read the pins back through its model of the 74HC595 chain.
   add_library(ledcube_host_${name} STATIC ${sim_sources})
   target_compile_features(ledcube_host_${name} PRIVATE ${test_standard})
   target_include_directories(ledcube_host_${name} PRIVATE ${CMAKE_SOURCE_DIR})

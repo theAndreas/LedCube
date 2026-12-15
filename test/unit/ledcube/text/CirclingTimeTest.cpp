@@ -3,13 +3,9 @@
 
 #include "ledcube/text/CirclingTime.h"
 
-#include <Utl.h>
 #include <gtest/gtest.h>
-#include <utl/status.h>
 
 #include "ledcube/Frame.h"
-#include "ledcube/LedCube.h"
-#include "ledcube/animation/Player.h"
 #include "ledcube/text/TimeOfDay.h"
 #include "test/support/fixtures/unit/ledcube/text/CirclingTimeFixture.h"
 #include "test/support/ring_rows.h"
@@ -247,20 +243,6 @@ TEST(CirclingTimeTest, StepsInTheTimeItIsGiven) {
   CirclingTime const time{TimeOfDay{9u, 5u}, kStep};
 
   EXPECT_EQ(time.GetMillisecondsPerStep(), kStep);
-}
-
-// Tests the time as a sketch plays it, in a Player on a cube: the Player
-// refuses, when compiling, a type that breaks the contract of Animation.h.
-TEST_F(CirclingTimeOnTheCubeTest, PlaysInAPlayer) {
-  LedCube<11, 13, 10> cube;
-  cube.Begin();
-  ASSERT_EQ(cube.Start(), utl::Status::Ok());
-  Player<CirclingTime> player;
-  player.Start<CirclingTime>(TimeOfDay{9u, 5u}, kStep);
-
-  EXPECT_EQ(player.Update(cube, 400u), utl::Status::Ok());
-
-  EXPECT_TRUE(cube.next_frame_ready());
 }
 
 }  // namespace

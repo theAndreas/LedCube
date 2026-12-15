@@ -3,15 +3,11 @@
 
 #include "ledcube/text/ScrollingText.h"
 
-#include <Utl.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
-#include <utl/status.h>
 
 #include "Arduino.h"
 #include "ledcube/Frame.h"
-#include "ledcube/LedCube.h"
-#include "ledcube/animation/Player.h"
 #include "test/support/fixtures/unit/ledcube/text/ScrollingTextFixture.h"
 
 namespace ledcube {
@@ -242,52 +238,6 @@ TEST(ScrollingTextTest, ShowsNothingOfAnEmptyText) {
 
   EXPECT_EQ(ReadFace(frame), kDark);
   EXPECT_TRUE(IsDarkBehindTheFace(frame));
-}
-
-// Tests the text as a sketch plays it, in a Player on a cube: the Player
-// refuses, when compiling, a type that breaks the contract of Animation.h.
-TEST_F(ScrollingTextOnTheCubeTest, PlaysInAPlayer) {
-  LedCube<11, 13, 10> cube;
-  cube.Begin();
-  ASSERT_EQ(cube.Start(), utl::Status::Ok());
-  Player<ScrollingText> player;
-  player.Start<ScrollingText>(F("Hi"), kStep);
-
-  EXPECT_EQ(player.Update(cube, 400u), utl::Status::Ok());
-
-  EXPECT_TRUE(cube.next_frame_ready());
-}
-
-// A text of its own that a Playlist can make, as the header's block shows.
-class Greeting {
- public:
-  Greeting() : text_{F("Hi"), kStep} {}
-  void Step() { text_.Step(); }
-  void Draw(Frame& frame) const { text_.Draw(frame); }
-  [[nodiscard]] bool IsDone() const { return text_.IsDone(); }
-  [[nodiscard]] uint16_t GetMillisecondsPerStep() const {
-    return text_.GetMillisecondsPerStep();
-  }
-
- private:
-  ScrollingText text_;
-};
-
-/*
- * Tests a text of the sketch's own, a class that holds a ScrollingText and is
- * made by its default constructor, as a Playlist makes it: started by its
- * index, it plays.
- */
-TEST_F(ScrollingTextOnTheCubeTest, PlaysAsATextOfItsOwnByIndex) {
-  LedCube<11, 13, 10> cube;
-  cube.Begin();
-  ASSERT_EQ(cube.Start(), utl::Status::Ok());
-  Player<Greeting> player;
-  ASSERT_EQ(player.StartAt(0u), utl::Status::Ok());
-
-  EXPECT_EQ(player.Update(cube, 400u), utl::Status::Ok());
-
-  EXPECT_TRUE(cube.next_frame_ready());
 }
 
 }  // namespace

@@ -20,19 +20,13 @@ namespace {
 
 using CubeSimulation = ShowRunner::CubeSimulation;
 
+// Puts the mock's pins and SPI back as they were, after the show played on
+// the cube.
 class ShowTest : public ::testing::Test {
  protected:
   void TearDown() override {
     mock_pins = MockPins{};
     ResetMockSpi();
-  }
-
-  // Runs `show` on `simulation` for `milliseconds`, as a sketch's loop().
-  static void Play(CubeSimulation& simulation, Show& show,
-                   uint32_t milliseconds) {
-    simulation.Run(milliseconds, [&simulation, &show](uint32_t now) {
-      show.Update(simulation.cube(), now);
-    });
   }
 };
 
@@ -43,12 +37,18 @@ TEST_F(ShowTest, PlaysTheGreetingOnTheFrontAfterTheWave) {
   Show show;
   simulation.cube().Begin();
   ASSERT_EQ(simulation.cube().Start(), utl::Status::Ok());
+  // Runs the show for `milliseconds`, as a sketch's loop().
+  auto const play{[&simulation, &show](uint32_t milliseconds) {
+    simulation.Run(milliseconds, [&simulation, &show](uint32_t now) {
+      show.Update(simulation.cube(), now);
+    });
+  }};
   // The wave's dissolve of 1 s, its 10 s, the wipe of 0.8 s into the
   // greeting, and its first steps.
-  Play(simulation, show, 12360);
+  play(12360);
   simulation.Look();  // forgets what the refreshes before showed
 
-  Play(simulation, show, 10);
+  play(10);
   std::string const front{RenderFront(simulation.Look())};
 
   // The H of "Hello, cube", and the e coming in at the right.
