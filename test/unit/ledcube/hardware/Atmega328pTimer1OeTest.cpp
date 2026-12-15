@@ -1,6 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include "ledcube/hardware/Atmega328pTimer1Oe.h"
+
 #include <Utl.h>
 #include <avr/io.h>
 #include <gtest/gtest.h>
@@ -16,6 +18,8 @@
 
 namespace ledcube {
 namespace {
+
+using Timer = Atmega328pTimer1Oe<kOutputEnablePin>;
 
 // Tests OE at pin 9: an output, written low last, which turns the outputs of
 // the layers' 74HC595 on.

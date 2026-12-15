@@ -34,8 +34,8 @@ constexpr uint8_t kClockPin{13};
 constexpr uint8_t kStoragePin{10};
 constexpr uint8_t kOutputEnablePin{9};
 
-using Timer = Atmega328pTimer1Oe<kOutputEnablePin>;
-using OeCube = LedCube<kDataPin, kClockPin, kStoragePin, Timer>;
+using OeCube = LedCube<kDataPin, kClockPin, kStoragePin,
+                       Atmega328pTimer1Oe<kOutputEnablePin>>;
 using Chain = sim::Hc595Chain<kDataPin, kClockPin, kStoragePin>;
 using sim::Bytes;
 
@@ -64,8 +64,9 @@ class Atmega328pTimer1OeTest : public ::testing::Test {
   void TearDown() override {
     mock_pins = MockPins{};
     ResetMockSpi();
-    Timer::SetBrightness(Timer::kMaxBrightness);
-    Timer::SetLayerWaiting(false);
+    Atmega328pTimer1Oe<kOutputEnablePin>::SetBrightness(
+        Atmega328pTimer1Oe<kOutputEnablePin>::kMaxBrightness);
+    Atmega328pTimer1Oe<kOutputEnablePin>::SetLayerWaiting(false);
     TCCR1A = 0u;
     TCCR1B = 0u;
     TIMSK1 = 0u;
@@ -80,7 +81,7 @@ class Atmega328pTimer1OeTest : public ::testing::Test {
   // its frame lit, up to its first layer.
   static void StartLitAt(OeCube& cube, uint8_t level) {
     cube.Begin();
-    Timer::Begin();
+    Atmega328pTimer1Oe<kOutputEnablePin>::Begin();
     ASSERT_EQ(cube.Start(), utl::Status::Ok());
     ASSERT_EQ(cube.SetBrightness(level), utl::Status::Ok());
     ASSERT_EQ(cube.Draw([](Frame& frame) { frame.SetVoxels(); }),
