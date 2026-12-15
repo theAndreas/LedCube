@@ -1,0 +1,221 @@
+// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// A sketch that plays the library's effects: the README's "Effects", its
+// table and the seed of their chance, and the playlist of examples/Effects.
+
+#include <avr/pgmspace.h>
+#include <gtest/gtest.h>
+#include <stdint.h>
+#include <utl/array.h>
+#include <utl/flash_span.h>
+
+#include "ledcube/Frame.h"
+#include "ledcube/animation/Player.h"
+#include "ledcube/animation/Playlist.h"
+#include "ledcube/animation/Transition.h"
+#include "ledcube/attributes.h"
+#include "ledcube/effect/BouncingBall.h"
+#include "ledcube/effect/BouncingPlane.h"
+#include "ledcube/effect/Heartbeat.h"
+#include "ledcube/effect/Hourglass.h"
+#include "ledcube/effect/Lightning.h"
+#include "ledcube/effect/PendulumWave.h"
+#include "ledcube/effect/PulsingCube.h"
+#include "ledcube/effect/PulsingSphere.h"
+#include "ledcube/effect/Rain.h"
+#include "ledcube/effect/RandomFill.h"
+#include "ledcube/effect/SineWave.h"
+#include "ledcube/effect/Splash.h"
+#include "ledcube/effect/UpAndDown.h"
+#include "ledcube/effect/random.h"
+#include "test/support/board.h"
+#include "test/support/fixtures/component/EffectsFixture.h"
+#include "test/support/frames.h"
+
+namespace ledcube {
+namespace {
+
+TYPED_TEST_SUITE(EffectsTest, Effects);
+TYPED_TEST_SUITE(EndlessEffectsTest, EndlessEffects);
+
+// Tests each effect, started by a Player: in a refresh of its first second
+// the cube lights a voxel of it.
+TYPED_TEST(EffectsTest, LightsTheCubeWithinASecond) {
+  Board board;
+  this->Start(board);
+  Player<TypeParam> player;
+  player.template Start<TypeParam>();
+
+  Frame const seen{this->PlayAndSee(board, player, 1000u)};
+
+  EXPECT_GT(CountLit(seen), 0u);
+}
+
+// An effect, and the milliseconds after which the README's table says it is
+// done.
+template <typename EffectType, uint32_t DoneAfter>
+struct Finite {
+  using Effect = EffectType;
+  static constexpr uint32_t kDoneAfter{DoneAfter};
+};
+
+// The effects the table gives a time to be done after.
+using FiniteEffects =
+    ::testing::Types<Finite<BouncingPlane, 2600u>, Finite<PulsingCube, 600u>,
+                     Finite<PulsingSphere, 800u>, Finite<PendulumWave, 10200u>,
+                     Finite<BouncingBall, 2000u>, Finite<Heartbeat, 800u>,
+                     Finite<RandomFill, 3800u>, Finite<Lightning, 500u>,
+                     Finite<Splash, 660u>, Finite<UpAndDown, 8650u>,
+                     Finite<Hourglass, 6600u>>;
+TYPED_TEST_SUITE(FiniteEffectsTest, FiniteEffects);
+
+/*
+ * Tests each effect the table gives a time, against that time:
+ * - 50 ms before it, the Player's effect is not done.
+ * - 50 ms after it, it is.
+ */
+TYPED_TEST(FiniteEffectsTest, IsDoneAfterTheTimeTheReadmeGives) {
+  using Effect = typename TypeParam::Effect;
+  Board board;
+  this->Start(board);
+  Player<Effect> player;
+  player.template Start<Effect>();
+
+  this->Play(board, player, TypeParam::kDoneAfter - 50u);
+  bool const done_before{player.IsDone()};
+  this->Play(board, player, 100u);
+
+  EXPECT_FALSE(done_before);
+  EXPECT_TRUE(player.IsDone());
+}
+
+/*
+ * Tests each effect the table says is never done:
+ * - Its IsDone() is false when compiling, whatever it has played.
+ * - A Player of it is not done after a second.
+ */
+TYPED_TEST(EndlessEffectsTest, IsNeverDone) {
+  static_assert(!TypeParam::IsDone(), "an endless effect is never done");
+  Board board;
+  this->Start(board);
+  Player<TypeParam> player;
+  player.template Start<TypeParam>();
+
+  this->Play(board, player, 1000u);
+
+  EXPECT_FALSE(player.IsDone());
+}
+
+using PlayingEffectsTest = CleanBoard;
+
+/*
+ * Tests the seed of the effects' chance, on Rain:
+ * - Two boards seeded alike show the same drops over their first second.
+ * - A third seeded otherwise shows other drops.
+ */
+TEST_F(PlayingEffectsTest, ShowsTheSameOfASeedAndOtherOfAnother) {
+  Board first;
+  Player<Rain> first_player;
+  Board again;
+  Player<Rain> again_player;
+  Board other;
+  Player<Rain> other_player;
+
+  SeedEffects(7u);
+  Start(first);
+  first_player.Start<Rain>();
+  Play(first, first_player, 1000u);
+  Frame const first_seen{SeenOverARefresh(first)};
+  SeedEffects(7u);
+  Start(again);
+  again_player.Start<Rain>();
+  Play(again, again_player, 1000u);
+  Frame const again_seen{SeenOverARefresh(again)};
+  SeedEffects(8u);
+  Start(other);
+  other_player.Start<Rain>();
+  Play(other, other_player, 1000u);
+  Frame const other_seen{SeenOverARefresh(other)};
+
+  EXPECT_GT(CountLit(first_seen), 0u);
+  EXPECT_EQ(CountDiffering(first_seen, again_seen), 0u);
+  EXPECT_GT(CountDiffering(first_seen, other_seen), 0u);
+}
+
+/*
+ * Tests the playlist of examples/Effects, played from its loop():
+ * - 5 s in, after its dissolve of a second, the wave lights each column, a
+ *   voxel or two as it moves on in a refresh.
+ * - 12 s in, after the wave's 10 s and a wipe of half a second, the plane
+ *   that bounces along z lights layer 6 whole, and no other.
+ */
+TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
+  // The table of examples/Effects.
+  static constexpr utl::array<PlaylistEntry, 19> kEffectsShow PROGMEM{
+      {{0u, 10u, 0u, Transition::kDissolve, 10u},
+       {1u, 0u, 2u, Transition::kWipeDown, 5u},
+       {2u, 0u, 4u, Transition::kDissolve, 5u},
+       {3u, 0u, 3u, Transition::kWipeAlongX, 5u},
+       {4u, 10u, 0u, Transition::kWipeUp, 8u},
+       {5u, 8u, 0u, Transition::kDissolve, 8u},
+       {6u, 8u, 0u, Transition::kWipeAlongY, 5u},
+       {7u, 0u, 1u, Transition::kDissolve, 10u},
+       {8u, 0u, 1u, Transition::kWipeDown, 5u},
+       {9u, 0u, 4u, Transition::kDissolve, 5u},
+       {10u, 10u, 0u, Transition::kWipeDown, 5u},
+       {11u, 0u, 1u, Transition::kCut, 0u},
+       {12u, 0u, 4u, Transition::kCut, 0u},
+       {13u, 0u, 3u, Transition::kWipeDown, 5u},
+       {14u, 10u, 0u, Transition::kDissolve, 8u},
+       {15u, 0u, 1u, Transition::kDissolve, 5u},
+       {16u, 0u, 2u, Transition::kWipeDown, 5u},
+       {17u, 10u, 0u, Transition::kWipeUp, 5u},
+       {18u, 20u, 0u, Transition::kWipeDown, 5u}}};
+  Board board;
+  Start(board);
+  EffectsShow show{utl::flash_span<PlaylistEntry>{kEffectsShow}};
+  show.UseTransitions();
+  auto const loop{[&show, &board](uint32_t now) {
+    Discard(show.Update(board.cube(), now));
+  }};
+
+  board.Run(5000u, loop);
+  Frame const wave{SeenOverARefresh(board, loop)};
+  board.Run(12000u - board.now(), loop);
+  Frame const plane{SeenOverARefresh(board, loop)};
+
+  EXPECT_EQ(CountColumnsLighting(wave, 1u, 2u), 64u);
+  EXPECT_EQ(LitLayers(plane), 0x40u);
+  EXPECT_EQ(CountLit(plane), 64u);
+}
+
+/*
+ * Tests the README's "an effect that is done ... starts anew for the entry's
+ * next run", on an entry of two runs of Lightning, 0.5 s each, before the
+ * wave:
+ * - In its second run, from 0.5 s to 1 s, the cube shows a bolt from the
+ *   top layer to the bottom one, in fewer than half the columns, where the
+ *   wave lights each.
+ * - From 1 s on, the wave lights each column.
+ */
+TEST_F(PlayingEffectsTest, StartsAnEffectAnewForTheNextRunOfItsEntry) {
+  static constexpr utl::array<PlaylistEntry, 2> kTwoStrikesThenTheWave PROGMEM{
+      {{0u, 0u, 2u}, {1u, 1u, 0u}}};
+  Board board;
+  Start(board);
+  Playlist<Lightning, SineWave> show{
+      utl::flash_span<PlaylistEntry>{kTwoStrikesThenTheWave}};
+
+  Play(board, show, 500u);
+  Frame const second_strike{PlayAndSee(board, show, 450u)};
+  Play(board, show, 1100u - board.now());
+  Frame const wave{PlayAndSee(board, show, Board::kMillisecondsPerRefresh)};
+
+  EXPECT_EQ(LitLayers(second_strike), 0xFFu);
+  EXPECT_LT(CountColumnsLighting(second_strike, 1u, 8u), 32u);
+  EXPECT_EQ(CountColumnsLighting(wave, 1u, 2u), 64u);
+}
+
+}  // namespace
+}  // namespace ledcube
