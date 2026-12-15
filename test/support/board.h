@@ -10,10 +10,13 @@
 #include <avr/io.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
+#include <utl/bit.h>
 #include <utl/status.h>
 
 #include "Arduino.h"
 #include "ledcube/Frame.h"
+#include "ledcube/animation/Player.h"
+#include "ledcube/attributes.h"
 #include "ledcube/effect/random.h"
 #include "ledcube/hardware/Atmega328pTimer1.h"
 #include "ledcube/hardware/Atmega328pTimer1Oe.h"
@@ -106,6 +109,36 @@ class CleanBoard : public ::testing::Test {
   // As above, for a sketch whose loop() does nothing.
   static Frame SeenOverARefresh(Board& board) {
     return SeenOverARefresh(board, [](uint32_t /*now*/) {});
+  }
+
+  // Runs `board` for `milliseconds` with a loop() that updates `player`, a
+  // Player or a Playlist, as a sketch that plays an animation.
+  template <typename Played>
+  static void Play(Board& board, Played& player, uint32_t milliseconds) {
+    board.Run(milliseconds, [&player, &board](uint32_t now) {
+      Discard(player.Update(board.cube(), now));
+    });
+  }
+
+  // Plays as Play() for `milliseconds`, and returns every voxel the cube lit
+  // in a refresh of them.
+  template <typename Played>
+  static Frame PlayAndSee(Board& board, Played& player, uint32_t milliseconds) {
+    Frame seen{};
+    Discard(board.Look());
+    for (uint32_t played{0u}; played < milliseconds;
+         played += Board::kMillisecondsPerRefresh) {
+      Play(board, player, Board::kMillisecondsPerRefresh);
+      Frame const refresh{board.Look()};
+      for (uint8_t z{0u}; z < kLedsPerSide; z++) {
+        for (uint8_t y{0u}; y < kLedsPerSide; y++) {
+          uint8_t const row{utl::Bit<uint8_t>::Combine(
+              seen.GetVoxelsXFast(y, z), refresh.GetVoxelsXFast(y, z))};
+          seen.SetVoxelsXFast(y, z, row);
+        }
+      }
+    }
+    return seen;
   }
 };
 
