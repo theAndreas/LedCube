@@ -11,15 +11,19 @@
 #include "ledcube/animation/Playlist.h"
 #include "ledcube/attributes.h"
 #include "ledcube/effect/BouncingBall.h"
+#include "ledcube/effect/BouncingBox.h"
 #include "ledcube/effect/BouncingPlane.h"
 #include "ledcube/effect/CosineSurface.h"
+#include "ledcube/effect/DiagonalPlane.h"
 #include "ledcube/effect/DigitalRain.h"
 #include "ledcube/effect/Equalizer.h"
 #include "ledcube/effect/FallingBlocks.h"
+#include "ledcube/effect/GrowingBox.h"
 #include "ledcube/effect/Heartbeat.h"
 #include "ledcube/effect/Helix.h"
 #include "ledcube/effect/Hourglass.h"
 #include "ledcube/effect/Lightning.h"
+#include "ledcube/effect/NestedCubes.h"
 #include "ledcube/effect/PendulumWave.h"
 #include "ledcube/effect/PulsingCube.h"
 #include "ledcube/effect/PulsingSphere.h"
@@ -51,7 +55,8 @@ class Show {
   Playlist<SineWave, Greeting, BouncingPlane, PulsingCube, PulsingSphere,
            CosineSurface, SpinningPlane, Helix, PendulumWave, BouncingBall,
            Heartbeat, Rain, RandomFill, Lightning, Splash, DigitalRain,
-           UpAndDown, Hourglass, Equalizer, FallingBlocks>
+           UpAndDown, Hourglass, Equalizer, FallingBlocks, GrowingBox,
+           BouncingBox, DiagonalPlane, NestedCubes>
       playlist_;
 };
 
