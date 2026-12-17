@@ -56,9 +56,11 @@ struct StepTimeOf {
   }
 };
 
-// Makes the alternative of Variant at `index`, one of Index to Last, by its
-// default constructor: a comparison for each alternative but the last, which
-// is taken without one, as `index` lies within them.
+/*
+ * Makes the alternative of Variant at `index`, one of Index to Last, by its
+ * default constructor: a comparison for each alternative but the last, which
+ * is taken without one, as `index` lies within them.
+ */
 template <typename Variant, size_t Index, size_t Last,
           bool IsLast = (Index == Last)>
 struct EmplaceAt {
@@ -239,9 +241,11 @@ class Player {
     return animation_.template holds_alternative<utl::monostate>();
   }
 
-  // Steps the animation once the time of a step has passed since the last,
-  // as a difference, which holds across the clock's overflow (H-2); from a
-  // call at which more than one step is due, the next is counted from `now`.
+  /*
+   * Steps the animation once the time of a step has passed since the last,
+   * as a difference, which holds across the clock's overflow (H-2); from a
+   * call at which more than one step is due, the next is counted from `now`.
+   */
   void StepIfDue(uint32_t now) {
     uint16_t const step_time{animation_.visit(internal::StepTimeOf{})};
     bool const due{(now - last_step_) >= step_time};

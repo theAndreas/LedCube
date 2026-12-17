@@ -168,9 +168,11 @@ utl::Status Frame::ClearPlane(Plane plane) {
   return status;
 }
 
-// Across Y and Z the plane is whole bytes of the frame, across X one bit of
-// each. A named axis and an index within the cube, as internal::IsInside()
-// lets through.
+/*
+ * Across Y and Z the plane is whole bytes of the frame, across X one bit of
+ * each. A named axis and an index within the cube, as internal::IsInside()
+ * lets through.
+ */
 void Frame::WritePlane(Plane plane, bool lit) {
   uint8_t const voxels{lit ? internal::kRowLit : uint8_t{0u}};
   uint8_t const index{plane.index};

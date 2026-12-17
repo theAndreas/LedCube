@@ -28,9 +28,11 @@ constexpr uint8_t kLayers{kLedsPerSide};
 
 namespace internal {
 
-// The timer of a LedCube that does not dim: Update() shows each layer at once,
-// and a cube has no code of the other levels, as the level is known when
-// compiling.
+/*
+ * The timer of a LedCube that does not dim: Update() shows each layer at once,
+ * and a cube has no code of the other levels, as the level is known when
+ * compiling.
+ */
 struct NoDimming {
   static constexpr bool kDims{false};
   static constexpr uint8_t Brightness() { return kMaxBrightness; }
@@ -86,13 +88,15 @@ class LedCube {
   static constexpr uint8_t kFrames{2u};
   static constexpr uint8_t kMaxRefreshes{0xFFu};
 
-  // Update() may run in a timer's interrupt and the rest in the sketch: what
-  // both write, or one writes and the other reads, is volatile, a byte, which
-  // the AVR reads and writes at once (coding-style.md H-6). The frames and
-  // current_frame_ are not: the sketch draws the next frame only while
-  // next_frame_ready_ is false, and Update() swaps and copies only while it is
-  // true, so that the flag hands them over, and __atomic_signal_fence() keeps
-  // the compiler to that order, as Utl's spsc_queue does.
+  /*
+   * Update() may run in a timer's interrupt and the rest in the sketch: what
+   * both write, or one writes and the other reads, is volatile, a byte, which
+   * the AVR reads and writes at once (coding-style.md H-6). The frames and
+   * current_frame_ are not: the sketch draws the next frame only while
+   * next_frame_ready_ is false, and Update() swaps and copies only while it is
+   * true, so that the flag hands them over, and __atomic_signal_fence() keeps
+   * the compiler to that order, as Utl's spsc_queue does.
+   */
   uint8_t volatile current_layer_{0u};
   CubeState volatile state_{CubeState::kNone};
   // The index of the frame shown; the other is the next.
@@ -321,9 +325,11 @@ utl::Status LedCube<DataPin, ClockPin, StoragePin, Timer>::Stop() {
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin, typename Timer>
 void LedCube<DataPin, ClockPin, StoragePin, Timer>::Update() {
   if (state_ == CubeState::kRunning) {
-    // First, before the frames may be swapped: the layer before is lit up to
-    // here, a time the same for every layer. A layer the level changed under
-    // before Light() came still waits in the shift registers: zeros first.
+    /*
+     * First, before the frames may be swapped: the layer before is lit up to
+     * here, a time the same for every layer. A layer the level changed under
+     * before Light() came still waits in the shift registers: zeros first.
+     */
     if (Timer::LayerWaiting()) {
       Chain::Clear();
       Timer::SetLayerWaiting(false);

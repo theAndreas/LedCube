@@ -24,10 +24,12 @@ namespace internal {
 // sides share.
 constexpr uint8_t kRingLength{(4u * kLedsPerSide) - 4u};
 
-// The column at `index` of the ring, below kRingLength, in the direction a
-// text reads from outside: from the right of the front, x = 0 and y = 7,
-// across the front to y = 0, the left from x = 1 to 7, the back from y = 1
-// to 7, and the right from x = 6 to 1, beside where it started.
+/*
+ * The column at `index` of the ring, below kRingLength, in the direction a
+ * text reads from outside: from the right of the front, x = 0 and y = 7,
+ * across the front to y = 0, the left from x = 1 to 7, the back from y = 1
+ * to 7, and the right from x = 6 to 1, beside where it started.
+ */
 ColumnAt ColumnOnRing(uint8_t index);
 
 constexpr Track kRing{kRingLength, &ColumnOnRing};

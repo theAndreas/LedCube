@@ -130,9 +130,11 @@ uint8_t DarkRadius(uint8_t radius, bool hollow) {
                 : uint8_t{0u};
 }
 
-// The voxels along x on each side of the center, 0 to 4, whose squared
-// distance along x is at most `limit`. The voxel `half` steps beyond the
-// center's is the first one outside.
+/*
+ * The voxels along x on each side of the center, 0 to 4, whose squared
+ * distance along x is at most `limit`. The voxel `half` steps beyond the
+ * center's is the first one outside.
+ */
 uint8_t HalfWidthWithin(uint8_t limit) {
   uint8_t half{0u};
   while ((half < kHalfSide) &&

@@ -18,9 +18,11 @@ namespace internal {
 // The state of Marsaglia's paper, which stands in for a seed of 0.
 constexpr uint32_t kSeedInsteadOfZero{2463534242u};
 
-// 2^32 divided by the golden ratio, odd: a seed times it, Knuth's Fibonacci
-// hashing, spreads seeds next to each other over the whole state, and as an
-// odd factor turns no seed but 0 into 0.
+/*
+ * 2^32 divided by the golden ratio, odd: a seed times it, Knuth's Fibonacci
+ * hashing, spreads seeds next to each other over the whole state, and as an
+ * odd factor turns no seed but 0 into 0.
+ */
 constexpr uint32_t kSeedSpreader{0x9E3779B9u};
 
 }  // namespace internal

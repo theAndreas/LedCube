@@ -16,9 +16,11 @@
 namespace ledcube {
 namespace internal {
 
-// The voxel of layer `z` on the circle of radius 3.5 about the central axis,
-// at `angle`, in 256ths of a turn counterclockwise from x towards y, for the
-// effects that turn about the axis.
+/*
+ * The voxel of layer `z` on the circle of radius 3.5 about the central axis,
+ * at `angle`, in 256ths of a turn counterclockwise from x towards y, for the
+ * effects that turn about the axis.
+ */
 Voxel OnTheCircle(uint8_t angle, uint8_t z);
 
 }  // namespace internal

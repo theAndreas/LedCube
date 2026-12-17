@@ -16,11 +16,13 @@
 namespace ledcube {
 namespace internal {
 
-// The 64 columns of the cube in an order that a key picks, each column's
-// place in it at hand without going through those before: what lets columns
-// start one by one in an order of chance with no table of 64 in RAM; where
-// the voxels are taken in turn, VoxelOrder does. 2 bytes of RAM; the shuffle
-// of a round, 8 bytes, in flash.
+/*
+ * The 64 columns of the cube in an order that a key picks, each column's
+ * place in it at hand without going through those before: what lets columns
+ * start one by one in an order of chance with no table of 64 in RAM; where
+ * the voxels are taken in turn, VoxelOrder does. 2 bytes of RAM; the shuffle
+ * of a round, 8 bytes, in flash.
+ */
 class ColumnOrder {
  public:
   // The order that the lowest 12 bits of `key` pick; its higher bits are not

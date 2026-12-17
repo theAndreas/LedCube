@@ -31,12 +31,14 @@ constexpr uint8_t kShiftRegisterWidth{8};
 
 namespace internal {
 
-// The chain of nine 74HC595 on three pins: SER of the first, SRCLK and RCLK of
-// every one. A layer is nine bytes, the most significant bit first: the byte
-// of the layers, bit z for the layer z, then the rows y = 0 to 7 of the layer,
-// bit x for the voxel at x; one pulse on RCLK latches them, so that the byte
-// of the layers ends in the 74HC595 farthest from SER. With LEDCUBE_USE_SPI
-// the hardware SPI shifts the bytes out, at SER on MOSI and SRCLK on SCK.
+/*
+ * The chain of nine 74HC595 on three pins: SER of the first, SRCLK and RCLK of
+ * every one. A layer is nine bytes, the most significant bit first: the byte
+ * of the layers, bit z for the layer z, then the rows y = 0 to 7 of the layer,
+ * bit x for the voxel at x; one pulse on RCLK latches them, so that the byte
+ * of the layers ends in the 74HC595 farthest from SER. With LEDCUBE_USE_SPI
+ * the hardware SPI shifts the bytes out, at SER on MOSI and SRCLK on SCK.
+ */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 class ShiftRegisterChain {
 #if LEDCUBE_USE_SPI

@@ -14,9 +14,11 @@ namespace {
 constexpr uint8_t kPhasePerStep{4u};
 // A wave across the cube: 8 voxels, a turn of 256.
 constexpr uint8_t kAnglePerVoxel{32u};
-// The sum of two cosines is -254 to 254; plus 254 it is 0 to 508, and the
-// layer its 7 / 508ths, rounded, so that the top layer is reached as often as
-// the bottom one.
+/*
+ * The sum of two cosines is -254 to 254; plus 254 it is 0 to 508, and the
+ * layer its 7 / 508ths, rounded, so that the top layer is reached as often as
+ * the bottom one.
+ */
 constexpr int16_t kSumToPositive{254};
 constexpr uint16_t kSumRange{508u};
 // Half of kSumRange, so that the division rounds.

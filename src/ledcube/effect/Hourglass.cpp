@@ -28,9 +28,11 @@ constexpr uint8_t kLastShell{3u};
 constexpr utl::array<uint8_t, kLastShell + 2u> kGrainsBefore PROGMEM{
     {0u, 4u, 20u, 56u, kGrains}};
 
-// How the sand is drawn: of the pile, the shells before `shell` whole, of
-// `shell` the next `left` grains in the order drawn; whether the stream
-// falls, and by how many quarters the hourglass has turned.
+/*
+ * How the sand is drawn: of the pile, the shells before `shell` whole, of
+ * `shell` the next `left` grains in the order drawn; whether the stream
+ * falls, and by how many quarters the hourglass has turned.
+ */
 struct Pile {
   uint8_t shell;
   uint8_t left;

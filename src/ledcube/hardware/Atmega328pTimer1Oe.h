@@ -179,9 +179,11 @@ class Atmega328pTimer1Oe {
     return light_at;
   }
 
-  // A pulse as far as a byte of loops goes, 765 cycles; 0 beyond. Longer than
-  // the least time Light() can light a layer, some 620 cycles when bit-banged,
-  // so that no level falls between the two.
+  /*
+   * A pulse as far as a byte of loops goes, 765 cycles; 0 beyond. Longer than
+   * the least time Light() can light a layer, some 620 cycles when bit-banged,
+   * so that no level falls between the two.
+   */
   static uint8_t ToPulseLoops(uint16_t lit_fraction) {
     uint_fast32_t const cycles{(lit_fraction * kCyclesPerLayer) /
                                internal::kFractionsPerLayer};

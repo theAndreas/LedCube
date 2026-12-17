@@ -50,11 +50,13 @@ namespace ledcube {
 /*! \cond */
 namespace internal {
 
-// Whether Type has Step(), Draw(), IsDone() and GetMillisecondsPerStep() as
-// the file's block says: Step() and Draw() by their signatures, the other two,
-// which may be static, by what a call of them on a const Type gives. The
-// first Check() is taken only where each is so; it takes a uint8_t exactly,
-// the second only by a conversion.
+/*
+ * Whether Type has Step(), Draw(), IsDone() and GetMillisecondsPerStep() as
+ * the file's block says: Step() and Draw() by their signatures, the other two,
+ * which may be static, by what a call of them on a const Type gives. The
+ * first Check() is taken only where each is so; it takes a uint8_t exactly,
+ * the second only by a conversion.
+ */
 template <typename Type>
 class IsAnimation {
  private:

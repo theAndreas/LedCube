@@ -63,9 +63,11 @@ class AvrSpi {
   }
 
  private:
-  // Enabled (SPE) and the master (MSTR); DORD, CPOL and CPHA at 0 make it
-  // the most significant bit first and mode 0, SPR1 and SPR0 at 0 a quarter of
-  // the CPU's clock, which kDoubleSpeed doubles.
+  /*
+   * Enabled (SPE) and the master (MSTR); DORD, CPOL and CPHA at 0 make it
+   * the most significant bit first and mode 0, SPR1 and SPR0 at 0 a quarter of
+   * the CPU's clock, which kDoubleSpeed doubles.
+   */
   static constexpr uint8_t kMasterInModeZero{
       utl::Bit<uint8_t>::SetBit(utl::Bit<uint8_t>::ToMask(SPE), MSTR)};
   static constexpr uint8_t kDoubleSpeed{utl::Bit<uint8_t>::ToMask(SPI2X)};

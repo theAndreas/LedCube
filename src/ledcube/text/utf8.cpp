@@ -16,9 +16,11 @@ namespace {
 using Byte = utl::Bit<uint8_t>;
 using Word = utl::Bit<uint32_t>;
 
-// What the first byte of a sequence says: how many bytes follow it, the mask
-// of the bits of the code point it holds, and the least code point a sequence
-// of its length may hold, as a smaller one is an overlong form.
+/*
+ * What the first byte of a sequence says: how many bytes follow it, the mask
+ * of the bits of the code point it holds, and the least code point a sequence
+ * of its length may hold, as a smaller one is an overlong form.
+ */
 struct Lead {
   uint8_t continuations;
   uint8_t bits;

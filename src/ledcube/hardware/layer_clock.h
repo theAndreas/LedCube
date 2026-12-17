@@ -42,10 +42,12 @@ static_assert((kCountsPerLayer - 1u) <= kMaxTop,
               "layer_clock.h: the count exceeds Timer1's 16 bits");
 constexpr uint16_t kTop{static_cast<uint16_t>(kCountsPerLayer - 1u)};
 
-// The functions below keep their bodies here, against F-2: the Arduino builders
-// compile every source of the library for every AVR, and a source that writes
-// these registers would break the build of one without them, whether its sketch
-// dims or not.
+/*
+ * The functions below keep their bodies here, against F-2: the Arduino builders
+ * compile every source of the library for every AVR, and a source that writes
+ * these registers would break the build of one without them, whether its sketch
+ * dims or not.
+ */
 
 // Starts Timer1, its interrupt of compare match A kLayersPerSecond times a
 // second.
@@ -68,22 +70,28 @@ inline void StopLightingLayersLate() {
   utl::Bit<uint8_t>::ClearBits(TIMSK1, kCompareMatchB);
 }
 
-// Returns the count at which a layer is lit, so that it is lit for
-// `lit_fraction` of its time, in kFractionsPerLayer, until compare match A at
-// kTop darkens it.
+/*
+ * Returns the count at which a layer is lit, so that it is lit for
+ * `lit_fraction` of its time, in kFractionsPerLayer, until compare match A at
+ * kTop darkens it.
+ */
 inline uint16_t ToLightAt(uint16_t lit_fraction) {
   uint_fast32_t const lit_counts{(lit_fraction * kCountsPerLayer) /
                                  kFractionsPerLayer};
   return static_cast<uint16_t>(kTop - lit_counts);
 }
 
-// Turns the interrupt of compare match B on, at the count `light_at`, as
-// ToLightAt() returns it. Pre: no interrupt of compare match B comes meanwhile,
-// as it is off or the caller is an interrupt itself.
+/*
+ * Turns the interrupt of compare match B on, at the count `light_at`, as
+ * ToLightAt() returns it. Pre: no interrupt of compare match B comes meanwhile,
+ * as it is off or the caller is an interrupt itself.
+ */
 inline void LightLayersLate(uint16_t light_at) {
-  // Its two bytes go through one place for the high byte, which every
-  // register of 16 bits of Timer1 shares: an interrupt that read TCNT1
-  // in between would write its own high byte into OCR1B (AVR-2).
+  /*
+   * Its two bytes go through one place for the high byte, which every
+   * register of 16 bits of Timer1 shares: an interrupt that read TCNT1
+   * in between would write its own high byte into OCR1B (AVR-2).
+   */
   ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { OCR1B = light_at; }
   // A flag of TIFR1 is cleared by writing a 1 to it: a match flagged
   // before would light the next layer at once.
@@ -91,19 +99,23 @@ inline void LightLayersLate(uint16_t light_at) {
   utl::Bit<uint8_t>::SetBits(TIMSK1, kCompareMatchB);
 }
 
-// The levels the brightness lies below the full: 0 for the full, so that it
-// starts as the full in .bss, with no value to copy from flash. A static of a
-// function in the header, not a variable defined in a .cpp, which every sketch
-// would link, a byte of RAM, whether it dims or not; this one only a sketch
-// that dims takes. Initialized when compiling, so with no guard.
+/*
+ * The levels the brightness lies below the full: 0 for the full, so that it
+ * starts as the full in .bss, with no value to copy from flash. A static of a
+ * function in the header, not a variable defined in a .cpp, which every sketch
+ * would link, a byte of RAM, whether it dims or not; this one only a sketch
+ * that dims takes. Initialized when compiling, so with no guard.
+ */
 inline uint8_t volatile& LevelsBelowFull() {
   static uint8_t volatile levels{0u};
   return levels;
 }
 
-// Whether a layer waits in the shift registers for the interrupt of compare
-// match B. Read and written by the two interrupts only, which do not interrupt
-// each other. A static as that of LevelsBelowFull().
+/*
+ * Whether a layer waits in the shift registers for the interrupt of compare
+ * match B. Read and written by the two interrupts only, which do not interrupt
+ * each other. A static as that of LevelsBelowFull().
+ */
 inline bool volatile& LayerWaitingFlag() {
   static bool volatile waiting{false};
   return waiting;
