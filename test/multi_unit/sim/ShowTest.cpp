@@ -10,25 +10,11 @@
 
 #include <string>
 
-#include "Arduino.h"
-#include "avr/io.h"
-#include "sim/ShowRunner.h"
 #include "sim/render.h"
+#include "test/support/fixtures/multi_unit/sim/ShowFixture.h"
 
 namespace ledcube::sim {
 namespace {
-
-using CubeSimulation = ShowRunner::CubeSimulation;
-
-// Puts the mock's pins and SPI back as they were, after the show played on
-// the cube.
-class ShowTest : public ::testing::Test {
- protected:
-  void TearDown() override {
-    mock_pins = MockPins{};
-    ResetMockSpi();
-  }
-};
 
 // Tests the front one refresh after 12.36 s, when the greeting has followed
 // the wave and its first letter stands on the front.

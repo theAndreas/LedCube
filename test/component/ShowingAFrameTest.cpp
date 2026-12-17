@@ -16,6 +16,7 @@
 #include "ledcube/Frame.h"
 #include "ledcube/config.h"
 #include "test/support/board.h"
+#include "test/support/fixtures/component/ShowingAFrameFixture.h"
 #include "test/support/frames.h"
 
 #if LEDCUBE_USE_SPI
@@ -24,8 +25,6 @@
 
 namespace ledcube {
 namespace {
-
-using ShowingAFrameTest = CleanBoard;
 
 /*
  * Tests the README's first sketch, which begins and starts the cube, draws

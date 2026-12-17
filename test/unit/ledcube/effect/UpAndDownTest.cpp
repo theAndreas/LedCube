@@ -211,12 +211,6 @@ TEST_F(UpAndDownTest, DropsInANewOrderAtTheNextRun) {
   EXPECT_EQ(frame.GetVoxelsZFast(7, 0), 0x80u);
 }
 
-// After the hold and n steps, n columns have started, one a step.
-class UpAndDownOneByOneTest : public ::testing::TestWithParam<uint8_t> {
- protected:
-  void SetUp() override { SeedEffects(1u); }
-};
-
 // Tests 1, 17, 40 and 64 steps after the hold of seed 1: as many columns have
 // left the top, the 64th the last.
 TEST_P(UpAndDownOneByOneTest, StartsAColumnAStep) {

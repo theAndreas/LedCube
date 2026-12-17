@@ -5,12 +5,11 @@
 
 #include <gtest/gtest.h>
 #include <stdint.h>
-#include <utl/array.h>
+
+#include "test/support/fixtures/unit/ledcube/font/FontPc8x8Fixture.h"
 
 namespace ledcube {
 namespace {
-
-using Glyph = utl::array<uint8_t, 8>;
 
 // Tests that each of the 256 codes of code page 437 has a glyph.
 TEST(FontPc8x8Test, HasAGlyphForEveryCharacterCode) {

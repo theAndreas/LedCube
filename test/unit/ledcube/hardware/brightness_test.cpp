@@ -8,6 +8,8 @@
 
 #include <string>
 
+#include "test/support/fixtures/unit/ledcube/hardware/brightness_fixture.h"
+
 namespace ledcube::internal {
 namespace {
 
@@ -65,8 +67,6 @@ TEST(FineBrightnessTest, LightsTheFullLevelAllOfTheTime) {
   EXPECT_EQ(ToFineLitFraction(kMaxFineBrightness), 65535u);
 }
 
-class FineBrightnessStepTest : public ::testing::TestWithParam<int> {};
-
 // Tests each of the 255 levels against the one below: no step of the straight
 // lines between the 16 may round to none, the darkest above all.
 TEST_P(FineBrightnessStepTest, LightsLongerThanTheLevelBelow) {
@@ -81,8 +81,6 @@ INSTANTIATE_TEST_SUITE_P(Levels, FineBrightnessStepTest,
                          [](::testing::TestParamInfo<int> const& level_info) {
                            return "Level" + std::to_string(level_info.param);
                          });
-
-class BrightnessStepTest : public ::testing::TestWithParam<uint8_t> {};
 
 // Tests each of the 15 levels against the one below, so that the table rises
 // throughout.

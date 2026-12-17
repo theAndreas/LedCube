@@ -19,8 +19,6 @@
 namespace ledcube {
 namespace {
 
-using Timer = Atmega328pTimer1Oe<kOutputEnablePin>;
-
 // Tests OE at pin 9: an output, written low last, which turns the outputs of
 // the layers' 74HC595 on.
 TEST_F(Atmega328pTimer1OeTest, MakesOutputEnableAnOutputAtLowOnBegin) {
@@ -318,16 +316,6 @@ TEST_F(Atmega328pTimer1OeTest, PulsesTheNextLayerWhenTheLevelDropsBeforeLight) {
       LatchesFrom(before),
       (std::vector<Latch>{{Dark(), LOW}, {third_layer, HIGH}, {Dark(), LOW}}));
 }
-
-// The time of a pulse, 3 cycles of the CPU a loop, of the 20000 of a layer.
-struct PulseCase {
-  uint8_t level;
-  uint8_t loops;
-};
-
-class Atmega328pTimer1OePulseTest
-    : public Atmega328pTimer1OeTest,
-      public ::testing::WithParamInterface<PulseCase> {};
 
 // Tests the darkest level, the next, a coarse level and the brightest a pulse
 // lights, each against the loops its share of the 20000 cycles takes.

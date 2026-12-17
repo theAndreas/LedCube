@@ -18,8 +18,6 @@
 namespace ledcube::internal {
 namespace {
 
-using Chain = ShiftRegisterChain<kDataPin, kClockPin, kStoragePin>;
-
 // Tests the three pins of the chain: as inputs, a write would only switch
 // their pull-ups.
 TEST_F(ShiftRegisterChainTest, MakesItsPinsOutputsOnBegin) {

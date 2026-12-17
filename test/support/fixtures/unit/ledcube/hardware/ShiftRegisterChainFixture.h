@@ -28,6 +28,7 @@ constexpr uint8_t kClockPin{13};
 constexpr uint8_t kStoragePin{10};
 
 using sim::Bytes;
+using Chain = ShiftRegisterChain<kDataPin, kClockPin, kStoragePin>;
 
 class ShiftRegisterChainTest : public ::testing::Test {
  protected:

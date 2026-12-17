@@ -37,6 +37,7 @@ namespace ledcube {
 namespace {
 
 TYPED_TEST_SUITE(EffectsTest, Effects);
+TYPED_TEST_SUITE(FiniteEffectsTest, FiniteEffects);
 TYPED_TEST_SUITE(EndlessEffectsTest, EndlessEffects);
 
 // Tests each effect, started by a Player: in a refresh of its first second
@@ -51,24 +52,6 @@ TYPED_TEST(EffectsTest, LightsTheCubeWithinASecond) {
 
   EXPECT_GT(CountLit(seen), 0u);
 }
-
-// An effect, and the milliseconds after which the README's table says it is
-// done.
-template <typename EffectType, uint32_t DoneAfter>
-struct Finite {
-  using Effect = EffectType;
-  static constexpr uint32_t kDoneAfter{DoneAfter};
-};
-
-// The effects the table gives a time to be done after.
-using FiniteEffects =
-    ::testing::Types<Finite<BouncingPlane, 2600u>, Finite<PulsingCube, 600u>,
-                     Finite<PulsingSphere, 800u>, Finite<PendulumWave, 10200u>,
-                     Finite<BouncingBall, 2000u>, Finite<Heartbeat, 800u>,
-                     Finite<RandomFill, 3800u>, Finite<Lightning, 500u>,
-                     Finite<Splash, 660u>, Finite<UpAndDown, 8650u>,
-                     Finite<Hourglass, 6600u>>;
-TYPED_TEST_SUITE(FiniteEffectsTest, FiniteEffects);
 
 /*
  * Tests each effect the table gives a time, against that time:
@@ -106,8 +89,6 @@ TYPED_TEST(EndlessEffectsTest, IsNeverDone) {
 
   EXPECT_FALSE(player.IsDone());
 }
-
-using PlayingEffectsTest = CleanBoard;
 
 /*
  * Tests the seed of the effects' chance, on Rain:

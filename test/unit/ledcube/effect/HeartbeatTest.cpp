@@ -6,8 +6,6 @@
 #include <gtest/gtest.h>
 #include <stdint.h>
 
-#include <string>
-
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Animation.h"
 #include "test/support/fixtures/unit/ledcube/effect/HeartbeatFixture.h"
@@ -44,19 +42,6 @@ TEST(HeartbeatTest, DarkensWhatItFindsFirst) {
 
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
 }
-
-struct PictureCase {
-  char const* name;
-  uint8_t steps;
-  // The row at y 2 and z 2, which tells the radius.
-  uint8_t row;
-};
-
-std::string NameOf(::testing::TestParamInfo<PictureCase> const& info) {
-  return info.param.name;
-}
-
-class HeartbeatPictureTest : public ::testing::TestWithParam<PictureCase> {};
 
 // Tests each picture of a beat by the row at y 2 and z 2, which tells the radii
 // apart: none at 3, 0x18 at 5, 0x3C at 6, 0x66 at 7.
