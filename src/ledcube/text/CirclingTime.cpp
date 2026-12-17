@@ -42,7 +42,7 @@ CirclingTime::CirclingTime(TimeOfDay time, uint16_t milliseconds_per_column)
 
 void CirclingTime::Step() {
   // Each phase named, no default, so that the compiler reports one added
-  // (T-15); phase_ is private and set to a named phase alone.
+  // (T-15).
   switch (phase_) {  // GCOVR_EXCL_BR_LINE: none but a named phase
     case Phase::kRunning:
       StepRunning();

@@ -21,9 +21,8 @@ namespace ledcube {
  *        with a tail of two voxels above it, a length for the brightness the
  *        cube has not.
  *
- * A step each 50 ms; it falls on, never done, and a Playlist ends it after
- * the seconds of its entry. Its chance from the generator that SeedEffects()
- * seeds. An animation, as Animation.h says, for a Player. 25 bytes of RAM.
+ * Its chance from the generator that SeedEffects() seeds. An animation for a
+ * Player. 25 bytes of RAM.
  */
 class DigitalRain {
  public:

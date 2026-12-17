@@ -110,8 +110,7 @@ utl::Status ShiftCircle(Frame& frame, Axis axis, RotationDirection direction,
  *
  * Each voxel moves on in the direction ShiftCircle() moves it, by an edge of
  * its circle: a quarter turn of every circle of every plane across `axis`. It
- * reads a copy of the frame, 64 bytes of the stack. Two calls turn it by a
- * half.
+ * reads a copy of the frame, 64 bytes of the stack.
  *
  * \param[in,out] frame The frame to turn.
  * \param[in] axis The axis to turn about.

@@ -21,9 +21,8 @@ namespace ledcube {
  *        a step, from the eight voxels about the center to the edges of the
  *        cube, and shrinks back.
  *
- * Done once back at the center: 6 steps of 100 ms, 0.6 s, which a Playlist
- * entry's runs repeat. An animation, as Animation.h says, for a Player.
- * 4 bytes of RAM; it draws by DrawBox().
+ * A pulse takes 6 steps, 0.6 s. An animation for a Player. 4 bytes of RAM;
+ * it draws by DrawBox().
  */
 class PulsingCube {
  public:

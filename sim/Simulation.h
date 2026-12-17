@@ -21,12 +21,10 @@ namespace ledcube::sim {
 constexpr uint32_t kMillisecondsPerSecond{1000u};
 
 // Runs a LedCube on the pins given as a sketch on the board does, in a time
-// of its own that passes as fast as the host computes it. Each millisecond it
-// calls the sketch's loop once, with the time as `millis()` gives it, and
-// Update() of the cube as often as Atmega328pTimer1 calls it by then, 800 times
-// a second. What the cube writes to its pins goes, through the mock of the
-// core, into a model of the chain of 74HC595, and from there into what Look()
-// shows: the simulator sees what the cube shows, not what it holds.
+// of its own that passes as fast as the host computes it. What the cube writes
+// to its pins goes, through the mock of the core, into a model of the chain of
+// 74HC595, and from there into what Look() shows: the simulator sees what the
+// cube shows, not what it holds.
 //
 // It reads the writes of the mock, mock_pins, and empties them: one
 // Simulation at a time.
@@ -45,9 +43,10 @@ class Simulation {
   // The cube, which the sketch begins, starts and draws on.
   Cube& cube() & { return cube_; }
 
-  // Runs `milliseconds` of the cube's time. `loop` is called as a sketch's
-  // loop(), with the time, `uint32_t now`, from 0 at the first call: a
-  // millisecond after the call before, and on from where the run before ended.
+  // Runs `milliseconds` of the cube's time: each millisecond it calls `loop`
+  // once, as a sketch's loop(), with `uint32_t now` as millis() gives it,
+  // from 0 at the first call and on from where the run before ended, and the
+  // cube's Update() as often as Atmega328pTimer1 calls it by then.
   template <typename Loop>
   void Run(uint32_t milliseconds, Loop const& loop) {
     for (uint32_t i{0u}; i < milliseconds; i++) {

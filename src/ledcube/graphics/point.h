@@ -22,8 +22,7 @@ namespace internal {
 // The axes of the cube.
 constexpr uint8_t kAxes{3u};
 
-// A voxel's coordinates by the index of their axis, so that one loop steps
-// along each: x at the index of Axis::kX, y of kY, z of kZ.
+// x at the index of Axis::kX, y of kY, z of kZ.
 using Point = utl::array<uint8_t, kAxes>;
 
 static_assert(static_cast<uint8_t>(Axis::kX) == 0u, "Axis: kX is 0");

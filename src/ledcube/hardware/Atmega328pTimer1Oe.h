@@ -45,14 +45,14 @@ namespace ledcube {
  * }
  * \endcode
  *
- * It takes 256 levels rather than 16, every 17th as bright as one of
- * Atmega328pTimer1. Up to level 58 Update() lights a layer by a pulse at OE,
- * from 0.7 us at level 1 to 48 us, on the Uno, and waits for its end; above,
- * Light() lights it late, as with Atmega328pTimer1. From the pull-up the cube
- * is dark from power-on until Begin(), but for OE at D10 with LEDCUBE_USE_SPI:
- * the SPI makes that pin, SS, an output at low in LedCube::Begin(), and the
- * cube shows what its 74HC595 held until they are cleared, a few microseconds.
- * `digitalWrite(10, HIGH)` before LedCube::Begin() keeps it dark.
+ * Its levels are those of kMaxFineBrightness. Up to level 58 Update() lights a
+ * layer by a pulse at OE, from 0.7 us at level 1 to 48 us, on the Uno, and
+ * waits for its end; above, Light() lights it late, as with Atmega328pTimer1.
+ * From the pull-up the cube is dark from power-on until Begin(), but for OE at
+ * D10 with LEDCUBE_USE_SPI: the SPI makes that pin, SS, an output at low in
+ * LedCube::Begin(), and the cube shows what its 74HC595 held until they are
+ * cleared, a few microseconds. `digitalWrite(10, HIGH)` before LedCube::Begin()
+ * keeps it dark.
  *
  * Timer1 is then taken: the Servo library, and `analogWrite()` on pins 9 and
  * 10, which use it as well, no longer work.
@@ -84,12 +84,10 @@ class Atmega328pTimer1Oe {
   /*!
    * \brief Lights each layer from the next Update() on for the time of `level`.
    *
-   * By a pulse at OE up to level 58, by the interrupt of compare match B above;
-   * at the full level and at 0 by neither, as Update() shows the layer at once,
-   * or shows none. The layer lit meanwhile keeps the level before, so that a
-   * sketch can fade the cube level by level with no layer left dark; only at 0
-   * a layer that still waits for LedCube::Light() stays dark.
-   * LedCube::SetBrightness() calls it.
+   * At the full level Update() shows the layer at once, at 0 none. The layer
+   * lit meanwhile keeps the level before, so that a sketch can fade the cube
+   * level by level with no layer left dark; only at 0 a layer that still waits
+   * for LedCube::Light() stays dark. LedCube::SetBrightness() calls it.
    *
    * \param[in] level The brightness, 0 to kMaxBrightness.
    */
@@ -141,11 +139,7 @@ class Atmega328pTimer1Oe {
   /*! \copydoc Atmega328pTimer1::LayerWaiting() */
   static bool LayerWaiting() { return internal::LayerWaitingFlag(); }
 
-  /*!
-   * \brief Sets whether a layer waits for the interrupt of compare match B.
-   *
-   * \param[in] waiting True once a layer is shifted for it, false once lit.
-   */
+  /*! \copydoc Atmega328pTimer1::SetLayerWaiting() */
   static void SetLayerWaiting(bool waiting) {
     internal::LayerWaitingFlag() = waiting;
   }

@@ -254,8 +254,7 @@ constexpr bool IsNamed(CircleStyle style) {
          static_cast<uint8_t>(CircleStyle::kRing);
 }
 
-// Whether a voxel `squared` from the center lies within `shell`: within its
-// outer radius, not within its inner one.
+// Whether a voxel `squared` from the center lies within `shell`.
 constexpr bool IsWithin(Shell shell, uint8_t squared) {
   return (squared <= shell.outer) && (squared > shell.inner);
 }

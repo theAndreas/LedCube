@@ -15,8 +15,6 @@ namespace ledcube::sim {
 
 namespace {
 
-// Where the bytes of a latch lie: the byte of the layers first, the rows after
-// it.
 constexpr size_t kLayersByte{0u};
 constexpr size_t kFirstRowByte{1u};
 

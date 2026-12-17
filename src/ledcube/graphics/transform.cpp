@@ -32,8 +32,7 @@ constexpr uint8_t EdgeLength(uint8_t first) {
   return static_cast<uint8_t>(kLastCoordinate - (2u * first));
 }
 
-// Where a quarter turn takes `voxel` of a plane: clockwise each voxel moves
-// on as ShiftCircle() moves it, by an edge of its circle.
+// Where a quarter turn takes `voxel` of a plane.
 constexpr PlaneVoxel Turned(PlaneVoxel voxel, bool clockwise) {
   return clockwise
              ? PlaneVoxel{static_cast<uint8_t>(kLastCoordinate - voxel.v),
@@ -69,10 +68,8 @@ struct Circle {
   uint8_t depth;
 };
 
-// Turns `circle` of `frame` in place: the state of its first voxel is kept,
-// each voxel then takes the state of the one that follows it in the turn, and
-// the last the kept one. A step of 1 or of the length less 1 meets every voxel
-// once.
+// Turns `circle` of `frame` in place, the state of one voxel kept aside: a
+// step of 1 or of the length less 1 meets every voxel once.
 void TurnCircle(Frame& frame, Circle circle, bool clockwise) {
   uint8_t const length{static_cast<uint8_t>(4u * EdgeLength(circle.first))};
   // Clockwise each voxel takes the state of the next along the circle,

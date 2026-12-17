@@ -21,11 +21,9 @@ namespace ledcube {
  *        on with the phase.
  *
  * The heights run from the bottom, where both cosines are -1, to the top,
- * where both are 1, rounded to the nearest layer. A step each 20 ms moves the
- * phase by 4 of the 256ths of a turn, a turn each 1.28 s; it runs on, never
- * done, and a Playlist ends it after the seconds of its entry. An animation, as
- * Animation.h says, for a Player. A byte of RAM, the phase; in flash Cosine()
- * with its table, unless the sketch has it already.
+ * where both are 1, rounded to the nearest layer. The wave moves a turn each
+ * 1.28 s. An animation for a Player. A byte of RAM; in flash Cosine() with its
+ * table, unless the sketch has it already.
  */
 class CosineSurface {
  public:

@@ -20,12 +20,11 @@ namespace ledcube {
  *        from the top under gravity and bounces off the bottom, each time a
  *        little lower, until it comes to rest.
  *
- * In whole numbers, a voxel 64 parts: its speed grows by a part each step of
- * 20 ms, and it bounces off at three quarters of the speed it hit with, so
- * that each bounce rises about half as high as the one before. It hits the
- * bottom after 28 steps, bounces twice, and comes to rest, done, after 98,
- * 2 s, once a bounce would be too slow to rise a voxel. A Playlist entry's runs
- * repeat it. An animation, as Animation.h says, for a Player. 4 bytes of RAM.
+ * It bounces off at three quarters of the speed it hit with, so that each
+ * bounce rises about half as high as the one before. It hits the bottom after
+ * 28 steps, bounces twice, and comes to rest after 98, 2 s, once a bounce
+ * would be too slow to rise a voxel. An animation for a Player. 4 bytes of
+ * RAM.
  */
 class BouncingBall {
  public:

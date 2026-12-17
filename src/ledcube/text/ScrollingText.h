@@ -28,11 +28,8 @@ namespace ledcube {
  * Its characters are drawn in kFontSprite5x8, a dark column after each glyph;
  * the text is UTF-8, so the umlauts and the degree sign are written as they
  * are, while a character the font has no glyph for, and a byte that is no
- * UTF-8, is left out. An animation, as Animation.h says, for a Player, given
- * the text and the milliseconds of a step. It is a state machine of two
- * phases, as Animation.h shows: it runs, and once the text has left, the face
- * dark, it is done. A sketch that wants it again starts it anew, as Wordclock
- * starts its animations:
+ * UTF-8, is left out. An animation for a Player, as Animation.h says; a sketch
+ * that wants it again once it is done starts it anew:
  *
  * \code{.cpp}
  * ledcube::Player<ledcube::ScrollingText> player;
@@ -65,11 +62,9 @@ namespace ledcube {
  * };
  * \endcode
  *
- * It takes 21 bytes of RAM on the AVR: the view of the text, the time of a
- * step, the text's width, its steps, where in the text the first glyph still
- * on the face lies, and its phase. Draw() reads from flash only the glyphs
- * from that one up to the face's right edge; Step() passes those that have
- * run out at the left, once each.
+ * It takes 21 bytes of RAM on the AVR. Draw() reads from flash only the
+ * glyphs from the first still on the face up to its right edge; Step() passes
+ * those that have run out at the left, once each.
  */
 class ScrollingText {
  public:

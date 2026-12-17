@@ -24,9 +24,8 @@ namespace internal {
  * \brief A pin of the board as an output, its number known when compiling.
  *
  * On a board with an ATmega328P, as the Uno and the Nano, it writes the pin's
- * port register directly, through Atmega328pOutputPin; the core's
- * `digitalWrite()` looks the port up in its tables on every call. On any other
- * board, and in the tests on the host, it calls the core.
+ * port register through Atmega328pOutputPin; on any other board, and in the
+ * tests on the host, it calls the core.
  *
  * \tparam Pin The number of the pin, as the core numbers it.
  */

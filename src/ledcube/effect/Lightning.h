@@ -26,11 +26,8 @@ namespace ledcube {
  * The bolt starts at x and y of 2 to 5 in the top layer and turns by up to
  * two voxels along x and y at each of its bends, at layers 5, 3 and 1, and at
  * its end in the bottom layer, kept within the cube; all by chance from the
- * generator that SeedEffects() seeds, drawn at the first step, so
- * that a Playlist that holds it is made when compiling (M-5). Done dark after
- * 10 steps of 50 ms, 0.5 s; each run of a Playlist entry strikes a new bolt.
- * An animation, as Animation.h says, for a Player. 11 bytes of RAM; in flash
- * DrawLine().
+ * generator that SeedEffects() seeds. Done dark after 10 steps, 0.5 s. An
+ * animation for a Player. 11 bytes of RAM; in flash DrawLine().
  */
 class Lightning {
  public:

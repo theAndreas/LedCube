@@ -19,12 +19,9 @@ namespace ledcube {
  * \brief A sine wave that runs out from the cube's central axis, as a surface
  *        of one voxel in each column.
  *
- * Each column lights the voxel at the height of the wave there: the sine of
- * the time, less the column's distance to the axis, so that the crests move
- * outward, 4 voxels apart. A step each 4 ms moves the wave by a 256th of a
- * turn, so that a wave passes each 1024 ms; it runs on and on, never done,
- * and a Playlist ends it after the seconds of its entry. An animation, as
- * Animation.h says, for a Player:
+ * Each column lights the voxel at the height of the wave there, so that the
+ * crests move outward, 4 voxels apart, a wave each 1024 ms. An animation for
+ * a Player:
  *
  * \code{.cpp}
  * ledcube::Player<ledcube::SineWave> player;
@@ -35,9 +32,9 @@ namespace ledcube {
  * }
  * \endcode
  *
- * It takes a byte of RAM, the phase. In flash it takes its distances, a
- * table of 16 bytes read for each of the 64 columns when it draws, and
- * Sine() with its table of 65 bytes, unless the sketch has them already.
+ * It takes a byte of RAM. In flash it takes a table of distances of 16
+ * bytes, and Sine() with its table of 65 bytes, unless the sketch has them
+ * already.
  */
 class SineWave {
  public:

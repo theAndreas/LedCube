@@ -185,7 +185,7 @@ void Frame::WritePlane(Plane plane, bool lit) {
     case Axis::kY:
       voxels_[index].fill(voxels);
       break;
-    default:  // Axis::kZ, as internal::IsInside() lets no other through.
+    default:  // Axis::kZ, the one named axis left.
       for (Row& row : voxels_) {
         row[index] = voxels;
       }

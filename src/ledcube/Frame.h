@@ -54,7 +54,6 @@ constexpr bool IsNamed(Axis axis) {
   return static_cast<uint8_t>(axis) <= static_cast<uint8_t>(Axis::kZ);
 }
 
-// Whether `coordinate` lies within the cube.
 constexpr bool IsInside(uint8_t coordinate) {
   return coordinate <= kLastCoordinate;
 }
@@ -63,8 +62,6 @@ constexpr bool IsInside(Voxel voxel) {
   return IsInside(voxel.x) && IsInside(voxel.y) && IsInside(voxel.z);
 }
 
-// Whether an enumerator names the plane's axis and its index lies within the
-// cube.
 constexpr bool IsInside(Plane plane) {
   return IsNamed(plane.axis) && IsInside(plane.index);
 }
@@ -75,16 +72,14 @@ constexpr bool IsInside(Plane plane) {
  * \brief The 512 voxels of a frame of the cube, a bit each.
  *
  * A sketch draws a frame in LedCube::Draw(), which hands it the frame to show
- * next. The voxels along x of a row are a byte, bit x the voxel at x; a
- * function that reads or writes several voxels along an axis takes them as
- * such a byte, the voxel at 0 in bit 0, set where lit.
+ * next. The voxels along x of a row are a byte; a function that reads or
+ * writes several voxels along an axis takes them as such a byte, the voxel at
+ * 0 in bit 0, set where lit.
  *
- * A function that takes coordinates checks them and returns
- * Error::kOutOfRange beyond the cube, in a `utl::Status`, or a `utl::Result`
- * where it reads, leaving the frame as it was; its twin ending in `Fast` does
- * not check, for a loop whose bounds keep it within the cube. A sketch may drop
- * the Status of a call that draws, as Utl lets it: what it draws beyond the
- * cube is not drawn.
+ * A function that takes coordinates checks them; its twin ending in `Fast`
+ * does not, for a loop whose bounds keep it within the cube. A checked call
+ * that draws beyond the cube leaves the frame as it was, so a sketch may drop
+ * its Status, as Utl lets it.
  */
 class Frame {
  public:
@@ -277,13 +272,9 @@ class Frame {
    */
   void SetVoxelsZFast(uint8_t x, uint8_t y, uint8_t value);
 
-  /*!
-   * \brief Darkens every voxel.
-   */
+  /*! \brief Darkens every voxel. */
   void ClearVoxels();
-  /*!
-   * \brief Lights every voxel.
-   */
+  /*! \brief Lights every voxel. */
   void SetVoxels();
 
   /*!
@@ -308,7 +299,7 @@ class Frame {
   utl::Status ClearPlane(Plane plane);
 
  private:
-  // The voxels along x of a layer, by y; the frame is the layers, by z.
+  // The bytes along x at one y, by z; the frame is these, by y.
   using Row = utl::array<uint8_t, kLedsPerSide>;
   using Voxels = utl::array<Row, kLedsPerSide>;
 

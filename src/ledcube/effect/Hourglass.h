@@ -24,11 +24,11 @@ namespace ledcube {
  * voxels in layer 7 down to 2 x 2 in layer 4, the neck, and sinks from the
  * middle of its surface; in the bottom half it piles up from the middle of
  * the bottom layer into the same shape upside down, while a stream falls
- * through the middle. All has fallen after 120 steps of 50 ms; after 10 more
- * the hourglass turns over about the x axis, a quarter a step, and is done
- * after 132 steps, 6.6 s, with the sand at the top again, where the next run
- * starts. No chance. An animation, as Animation.h says, for a Player. A byte
- * of RAM; a table of 5 bytes in flash.
+ * through the middle. All has fallen after 120 steps; after 10 more the
+ * hourglass turns over about the x axis, a quarter a step, and is done after
+ * 132 steps, 6.6 s, with the sand at the top again, where the next run
+ * starts. No chance. An animation for a Player. A byte of RAM; a table of 5
+ * bytes in flash.
  */
 class Hourglass {
  public:
@@ -56,8 +56,7 @@ class Hourglass {
  private:
   static constexpr uint16_t kMillisecondsPerStep{50u};
 
-  // The steps made: a grain falls at each of the first 120, the hourglass
-  // turns at the 131st and 132nd.
+  // The steps made, 0 to 132.
   uint8_t steps_{0u};
 };
 

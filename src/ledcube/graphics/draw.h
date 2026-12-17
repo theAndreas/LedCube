@@ -61,8 +61,7 @@ enum class SphereStyle : uint8_t {
 /*!
  * \brief Lights the voxels of the sphere about the center of the cube.
  *
- * The radius is in half voxels, as the center lies between two voxels on
- * each axis: a voxel is within it if its SquaredDistanceToCenter() is at most
+ * A voxel is within the radius if its SquaredDistanceToCenter() is at most
  * `radius * radius`. So 1 lights nothing, 2 the eight voxels about the
  * center, and 13 or more fill the whole cube; what lies beyond the cube is
  * left out. A shell that large lies partly beyond it: at 13 the cube shows
@@ -80,11 +79,11 @@ utl::Status DrawSphere(Frame& frame, uint8_t radius, SphereStyle style);
 /*!
  * \brief Lights the voxels of the straight line between two voxels.
  *
- * By Bresenham's steps: the axis along which the ends lie farthest apart
- * steps one voxel each time, the others where they come nearer to the true
- * line, so that the line has as many voxels as that distance and one more,
- * at most 8, each touching the one before at a face, an edge or a corner. The
- * ends may come in either order and light the same voxels.
+ * The voxels nearest the true line, by Bresenham's steps: one at each
+ * coordinate between the ends along the axis on which they lie farthest
+ * apart, as many as that distance and one more, at most 8, each touching the
+ * one before at a face, an edge or a corner. The ends may come in either
+ * order and light the same voxels.
  *
  * \param[in,out] frame The frame to draw on.
  * \param[in] from An end of the line.
@@ -104,13 +103,13 @@ enum class CircleStyle : uint8_t {
  * \brief Lights the voxels of the circle in `plane` about the cube's central
  *        axis across it.
  *
- * The radius is in half voxels, as for DrawSphere(): a voxel of the plane is
- * within it if its squared distances to the center along the plane's two
- * axes add up to at most `radius * radius`. So 1 lights nothing, 2 the four
- * voxels about the center, and 10 or more fill the whole plane. A ring that
- * large lies partly beyond the plane: at 10 it shows the plane's corners and
- * the voxels next to them, at 11 the four corners alone, and from 12 on
- * nothing. It tests each of the plane's 64 voxels and lights those within.
+ * A voxel of the plane is within the radius if its squared distances to the
+ * center along the plane's two axes, in half voxels, add up to at most
+ * `radius * radius`. So 1 lights nothing, 2 the four voxels about the center,
+ * and 10 or more fill the whole plane. A ring that large lies partly beyond
+ * the plane: at 10 it shows the plane's corners and the voxels next to them,
+ * at 11 the four corners alone, and from 12 on nothing. It tests each of the
+ * plane's 64 voxels and lights those within.
  *
  * Not the circles that ShiftCircle() turns, which are the square rings of a
  * plane.

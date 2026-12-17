@@ -30,8 +30,7 @@ constexpr uint8_t kMaxBrightness{15u};
  * \brief The full brightness of a cube that dims through OE, as with
  *        Atmega328pTimer1Oe; 0 is dark.
  *
- * 256 levels, each 17th of them as bright as one of the 16: 17 times a level of
- * those is the same brightness here.
+ * 256 levels: level 17 times n is as bright as level n of kMaxBrightness.
  */
 constexpr uint8_t kMaxFineBrightness{255u};
 
@@ -43,7 +42,7 @@ namespace internal {
  * From a table of 16 entries in flash, 32 bytes. 0 at level 0, 65535 at the
  * full level; the darkest level, 1, is 484, 0.74% of the time.
  *
- * \param[in] level The level, 0 to kMaxBrightness.
+ * \param[in] level The level.
  * \pre `level` is at most kMaxBrightness; beyond, it reads past the table.
  */
 uint16_t ToLitFraction(uint8_t level);

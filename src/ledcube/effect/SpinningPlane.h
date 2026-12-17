@@ -19,14 +19,10 @@ namespace ledcube {
  * \brief An upright plane through the cube's central axis, which turns about it
  *        as a windmill.
  *
- * Each layer shows the same line through the center, between two ends that
- * Cosine() and Sine() place on a circle, by DrawLine(). A step each 30 ms
- * turns it by 4 of the 256ths of a turn, a turn each 1.9 s; it runs on, never
- * done, and a Playlist ends it after the seconds of its entry. As the cube
- * has no middle voxel, the plane passes half a voxel beside the axis. An
- * animation, as Animation.h says, for a Player. A byte of RAM, the angle; in
- * flash Sine() with its table of 65 bytes and DrawLine(), unless the sketch
- * has them.
+ * Each layer shows the same line through the center; the plane turns once
+ * each 1.9 s. As the cube has no middle voxel, the plane passes half a voxel
+ * beside the axis. An animation for a Player. A byte of RAM; in flash Sine()
+ * with its table of 65 bytes and DrawLine(), unless the sketch has them.
  */
 class SpinningPlane {
  public:

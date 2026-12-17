@@ -46,8 +46,7 @@ class AvrSpi {
   }
 
   /*!
-   * \brief Sends `data`, the most significant bit first, and returns once it is
-   *        out.
+   * \brief Sends `data` and returns once it is out.
    *
    * It waits the 16 cycles of the CPU a byte takes at half its clock, too few
    * to hand over to an interrupt.

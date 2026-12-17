@@ -14,10 +14,8 @@
 
 namespace ledcube::sim {
 
-// Runs the show on a Simulation in whole refreshes, so that each look shows
-// every layer of the frames it saw: the terminal and the browser each advance
-// it by the time that passed for them, and what is left of a refresh is run at
-// a later advance.
+// Runs the show on a Simulation, which the terminal and the browser each
+// advance by the time that passed for them.
 class ShowRunner {
  public:
   // The pins of the examples, where SER and SRCLK are those of the SPI, as its
@@ -36,7 +34,8 @@ class ShowRunner {
   void Begin();
 
   // Runs the show on by `milliseconds`, kMaxMillisecondsPerAdvance at most, in
-  // whole refreshes; the rest of a refresh is run at a later advance.
+  // whole refreshes, so that each look shows every layer of the frames it saw;
+  // the rest of a refresh is run at a later advance.
   void Advance(uint32_t milliseconds);
 
   // Returns what the cube lit since the last look, as Simulation::Look().

@@ -15,14 +15,13 @@
 namespace ledcube {
 
 /*!
- * \brief How a Playlist passes into an entry: the picture shown before turns,
- *        voxel by voxel or plane by plane, into the first picture of the
- *        entry's animation, which starts to move once the transition is over.
+ * \brief How a Playlist passes into an entry, from the picture shown before
+ *        into the first picture of the entry's animation.
  *
- * Each takes over every voxel exactly once, in the time the entry gives it.
+ * Each takes over every voxel exactly once.
  */
 enum class Transition : uint8_t {
-  kCut,        /*!< None: the animation at once, as without a transition. */
+  kCut,        /*!< None: the animation at once. */
   kDissolve,   /*!< Voxel by voxel, in an order of chance. */
   kWipeDown,   /*!< Layer by layer from the top. */
   kWipeUp,     /*!< Layer by layer from the bottom. */

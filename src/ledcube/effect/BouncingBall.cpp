@@ -47,7 +47,6 @@ void BouncingBall::Draw(Frame& frame) const {
           BoxStyle::kFilled);
 }
 
-// On the bottom, upward again at three quarters of the speed, or at rest.
 void BouncingBall::Bounce() {
   height_ = 0;
   // At most 28 * 3, within an int8_t: the speed never passes the 28 it hits

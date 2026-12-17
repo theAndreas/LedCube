@@ -14,8 +14,6 @@ namespace internal {
 namespace {
 
 constexpr uint16_t kMillisecondsPerTenth{100u};
-// The voxels of the cube, which the dissolve takes over, and the planes,
-// which a wipe does.
 constexpr uint16_t kVoxels{512u};
 constexpr uint16_t kPlanes{kLedsPerSide};
 
@@ -53,7 +51,7 @@ uint16_t TransitionRun::ReachedBy(uint32_t now) const {
   if (elapsed >= milliseconds_) {
     return static_cast<uint16_t>(units);
   }
-  // In 32 bits: 512 units of 25500 ms overflow 16 (T-19).
+  // In 32 bits, as 512 units times 25500 ms overflow 16 (T-19).
   return static_cast<uint16_t>((units * elapsed) / milliseconds_);
 }
 
@@ -76,7 +74,6 @@ void TransitionRun::TakeOver(Frame& frame, Frame const& picture,
   }
 }
 
-// The next voxel of the dissolve's order.
 void TransitionRun::TakeOverVoxel(Frame& frame, Frame const& picture) {
   Voxel const voxel{order_.Next()};
   frame.WriteVoxelFast(voxel.x, voxel.y, voxel.z,

@@ -27,17 +27,10 @@ namespace ledcube {
  * to the left as ScrollingText does, and on round the corner across the
  * left side, the back and the right side, so that it reads from outside on
  * each face; it leaves at the corner where it came in. A text longer than
- * the ring comes in there while its start leaves. The front and the left are
- * those the transformations name, as for ScrollingText: x = 0 is the front,
- * y = 0 the left.
+ * the ring comes in there while its start leaves.
  *
- * Its characters are drawn in kFontSprite5x8, a dark column after each glyph;
- * the text is UTF-8, so the umlauts and the degree sign are written as they
- * are, while a character the font has no glyph for, and a byte that is no
- * UTF-8, is left out. The voxels inside the ring stay dark. A state machine
- * of two phases, as Animation.h shows: it runs, and once the text has gone
- * round, the cube dark, it is done. An animation for a Player, given the text
- * and the milliseconds of a step:
+ * Its text is UTF-8 and drawn in kFontSprite5x8, as that of ScrollingText.
+ * An animation for a Player:
  *
  * \code{.cpp}
  * ledcube::Player<ledcube::CirclingText> player;
@@ -53,10 +46,8 @@ namespace ledcube {
  * A Playlist makes each animation by its default constructor; a text of its
  * own holds one and gives it its text, as ScrollingText shows.
  *
- * It takes 21 bytes of RAM on the AVR, as ScrollingText does: the view of
- * the text, the time of a step, the text's width, its steps, where in the
- * text the first glyph still on the ring lies, and its phase. Draw() reads
- * from flash only the glyphs from that one up to the newest column; Step()
+ * It takes 21 bytes of RAM on the AVR. Draw() reads from flash only the
+ * glyphs from the first still on the ring up to the newest column; Step()
  * passes those that have run out, once each.
  */
 class CirclingText {

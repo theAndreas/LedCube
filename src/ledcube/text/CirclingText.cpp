@@ -19,7 +19,7 @@ CirclingText::CirclingText(utl::flash_string_view text,
 
 void CirclingText::Step() {
   // Each phase named, no default, so that the compiler reports one added
-  // (T-15); phase_ is private and set to a named phase alone.
+  // (T-15).
   switch (phase_) {  // GCOVR_EXCL_BR_LINE: none but a named phase
     case Phase::kRunning:
       StepRunning();

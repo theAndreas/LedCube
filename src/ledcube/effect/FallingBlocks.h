@@ -26,19 +26,13 @@ namespace ledcube {
  * Each layer is 4 x 4 cells of 2 x 2 voxels, and a block is a flat shape of
  * one to four cells: a square, a bar, an L, a T or an S of four, a bar of
  * two, an L of three, or a single cell. A block appears in the top layer
- * above the place it takes, falls a layer a step and stays where it lands.
- * Mostly it takes a place in the lowest layer any block can land in, which
- * leaves no gap beneath it: a single cell lands in the lowest column, so no
- * column under a block there stands lower. One block in eight falls where it
- * may, so that the stack grows and shrinks. A full layer is dark, lit and dark
- * for a step each before it disappears. As a single cell fits any cell left in
- * the top layer, and a full top layer disappears, a block always finds a place:
- * the game never ends. Blocks and places by chance from the generator that
- * SeedEffects() seeds, drawn when a block appears, the first at the first step,
- * so that a Playlist that holds it is made when compiling (M-5). A step each 60
- * ms; it plays on, never done, and a Playlist ends it after the seconds of its
- * entry. An animation, as Animation.h says, for a Player. 21 bytes of RAM on
- * the AVR; the shapes and a table of rows, 56 bytes, in flash.
+ * above the place it takes and falls to it. Mostly that place lies in the
+ * lowest layer any block can land in, which leaves no gap beneath it; one
+ * block in eight falls where it may, so that the stack grows and shrinks. A
+ * full layer is dark, lit and dark for a step each before it disappears.
+ * Blocks and places by chance from the generator that SeedEffects() seeds.
+ * An animation for a Player. 21 bytes of RAM on the AVR; the shapes and a
+ * table of rows, 56 bytes, in flash.
  */
 class FallingBlocks {
  public:

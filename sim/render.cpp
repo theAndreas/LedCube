@@ -76,7 +76,6 @@ std::string RenderFront(Frame const& frame) {
   std::string text{kFrontName};
   for (uint8_t line{0u}; line < kLedsPerSide; line++) {
     uint8_t const z{FromTheTop(line)};
-    // Lit where any voxel along x, from the front to the back, is.
     text += Row(
         [&frame, z](uint8_t y) { return frame.GetVoxelsXFast(y, z) != 0u; });
     text += '\n';

@@ -22,11 +22,8 @@ namespace ledcube {
  *        bottom.
  *
  * Each drop waits 1 to 8 steps above the cube before it comes in, so that
- * they fall at different times, in columns of chance: from the generator that
- * SeedEffects() seeds, drawn at the first step, so that a Playlist that holds
- * it is still made when compiling (M-5). A step each 60 ms; it rains on,
- * never done, and a Playlist ends it after the seconds of its entry. An
- * animation, as Animation.h says, for a Player. 25 bytes of RAM, 2 a drop.
+ * they fall at different times, in columns of chance from the generator that
+ * SeedEffects() seeds. An animation for a Player. 25 bytes of RAM, 2 a drop.
  */
 class Rain {
  public:

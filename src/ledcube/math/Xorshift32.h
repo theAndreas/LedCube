@@ -15,8 +15,7 @@ namespace ledcube {
 /*! \cond */
 namespace internal {
 
-// The state of Marsaglia's paper, which stands in for a seed of 0: a state
-// of 0 would give 0 for good.
+// The state of Marsaglia's paper, which stands in for a seed of 0.
 constexpr uint32_t kSeedInsteadOfZero{2463534242u};
 
 // 2^32 divided by the golden ratio, odd: a seed times it, Knuth's Fibonacci
@@ -61,9 +60,9 @@ class Xorshift32 {
   /*!
    * \brief Makes the generator of `seed`, when compiling where it can.
    *
-   * The seed is spread over the state first, times 0x9E3779B9, so that seeds
-   * next to each other, as `analogRead()` gives them, start far apart: the
-   * first number of xorshift of a small state follows the state closely.
+   * Seeds next to each other, as `analogRead()` gives them, start far apart:
+   * the seed is spread over the state first, as the first number of xorshift
+   * of a small state follows the state closely.
    *
    * \param[in] seed The seed; 0, which would give 0 for good, gives the numbers
    *                 of Marsaglia's seed, 2463534242.

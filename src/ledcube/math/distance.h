@@ -19,9 +19,7 @@ namespace ledcube {
 /*! \cond */
 namespace internal {
 
-// The coordinate's distance to the center in half voxels, signed: the center
-// lies between the voxels 3 and 4, so that 2 * coordinate - 7 is a whole
-// number, -7 to 7.
+// The coordinate's distance to the center in half voxels, signed, -7 to 7.
 constexpr int8_t HalfVoxelsFromCenter(uint8_t coordinate) {
   return static_cast<int8_t>((2 * static_cast<int16_t>(coordinate)) -
                              kLastCoordinate);
@@ -43,7 +41,7 @@ constexpr uint8_t SquaredHalfVoxelsFromCenter(uint8_t coordinate) {
  * \brief Returns the squared distance of the voxel at `x`, `y`, `z` to the
  *        center of the cube, in half voxels.
  *
- * In half voxels, as the center lies between two voxels on each axis: so the
+ * The center lies between two voxels on each axis, so in half voxels the
  * distance along each is a whole number, 1, 3, 5 or 7, and its square fits
  * into a byte. The sum of three odd squares is 3 more than a multiple of 8, so
  * the result takes the values 3, 11, 19 and so on. A sphere about the center

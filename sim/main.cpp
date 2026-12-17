@@ -30,7 +30,7 @@ namespace {
 // images a second.
 constexpr uint32_t kMillisecondsPerLook{40u};
 
-// ANSI escapes: clear the terminal; move the cursor to its top left.
+// ANSI escapes.
 constexpr char kClearScreen[] = "\x1b[2J";
 constexpr char kCursorHome[] = "\x1b[H";
 

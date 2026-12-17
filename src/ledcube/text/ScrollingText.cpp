@@ -16,8 +16,6 @@ namespace {
 // The front face, on which the text runs.
 constexpr uint8_t kFace{0u};
 
-// The track across the front face: the text comes in at its right edge,
-// y = 7, and leaves at its left, y = 0.
 internal::ColumnAt ColumnOnFace(uint8_t index) {
   return internal::ColumnAt{kFace,
                             static_cast<uint8_t>(kLastCoordinate - index)};
@@ -35,7 +33,7 @@ ScrollingText::ScrollingText(utl::flash_string_view text,
 
 void ScrollingText::Step() {
   // Each phase named, no default, so that the compiler reports one added
-  // (T-15); phase_ is private and set to a named phase alone.
+  // (T-15).
   switch (phase_) {  // GCOVR_EXCL_BR_LINE: none but a named phase
     case Phase::kRunning:
       StepRunning();

@@ -19,21 +19,20 @@ namespace ledcube {
 
 /*!
  * \brief Sixteen bars of 2 x 2 columns, in a square of 4 x 4, that rise from
- *        the bottom as the bars of a spectrum do: at each step, a bar jumps to
- *        a height of chance, 0 to 8 voxels, where that is higher, and otherwise
- *        springs back a voxel.
- *
- * The height drawn is the lower of two, so that a bar mostly stands at 2 to 5
- * and now and then peaks.
+ *        the bottom and spring back as the bars of a spectrum do.
  *
  * The heights from the generator that SeedEffects() seeds, with no
- * microphone. A step each 80 ms; it plays on, never done, and a Playlist ends
- * it after the seconds of its entry. An animation, as Animation.h says, for a
- * Player. 16 bytes of RAM, a byte a bar.
+ * microphone. An animation for a Player. 16 bytes of RAM, a byte a bar.
  */
 class Equalizer {
  public:
-  /*! \brief Lets each bar jump to a height of chance or spring back. */
+  /*!
+   * \brief Lets each bar jump to a height of chance, 0 to 8 voxels, where that
+   *        is higher, or else spring back a voxel.
+   *
+   * The height of chance is the lower of two, so that a bar mostly stands at 2
+   * to 5 and now and then peaks.
+   */
   void Step();
 
   /*!

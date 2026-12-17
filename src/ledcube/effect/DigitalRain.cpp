@@ -19,7 +19,6 @@ void DigitalRain::Step() { drops_.Step(); }
 
 void DigitalRain::Draw(Frame& frame) const {
   frame.ClearVoxels();
-  // The drop is the head, the tail above it.
   drops_.ForEachInCube([&frame](Voxel const& head) {
     for (uint_fast8_t i{0u}; i < kLength; i++) {
       auto const z{static_cast<uint8_t>(head.z + i)};

@@ -23,11 +23,9 @@ namespace ledcube {
  *        the faces of the cube, and shrinks back.
  *
  * The variant of PulsingCube with a sphere. Its radius runs from 3 half voxels,
- * the eight voxels about the center, which 2 would show as well, to 8. Done
- * once back at the center: 10 steps of 80 ms, 0.8 s, which a Playlist entry's
- * runs repeat. An
- * animation, as Animation.h says, for a Player. 4 bytes of RAM; it draws by
- * DrawSphere().
+ * the eight voxels about the center, which 2 would show as well, to 8. A
+ * pulse takes 10 steps, 0.8 s. An animation for a Player. 4 bytes of RAM; it
+ * draws by DrawSphere().
  */
 class PulsingSphere {
  public:
@@ -51,8 +49,7 @@ class PulsingSphere {
 
  private:
   static constexpr uint16_t kMillisecondsPerStep{80u};
-  // The radius, in half voxels, from 3, the eight voxels about the center, to
-  // 8, which touches the faces.
+  // The radius, in half voxels.
   static constexpr uint8_t kLeastRadius{3u};
   static constexpr uint8_t kMostGrown{5u};
 

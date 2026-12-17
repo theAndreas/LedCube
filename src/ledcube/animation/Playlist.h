@@ -302,9 +302,8 @@ class Playlist {
     return (pass_ != nullptr) && transition_.IsRunning();
   }
 
-  // Draws the transition as far as `now` on the cube's next frame, which
-  // holds the picture before where it has not reached; once it is over, the
-  // entry's seconds count from `now`. Only while IsPassing().
+  // Draws the transition as far as `now` on the cube's next frame; once it is
+  // over, the entry's seconds count from `now`. Only while IsPassing().
   template <typename Cube>
   utl::Status DrawTransition(Cube& cube, uint32_t now) {
     Playlist& playlist{*this};

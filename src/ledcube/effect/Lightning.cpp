@@ -44,6 +44,8 @@ void Lightning::Step() {
   if (IsDone()) {
     return;
   }
+  // At the first step, not in the constructor, so that a Playlist that holds
+  // it is made when compiling (M-5).
   if (steps_ == 0u) {
     Strike();
   }
@@ -57,7 +59,6 @@ void Lightning::Draw(Frame& frame) const {
     return;
   }
   utl::flash_span<uint8_t> const layers{kLayers};
-  // A line between each point and the next.
   for (uint_fast8_t i{0u}; i < (kPoints - 1u); i++) {
     Voxel const from{xs_[i], ys_[i], layers[i]};
     Voxel const to{xs_[i + 1u], ys_[i + 1u], layers[i + 1u]};

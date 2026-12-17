@@ -17,7 +17,6 @@ constexpr uint8_t kBelowCenter{(kLedsPerSide / 2u) - 1u};
 }  // namespace
 
 void PulsingCube::Step() {
-  // Done, it stays at its end, as the Player steps it no more anyway.
   if (!done_) {
     done_ = bounce_.Step();
   }

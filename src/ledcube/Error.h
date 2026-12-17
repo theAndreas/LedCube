@@ -54,8 +54,7 @@ extern char const kErrorGroup[] PROGMEM;
  * \brief The entries of the codes, in flash: 3 bytes each on the Uno, and one
  *        for kCount.
  */
-// A declaration: its definition in Error.cpp is constexpr, so it is
-// initialized at compile time (M-4).
+// Initialized at compile time, as kErrorGroup is (M-4).
 // NOLINTNEXTLINE(bugprone-dynamic-static-initializers)
 extern utl::ErrorTable<Error> const kErrors PROGMEM;
 

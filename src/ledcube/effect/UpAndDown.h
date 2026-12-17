@@ -22,15 +22,12 @@ namespace ledcube {
  *        landed, rise one by one again.
  *
  * A column starts each step, in an order of chance from the generator that
- * SeedEffects() seeds, drawn at the first step, so that a Playlist that holds
- * it is made when compiling (M-5); they rise in an order of their own,
- * as a rule another. All wait 11
- * steps at the top first, and each then waits until its column starts: the
- * first drops at step 12, the last lands at step 81; all wait 11 steps at the
- * bottom, the first rises at step 93 and the last is up at step 162; after 11
- * steps more at the top it is done, after 173 steps of 50 ms, 8.65 s, with
- * the top layer lit, where the next run starts. An animation, as Animation.h
- * says, for a Player. 5 bytes of RAM; in flash ColumnOrder.
+ * SeedEffects() seeds; they rise in an order of their own, as a rule another.
+ * All wait 11 steps at the top first: the first drops at step 12, the last
+ * lands at step 81; all wait 11 steps at the bottom, the first rises at step
+ * 93 and the last is up at step 162; after 11 steps more at the top it is
+ * done, after 173 steps, 8.65 s, with the top layer lit, where the next run
+ * starts. An animation for a Player. 5 bytes of RAM; in flash ColumnOrder.
  */
 class UpAndDown {
  public:

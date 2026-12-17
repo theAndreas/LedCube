@@ -39,8 +39,7 @@ constexpr utl::array<uint8_t, 16u> kVoxelsOfRow PROGMEM{
      0xCCu, 0xCFu, 0xF0u, 0xF3u, 0xFCu, 0xFFu}};
 // One block in eight falls where it may.
 constexpr uint32_t kAnywhereOdds{8u};
-// A full layer flashes for 3 steps, dark while the steps left are odd: dark,
-// lit and dark again.
+// A full layer flashes for 3 steps, dark while the steps left are odd.
 constexpr uint8_t kFlashSteps{3u};
 
 bool Overlap(uint16_t one, uint16_t other) {
@@ -91,6 +90,8 @@ void DrawLayer(Frame& frame, Layer layer) {
 
 }  // namespace
 
+// The first block appears at the first step, not when it is made, so that a
+// Playlist that holds it is made when compiling (M-5).
 void FallingBlocks::Step() {
   if (flashing_ != 0u) {
     Flash();
@@ -120,6 +121,12 @@ void FallingBlocks::Draw(Frame& frame) const {
   }
 }
 
+/*
+ * A place in the lowest layer leaves no gap beneath the block: a single cell
+ * lands in the lowest column, so no column under a block there stands lower.
+ * There is always a place to choose: a single cell fits any cell left in the
+ * top layer, and a full top layer disappears, so the game never ends.
+ */
 void FallingBlocks::Appear() {
   bool const anywhere{internal::EffectRandom().Below(kAnywhereOdds) == 0u};
   uint8_t const lowest{LowestLanding()};

@@ -11,7 +11,6 @@
 namespace ledcube {
 
 void PulsingSphere::Step() {
-  // Done, it stays at its end, as the Player steps it no more anyway.
   if (!done_) {
     done_ = bounce_.Step();
   }

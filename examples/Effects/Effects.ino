@@ -69,8 +69,7 @@ ledcube::Playlist<
 ISR(TIMER1_COMPA_vect) { cube.Update(); }
 
 void setup() {
-  // The noise of a pin that is not connected, so that the rain falls
-  // differently at each start.
+  // So that the rain falls differently at each start.
   ledcube::SeedEffects(static_cast<uint32_t>(analogRead(kNoisePin)));
   cube.Begin();
   // Cannot fail: the cube is ready after Begin().

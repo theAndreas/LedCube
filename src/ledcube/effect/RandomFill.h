@@ -20,14 +20,11 @@ namespace ledcube {
  * \brief Lights the voxels in an order of chance until the cube is full, then
  *        darkens them in another until it is dark.
  *
- * Each voxel exactly once each way, 8 a step of 30 ms: 64 steps to fill and
- * 64 to darken, 3.8 s, then it is done, which a Playlist entry's runs repeat.
- * The orders are those of internal::VoxelOrder, from starts of chance that
- * SeedEffects() seeds, drawn at the first step, so that a Playlist that holds
- * it is still made when compiling (M-5). It keeps no frame of its own: it
- * draws the voxels of its order so far each time, some 3.7 ms on the Uno at
- * the most, of the 10 ms of a frame. An animation, as Animation.h says, for a
- * Player. 7 bytes of RAM.
+ * Each voxel exactly once each way: 64 steps to fill and 64 to darken, 3.8 s,
+ * then it is done. The orders are of chance, from starts that SeedEffects()
+ * seeds. It keeps no frame of its own: it draws the voxels of its order so
+ * far each time, some 3.7 ms on the Uno at the most, of the 10 ms of a frame.
+ * An animation for a Player. 7 bytes of RAM.
  */
 class RandomFill {
  public:
@@ -62,8 +59,7 @@ class RandomFill {
   bool CountsAll();
 
   Phase phase_{Phase::kFilling};
-  // The starts of the two orders, states of the LFSR, 1 to 511; 0 until the
-  // first step draws them.
+  // The starts of the two orders; 0 until the first step draws them.
   uint16_t fill_start_{0u};
   uint16_t darken_start_{0u};
   // The voxels lit, or darkened, so far in the phase.

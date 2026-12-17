@@ -49,8 +49,7 @@ class Atmega328pTimer1 {
   static constexpr uint8_t kMaxBrightness{ledcube::kMaxBrightness};
 
   /*!
-   * \brief Starts the timer, its interrupt of compare match A 800 times a
-   *        second.
+   * \brief Starts the timer and its interrupt of compare match A.
    *
    * Called once, in `setup()`, before the interrupts the sketch enables: a
    * register of 16 bits is written in two steps.
@@ -64,7 +63,7 @@ class Atmega328pTimer1 {
    * At the full level and at 0 the interrupt is off: Update() shows the layer
    * at once, or shows none. LedCube::SetBrightness() calls it.
    *
-   * \param[in] level The brightness, 0 to kMaxBrightness.
+   * \param[in] level The brightness.
    * \pre `level` is at most kMaxBrightness.
    * \pre Begin() was called: the core leaves Timer1 a PWM, where OCR1B takes a
    *      value only at the top of the count, so the next Begin() would find it
@@ -101,10 +100,6 @@ class Atmega328pTimer1 {
   /*!
    * \brief Returns whether a layer waits in the shift registers for the
    *        interrupt of compare match B to light it.
-   *
-   * Set by LedCube::Update() below the full brightness, cleared by
-   * LedCube::Light(): where the level changed in between, so that no Light()
-   * came, the next Update() shifts zeros before it darkens the cube.
    */
   static bool LayerWaiting() { return internal::LayerWaitingFlag(); }
 
@@ -120,7 +115,7 @@ class Atmega328pTimer1 {
   /*!
    * \brief Returns the brightness SetBrightness() set last, the full before.
    *
-   * Read by LedCube::Update() and Light(), in the interrupts: a byte.
+   * Read by LedCube::Update(), in the interrupt: a byte.
    */
   static uint8_t Brightness() {
     return static_cast<uint8_t>(kMaxBrightness - internal::LevelsBelowFull());

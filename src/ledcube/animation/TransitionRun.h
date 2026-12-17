@@ -19,10 +19,7 @@ namespace ledcube {
 namespace internal {
 
 // A transition as it runs: which voxels of the next picture it has taken over
-// by a time. It keeps no picture of its own: the frame it is given holds the
-// picture before wherever it has not taken over yet, as the cube's next frame
-// starts as a copy of the one shown, so that it takes over only what is new
-// since the last Apply(). 13 bytes of RAM on the AVR.
+// by a time. 13 bytes of RAM on the AVR, as it keeps no picture of its own.
 class TransitionRun {
  public:
   // Starts at `now` `transition`, for `tenths` of a second; a cut, one of no
@@ -32,9 +29,13 @@ class TransitionRun {
   // Whether it runs, from Start() until Apply() took over the last voxel.
   bool IsRunning() const { return transition_ != Transition::kCut; }
 
-  // Takes over into `frame`, from `picture`, the voxels it reaches by `now`
-  // and has not taken over before, and ends once it took over every one.
-  // Pre: IsRunning().
+  /*
+   * Takes over into `frame`, from `picture`, the voxels it reaches by `now`
+   * and has not taken over before, and ends once it took over every one.
+   * Pre: IsRunning(), and `frame` holds the picture before wherever it has
+   * not taken over yet, as the cube's next frame starts as a copy of the one
+   * shown.
+   */
   void Apply(Frame& frame, Frame const& picture, uint32_t now);
 
  private:

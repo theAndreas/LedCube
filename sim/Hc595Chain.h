@@ -30,8 +30,7 @@ using Bytes = std::vector<uint8_t>;
 // go on holding, as the chip's do. The bytes are in the order of the chain
 // from its far end: the first byte of nine shifted in is the first, its most
 // significant bit the first shifted. The shift registers start at 0, as Begin()
-// leaves them. A write to a pin that is not an output switches its pull-up on
-// the AVR and drives no edge, so the chain ignores it.
+// leaves them.
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 class Hc595Chain {
  public:
@@ -53,7 +52,9 @@ class Hc595Chain {
     return std::exchange(latched_, std::vector<Bytes>{});
   }
 
-  // Applies one write to a pin, in the order the mock recorded it.
+  // Takes the writes in the order the mock recorded them. A write to a pin
+  // that is not an output switches its pull-up on the AVR and drives no edge,
+  // so the chain ignores it.
   void Apply(PinWrite write) {
     if (write.mode != OUTPUT) {
       return;

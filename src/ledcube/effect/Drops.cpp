@@ -17,7 +17,6 @@ namespace {
 using Bits = utl::Bit<uint8_t>;
 
 constexpr uint8_t kColumns{kLedsPerSide * kLedsPerSide};
-// x in the lowest 3 bits of a column, y above them.
 constexpr uint8_t kXBits{0x7u};
 constexpr uint8_t kBitsOfX{3u};
 
@@ -39,7 +38,7 @@ void Drops::Step() {
   }
 }
 
-// A drop over a column of chance, waiting 1 to 8 steps above the cube.
+// A drop over a column of chance, waiting above the cube.
 Drops::Drop Drops::Anew() {
   auto const column{static_cast<uint8_t>(EffectRandom().Below(kColumns))};
   auto const wait{static_cast<uint8_t>(EffectRandom().Below(kAbove))};

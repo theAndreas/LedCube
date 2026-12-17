@@ -43,6 +43,8 @@ void UpAndDown::Step() {
   if (IsDone()) {
     return;
   }
+  // At the first step, not in the constructor, so that a Playlist that holds
+  // it is made when compiling (M-5).
   if (steps_ == 0u) {
     orders_ = internal::EffectRandom()();
   }

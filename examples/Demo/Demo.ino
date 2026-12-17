@@ -44,7 +44,7 @@ void SetChar(ledcube::Frame& frame, uint8_t code) {
   }
 }
 
-// Draws the first frame: three rows, and the glyph of the code 3.
+// Three rows, and the glyph of the code 3.
 void DrawTheFirstFrame(ledcube::Frame& frame) {
   // None of these can fail: the rows lie within the cube.
   frame.SetVoxelsX(1, 1, B01111110);

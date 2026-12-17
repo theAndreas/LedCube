@@ -42,9 +42,9 @@ struct SpriteGlyph {
  *        to 0x7F, then the umlauts Ae, Oe, Ue, ae, oe and ue, then the degree
  *        sign.
  *
- * The Sprite font of MaxMatrix, 5 columns by 8 rows at most, as Wordclock
- * names it too, and in Wordclock's order. 618 bytes of flash, where it lies,
- * so a glyph is read with ReadGlyph().
+ * The Sprite font of MaxMatrix, its glyphs and their order those of
+ * Wordclock's FontSprite5x8. 618 bytes of flash, where it lies, so a glyph is
+ * read with ReadGlyph().
  */
 // A declaration: its definition in the .cpp is constexpr, so it is
 // initialized at compile time (M-4).

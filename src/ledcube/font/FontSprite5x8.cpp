@@ -15,14 +15,11 @@
 
 namespace ledcube {
 
-// 6 bytes a glyph, 618 for the table, as the header says: no padding between
-// the width and the columns, on the board as on the host.
+// No padding between the width and the columns, on the board as on the host,
+// so that the table takes the 618 bytes the header names.
 static_assert(sizeof(SpriteGlyph) == (sizeof(uint8_t) + kSpriteColumns),
               "SpriteGlyph: its width and its columns, no padding");
 
-// Each glyph is its width and its 5 columns from the left, bit 0 the top
-// pixel: the ASCII characters from the space to DEL, the umlauts, then the
-// degree sign, as Wordclock's FontSprite5x8 holds them.
 constexpr utl::array<SpriteGlyph, 103> kFontSprite5x8 PROGMEM{{
     {3, {{0x00, 0x00, 0x00, 0x00, 0x00}}},  // Space
     {1, {{0x5F, 0x00, 0x00, 0x00, 0x00}}},  // !

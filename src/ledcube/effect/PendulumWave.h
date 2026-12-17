@@ -21,11 +21,10 @@ namespace ledcube {
  *
  * The pendulum at x is the column at the y it has swung to, every layer, so
  * that it shows from every side: all are let go together from y 7, and the
- * one at x swings 8 + x times in a round of 256 steps of 40 ms, 10.24 s, its
- * y from Cosine(). Halfway through they form two rows, and at the end of the
- * round they are in line again, where it is done; a Playlist entry's runs
- * repeat it. An animation, as Animation.h says, for a Player. 2 bytes of RAM;
- * in flash Cosine() with its table of 65 bytes, unless the sketch has it.
+ * one at x swings 8 + x times in a round of 256 steps, 10.24 s. Halfway
+ * through they form two rows, and at the end of the round they are in line
+ * again, where it is done. An animation for a Player. 2 bytes of RAM; in
+ * flash Cosine() with its table of 65 bytes, unless the sketch has it.
  */
 class PendulumWave {
  public:
@@ -50,8 +49,7 @@ class PendulumWave {
  private:
   static constexpr uint16_t kMillisecondsPerStep{40u};
 
-  // The steps of the round so far, 0 to 255; the pendulum at x has the angle
-  // (8 + x) times it, in 256ths of a turn, which a byte wraps.
+  // The steps of the round so far, 0 to 255.
   uint8_t step_{0u};
   bool done_{false};
 };

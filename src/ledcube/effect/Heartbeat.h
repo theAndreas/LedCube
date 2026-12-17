@@ -20,10 +20,9 @@ namespace ledcube {
  *        pulses in a double beat, "ba-dum", and rests.
  *
  * A strong beat to a radius of 7 half voxels, a weaker one to 6, then a rest
- * at 3, the eight voxels about the center: 21 pictures, 20 steps of 40 ms,
- * 0.8 s, 75 beats a minute, from a table of 21 bytes of flash; done at its
- * last, which a Playlist entry's runs repeat. An animation, as Animation.h
- * says, for a Player. A byte of RAM.
+ * at 3, the eight voxels about the center: 20 steps, 0.8 s, 75 beats a
+ * minute. An animation for a Player. A byte of RAM; a table of 21 bytes in
+ * flash.
  */
 class Heartbeat {
  public:

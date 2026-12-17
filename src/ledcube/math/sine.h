@@ -7,8 +7,8 @@
  *        and ToCoordinate(), which turns their value into a coordinate.
  *
  * An angle is a `uint8_t`: 64 is a quarter turn, 128 a half, and 256 wraps
- * around to 0 by itself, so that a sketch turns on by adding to it. The
- * result is the sine times 127, rounded: 127, not 128, stands for 1.
+ * around to 0 by itself, so that a sketch turns on by adding to it. In their
+ * results, 127, not 128, stands for 1.
  *
  * \code{.cpp}
  * uint8_t phase{0};
@@ -46,8 +46,6 @@ int8_t Sine(uint8_t angle);
 /*!
  * \brief Returns the cosine of `angle` times 127, rounded.
  *
- * The sine of the angle a quarter turn further.
- *
  * \param[in] angle The angle, in 256ths of a turn.
  * \return -127 to 127: 127 at 0, 0 at a quarter turn, -127 at a half.
  */
@@ -75,8 +73,9 @@ constexpr int_fast16_t ScaledToRound(int_fast16_t positive) {
 
 /*!
  * \brief Returns `wave`, a value of Sine() or Cosine(), as a coordinate of the
- *        cube, 0 to 7, rounded: -127 at 0, 127 at 7, and 0 at 4, as the middle,
- *        3.5, rounds up.
+ *        cube, 0 to 7, rounded.
+ *
+ * It gives 0 for -127, 7 for 127, and 4 for 0, as the middle, 3.5, rounds up.
  *
  * \code{.cpp}
  * // A voxel on a circle about the central axis, at `angle`.

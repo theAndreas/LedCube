@@ -20,10 +20,9 @@ namespace ledcube {
  *        top layer to the bottom, and where it hits, a ring that spreads out
  *        across the bottom layer.
  *
- * 8 steps for the drop, then rings of radius 5, 7 and 9 half voxels by
- * DrawCircle(); done dark after 11 steps of 60 ms, 0.66 s, which a Playlist
- * entry's runs repeat. An animation, as Animation.h says, for a Player. A byte
- * of RAM; in flash DrawBox() and DrawCircle().
+ * 8 steps for the drop, then rings of radius 5, 7 and 9 half voxels; done
+ * dark after 11 steps, 0.66 s. An animation for a Player. A byte of RAM; in
+ * flash DrawBox() and DrawCircle().
  */
 class Splash {
  public:

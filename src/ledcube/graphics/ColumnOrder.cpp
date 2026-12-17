@@ -30,6 +30,8 @@ constexpr utl::array<uint8_t, kLedsPerSide> kShuffle PROGMEM{
 
 }  // namespace
 
+// A Feistel network of four rounds over a column's y and x, each round a
+// permutation of the 64, so that every column has a place of its own.
 uint8_t ColumnOrder::PlaceOf(Voxel column) const {
   utl::flash_span<uint8_t> const shuffle{kShuffle};
   uint_fast8_t left{column.y};

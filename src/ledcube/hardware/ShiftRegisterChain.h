@@ -52,7 +52,7 @@ class ShiftRegisterChain {
 
  public:
   // Whether `pin` is one of the chain's, which nothing else may take; MISO as
-  // well with the SPI, which makes it an input.
+  // well with the SPI.
   static constexpr bool TakesPin(uint8_t pin) {
     return (pin == DataPin) || (pin == ClockPin) || (pin == StoragePin) ||
            (LEDCUBE_USE_SPI && (pin == MISO));
@@ -71,8 +71,7 @@ class ShiftRegisterChain {
     Clear();
   }
 
-  // Shifts a 0 into every output and latches it: the cube is dark. The zeros
-  // stay in the shift registers, for Darken().
+  // Shifts a 0 into every output and latches it: the cube is dark.
   static void Clear() {
     ShiftZeros();
     Latch();
@@ -102,7 +101,7 @@ class ShiftRegisterChain {
   }
 
   // Latches what ShiftLayer() shifted in, then shifts in the zeros for
-  // Darken(), which the outputs do not show until it latches them.
+  // Darken().
   static void Show() {
     Latch();
     ShiftZeros();

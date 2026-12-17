@@ -33,6 +33,8 @@ void WriteFirst(Frame& frame, internal::VoxelOrder order, uint16_t count,
 }  // namespace
 
 void RandomFill::Step() {
+  // At the first step, not in the constructor, so that a Playlist that holds
+  // it is made when compiling (M-5).
   if (fill_start_ == 0u) {
     fill_start_ = StartOfChance();
     darken_start_ = StartOfChance();

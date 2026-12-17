@@ -18,15 +18,16 @@
 namespace ledcube {
 namespace internal {
 
-// Twelve drops that fall through the cube, a layer a step, each waiting 1 to
-// 8 steps above a column of chance before it comes in, and anew after the
-// bottom; their chance from the generator SeedEffects() seeds, drawn at the
-// first step, so that an effect that holds them is made when compiling (M-5).
-// 25 bytes of RAM.
+// Twelve drops that fall through the cube, each waiting 1 to 8 steps above a
+// column of chance before it comes in; their chance from the generator
+// SeedEffects() seeds. 25 bytes of RAM.
 class Drops {
  public:
-  // Lets each drop fall a layer, or come in again after the bottom; at the
-  // first step, puts each above a column of chance first.
+  /*
+   * Lets each drop fall a layer, or come in again after the bottom; at the
+   * first step, puts each above a column of chance first, so that an effect
+   * that holds them is made when compiling (M-5).
+   */
   void Step();
 
   // Calls `visit(voxel)` for each drop in the cube, at its x, y and height.

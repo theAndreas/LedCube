@@ -20,10 +20,9 @@ namespace ledcube {
  * \brief A plane that moves through the cube and back, along z, then x, then y,
  *        a voxel a step.
  *
- * It starts as the bottom layer, rises to the top and falls back to it, turns
- * to the plane at x 0 and does the same along x, then along y, and is done
- * once back at y 0: 44 steps of 60 ms, 2.6 s, which a Playlist entry's runs
- * repeat. An animation, as Animation.h says, for a Player. 5 bytes of RAM.
+ * Along each axis it starts at 0, the first time as the bottom layer, and it
+ * is done once back at y 0: 44 steps, 2.6 s. An animation for a Player. 5
+ * bytes of RAM.
  */
 class BouncingPlane {
  public:

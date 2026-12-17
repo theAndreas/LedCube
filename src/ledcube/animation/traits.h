@@ -17,12 +17,11 @@ namespace ledcube {
 namespace internal {
 
 // Whether Type can be made of nothing, by its default constructor, as
-// std::is_default_constructible, which the AVR has not; Utl has its traits in
-// a namespace of its own. Named in the style of this project, kValue for
-// value. The first Check() is taken only where Type can be made so.
+// std::is_default_constructible, which neither the AVR nor Utl has.
 template <typename Type>
 class IsDefaultConstructible {
  private:
+  // Taken only where Type can be made so.
   template <typename Candidate, typename Made = decltype(Candidate())>
   static constexpr bool Check(uint8_t /*preferred*/) {
     return true;

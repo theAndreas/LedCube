@@ -56,11 +56,11 @@ enum class CubeState : uint8_t {
 /*!
  * \brief Drives an 8x8x8 LED cube through a chain of 74HC595 shift registers.
  *
- * It holds two frames, the one it shows and the next one, which a sketch draws
- * on in Draw() and marks ready with SetNextFrameReady(); Update() shows a
- * layer per call, best from a timer's interrupt. The pins are known when
- * compiling, so that on the AVR each write to them is a write to the port
- * register, not a call of the core's `digitalWrite()`.
+ * It holds two frames: the one it shows, a layer at each Update(), and the
+ * next one, which a sketch draws on in Draw() and marks ready with
+ * SetNextFrameReady(). The pins are known when compiling, so that on the AVR
+ * each write to them is a write to the port register, not a call of the core's
+ * `digitalWrite()`.
  *
  * \code{.cpp}
  * ledcube::LedCube<11, 13, 10> cube;  // data, clock, storage
@@ -105,8 +105,6 @@ class LedCube {
   // alone counts them.
   uint8_t refreshes_shown_{0u};
 
-  // Error::kWrongState while the next frame is marked ready, as Update() may
-  // then copy into it at any time.
   utl::Status PendingStatus() {
     return next_frame_ready() ? utl::Status{Error::kWrongState}
                               : utl::Status::Ok();
@@ -166,8 +164,7 @@ class LedCube {
    * \tparam Drawing A function, or a lambda, that takes a `Frame&`.
    * \param[in] drawing What draws the frame; called once, or not at all.
    * \return Ok, or Error::kWrongState while next_frame_ready(), without calling
-   *         `drawing`, as Update() may then copy into the next frame at any
-   *         time.
+   *         `drawing`.
    * \warning The frame is the next one while `drawing` runs, not after: a
    *          reference kept beyond it may refer to the frame shown after the
    *          next swap.
@@ -294,9 +291,6 @@ utl::Status LedCube<DataPin, ClockPin, StoragePin, Timer>::Start() {
 /*!
  * \brief Stops the cube and darkens it: from then on, Update() does nothing.
  *
- * It clears the shift registers, as the layer shown last would stay lit
- * otherwise, all the time instead of an eighth of it.
- *
  * \return Ok, or Error::kWrongState unless the cube runs.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin, typename Timer>
@@ -305,6 +299,8 @@ utl::Status LedCube<DataPin, ClockPin, StoragePin, Timer>::Stop() {
     // First, so that an Update() from an interrupt no longer shifts while
     // the chain is cleared.
     state_ = CubeState::kStopped;
+    // Else the layer shown last would stay lit, all the time instead of an
+    // eighth of it.
     Chain::Clear();
     Timer::SetLayerWaiting(false);
     return utl::Status::Ok();
@@ -316,12 +312,9 @@ utl::Status LedCube<DataPin, ClockPin, StoragePin, Timer>::Stop() {
  * \brief Darkens the layer shown before and shows the next layer of the shown
  *        frame.
  *
- * Called at a steady pace, best from a timer's interrupt:
- * each call shifts out one layer and its 64 voxels, so that a frame takes 8
- * calls, a refresh. After the top layer it shows the next frame, if
- * SetNextFrameReady() marked it so and the shown frame has had the refreshes
- * SetFrameDuration() asks. At the full brightness it shows the layer at once,
- * below it Light() does, at 0 nothing does; at the dark levels of
+ * Called at a steady pace, best from a timer's interrupt: each call shifts out
+ * one layer and its 64 voxels. At the full brightness it shows the layer at
+ * once, below it Light() does, at 0 nothing does; at the dark levels of
  * Atmega328pTimer1Oe it lights the layer itself and waits until it is dark
  * again, 48 us at most. Does nothing unless the cube runs.
  */

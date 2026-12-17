@@ -15,7 +15,7 @@ namespace {
 
 using Word = utl::Bit<uint16_t>;
 
-// The taps of x^9 + x^5 + 1.
+// The taps of x^9 + x^5 + 1, a Galois LFSR.
 constexpr uint16_t kTaps{0x110u};
 // The states of the LFSR, every one of 9 bits but 0.
 constexpr uint16_t kStates{511u};
