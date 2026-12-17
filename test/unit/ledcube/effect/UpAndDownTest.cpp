@@ -8,7 +8,6 @@
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Animation.h"
-#include "ledcube/effect/random.h"
 #include "test/support/fixtures/unit/ledcube/effect/UpAndDownFixture.h"
 
 namespace ledcube {
