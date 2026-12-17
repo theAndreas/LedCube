@@ -1,11 +1,11 @@
-# OE adapter: the 2x board dims in hardware
+# OE adapter: the 2x board dims without a bound
 
 The boards tie /OE (pin 13) of every 74HC595 to ground, so the library darkens a layer only by a
 latch of zeros, which bounds the darkest levels of `SetBrightness()` (roadmap.md D-8). This
-adapter brings /OE of one 74HC595 out to the controller, so that a timer can dim the cube in
-hardware, without that bound (D-10). It is a small perfboard in the socket of IC3 of the board
-`595_2x2891`, with the 74HC595 on top: the board itself stays as it is and in the cube, and
-taking the adapter out undoes it.
+adapter brings /OE of one 74HC595 out to the controller, so that a pulse at /OE lights a layer
+for less time than the zeros take to shift, and the darkest levels have no bound (D-10). It is a
+small perfboard in the socket of IC3 of the board `595_2x2891`, with the 74HC595 on top: the board
+itself stays as it is and in the cube, and taking the adapter out undoes it.
 
 It is for a board as built. The files of `595_2x2891` in KiCad have all of it on the board since: a
 board made from them needs no adapter, and takes /OE at pin 5 of SV5 (D-11).
