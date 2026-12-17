@@ -85,10 +85,11 @@ class ShiftRegisterChain {
   // it would light the rows of the next layer, a faint ghost one layer off.
   // Dark first, so that it switches off before the rows change; the time to
   // shift the layer, about 1000 cycles, or about 200 through the SPI, 12 us,
-  // is time enough. The board ties OE to ground (roadmap.md D-6), so only a
-  // latch of zeros darkens the cube; one prepared before takes a pulse on RCLK,
-  // so that the edge of a brightness below the full lies where its interrupt
-  // comes.
+  // is time enough. Only a latch of zeros darkens the cube: the board ties OE
+  // to ground (roadmap.md D-6), and where an adapter brings it out, OE high
+  // lets go of the gates of the layers rather than switching them off (D-10).
+  // One prepared before takes a pulse on RCLK, so that the edge of a brightness
+  // below the full lies where its interrupt comes.
   static void Darken() { Latch(); }
 
   // Shifts the layer `layer` of `frame` into the shift registers, which go on
