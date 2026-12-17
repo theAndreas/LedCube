@@ -66,12 +66,14 @@ bool UpAndDown::IsDone() const { return steps_ == kDone; }
 uint8_t UpAndDown::LayerOf(Voxel column) const {
   if (steps_ < kRiseFrom) {
     internal::ColumnOrder const order{static_cast<uint16_t>(orders_)};
-    int_fast16_t const since{steps_ - kDropFrom - order.PlaceOf(column)};
+    auto const since{
+        static_cast<int_fast16_t>(steps_ - kDropFrom - order.PlaceOf(column))};
     return static_cast<uint8_t>(kLastCoordinate - LayersMoved(since));
   }
   internal::ColumnOrder const order{static_cast<uint16_t>(
       utl::Bit<uint32_t>::ShiftDown(orders_, kBitsOfOrder))};
-  int_fast16_t const since{steps_ - kRiseFrom - order.PlaceOf(column)};
+  auto const since{
+      static_cast<int_fast16_t>(steps_ - kRiseFrom - order.PlaceOf(column))};
   return LayersMoved(since);
 }
 

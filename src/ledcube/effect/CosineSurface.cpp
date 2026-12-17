@@ -27,10 +27,12 @@ uint8_t AngleAt(uint8_t coordinate, uint8_t phase) {
 }
 
 uint8_t Height(uint8_t x, uint8_t y, uint8_t phase) {
-  int_fast16_t const sum{Cosine(AngleAt(x, phase)) + Cosine(AngleAt(y, phase))};
+  auto const sum{static_cast<int_fast16_t>(Cosine(AngleAt(x, phase)) +
+                                           Cosine(AngleAt(y, phase)))};
   auto const positive{static_cast<uint_fast16_t>(sum + kSumToPositive)};
   // At most 508 * 7 + 254, 3810, within an int of 16 bits (T-19).
-  uint_fast16_t const scaled{(positive * kLastCoordinate) + kHalfALayer};
+  auto const scaled{
+      static_cast<uint_fast16_t>((positive * kLastCoordinate) + kHalfALayer)};
   return static_cast<uint8_t>(scaled / kSumRange);
 }
 
