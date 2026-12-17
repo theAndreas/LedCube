@@ -52,9 +52,9 @@ class BouncingPlane {
   static constexpr uint16_t kMillisecondsPerStep{60u};
 
   enum class Phase : uint8_t {
-    kBouncing,  // up along the axis and back
-    kTurning,   // back at 0, to the next axis at the next step
-    kDone       // back at 0 along y
+    kBouncing,  // Up along the axis and back
+    kTurning,   // Back at 0, to the next axis at the next step
+    kDone       // Back at 0 along y
   };
 
   void StepBouncing();

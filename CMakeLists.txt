@@ -84,7 +84,8 @@ function(add_variant name)
   target_compile_options(ledcube_host_${name} PRIVATE ${CHECK_WARNINGS} ${CHECK_INSTRUMENT})
   target_link_libraries(ledcube_host_${name} PUBLIC ledcube_${name})
 
-  add_host_tests(VARIANT ${name} LIBRARY ledcube_host_${name} FEATURE ${test_standard})
+  add_host_tests(VARIANT ${name} LIBRARY ledcube_host_${name} FEATURE ${test_standard}
+                 NO_PRETTY_VALUES)
 endfunction()
 
 add_variant(default)

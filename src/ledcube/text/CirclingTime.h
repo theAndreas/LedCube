@@ -97,8 +97,8 @@ class CirclingTime {
   using Text = utl::array<char, kTextLength>;
 
   enum class Phase : uint8_t {
-    kRunning,  // the time comes in, goes round the ring and leaves it
-    kDone,     // the time has left, the cube is dark
+    kRunning,  // The time comes in, goes round the ring and leaves it
+    kDone,     // The time has left, the cube is dark
   };
 
   static Text Write(TimeOfDay time);

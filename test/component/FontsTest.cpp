@@ -20,9 +20,11 @@
 namespace ledcube {
 namespace {
 
-/*
- * Tests kFontPc8x8 as a sketch reads it from flash, row by row with
- * pgm_read_byte(), onto the front face, its top row in the top layer:
+/*!
+ * Test that kFontPc8x8, as a sketch reads it from flash, row by row with
+ * pgm_read_byte(), onto the front face, its top row in the top layer, shows
+ * its half blocks where they lie.
+ *
  * - The lower half block, 0xDC, lights the lower four layers of the face.
  * - The upper half block, 0xDF, the upper four.
  */
@@ -41,9 +43,10 @@ TEST_F(FontsTest, ShowsTheHalfBlocksOfThePcFontWhereTheyLie) {
   EXPECT_EQ(GlyphColumnAt(upper, 0u, 7u), 0x0Fu);
 }
 
-/*
- * Tests ReadGlyph() on the umlaut ae, 0xE4, against what ScrollingText shows
- * of it, written in UTF-8 as a sketch writes it:
+/*!
+ * Test that ReadGlyph() reads for the umlaut ae, 0xE4, the glyph that
+ * ScrollingText shows of it, written in UTF-8 as a sketch writes it.
+ *
  * - The glyph is 4 columns wide.
  * - Scrolled in by 4 steps, the text shows those columns at the right of the
  *   front face.
@@ -70,9 +73,10 @@ TEST_F(FontsTest, ShowsTheGlyphReadGlyphReadsForAnUmlaut) {
   EXPECT_EQ(GlyphColumnAt(shown, 0u, 7u), 0x78u);
 }
 
-/*
- * Tests ReadGlyph() on the degree sign, 0xB0, against what ScrollingText
- * shows of it, written in UTF-8:
+/*!
+ * Test that ReadGlyph() reads for the degree sign, 0xB0, the glyph that
+ * ScrollingText shows of it, written in UTF-8.
+ *
  * - The glyph is 3 columns wide.
  * - Scrolled in by 3 steps, the text shows those columns at the right of the
  *   front face.

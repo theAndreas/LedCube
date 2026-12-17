@@ -100,8 +100,8 @@ class ScrollingText {
 
  private:
   enum class Phase : uint8_t {
-    kRunning,  // the text comes in, crosses the face and leaves it
-    kDone,     // the text has left, the face is dark
+    kRunning,  // The text comes in, crosses the face and leaves it
+    kDone,     // The text has left, the face is dark
   };
 
   void StepRunning();

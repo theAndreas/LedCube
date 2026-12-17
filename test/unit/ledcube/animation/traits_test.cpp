@@ -11,39 +11,58 @@
 namespace ledcube::internal {
 namespace {
 
-// Tests a struct of one value and no constructor, which `Plain()` makes.
+/*!
+ * Test that IsDefaultConstructible holds for a struct of one value and no
+ * constructor, which `Plain()` makes.
+ */
 TEST(IsDefaultConstructibleTest, TakesATypeMadeOfNothing) {
   static_assert(IsDefaultConstructible<Plain>::kValue, "Plain{}");
 }
 
-// Tests a struct whose default constructor is deleted, as an animation's that
-// Player::StartAt() cannot make.
+/*!
+ * Test that IsDefaultConstructible fails for a struct whose default constructor
+ * is deleted, as for an animation that Player::StartAt() cannot make.
+ */
 TEST(IsDefaultConstructibleTest, RefusesATypeThatNeedsAnArgument) {
   static_assert(!IsDefaultConstructible<Bound>::kValue, "a reference");
 }
 
-// Tests a type given twice, which the partial specialization takes.
+/*!
+ * Test that IsSame holds for a type given twice, which the partial
+ * specialization takes.
+ */
 TEST(IsSameTest, HoldsForATypeAndItself) {
   static_assert(IsSame<uint16_t, uint16_t>::kValue, "the same");
 }
 
-// Tests two integers of other widths, which the primary template takes.
+/*!
+ * Test that IsSame fails for two integers of other widths, which the primary
+ * template takes.
+ */
 TEST(IsSameTest, FailsForTwoTypes) {
   static_assert(!IsSame<uint8_t, uint16_t>::kValue, "two widths");
 }
 
-// Tests no type, the end of the recursion, true as std::conjunction's.
+/*!
+ * Test that AllOf holds for no type, the end of the recursion, as
+ * std::conjunction does.
+ */
 TEST(AllOfTest, HoldsForNoType) {
   static_assert(AllOf<IsDefaultConstructible>::kValue, "none");
 }
 
-// Tests two types the trait holds for, through each step of the recursion.
+/*!
+ * Test that AllOf holds for two types the trait holds for, through each step of
+ * the recursion.
+ */
 TEST(AllOfTest, HoldsWhereItHoldsForEach) {
   static_assert(AllOf<IsDefaultConstructible, Plain, Plain>::kValue, "both");
 }
 
-// Tests a type the trait fails for in the second place, after one it holds
-// for, so that not only the first counts.
+/*!
+ * Test that AllOf fails for a type the trait fails for in the second place,
+ * after one it holds for, so that not only the first counts.
+ */
 TEST(AllOfTest, FailsWhereItFailsForOne) {
   static_assert(!AllOf<IsDefaultConstructible, Plain, Bound>::kValue,
                 "the second");

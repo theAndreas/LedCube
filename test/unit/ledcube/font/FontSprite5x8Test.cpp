@@ -13,14 +13,19 @@
 namespace ledcube {
 namespace {
 
-// Tests the size of the table: the 96 ASCII characters from the space to DEL,
-// the six umlauts and the degree sign.
+/*!
+ * Test that the table holds 103 glyphs: the 96 ASCII characters from the space
+ * to DEL, the six umlauts and the degree sign.
+ */
 TEST(FontSprite5x8Test, HoldsAGlyphForEachCharacterItHas) {
   EXPECT_EQ(kFontSprite5x8.size(), 103u);
 }
 
-// Tests the first and the last glyph of ASCII, a letter, and each glyph
-// beyond ASCII, whose code point is not its place in the table.
+/*!
+ * Test that ReadGlyph() reads the width and the columns of the first and the
+ * last glyph of ASCII, a letter, and each glyph beyond ASCII, whose code point
+ * is not its place in the table.
+ */
 TEST_P(ReadGlyphTest, ReadsTheGlyphOfTheCodePoint) {
   GlyphCase const& sample{GetParam()};
   SpriteGlyph glyph{};
@@ -48,10 +53,14 @@ INSTANTIATE_TEST_SUITE_P(
         GlyphCase{"SmallUe", 0xFC, 4, {{0x3C, 0x42, 0x42, 0x7C, 0x00}}}),
     NameOfGlyph);
 
-/*
- * Tests the code points on both sides of each range the font has, one beyond
- * Latin-1 whose low byte is that of a glyph, and the largest. The glyph read
- * into holds what no glyph of the font holds, so that a write to it shows.
+/*!
+ * Test that a code point the font has no glyph for gives kOutOfRange and leaves
+ * the glyph read into as it was.
+ *
+ * - The code points lie on both sides of each range the font has, one beyond
+ *   Latin-1 whose low byte is that of a glyph, and the largest.
+ * - The glyph read into holds what no glyph of the font holds, so that a write
+ *   to it shows.
  */
 TEST_P(ReadGlyphMissingTest, ReturnsOutOfRangeAndLeavesTheGlyph) {
   MissingCase const& sample{GetParam()};

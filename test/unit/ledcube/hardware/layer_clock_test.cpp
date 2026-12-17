@@ -12,8 +12,14 @@
 namespace ledcube::internal {
 namespace {
 
-// Tests the three that make the rate: the top of 2499, the clock by 8 with a
-// clear on the match, and OCIE1A, 2500 counts a layer at 2 MHz.
+/*!
+ * Test that BeginLayerClock() sets the three that make the rate, 2500 counts a
+ * layer at 2 MHz.
+ *
+ * - OCR1A holds the top of 2499.
+ * - TCCR1B runs the clock by 8, with a clear on the match.
+ * - TIMSK1 has OCIE1A.
+ */
 TEST_F(LayerClockTest, Interrupts800TimesASecondFromBeginOn) {
   BeginLayerClock();
 
@@ -22,23 +28,33 @@ TEST_F(LayerClockTest, Interrupts800TimesASecondFromBeginOn) {
   EXPECT_EQ(TIMSK1, 0x02u);
 }
 
-// Tests a share of 0, lit at the top, where compare match A darkens it.
+/*!
+ * Test that a share of 0 is lit at the top, where compare match A darkens it.
+ */
 TEST_F(LayerClockTest, LightsALayerOfNoTimeAtTheEndOfTheCount) {
   EXPECT_EQ(ToLightAt(0u), 2499u);
 }
 
-// Tests a share of 32768 of 65536, lit 1250 of the 2500 counts before the top.
+/*!
+ * Test that a share of 32768 of 65536 is lit 1250 of the 2500 counts before the
+ * top.
+ */
 TEST_F(LayerClockTest, LightsALayerOfHalfTheTimeInTheMiddleOfTheCount) {
   EXPECT_EQ(ToLightAt(32768u), 1249u);
 }
 
-// Tests the greatest share, 65535, lit 2499 counts before the top: from 0 on.
+/*!
+ * Test that the greatest share, 65535, is lit 2499 counts before the top: from
+ * 0 on.
+ */
 TEST_F(LayerClockTest, LightsALayerOfTheLongestTimeAtTheStartOfTheCount) {
   EXPECT_EQ(ToLightAt(65535u), 0u);
 }
 
-/*
- * Tests the count of a layer lit half its time, with OCIE1A on before.
+/*!
+ * Test that the count of a layer lit half its time is taken, with OCIE1A on
+ * before.
+ *
  * - OCR1B takes the count.
  * - OCF1B is written 1, which clears a match flagged before.
  * - OCIE1B is set beside OCIE1A, which stays.
@@ -53,7 +69,10 @@ TEST_F(LayerClockTest, LightsLayersLateAtTheCountItIsGiven) {
   EXPECT_EQ(TIMSK1, 0x06u);
 }
 
-// Tests both interrupts on, of which B goes off: A still clocks the layers.
+/*!
+ * Test that with both interrupts on, B alone goes off: A still clocks the
+ * layers.
+ */
 TEST_F(LayerClockTest, StopsTheInterruptOfCompareMatchBAlone) {
   TIMSK1 = 0x06u;
 

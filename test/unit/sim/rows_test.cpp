@@ -10,7 +10,9 @@
 namespace ledcube::sim {
 namespace {
 
-// Tests a dark frame, each of whose 64 rows is 0.
+/*!
+ * Test that a dark frame gives each of its 64 rows as 0.
+ */
 TEST(RowsTest, GivesADarkFrameAsZeros) {
   Frame const frame{};
 
@@ -19,8 +21,11 @@ TEST(RowsTest, GivesADarkFrameAsZeros) {
   EXPECT_EQ(rows, Rows{});
 }
 
-// Tests two opposite corners and a voxel whose y and z differ, at 3 * 8 + 5,
-// and the rows next to the first along y and z, which stay 0.
+/*!
+ * Test that two opposite corners and a voxel whose y and z differ, at
+ * 3 * 8 + 5, give the bytes of their rows, and the rows next to the first
+ * along y and z stay 0.
+ */
 TEST(RowsTest, GivesTheRowAlongXAtYAndZAsTheByteAtZTimes8PlusY) {
   Frame frame{};
   frame.SetVoxelFast(0, 0, 0);

@@ -27,7 +27,8 @@ namespace ledcube {
  */
 class DigitalRain {
  public:
-  /*! \brief Lets each streak fall a layer, or come in again after the bottom.
+  /*!
+   * \brief Lets each streak fall a layer, or come in again after the bottom.
    */
   void Step();
 

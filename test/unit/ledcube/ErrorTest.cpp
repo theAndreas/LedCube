@@ -12,10 +12,16 @@
 namespace ledcube {
 namespace {
 
-// Tests the name of the group, which an error prints before its code.
+/*!
+ * Test that the name of the group, which an error prints before its code, is
+ * "ledcube".
+ */
 TEST(ErrorTest, NamesItsGroupLedcube) { EXPECT_STREQ(kErrorGroup, "ledcube"); }
 
-// Tests kWrongState, the second code, which keeps its number 1 in the group.
+/*!
+ * Test that kWrongState, the second code, makes an error of the group, with the
+ * number 1 it keeps there.
+ */
 TEST(ErrorTest, PutsACodeIntoItsGroup) {
   utl::Error const error{Error::kWrongState};
 
@@ -23,7 +29,9 @@ TEST(ErrorTest, PutsACodeIntoItsGroup) {
   EXPECT_EQ(error.code(), 1u);
 }
 
-// Tests that the two codes of the group make errors that compare unequal.
+/*!
+ * Test that the two codes of the group make errors that compare unequal.
+ */
 TEST(ErrorTest, TellsItsCodesApart) {
   utl::Error const out_of_range{Error::kOutOfRange};
   utl::Error const wrong_state{Error::kWrongState};
@@ -31,7 +39,10 @@ TEST(ErrorTest, TellsItsCodesApart) {
   EXPECT_NE(out_of_range, wrong_state);
 }
 
-// Tests a code turned into a status, as a call that fails returns it.
+/*!
+ * Test that a code turned into a status, as a call that fails returns it, is
+ * not Ok and compares equal to the code.
+ */
 TEST(ErrorTest, MakesAStatusThatIsNotOk) {
   utl::Status const status{Error::kOutOfRange};
 

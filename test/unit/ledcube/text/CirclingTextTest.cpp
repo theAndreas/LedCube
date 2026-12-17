@@ -13,8 +13,10 @@
 namespace ledcube {
 namespace {
 
-// Tests a lit frame drawn before the first step, when no column has come in:
-// it comes out dark.
+/*!
+ * Test that a lit frame drawn before the first step, when no column has come
+ * in, comes out dark.
+ */
 TEST(CirclingTextTest, ShowsNothingAtTheStart) {
   CirclingText const text{F("A"), kStep};
   Frame frame;
@@ -25,8 +27,10 @@ TEST(CirclingTextTest, ShowsNothingAtTheStart) {
   EXPECT_TRUE(IsDark(frame));
 }
 
-// Tests the first step, which brings the first column of 'A' in at the
-// front's y = 7, the ring's index 0.
+/*!
+ * Test that the first step brings the first column of 'A' in at the front's
+ * y = 7, the ring's index 0.
+ */
 TEST(CirclingTextTest, BringsInTheFirstColumnAtTheRightOfTheFront) {
   CirclingText text{F("A"), kStep};
   Frame frame;
@@ -38,8 +42,10 @@ TEST(CirclingTextTest, BringsInTheFirstColumnAtTheRightOfTheFront) {
             (Row{{0u, 0u, 0u, 0u, 0u, 0u, 0u, kAOuter}}));
 }
 
-// Tests 4 steps, after which 'A' lies whole at the front's y = 4 to 7, its
-// first column leftmost.
+/*!
+ * Test that after 4 steps 'A' lies whole at the front's y = 4 to 7, its first
+ * column leftmost.
+ */
 TEST(CirclingTextTest, RunsAcrossTheFrontToTheLeft) {
   CirclingText text{F("A"), kStep};
   Frame frame;
@@ -51,8 +57,10 @@ TEST(CirclingTextTest, RunsAcrossTheFrontToTheLeft) {
             (Row{{0u, 0u, 0u, 0u, kAOuter, kAInner, kAInner, kAOuter}}));
 }
 
-// Tests 10 steps, after which the columns of 'A' lie at the track's 9 to 6:
-// two on the left side, two on the front, the corner shared.
+/*!
+ * Test that after 10 steps the columns of 'A' lie at the track's 9 to 6: two
+ * on the left side, two on the front, the corner shared.
+ */
 TEST(CirclingTextTest, TurnsTheCornerFromTheFrontOntoTheLeft) {
   CirclingText text{F("A"), kStep};
   Frame frame;
@@ -66,8 +74,10 @@ TEST(CirclingTextTest, TurnsTheCornerFromTheFrontOntoTheLeft) {
             (Row{{kAInner, kAInner, kAOuter, 0u, 0u, 0u, 0u, 0u}}));
 }
 
-// Tests 12 steps, after which 'A' has turned the corner whole and lies on the
-// left side at x = 1 to 4.
+/*!
+ * Test that after 12 steps 'A' has turned the corner whole and lies on the
+ * left side at x = 1 to 4.
+ */
 TEST(CirclingTextTest, RunsAcrossTheLeftToTheBack) {
   CirclingText text{F("A"), kStep};
   Frame frame;
@@ -79,7 +89,9 @@ TEST(CirclingTextTest, RunsAcrossTheLeftToTheBack) {
             (Row{{0u, kAOuter, kAInner, kAInner, kAOuter, 0u, 0u, 0u}}));
 }
 
-// Tests 19 steps, after which 'A' lies whole on the back at y = 1 to 4.
+/*!
+ * Test that after 19 steps 'A' lies whole on the back at y = 1 to 4.
+ */
 TEST(CirclingTextTest, RunsAcrossTheBackToTheRight) {
   CirclingText text{F("A"), kStep};
   Frame frame;
@@ -91,8 +103,9 @@ TEST(CirclingTextTest, RunsAcrossTheBackToTheRight) {
             (Row{{0u, kAOuter, kAInner, kAInner, kAOuter, 0u, 0u, 0u}}));
 }
 
-// Tests 26 steps, after which 'A' lies whole on the right side at x = 3 to
-// 6.
+/*!
+ * Test that after 26 steps 'A' lies whole on the right side at x = 3 to 6.
+ */
 TEST(CirclingTextTest, RunsAcrossTheRightToTheFront) {
   CirclingText text{F("A"), kStep};
   Frame frame;
@@ -104,10 +117,12 @@ TEST(CirclingTextTest, RunsAcrossTheRightToTheFront) {
             (Row{{0u, 0u, 0u, kAOuter, kAInner, kAInner, kAOuter, 0u}}));
 }
 
-/*
- * Tests 31 steps: the ring is 28 columns, so the last lit column of 'A' lies
- * at its 27, beside the corner where the text came in, and the front is
- * dark.
+/*!
+ * Test that after 31 steps the last lit column of 'A' lies at the ring's 27,
+ * beside the corner where the text came in, as the ring is 28 columns.
+ *
+ * - The right side shows that column at x = 1.
+ * - The front is dark.
  */
 TEST(CirclingTextTest, LeavesWhereItCameIn) {
   CirclingText text{F("A"), kStep};
@@ -121,8 +136,10 @@ TEST(CirclingTextTest, LeavesWhereItCameIn) {
   EXPECT_EQ(ReadAlongY(frame, kFront), (Row{{0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u}}));
 }
 
-// Tests a lit frame drawn after 4 steps: the inside of the ring goes dark,
-// and so does the left side, which the text has not reached.
+/*!
+ * Test that a lit frame drawn after 4 steps goes dark inside the ring, and on
+ * the left side, which the text has not reached.
+ */
 TEST(CirclingTextTest, LeavesTheInsideOfTheRingDark) {
   CirclingText text{F("A"), kStep};
   Frame frame;
@@ -135,10 +152,12 @@ TEST(CirclingTextTest, LeavesTheInsideOfTheRingDark) {
   EXPECT_EQ(ReadAlongX(frame, kLeft), (Row{{0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u}}));
 }
 
-/*
- * Tests "AAAAAA", 30 columns and so more than the ring's 28: after 30 steps
- * its first 'A' leaves beside the corner while its last comes in at the
- * front.
+/*!
+ * Test that "AAAAAA", 30 columns and so more than the ring's 28, brings its
+ * last 'A' in at the front while its first leaves beside the corner.
+ *
+ * - After 30 steps, the right side shows the first 'A' leaving.
+ * - The front shows the last 'A' coming in.
  */
 TEST(CirclingTextTest, BringsInTheEndOfALongTextWhileItsStartLeaves) {
   CirclingText text{F("AAAAAA"), kStep};
@@ -155,8 +174,10 @@ TEST(CirclingTextTest, BringsInTheEndOfALongTextWhileItsStartLeaves) {
       (Row{{kAInner, kAOuter, 0u, kAOuter, kAInner, kAInner, kAOuter, 0u}}));
 }
 
-// Tests 32 steps, one short of the 33 that "A" takes to go round: its 5
-// columns and the ring's 28.
+/*!
+ * Test that after 32 steps, one short of the 33 that "A" takes to go round,
+ * its 5 columns and the ring's 28, the text is not done.
+ */
 TEST(CirclingTextTest, IsNotDoneWhileTheTextRuns) {
   CirclingText text{F("A"), kStep};
 
@@ -165,8 +186,10 @@ TEST(CirclingTextTest, IsNotDoneWhileTheTextRuns) {
   EXPECT_FALSE(text.IsDone());
 }
 
-// Tests the 33rd step, after which "A" has gone round, its 5 columns and the
-// ring's 28, and a lit frame is drawn dark.
+/*!
+ * Test that after the 33rd step "A" has gone round, its 5 columns and the
+ * ring's 28, and a lit frame is drawn dark.
+ */
 TEST(CirclingTextTest, IsDoneOnceTheTextHasGoneRound) {
   CirclingText text{F("A"), kStep};
   Frame frame;
@@ -179,8 +202,10 @@ TEST(CirclingTextTest, IsDoneOnceTheTextHasGoneRound) {
   EXPECT_TRUE(IsDark(frame));
 }
 
-// Tests 7 steps past the 33 that end it, in which it neither starts again
-// nor lights a voxel.
+/*!
+ * Test that 7 steps past the 33 that end it, the text neither starts again
+ * nor lights a voxel.
+ */
 TEST(CirclingTextTest, StaysDoneAndDarkOnceTheTextHasGoneRound) {
   CirclingText text{F("A"), kStep};
   Frame frame;
@@ -192,8 +217,10 @@ TEST(CirclingTextTest, StaysDoneAndDarkOnceTheTextHasGoneRound) {
   EXPECT_TRUE(IsDark(frame));
 }
 
-// Tests an empty text, of no column, which still takes the ring's 28 steps
-// to go round: 27 are one short.
+/*!
+ * Test that an empty text, of no column, still takes the ring's 28 steps to
+ * go round: after 27 it is not done.
+ */
 TEST(CirclingTextTest, IsNotDoneWhileAnEmptyTextGoesRound) {
   CirclingText text{F(""), kStep};
 
@@ -202,7 +229,10 @@ TEST(CirclingTextTest, IsNotDoneWhileAnEmptyTextGoesRound) {
   EXPECT_FALSE(text.IsDone());
 }
 
-// Tests an empty text after the ring's 28 steps, the fewest a text takes.
+/*!
+ * Test that an empty text is done after the ring's 28 steps, the fewest a
+ * text takes.
+ */
 TEST(CirclingTextTest, IsDoneOnceAnEmptyTextHasGoneRound) {
   CirclingText text{F(""), kStep};
 
@@ -211,7 +241,10 @@ TEST(CirclingTextTest, IsDoneOnceAnEmptyTextHasGoneRound) {
   EXPECT_TRUE(text.IsDone());
 }
 
-// Tests the time of a step, which the Player waits, handed back as given.
+/*!
+ * Test that the time of a step, which the Player waits, is handed back as
+ * given.
+ */
 TEST(CirclingTextTest, StepsInTheTimeItIsGiven) {
   CirclingText const text{F("A"), kStep};
 

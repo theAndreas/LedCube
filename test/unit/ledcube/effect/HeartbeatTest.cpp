@@ -6,8 +6,6 @@
 #include <gtest/gtest.h>
 #include <stdint.h>
 
-#include <string>
-
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Animation.h"
 #include "test/support/fixtures/unit/ledcube/effect/HeartbeatFixture.h"
@@ -15,15 +13,19 @@
 namespace ledcube {
 namespace {
 
-// Tests, where the compiler checks it, that it has the members a Player calls,
-// of the types Animation.h names.
+/*!
+ * Test that it has, where the compiler checks it, the members a Player calls,
+ * of the types Animation.h names.
+ */
 TEST(HeartbeatTest, MeetsTheContractOfAnAnimation) {
   static_assert(internal::IsAnimation<Heartbeat>::kValue,
                 "Heartbeat is an animation a Player can play");
 }
 
-// Tests the picture before a step, the shell of radius 3 half voxels: the eight
-// voxels about the center.
+/*!
+ * Test that the picture before a step is the shell of radius 3 half voxels: the
+ * eight voxels about the center.
+ */
 TEST(HeartbeatTest, StartsAtRest) {
   Heartbeat const heart;
   Frame frame;
@@ -34,7 +36,9 @@ TEST(HeartbeatTest, StartsAtRest) {
   EXPECT_EQ(frame.GetVoxelsXFast(2, 2), 0x00u);
 }
 
-// Tests a frame lit in full, of which only the shell may stay lit.
+/*!
+ * Test that drawing on a frame lit in full darkens all of it but the shell.
+ */
 TEST(HeartbeatTest, DarkensWhatItFindsFirst) {
   Heartbeat const heart;
   Frame frame;
@@ -45,21 +49,10 @@ TEST(HeartbeatTest, DarkensWhatItFindsFirst) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
 }
 
-struct PictureCase {
-  char const* name;
-  uint8_t steps;
-  // The row at y 2 and z 2, which tells the radius.
-  uint8_t row;
-};
-
-std::string NameOf(::testing::TestParamInfo<PictureCase> const& info) {
-  return info.param.name;
-}
-
-class HeartbeatPictureTest : public ::testing::TestWithParam<PictureCase> {};
-
-// Tests each picture of a beat by the row at y 2 and z 2, which tells the radii
-// apart: none at 3, 0x18 at 5, 0x3C at 6, 0x66 at 7.
+/*!
+ * Test that each step draws its picture of a beat, seen in the row at y 2 and
+ * z 2, which tells the radii apart: none at 3, 0x18 at 5, 0x3C at 6, 0x66 at 7.
+ */
 TEST_P(HeartbeatPictureTest, DrawsThePictureOfTheBeat) {
   PictureCase const& sample{GetParam()};
   Heartbeat heart;
@@ -89,7 +82,9 @@ INSTANTIATE_TEST_SUITE_P(
         PictureCase{"TheLast", 20u, 0x00u}),
     NameOf);
 
-// Tests step 19, the picture before the last.
+/*!
+ * Test that at step 19, the picture before the last, it is not done.
+ */
 TEST(HeartbeatTest, IsNotDoneBeforeItsLastPicture) {
   Heartbeat heart;
 
@@ -98,7 +93,10 @@ TEST(HeartbeatTest, IsNotDoneBeforeItsLastPicture) {
   EXPECT_FALSE(heart.IsDone());
 }
 
-// Tests step 20, the last picture: 20 steps of 40 ms, 0.8 s, 75 beats a minute.
+/*!
+ * Test that it is done at step 20, the last picture: 20 steps of 40 ms, 0.8 s,
+ * 75 beats a minute.
+ */
 TEST(HeartbeatTest, IsDoneAtItsLastPicture) {
   Heartbeat heart;
 
@@ -107,7 +105,9 @@ TEST(HeartbeatTest, IsDoneAtItsLastPicture) {
   EXPECT_TRUE(heart.IsDone());
 }
 
-// Tests steps past its end, which leave it at rest.
+/*!
+ * Test that steps past its end leave it at rest.
+ */
 TEST(HeartbeatTest, StaysAtItsEnd) {
   Heartbeat heart;
   StepBy(heart, 30u);
@@ -119,7 +119,9 @@ TEST(HeartbeatTest, StaysAtItsEnd) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x18u);
 }
 
-// Tests the time of a step, also where the compiler computes it.
+/*!
+ * Test that a step takes 40 ms, also where the compiler computes it.
+ */
 TEST(HeartbeatTest, StepsEach40Milliseconds) {
   static_assert(Heartbeat::GetMillisecondsPerStep() == 40u, "40 ms");
   EXPECT_EQ(Heartbeat::GetMillisecondsPerStep(), 40u);

@@ -15,19 +15,9 @@
 #include "ledcube/animation/Playlist.h"
 #include "ledcube/animation/Transition.h"
 #include "ledcube/attributes.h"
-#include "ledcube/effect/BouncingBall.h"
-#include "ledcube/effect/BouncingPlane.h"
-#include "ledcube/effect/Heartbeat.h"
-#include "ledcube/effect/Hourglass.h"
 #include "ledcube/effect/Lightning.h"
-#include "ledcube/effect/PendulumWave.h"
-#include "ledcube/effect/PulsingCube.h"
-#include "ledcube/effect/PulsingSphere.h"
 #include "ledcube/effect/Rain.h"
-#include "ledcube/effect/RandomFill.h"
 #include "ledcube/effect/SineWave.h"
-#include "ledcube/effect/Splash.h"
-#include "ledcube/effect/UpAndDown.h"
 #include "ledcube/effect/random.h"
 #include "test/support/board.h"
 #include "test/support/fixtures/component/EffectsFixture.h"
@@ -37,10 +27,13 @@ namespace ledcube {
 namespace {
 
 TYPED_TEST_SUITE(EffectsTest, Effects);
+TYPED_TEST_SUITE(FiniteEffectsTest, FiniteEffects);
 TYPED_TEST_SUITE(EndlessEffectsTest, EndlessEffects);
 
-// Tests each effect, started by a Player: in a refresh of its first second
-// the cube lights a voxel of it.
+/*!
+ * Test that each effect, started by a Player, lights a voxel of the cube in
+ * a refresh of its first second.
+ */
 TYPED_TEST(EffectsTest, LightsTheCubeWithinASecond) {
   Board board;
   this->Start(board);
@@ -52,26 +45,9 @@ TYPED_TEST(EffectsTest, LightsTheCubeWithinASecond) {
   EXPECT_GT(CountLit(seen), 0u);
 }
 
-// An effect, and the milliseconds after which the README's table says it is
-// done.
-template <typename EffectType, uint32_t DoneAfter>
-struct Finite {
-  using Effect = EffectType;
-  static constexpr uint32_t kDoneAfter{DoneAfter};
-};
-
-// The effects the table gives a time to be done after.
-using FiniteEffects =
-    ::testing::Types<Finite<BouncingPlane, 2600u>, Finite<PulsingCube, 600u>,
-                     Finite<PulsingSphere, 800u>, Finite<PendulumWave, 10200u>,
-                     Finite<BouncingBall, 2000u>, Finite<Heartbeat, 800u>,
-                     Finite<RandomFill, 3800u>, Finite<Lightning, 500u>,
-                     Finite<Splash, 660u>, Finite<UpAndDown, 8650u>,
-                     Finite<Hourglass, 6600u>>;
-TYPED_TEST_SUITE(FiniteEffectsTest, FiniteEffects);
-
-/*
- * Tests each effect the table gives a time, against that time:
+/*!
+ * Test that each effect the table gives a time is done after that time.
+ *
  * - 50 ms before it, the Player's effect is not done.
  * - 50 ms after it, it is.
  */
@@ -90,8 +66,10 @@ TYPED_TEST(FiniteEffectsTest, IsDoneAfterTheTimeTheReadmeGives) {
   EXPECT_TRUE(player.IsDone());
 }
 
-/*
- * Tests each effect the table says is never done:
+/*!
+ * Test that each effect the table says is never done is not, neither when
+ * compiling nor after it has played.
+ *
  * - Its IsDone() is false when compiling, whatever it has played.
  * - A Player of it is not done after a second.
  */
@@ -107,10 +85,9 @@ TYPED_TEST(EndlessEffectsTest, IsNeverDone) {
   EXPECT_FALSE(player.IsDone());
 }
 
-using PlayingEffectsTest = CleanBoard;
-
-/*
- * Tests the seed of the effects' chance, on Rain:
+/*!
+ * Test that the seed of the effects' chance decides what Rain shows.
+ *
  * - Two boards seeded alike show the same drops over their first second.
  * - A third seeded otherwise shows other drops.
  */
@@ -143,8 +120,10 @@ TEST_F(PlayingEffectsTest, ShowsTheSameOfASeedAndOtherOfAnother) {
   EXPECT_GT(CountDiffering(first_seen, other_seen), 0u);
 }
 
-/*
- * Tests the playlist of examples/Effects, played from its loop():
+/*!
+ * Test that the playlist of examples/Effects, played from its loop(), plays
+ * its effects in turn, each after its transition.
+ *
  * - 5 s in, after its dissolve of a second, the wave lights each column, a
  *   voxel or two as it moves on in a refresh.
  * - 12 s in, after the wave's 10 s and a wipe of half a second, the plane
@@ -190,10 +169,11 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
   EXPECT_EQ(CountLit(plane), 64u);
 }
 
-/*
- * Tests the README's "an effect that is done ... starts anew for the entry's
- * next run", on an entry of two runs of Lightning, 0.5 s each, before the
- * wave:
+/*!
+ * Test that an entry of two runs of Lightning, 0.5 s each, before the wave
+ * starts its effect anew for the second run, as the README's "an effect
+ * that is done ... starts anew for the entry's next run" says.
+ *
  * - In its second run, from 0.5 s to 1 s, the cube shows a bolt from the
  *   top layer to the bottom one, in fewer than half the columns, where the
  *   wave lights each.

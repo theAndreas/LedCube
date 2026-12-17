@@ -10,28 +10,16 @@
 
 #include <string>
 
-#include "Arduino.h"
-#include "avr/io.h"
-#include "sim/ShowRunner.h"
 #include "sim/render.h"
+#include "test/support/fixtures/multi_unit/sim/ShowFixture.h"
 
 namespace ledcube::sim {
 namespace {
 
-using CubeSimulation = ShowRunner::CubeSimulation;
-
-// Puts the mock's pins and SPI back as they were, after the show played on
-// the cube.
-class ShowTest : public ::testing::Test {
- protected:
-  void TearDown() override {
-    mock_pins = MockPins{};
-    ResetMockSpi();
-  }
-};
-
-// Tests the front one refresh after 12.36 s, when the greeting has followed
-// the wave and its first letter stands on the front.
+/*!
+ * Test that the front, one refresh after 12.36 s, when the greeting has
+ * followed the wave, shows the greeting's first letter.
+ */
 TEST_F(ShowTest, PlaysTheGreetingOnTheFrontAfterTheWave) {
   CubeSimulation simulation;
   Show show;
@@ -46,7 +34,7 @@ TEST_F(ShowTest, PlaysTheGreetingOnTheFrontAfterTheWave) {
   // The wave's dissolve of 1 s, its 10 s, the wipe of 0.8 s into the
   // greeting, and its first steps.
   play(12360);
-  simulation.Look();  // forgets what the refreshes before showed
+  simulation.Look();  // Forgets what the refreshes before showed
 
   play(10);
   std::string const front{RenderFront(simulation.Look())};

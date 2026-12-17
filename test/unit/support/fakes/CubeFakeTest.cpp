@@ -12,8 +12,10 @@
 namespace ledcube {
 namespace {
 
-// Tests that a new cube runs and has no frame waiting, as LedCube after
-// Start().
+/*!
+ * Test that a new cube runs and has no frame waiting or marked, as LedCube
+ * after Start().
+ */
 TEST(CubeFakeTest, StartsRunningWithNoFrameWaiting) {
   CubeFake const cube{};
 
@@ -22,8 +24,10 @@ TEST(CubeFakeTest, StartsRunningWithNoFrameWaiting) {
   EXPECT_EQ(cube.frames_marked, 0u);
 }
 
-// Tests that Draw() hands the drawing the cube's own frame, which it then
-// keeps.
+/*!
+ * Test that Draw() hands the drawing the cube's own frame, which then keeps
+ * what was drawn.
+ */
 TEST(CubeFakeTest, LendsItsFrameToADrawing) {
   CubeFake cube{};
 
@@ -33,11 +37,13 @@ TEST(CubeFakeTest, LendsItsFrameToADrawing) {
   EXPECT_EQ(cube.frame.GetVoxelFast(1, 2, 3), 1u);
 }
 
-/*
- * Tests that a frame marked ready is shown before the next is drawn, as with
- * LedCube:
+/*!
+ * Test that a frame marked ready is shown before the next is drawn, as with
+ * LedCube.
+ *
  * - SetNextFrameReady() marks the frame waiting and counts it.
- * - Draw() then refuses with kWrongState and leaves the frame as it was.
+ * - Draw() then refuses with kWrongState, calls no drawing and leaves the
+ *   frame as it was.
  */
 TEST(CubeFakeTest, RefusesToDrawWhileAFrameWaits) {
   CubeFake cube{};
@@ -53,8 +59,10 @@ TEST(CubeFakeTest, RefusesToDrawWhileAFrameWaits) {
   EXPECT_FALSE(drawn);
 }
 
-// Tests a cube that was stopped: it has nothing to show a frame on, so none is
-// marked.
+/*!
+ * Test that a cube that was stopped refuses with kWrongState to mark a frame:
+ * it has nothing to show one on, so none is marked.
+ */
 TEST(CubeFakeTest, RefusesToMarkAFrameWhenNotRunning) {
   CubeFake cube{};
   cube.running = false;

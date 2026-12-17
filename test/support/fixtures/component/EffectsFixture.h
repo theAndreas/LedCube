@@ -42,7 +42,24 @@ using Effects =
                      Splash, DigitalRain, UpAndDown, Hourglass, Equalizer,
                      FallingBlocks>;
 
-// Those it says are never done.
+// An effect, and the milliseconds after which the README's table says it is
+// done.
+template <typename EffectType, uint32_t DoneAfter>
+struct Finite {
+  using Effect = EffectType;
+  static constexpr uint32_t kDoneAfter{DoneAfter};
+};
+
+// The effects the table gives a time to be done after.
+using FiniteEffects =
+    ::testing::Types<Finite<BouncingPlane, 2600u>, Finite<PulsingCube, 600u>,
+                     Finite<PulsingSphere, 800u>, Finite<PendulumWave, 10200u>,
+                     Finite<BouncingBall, 2000u>, Finite<Heartbeat, 800u>,
+                     Finite<RandomFill, 3800u>, Finite<Lightning, 500u>,
+                     Finite<Splash, 660u>, Finite<UpAndDown, 8650u>,
+                     Finite<Hourglass, 6600u>>;
+
+// The effects the table says are never done.
 using EndlessEffects =
     ::testing::Types<SineWave, CosineSurface, SpinningPlane, Helix, Rain,
                      DigitalRain, Equalizer, FallingBlocks>;
@@ -62,6 +79,8 @@ class FiniteEffectsTest : public CleanBoard {};
 
 template <typename Effect>
 class EndlessEffectsTest : public CleanBoard {};
+
+using PlayingEffectsTest = CleanBoard;
 
 }  // namespace ledcube
 

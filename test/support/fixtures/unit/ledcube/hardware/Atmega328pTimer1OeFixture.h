@@ -38,6 +38,7 @@ using OeCube = LedCube<kDataPin, kClockPin, kStoragePin,
                        Atmega328pTimer1Oe<kOutputEnablePin>>;
 using Chain = sim::Hc595Chain<kDataPin, kClockPin, kStoragePin>;
 using sim::Bytes;
+using Timer = Atmega328pTimer1Oe<kOutputEnablePin>;
 
 // What the chain shows dark.
 inline Bytes Dark() {
@@ -133,6 +134,16 @@ class Atmega328pTimer1OeTest : public ::testing::Test {
     return Latch{chain.latched().back(), output_enable};
   }
 };
+
+// The time of a pulse, 3 cycles of the CPU a loop, of the 20000 of a layer.
+struct PulseCase {
+  uint8_t level;
+  uint8_t loops;
+};
+
+class Atmega328pTimer1OePulseTest
+    : public Atmega328pTimer1OeTest,
+      public ::testing::WithParamInterface<PulseCase> {};
 
 }  // namespace ledcube
 

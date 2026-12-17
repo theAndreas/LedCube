@@ -16,6 +16,7 @@
 #include "ledcube/Frame.h"
 #include "ledcube/config.h"
 #include "test/support/board.h"
+#include "test/support/fixtures/component/ShowingAFrameFixture.h"
 #include "test/support/frames.h"
 
 #if LEDCUBE_USE_SPI
@@ -25,12 +26,10 @@
 namespace ledcube {
 namespace {
 
-using ShowingAFrameTest = CleanBoard;
-
-/*
- * Tests the README's first sketch, which begins and starts the cube, draws
- * the voxel (3, 4, 7) and marks the frame ready: the cube shows that voxel
- * and no other.
+/*!
+ * Test that the README's first sketch, which begins and starts the cube,
+ * draws the voxel (3, 4, 7) and marks the frame ready, shows that voxel and
+ * no other.
  */
 TEST_F(ShowingAFrameTest, ShowsTheVoxelTheSketchDrew) {
   Board board;
@@ -44,8 +43,10 @@ TEST_F(ShowingAFrameTest, ShowsTheVoxelTheSketchDrew) {
   EXPECT_EQ(CountLit(seen), 1u);
 }
 
-// Tests a frame drawn but never marked ready: the cube keeps showing the dark
-// frame it started with.
+/*!
+ * Test that a frame drawn but never marked ready is not shown: the cube
+ * keeps showing the dark frame it started with.
+ */
 TEST_F(ShowingAFrameTest, ShowsNothingOfAFrameNotMarkedReady) {
   Board board;
   Start(board);
@@ -59,8 +60,8 @@ TEST_F(ShowingAFrameTest, ShowsNothingOfAFrameNotMarkedReady) {
   EXPECT_EQ(CountLit(seen), 0u);
 }
 
-/*
- * Tests a second frame, which starts as a copy of the one shown: after the
+/*!
+ * Test that a second frame starts as a copy of the one shown: after the
  * first lit (3, 4, 7), the second lights (0, 0, 0) alone, and the cube shows
  * both.
  */
@@ -77,10 +78,10 @@ TEST_F(ShowingAFrameTest, DrawsTheNextFrameOnTheOneShown) {
   EXPECT_EQ(CountLit(seen), 2u);
 }
 
-/*
- * Tests a second frame that starts with ClearVoxels(), as an animation that
- * draws only what moves clears it first: after the first lit (3, 4, 7), the
- * cube shows (0, 0, 0) alone.
+/*!
+ * Test that a second frame that starts with ClearVoxels(), as an animation
+ * that draws only what moves clears it first, shows its new voxels alone:
+ * after the first lit (3, 4, 7), the cube shows (0, 0, 0) alone.
  */
 TEST_F(ShowingAFrameTest, ShowsOnlyTheNewVoxelsOfAFrameStartedEmpty) {
   Board board;
@@ -96,8 +97,10 @@ TEST_F(ShowingAFrameTest, ShowsOnlyTheNewVoxelsOfAFrameStartedEmpty) {
   EXPECT_EQ(CountLit(seen), 1u);
 }
 
-/*
- * Tests a sketch that draws again before the frame it marked is shown:
+/*!
+ * Test that a sketch that draws again before the frame it marked is shown
+ * is refused until the cube has shown it.
+ *
  * - Draw() refuses with kWrongState and does not call the drawing.
  * - Once the cube has shown the frame, next_frame_ready() is false and Draw()
  *   lends the next frame again.
@@ -125,8 +128,10 @@ TEST_F(ShowingAFrameTest, RefusesToDrawUntilTheFrameMarkedIsShown) {
   EXPECT_TRUE(drawn_once_shown);
 }
 
-/*
- * Tests examples/Demo's frame duration of 20 refreshes, 200 ms each frame:
+/*!
+ * Test that examples/Demo's frame duration of 20 refreshes holds each frame
+ * for 200 ms.
+ *
  * - After a first frame that lights (3, 4, 7), a second, all lit, is marked
  *   ready at once.
  * - 100 ms on the cube still shows the first; 250 ms on, the second.
@@ -151,9 +156,10 @@ TEST_F(ShowingAFrameTest, HoldsAFrameForTheRefreshesItIsGiven) {
   EXPECT_EQ(CountLit(late), 512u);
 }
 
-/*
- * Tests the README's "Errors": a voxel beyond the cube is refused with
- * kOutOfRange, and the frame keeps what was drawn within it.
+/*!
+ * Test that a voxel beyond the cube is refused with kOutOfRange, as the
+ * README's "Errors" says, and the frame keeps what was drawn within it.
+ *
  * - The drawing lights (3, 4, 7), then tries (8, 0, 0), and reads (3, 4, 7)
  *   back.
  * - The cube shows (3, 4, 7) alone.
@@ -177,8 +183,10 @@ TEST_F(ShowingAFrameTest, RefusesAVoxelBeyondTheCube) {
 
 #if LEDCUBE_USE_SPI
 
-// Tests the README's "Hardware SPI" in the variant that builds with it: the
-// frame the cube shows went out over the SPI, not by the pins alone.
+/*!
+ * Test that in the variant that builds with the README's "Hardware SPI" the
+ * frame the cube shows went out over the SPI, not by the pins alone.
+ */
 TEST_F(ShowingAFrameTest, ShiftsTheFrameShownOverTheSpi) {
   Board board;
   Start(board);

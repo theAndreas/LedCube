@@ -14,14 +14,19 @@
 namespace ledcube {
 namespace {
 
-// Tests, where the compiler checks it, that it has the members a Player calls,
-// of the types Animation.h names.
+/*!
+ * Test that RandomFill has the members a Player calls, of the types
+ * Animation.h names, as the compiler checks.
+ */
 TEST_F(RandomFillTest, MeetsTheContractOfAnAnimation) {
   static_assert(internal::IsAnimation<RandomFill>::kValue,
                 "RandomFill is an animation a Player can play");
 }
 
-// Tests a frame lit in full before the first step, of which none stays lit.
+/*!
+ * Test that a frame lit in full before the first step keeps none of its
+ * voxels lit.
+ */
 TEST_F(RandomFillTest, StartsDark) {
   RandomFill const fill;
   Frame frame;
@@ -32,7 +37,10 @@ TEST_F(RandomFillTest, StartsDark) {
   EXPECT_EQ(CountLit(frame), 0u);
 }
 
-// Tests the first step of seed 1: the first 8 voxels of the order from 138 lit.
+/*!
+ * Test that the first step of seed 1 lights the first 8 voxels of the order
+ * from 138.
+ */
 TEST_F(RandomFillTest, LightsEightVoxelsAStepInTheirOrder) {
   RandomFill fill;
   StepBy(fill, 1u);
@@ -46,8 +54,10 @@ TEST_F(RandomFillTest, LightsEightVoxelsAStepInTheirOrder) {
   EXPECT_EQ(frame.GetVoxelFast(3, 7, 4), 1u);
 }
 
-// Tests step 63: 504 voxels lit, but not the voxel 0, which an order gives
-// last.
+/*!
+ * Test that at step 63, with 504 voxels lit, the voxel 0, which an order
+ * gives last, is still dark.
+ */
 TEST_F(RandomFillTest, LightsTheVoxelZeroLast) {
   RandomFill fill;
   StepBy(fill, 63u);
@@ -59,7 +69,9 @@ TEST_F(RandomFillTest, LightsTheVoxelZeroLast) {
   EXPECT_EQ(frame.GetVoxelFast(0, 0, 0), 0u);
 }
 
-// Tests step 64, which lights the last 8 of the 512 voxels.
+/*!
+ * Test that step 64 lights the last 8 of the 512 voxels.
+ */
 TEST_F(RandomFillTest, IsFullAfter64Steps) {
   RandomFill fill;
   StepBy(fill, 64u);
@@ -70,8 +82,10 @@ TEST_F(RandomFillTest, IsFullAfter64Steps) {
   EXPECT_EQ(CountLit(frame), 512u);
 }
 
-// Tests step 65 of seed 1, the first of the darkening: 8 voxels dark, in the
-// order from 145.
+/*!
+ * Test that step 65 of seed 1, the first of the darkening, darkens 8 voxels
+ * in the order from 145.
+ */
 TEST_F(RandomFillTest, DarkensEightVoxelsAStepInAnotherOrder) {
   RandomFill fill;
   StepBy(fill, 65u);
@@ -85,7 +99,10 @@ TEST_F(RandomFillTest, DarkensEightVoxelsAStepInAnotherOrder) {
   EXPECT_EQ(frame.GetVoxelFast(2, 1, 2), 1u);
 }
 
-// Tests step 127, the last before every voxel is dark again.
+/*!
+ * Test that it is not done at step 127, the last before every voxel is dark
+ * again.
+ */
 TEST_F(RandomFillTest, IsNotDoneBeforeItIsDark) {
   RandomFill fill;
 
@@ -94,7 +111,9 @@ TEST_F(RandomFillTest, IsNotDoneBeforeItIsDark) {
   EXPECT_FALSE(fill.IsDone());
 }
 
-// Tests step 128, which darkens the last 8 voxels.
+/*!
+ * Test that step 128, which darkens the last 8 voxels, leaves it done.
+ */
 TEST_F(RandomFillTest, IsDoneOnceDarkAgain) {
   RandomFill fill;
   StepBy(fill, 128u);
@@ -106,7 +125,9 @@ TEST_F(RandomFillTest, IsDoneOnceDarkAgain) {
   EXPECT_EQ(CountLit(frame), 0u);
 }
 
-// Tests steps past its end, which leave the cube dark.
+/*!
+ * Test that steps past its end leave the cube dark.
+ */
 TEST_F(RandomFillTest, StaysAtItsEnd) {
   RandomFill fill;
   StepBy(fill, 140u);
@@ -118,14 +139,18 @@ TEST_F(RandomFillTest, StaysAtItsEnd) {
   EXPECT_EQ(CountLit(frame), 0u);
 }
 
-// Tests the time of a step, also where the compiler computes it.
+/*!
+ * Test that a step takes 30 ms, also where the compiler computes it.
+ */
 TEST_F(RandomFillTest, StepsEach30Milliseconds) {
   static_assert(RandomFill::GetMillisecondsPerStep() == 30u, "30 ms");
   EXPECT_EQ(RandomFill::GetMillisecondsPerStep(), 30u);
 }
 
-// Tests a frame lit in full once done: it draws the dark cube by darkening it,
-// not by darkening each voxel.
+/*!
+ * Test that once done it darkens a frame lit in full: it draws the dark cube
+ * by darkening the frame, not by darkening each voxel.
+ */
 TEST_F(RandomFillTest, DrawsTheDarkCubeOnceDone) {
   RandomFill fill;
   StepBy(fill, 128u);

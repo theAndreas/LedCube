@@ -45,7 +45,7 @@ void RandomFill::Step() {
       StepDarkening();
       break;
     case Phase::kDone:
-      break;  // stays dark
+      break;  // Stays dark
   }
 }
 

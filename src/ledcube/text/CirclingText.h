@@ -88,8 +88,8 @@ class CirclingText {
 
  private:
   enum class Phase : uint8_t {
-    kRunning,  // the text comes in, goes round the ring and leaves it
-    kDone,     // the text has left, the cube is dark
+    kRunning,  // The text comes in, goes round the ring and leaves it
+    kDone,     // The text has left, the cube is dark
   };
 
   void StepRunning();

@@ -24,7 +24,10 @@
 namespace ledcube {
 namespace {
 
-// Tests an effect made by its default constructor, the sine wave.
+/*!
+ * Test that an effect made by its default constructor, the sine wave, hands
+ * the running cube a frame on an update.
+ */
 TEST_F(PlayerOnTheCubeTest, PlaysASineWave) {
   LedCube<11, 13, 10> cube;
   cube.Begin();
@@ -37,7 +40,10 @@ TEST_F(PlayerOnTheCubeTest, PlaysASineWave) {
   EXPECT_TRUE(cube.next_frame_ready());
 }
 
-// Tests a text that runs across the front face, started with its text and step.
+/*!
+ * Test that a text that runs across the front face, started with its text
+ * and step, hands the running cube a frame on an update.
+ */
 TEST_F(PlayerOnTheCubeTest, PlaysAScrollingText) {
   LedCube<11, 13, 10> cube;
   cube.Begin();
@@ -50,10 +56,10 @@ TEST_F(PlayerOnTheCubeTest, PlaysAScrollingText) {
   EXPECT_TRUE(cube.next_frame_ready());
 }
 
-/*
- * Tests a text of the sketch's own, a class that holds a ScrollingText and is
- * made by its default constructor, as a Playlist makes it: started by its
- * index, it plays.
+/*!
+ * Test that a text of the sketch's own, a class that holds a ScrollingText
+ * and is made by its default constructor, as a Playlist makes it, plays when
+ * started by its index: an update hands the running cube a frame.
  */
 TEST_F(PlayerOnTheCubeTest, PlaysATextOfItsOwnByIndex) {
   class Greeting {
@@ -80,7 +86,10 @@ TEST_F(PlayerOnTheCubeTest, PlaysATextOfItsOwnByIndex) {
   EXPECT_TRUE(cube.next_frame_ready());
 }
 
-// Tests a text that flies through the cube from the back to the front.
+/*!
+ * Test that a text that flies through the cube from the back to the front
+ * hands the running cube a frame on an update.
+ */
 TEST_F(PlayerOnTheCubeTest, PlaysAFlyingText) {
   LedCube<11, 13, 10> cube;
   cube.Begin();
@@ -93,7 +102,10 @@ TEST_F(PlayerOnTheCubeTest, PlaysAFlyingText) {
   EXPECT_TRUE(cube.next_frame_ready());
 }
 
-// Tests a text that runs round the side faces of the cube.
+/*!
+ * Test that a text that runs round the side faces of the cube hands the
+ * running cube a frame on an update.
+ */
 TEST_F(PlayerOnTheCubeTest, PlaysACirclingText) {
   LedCube<11, 13, 10> cube;
   cube.Begin();
@@ -106,7 +118,10 @@ TEST_F(PlayerOnTheCubeTest, PlaysACirclingText) {
   EXPECT_TRUE(cube.next_frame_ready());
 }
 
-// Tests a time of day that runs round the side faces, started with its time.
+/*!
+ * Test that a time of day that runs round the side faces, started with its
+ * time, hands the running cube a frame on an update.
+ */
 TEST_F(PlayerOnTheCubeTest, PlaysACirclingTime) {
   LedCube<11, 13, 10> cube;
   cube.Begin();

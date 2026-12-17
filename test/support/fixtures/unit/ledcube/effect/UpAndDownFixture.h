@@ -40,6 +40,12 @@ class UpAndDownTest : public ::testing::Test {
   void SetUp() override { SeedEffects(1u); }
 };
 
+// After the hold and n steps, n columns have started, one a step.
+class UpAndDownOneByOneTest : public ::testing::TestWithParam<uint8_t> {
+ protected:
+  void SetUp() override { SeedEffects(1u); }
+};
+
 }  // namespace ledcube
 
 #endif  // LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_EFFECT_UPANDDOWNFIXTURE_H_

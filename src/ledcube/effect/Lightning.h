@@ -34,7 +34,8 @@ namespace ledcube {
  */
 class Lightning {
  public:
-  /*! \brief Strikes at the first step, then flashes on; once done, stays dark.
+  /*!
+   * \brief Strikes at the first step, then flashes on; once done, stays dark.
    */
   void Step();
 

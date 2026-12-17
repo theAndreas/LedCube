@@ -13,15 +13,19 @@
 namespace ledcube {
 namespace {
 
-// Tests, where the compiler checks it, that it has the members a Player calls,
-// of the types Animation.h names.
+/*!
+ * Test that it has, where the compiler checks it, the members a Player calls,
+ * of the types Animation.h names.
+ */
 TEST(BouncingBallTest, MeetsTheContractOfAnAnimation) {
   static_assert(internal::IsAnimation<BouncingBall>::kValue,
                 "BouncingBall is an animation a Player can play");
 }
 
-// Tests the ball before a step, the 2 x 2 x 2 voxels about the central axis,
-// its bottom in layer 6.
+/*!
+ * Test that the ball before a step is the 2 x 2 x 2 voxels about the central
+ * axis, its bottom in layer 6.
+ */
 TEST(BouncingBallTest, StartsAtTheTop) {
   BouncingBall const ball;
   Frame frame;
@@ -33,7 +37,9 @@ TEST(BouncingBallTest, StartsAtTheTop) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 5), 0x00u);
 }
 
-// Tests a frame lit in full, of which only the ball may stay lit.
+/*!
+ * Test that drawing on a frame lit in full darkens all of it but the ball.
+ */
 TEST(BouncingBallTest, DarkensWhatItFindsFirst) {
   BouncingBall const ball;
   Frame frame;
@@ -44,8 +50,10 @@ TEST(BouncingBallTest, DarkensWhatItFindsFirst) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
 }
 
-// Tests 10 steps of a speed that grows by 1 of 64ths of a voxel each: the ball
-// has fallen 55, to a height of 329, layer 5.
+/*!
+ * Test that after 10 steps of a speed that grows by 1 of 64ths of a voxel each,
+ * the ball has fallen 55, to a height of 329, layer 5.
+ */
 TEST(BouncingBallTest, FallsFasterAndFaster) {
   BouncingBall ball;
   StepBy(ball, 10u);
@@ -57,7 +65,10 @@ TEST(BouncingBallTest, FallsFasterAndFaster) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 7), 0x00u);
 }
 
-// Tests 24 steps: its bottom at a height of 84, still layer 1.
+/*!
+ * Test that after 24 steps the ball's bottom is at a height of 84, still
+ * layer 1.
+ */
 TEST(BouncingBallTest, IsAboveTheBottomAfter24Steps) {
   BouncingBall ball;
   StepBy(ball, 24u);
@@ -69,8 +80,10 @@ TEST(BouncingBallTest, IsAboveTheBottomAfter24Steps) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x00u);
 }
 
-// Tests step 28, at which the ball would pass the bottom and bounces there
-// instead.
+/*!
+ * Test that at step 28, at which the ball would pass the bottom, it bounces
+ * there instead, in layers 0 and 1.
+ */
 TEST(BouncingBallTest, HitsTheBottomAfter28Steps) {
   BouncingBall ball;
   StepBy(ball, 28u);
@@ -82,8 +95,10 @@ TEST(BouncingBallTest, HitsTheBottomAfter28Steps) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 1), 0x18u);
 }
 
-// Tests 10 steps after the bounce, at three quarters of its speed, 21 of 28: a
-// height of 155, layer 2.
+/*!
+ * Test that 10 steps after the bounce, at three quarters of its speed, 21 of
+ * 28, the ball is at a height of 155, layer 2.
+ */
 TEST(BouncingBallTest, BouncesUpAtThreeQuartersOfItsSpeed) {
   BouncingBall ball;
   StepBy(ball, 38u);
@@ -95,7 +110,9 @@ TEST(BouncingBallTest, BouncesUpAtThreeQuartersOfItsSpeed) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 1), 0x00u);
 }
 
-// Tests step 97, the last before it comes to rest.
+/*!
+ * Test that at step 97, the last before it comes to rest, the ball is not done.
+ */
 TEST(BouncingBallTest, IsNotDoneWhileItStillBounces) {
   BouncingBall ball;
 
@@ -104,8 +121,10 @@ TEST(BouncingBallTest, IsNotDoneWhileItStillBounces) {
   EXPECT_FALSE(ball.IsDone());
 }
 
-// Tests step 98, its third bounce: 10 of 64ths a step, which rises 45 of them,
-// too slow to rise a voxel, so it comes to rest.
+/*!
+ * Test that at step 98, its third bounce, the ball is done: 10 of 64ths a step,
+ * which rises 45 of them, is too slow to rise a voxel, so it comes to rest.
+ */
 TEST(BouncingBallTest, IsDoneOnceItComesToRestOnTheBottom) {
   BouncingBall ball;
 
@@ -114,7 +133,9 @@ TEST(BouncingBallTest, IsDoneOnceItComesToRestOnTheBottom) {
   EXPECT_TRUE(ball.IsDone());
 }
 
-// Tests steps past its end, which leave the ball at rest on the bottom.
+/*!
+ * Test that steps past its end leave the ball at rest on the bottom.
+ */
 TEST(BouncingBallTest, StaysAtItsEnd) {
   BouncingBall ball;
   StepBy(ball, 150u);
@@ -126,7 +147,9 @@ TEST(BouncingBallTest, StaysAtItsEnd) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x18u);
 }
 
-// Tests the time of a step, also where the compiler computes it.
+/*!
+ * Test that a step takes 20 ms, also where the compiler computes it.
+ */
 TEST(BouncingBallTest, StepsEach20Milliseconds) {
   static_assert(BouncingBall::GetMillisecondsPerStep() == 20u, "20 ms");
   EXPECT_EQ(BouncingBall::GetMillisecondsPerStep(), 20u);

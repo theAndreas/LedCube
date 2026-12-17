@@ -88,9 +88,9 @@ class FlyingText {
 
  private:
   enum class Phase : uint8_t {
-    kFlying,   // the character flies from the back to the front
-    kHolding,  // the character holds at the front
-    kDone,     // the last character has held, the cube is dark
+    kFlying,   // The character flies from the back to the front
+    kHolding,  // The character holds at the front
+    kDone,     // The last character has held, the cube is dark
   };
 
   void StepFlying();

@@ -12,8 +12,10 @@
 namespace ledcube::sim {
 namespace {
 
-// Tests a dark frame, so that the layout alone shows: the names of the
-// layers above them, and two spaces between two layers.
+/*!
+ * Test that a dark frame shows the layout alone: the names of the layers
+ * above them, and two spaces between two layers.
+ */
 TEST(RenderTest, ShowsADarkCubeAsEightLayersSideBySide) {
   Frame const frame{};
 
@@ -40,8 +42,11 @@ TEST(RenderTest, ShowsADarkCubeAsEightLayersSideBySide) {
             "........  ........\n");
 }
 
-// Tests two opposite corners and a voxel whose x, y and z all differ, so that
-// a swap of two axes shows.
+/*!
+ * Test that two opposite corners and a voxel whose x, y and z all differ,
+ * so that a swap of two axes shows, lie where a layer seen from above, its
+ * front at the bottom, shows them.
+ */
 TEST(RenderTest, ShowsALayerFromAboveWithTheFrontAtTheBottom) {
   Frame frame{};
   frame.SetVoxelFast(0, 0, 0);
@@ -71,8 +76,11 @@ TEST(RenderTest, ShowsALayerFromAboveWithTheFrontAtTheBottom) {
             "........  ........\n");
 }
 
-// Tests the bottom left corner of the front, and a voxel behind its top right
-// corner, which the front shows as its own.
+/*!
+ * Test that the bottom left corner of the front, and a voxel behind its top
+ * right corner, which the front shows as its own, lie where a front with the
+ * top layer at the top shows them.
+ */
 TEST(RenderTest, ShowsTheFrontWithTheTopLayerAtTheTop) {
   Frame frame{};
   frame.SetVoxelFast(0, 0, 0);
@@ -92,8 +100,10 @@ TEST(RenderTest, ShowsTheFrontWithTheTopLayerAtTheTop) {
             "#.......\n");
 }
 
-// Tests a voxel deep in the cube, at x 6, which the front shows at its y and
-// z.
+/*!
+ * Test that a voxel deep in the cube, at x 6, shows on the front at its y
+ * and z.
+ */
 TEST(RenderTest, ShowsAVoxelAtTheFrontWhereverItLiesBehindIt) {
   Frame frame{};
   frame.SetVoxelFast(6, 3, 4);

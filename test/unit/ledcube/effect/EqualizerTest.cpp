@@ -13,15 +13,19 @@
 namespace ledcube {
 namespace {
 
-// Tests, where the compiler checks it, that it has the members a Player calls,
-// of the types Animation.h names.
+/*!
+ * Test that it has, where the compiler checks it, the members a Player calls,
+ * of the types Animation.h names.
+ */
 TEST_F(EqualizerTest, MeetsTheContractOfAnAnimation) {
   static_assert(internal::IsAnimation<Equalizer>::kValue,
                 "Equalizer is an animation a Player can play");
 }
 
-// Tests a frame lit in full before the first step: every bar at height 0
-// darkens its columns.
+/*!
+ * Test that before the first step every bar is at height 0 and darkens its
+ * columns of a frame lit in full.
+ */
 TEST_F(EqualizerTest, StartsWithEveryBarDown) {
   Equalizer const equalizer;
   Frame frame;
@@ -33,8 +37,10 @@ TEST_F(EqualizerTest, StartsWithEveryBarDown) {
   EXPECT_EQ(frame.GetVoxelsZFast(7, 7), 0x00u);
 }
 
-// Tests seed 1 at the first step: the bars at (0, 0) and (6, 0) rise to the
-// heights they draw, 2 and 7.
+/*!
+ * Test that with seed 1, at the first step, the bars at (0, 0) and (6, 0) rise
+ * to the heights they draw, 2 and 7.
+ */
 TEST_F(EqualizerTest, RaisesABarToTheHeightItDraws) {
   Equalizer equalizer;
   StepBy(equalizer, 1u);
@@ -46,8 +52,10 @@ TEST_F(EqualizerTest, RaisesABarToTheHeightItDraws) {
   EXPECT_EQ(frame.GetVoxelsZFast(6, 0), 0x7Fu);
 }
 
-// Tests the other three columns of the bar at (6, 0), 7 high at the first step
-// of seed 1.
+/*!
+ * Test that the other three columns of the bar at (6, 0), 7 high at the first
+ * step of seed 1, are lit as high.
+ */
 TEST_F(EqualizerTest, LightsTheFourColumnsOfABar) {
   Equalizer equalizer;
   StepBy(equalizer, 1u);
@@ -60,8 +68,10 @@ TEST_F(EqualizerTest, LightsTheFourColumnsOfABar) {
   EXPECT_EQ(frame.GetVoxelsZFast(7, 0), 0x7Fu);
 }
 
-// Tests the bar at (0, 2), which draws a height of 0 at the first step of seed
-// 1.
+/*!
+ * Test that the bar at (0, 2), which draws a height of 0 at the first step of
+ * seed 1, stays down.
+ */
 TEST_F(EqualizerTest, KeepsABarDownThatDrawsNothing) {
   Equalizer equalizer;
   StepBy(equalizer, 1u);
@@ -72,8 +82,10 @@ TEST_F(EqualizerTest, KeepsABarDownThatDrawsNothing) {
   EXPECT_EQ(frame.GetVoxelsZFast(0, 2), 0x00u);
 }
 
-// Tests the bar at (0, 0) at the second step of seed 1: it draws less than its
-// 2 and falls back to 1.
+/*!
+ * Test that the bar at (0, 0), which draws less than its 2 at the second step
+ * of seed 1, falls back to 1.
+ */
 TEST_F(EqualizerTest, LetsABarThatDrawsLessSpringBack) {
   Equalizer equalizer;
   StepBy(equalizer, 2u);
@@ -84,8 +96,10 @@ TEST_F(EqualizerTest, LetsABarThatDrawsLessSpringBack) {
   EXPECT_EQ(frame.GetVoxelsZFast(0, 0), 0x01u);
 }
 
-// Tests the bar at (4, 0) at the third step of seed 1: at 2, it draws 2, no
-// higher, and falls back to 1.
+/*!
+ * Test that the bar at (4, 0), at 2, which draws 2, no higher, at the third
+ * step of seed 1, falls back to 1.
+ */
 TEST_F(EqualizerTest, LetsABarThatDrawsNoHigherSpringBack) {
   Equalizer equalizer;
   StepBy(equalizer, 3u);
@@ -96,8 +110,10 @@ TEST_F(EqualizerTest, LetsABarThatDrawsNoHigherSpringBack) {
   EXPECT_EQ(frame.GetVoxelsZFast(4, 0), 0x01u);
 }
 
-// Tests the bar at (6, 4), which draws the greatest height, 8, at the first
-// step of seed 1.
+/*!
+ * Test that the bar at (6, 4), which draws the greatest height, 8, at the first
+ * step of seed 1, rises to the top.
+ */
 TEST_F(EqualizerTest, RaisesABarToTheTop) {
   Equalizer equalizer;
   StepBy(equalizer, 1u);
@@ -108,13 +124,18 @@ TEST_F(EqualizerTest, RaisesABarToTheTop) {
   EXPECT_EQ(frame.GetVoxelsZFast(6, 4), 0xFFu);
 }
 
-// Tests the bars, which play on and on: their end is the Playlist's seconds.
+/*!
+ * Test that the bars play on and on, never done: their end is the Playlist's
+ * seconds.
+ */
 TEST(EqualizerNeverDoneTest, IsNeverDone) {
   static_assert(!Equalizer::IsDone(), "the bars play on and on");
   EXPECT_FALSE(Equalizer::IsDone());
 }
 
-// Tests the time of a step, also where the compiler computes it.
+/*!
+ * Test that a step takes 80 ms, also where the compiler computes it.
+ */
 TEST(EqualizerNeverDoneTest, StepsEach80Milliseconds) {
   static_assert(Equalizer::GetMillisecondsPerStep() == 80u, "80 ms");
   EXPECT_EQ(Equalizer::GetMillisecondsPerStep(), 80u);

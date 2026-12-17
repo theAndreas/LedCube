@@ -25,8 +25,10 @@
 namespace ledcube {
 namespace {
 
-/*
- * Tests a table of two entries, a second each, played from loop():
+/*!
+ * Test that a table of two entries, a second each, played from loop(), plays
+ * them in turn and then the first again.
+ *
  * - In the first second the cube shows the first entry's layer.
  * - In the next the second's.
  * - After the last it plays the first again.
@@ -54,8 +56,10 @@ TEST_F(PlaylistTest, PlaysItsEntriesInTurnAndFromTheFirstAgain) {
   EXPECT_EQ(LitLayers(first_again), 0x01u);
 }
 
-/*
- * Tests Shuffle() on a table of the layers 0 to 3, a second each, seeded 42:
+/*!
+ * Test that Shuffle() on a table of the layers 0 to 3, a second each, seeded
+ * 42, plays each entry once a round, each round in another order.
+ *
  * - The first round shows each layer once, 3, 2, 1, 0, not the table's order.
  * - The second shows each once again, 3, 2, 0, 1: in another order, and not
  *   starting with the layer the first ended with.
@@ -74,9 +78,10 @@ TEST_F(PlaylistTest, ShufflesEachEntryOnceARoundInAnotherOrder) {
                                             0x04u, 0x01u, 0x02u}}));
 }
 
-/*
- * Tests a dissolve of a second into the whole cube, after a second of the
- * bottom layer:
+/*!
+ * Test that a dissolve of a second into the whole cube, after a second of
+ * the bottom layer, lights the cube voxel by voxel, not a layer at a time.
+ *
  * - Halfway through, the cube shows more than the layer and less than all,
  *   and the top layer in part: voxel by voxel, not a layer at a time.
  * - Once it is over, the cube is lit whole.
@@ -106,9 +111,10 @@ TEST_F(PlaylistTest, DissolvesIntoTheNextEntryVoxelByVoxel) {
   EXPECT_EQ(CountLit(over), 512u);
 }
 
-/*
- * Tests a wipe down of 0.8 s into the whole cube, after a second of the
- * bottom layer:
+/*!
+ * Test that a wipe down of 0.8 s into the whole cube, after a second of the
+ * bottom layer, lights the cube layer by layer from the top.
+ *
  * - Halfway through, the cube shows the top layers lit and the layer above
  *   the bottom dark.
  * - Once it is over, the cube is lit whole.
@@ -137,10 +143,11 @@ TEST_F(PlaylistTest, WipesDownIntoTheNextEntryLayerByLayer) {
   EXPECT_EQ(CountLit(over), 512u);
 }
 
-/*
- * Tests an entry of a wipe down of 0.8 s into the whole cube for a second,
- * after a second of the bottom layer: its second counts from the end of the
- * wipe.
+/*!
+ * Test that an entry of a wipe down of 0.8 s into the whole cube for a
+ * second, after a second of the bottom layer, counts its second from the end
+ * of the wipe.
+ *
  * - At 2.7 s, 0.9 s after the wipe, the cube is still lit whole.
  * - At 2.9 s the playlist has cut back into the bottom layer.
  */
@@ -165,10 +172,10 @@ TEST_F(PlaylistTest, CountsTheSecondsOfAnEntryFromTheEndOfItsTransition) {
   EXPECT_EQ(LitLayers(after_its_end), 0x01u);
 }
 
-/*
- * Tests a playlist whose sketch never calls UseTransitions(): it cuts into an
- * entry that names a wipe down, the cube lit whole just after the second of
- * the bottom layer.
+/*!
+ * Test that a playlist whose sketch never calls UseTransitions() cuts into
+ * an entry that names a wipe down, the cube lit whole just after the second
+ * of the bottom layer.
  */
 TEST_F(PlaylistTest, CutsIntoEachEntryWithoutUseTransitions) {
   static constexpr utl::array<PlaylistEntry, 2> kWipeDownIntoAllLit PROGMEM{
@@ -187,9 +194,11 @@ TEST_F(PlaylistTest, CutsIntoEachEntryWithoutUseTransitions) {
   EXPECT_EQ(CountLit(after_the_cut), 512u);
 }
 
-/*
- * Tests an entry that runs an animation to its end twice, 0.3 s a run, its
- * seconds 0 for no limit, before an entry of layer 1:
+/*!
+ * Test that an entry that runs an animation to its end twice, 0.3 s a run,
+ * its seconds 0 for no limit, ends after its second run, before an entry of
+ * layer 1.
+ *
  * - At 0.45 s, in its second run, the cube shows its layer 0.
  * - At 0.75 s, after both, the cube shows the next entry's layer 1.
  */
