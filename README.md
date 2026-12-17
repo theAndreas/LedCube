@@ -236,7 +236,7 @@ void loop() {
 
 An animation of more than one phase is a state machine, as Wordclock's are: its phases in an `enum
 class`, `Step()` going to the function of the phase it is in, each change of phase a function with
-a name, and `IsDone()` true in its last; `ledcube/animation/Animation.h` shows one.
+a name, and `IsDone()` true in its last; `ledcube::BouncingPlane` is one.
 
 A `ledcube::Playlist` plays animations one after another from a table in flash, and from the first
 again after the last; its animations are made by their default constructors. Each entry is an

@@ -56,7 +56,7 @@ namespace ledcube {
  * each run; a time of its own holds one and gives it the time it reads from
  * its clock there, as ScrollingText shows for a text.
  *
- * A state machine of two phases, as Animation.h shows: it runs, and once the
+ * A state machine of two phases, as Animation.h says: it runs, and once the
  * time has gone round, the cube dark, it is done.
  *
  * It takes 22 bytes of RAM on the AVR: the 5 characters of the time, the
