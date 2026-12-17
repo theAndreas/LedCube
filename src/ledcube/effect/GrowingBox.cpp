@@ -32,10 +32,10 @@ Voxel CornerVoxel(uint8_t corner) {
 
 // The corner opposite `corner` of the box of `size` voxels a side in it.
 Voxel Opposite(Voxel corner, uint8_t size) {
-  auto const reach{static_cast<uint8_t>(size - 1u)};
+  auto const reach{static_cast<uint_fast8_t>(size - 1u)};
   auto const inward{[reach](uint8_t coordinate) {
-    return (coordinate == 0u) ? reach
-                              : static_cast<uint8_t>(kLastCoordinate - reach);
+    return static_cast<uint8_t>((coordinate == 0u) ? reach
+                                                   : (kLastCoordinate - reach));
   }};
   return Voxel{inward(corner.x), inward(corner.y), inward(corner.z)};
 }
@@ -54,7 +54,7 @@ void GrowingBox::Step() {
   if (step_ == 0u) {
     from_ = static_cast<uint8_t>(internal::EffectRandom().Below(kCorners));
     // One of the seven others, so that it does not shrink where it grew.
-    auto const onward{static_cast<uint8_t>(
+    auto const onward{static_cast<uint_fast8_t>(
         1u + internal::EffectRandom().Below(kCorners - 1u))};
     into_ = static_cast<uint8_t>((from_ + onward) % kCorners);
   }

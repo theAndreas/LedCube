@@ -62,10 +62,10 @@ void BouncingBox::Draw(Frame& frame) const {
 // A face passed is passed as far back: the box turns at it, as a ball
 // bounces off a wall.
 void BouncingBox::Move(Motion& motion) {
-  auto next{static_cast<int16_t>(motion.quarters + motion.speed)};
+  auto next{static_cast<int_fast16_t>(motion.quarters + motion.speed)};
   if ((next < 0) || (next > kMostQuarters)) {
-    int16_t const face{(next < 0) ? int16_t{0} : kMostQuarters};
-    next = static_cast<int16_t>((2 * face) - next);
+    int_fast16_t const face{(next < 0) ? int_fast16_t{0} : kMostQuarters};
+    next = static_cast<int_fast16_t>((2 * face) - next);
     motion.speed = static_cast<int8_t>(-motion.speed);
   }
   motion.quarters = static_cast<uint8_t>(next);
@@ -74,10 +74,10 @@ void BouncingBox::Move(Motion& motion) {
 // The three speeds, 2, 3 and 4 quarters, each to an axis of chance.
 void BouncingBox::StartMoving() {
   auto const first{
-      static_cast<uint8_t>(internal::EffectRandom().Below(kSpeeds))};
-  auto const onward{
-      static_cast<uint8_t>(1u + internal::EffectRandom().Below(kSpeeds - 1u))};
-  auto const second{static_cast<uint8_t>((first + onward) % kSpeeds)};
+      static_cast<uint_fast8_t>(internal::EffectRandom().Below(kSpeeds))};
+  auto const onward{static_cast<uint_fast8_t>(
+      1u + internal::EffectRandom().Below(kSpeeds - 1u))};
+  auto const second{static_cast<uint_fast8_t>((first + onward) % kSpeeds)};
   x_.speed = static_cast<int8_t>(kSlowest + first);
   y_.speed = static_cast<int8_t>(kSlowest + second);
   z_.speed = static_cast<int8_t>(kSumOfSpeeds - x_.speed - y_.speed);
