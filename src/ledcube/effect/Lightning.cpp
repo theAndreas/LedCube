@@ -31,7 +31,7 @@ constexpr int_fast16_t kFarthestTurn{2};
 uint8_t TurnedFrom(uint8_t from) {
   auto const turn{
       static_cast<int_fast16_t>(internal::EffectRandom().Below(kTurns))};
-  int_fast16_t const to{from + turn - kFarthestTurn};
+  auto const to{static_cast<int_fast16_t>(from + turn - kFarthestTurn)};
   if (to < 0) {
     return 0u;
   }
