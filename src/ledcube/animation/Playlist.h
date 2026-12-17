@@ -37,9 +37,7 @@ struct PlaylistEntry {
    *
    * The runs come after the seconds and the transition last, so that an entry
    * of an animation and its seconds alone, `{0, 30}`, plays it for its
-   * seconds, anew at each end, and is passed into by a cut. A constructor
-   * rather than an aggregate: one of five members of which three are left
-   * out would make every sketch built with `-Wextra` warn of each.
+   * seconds, anew at each end, and is passed into by a cut.
    *
    * \param[in] animation_index As `animation`.
    * \param[in] seconds_at_most As `seconds`.
@@ -47,8 +45,10 @@ struct PlaylistEntry {
    * \param[in] passed_into_by As `transition`.
    * \param[in] passing_tenths As `transition_tenths`.
    */
-  // FN-3 asks a struct for more than 4 parameters, and FN-16 a type each for
-  // neighbours a caller could swap: this constructor makes that struct, its
+  // A constructor rather than an aggregate: one of five members of which
+  // three are left out would make every sketch built with -Wextra warn of
+  // each. FN-3 asks a struct for more than 4 parameters, and FN-16 a type each
+  // for neighbours a caller could swap: this constructor makes that struct, its
   // members in the order an aggregate took them. What keeps it from harm: the
   // order is the one a table of entries was written in before, and the tests
   // and SelfCheck read each member back from a table in flash.
@@ -81,6 +81,14 @@ struct PlaylistEntry {
    * \brief How the playlist passes into the entry, from the picture shown
    *        before into the animation's first; Transition::kCut, at once, if
    *        left out.
+   *
+   * The animation's first picture stands still until the transition is over
+   * and then starts to move. It is drawn on an empty frame, 64 bytes on the
+   * stack at each Update() meanwhile, so an animation that draws on what it
+   * finds goes on from its own picture on dark after a transition, where
+   * after a cut it finds the picture before. The next run of an entry starts
+   * with no transition, and every entry by a cut until
+   * Playlist::UseTransitions() is called.
    */
   Transition transition;
   /*!
@@ -98,27 +106,10 @@ struct PlaylistEntry {
  * Each entry names an animation by its index among `Animations` and starts
  * it anew by its default constructor, as Player::StartAt() does; once the
  * animation is done, the entry starts it anew for its next run, or the next
- * entry starts, as Wordclock starts its animations. An entry ends after its
- * runs or its seconds, whichever come first, and one of an animation that is
- * never done, as SineWave, after its seconds. The table lies in flash, 6
- * bytes an entry, and the Playlist in RAM takes a Player and 38 bytes more
- * on the AVR.
- *
- * An entry's transition turns the picture shown before into the first picture
- * of its animation, which stands still until the transition is over and then
- * starts to move; it draws that picture on an empty frame of 64 bytes on the
- * stack at each Update() meanwhile, so an animation that draws on what it
- * finds goes on from its own picture on dark after a transition, where after
- * a cut it finds the picture before. The next run of an entry starts with no
- * transition. A playlist plays the transitions once UseTransitions() is
- * called, which links their code, some 700 to 800 bytes of flash on the AVR;
- * until then each entry starts by a cut.
- *
- * Shuffle() plays the entries in an order of chance instead, each once a
- * round, as a music player shuffles, for a table of up to 32 entries. It
- * takes about 800 bytes of flash on the AVR, its drawing and the division of
- * 32 bits among them, in a sketch that calls it, and none in one that does
- * not.
+ * entry starts. The table lies in flash, 6 bytes an entry, and the Playlist
+ * in RAM takes a Player and 38 bytes more on the AVR. An entry passes into
+ * its animation by a transition once UseTransitions() is called, and
+ * Shuffle() plays the entries in an order of chance.
  *
  * \code{.cpp}
  * // The wave for 30 s, then the greeting three times, and again.
@@ -203,7 +194,8 @@ class Playlist {
    * The entry it plays goes on as it began, by a cut.
    *
    * Only here is their code named, as Shuffle() names its drawing: a sketch
-   * that never calls it takes none of its flash.
+   * that calls it takes some 700 to 800 bytes of flash on the AVR for them,
+   * one that never calls it none.
    *
    * \code{.cpp}
    * void setup() {
@@ -232,7 +224,9 @@ class Playlist {
    * The generator is the playlist's own, not the one SeedEffects() seeds: so
    * the order follows from `seed` alone, however many numbers the effects
    * draw meanwhile, which depends on when each frame is drawn. One noise
-   * value may seed both.
+   * value may seed both. A sketch that calls it takes about 800 bytes of
+   * flash on the AVR for the drawing and its division of 32 bits, one that
+   * does not none.
    *
    * \code{.cpp}
    * void setup() {

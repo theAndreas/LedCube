@@ -98,8 +98,7 @@ struct DrawAnimation {
  *        and draws it on the next frame.
  *
  * It holds the animation it plays in place, so that on the AVR it takes the
- * RAM of the largest of `Animations` and 6 bytes more, for which it plays,
- * the time of its last step and whether that time is set; not the sum of them
+ * RAM of the largest of `Animations` and 6 bytes more; not the sum of them
  * all, and no heap. An animation is a type of its own, as Animation.h says, so
  * that a call of it is no virtual one.
  *
@@ -129,8 +128,6 @@ class Player {
    * \brief Starts the animation of type `Animation`, made of `args`, in place
    *        of the one it plays.
    *
-   * Its time starts at the next Update(), which makes no step.
-   *
    * \tparam Animation One of `Animations`; any other stops the build.
    * \param[in] args What its constructor takes.
    */
@@ -145,7 +142,7 @@ class Player {
    *        default constructor, in place of the one it plays.
    *
    * For a playlist, which knows the animation by its index only when it
-   * runs. Its time starts at the next Update(), which makes no step.
+   * runs.
    *
    * \param[in] index Its position among `Animations`, from 0.
    * \return Ok, or Error::kOutOfRange, the animation it plays left as it was,
