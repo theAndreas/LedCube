@@ -20,7 +20,10 @@
 namespace ledcube {
 namespace {
 
-// Tests each pin of the chain: data, shift clock and storage clock.
+/*!
+ * Test that Begin() makes each pin of the chain an output: data, shift clock
+ * and storage clock.
+ */
 TEST_F(LedCubeTest, SetsItsPinsAsOutputsOnBegin) {
   Cube cube;
 
@@ -31,8 +34,10 @@ TEST_F(LedCubeTest, SetsItsPinsAsOutputsOnBegin) {
   EXPECT_EQ(mock_pins.modes[kStoragePin], OUTPUT);
 }
 
-// Tests the one latch of Begin(), zeros in all nine 74HC595, as they show
-// what they held at power-up until then.
+/*!
+ * Test that Begin() latches zeros in all nine 74HC595, once, as they show what
+ * they held at power-up until then.
+ */
 TEST_F(LedCubeTest, ClearsTheShiftRegistersOnBegin) {
   Cube cube;
 
@@ -42,7 +47,10 @@ TEST_F(LedCubeTest, ClearsTheShiftRegistersOnBegin) {
                                             0x00, 0x00, 0x00}}));
 }
 
-// Tests the order of calls a sketch makes in setup(): Begin(), then Start().
+/*!
+ * Test that Start() after Begin(), the order of calls a sketch makes in
+ * setup(), succeeds.
+ */
 TEST_F(LedCubeTest, StartsAfterBegin) {
   Cube cube;
   cube.Begin();
@@ -50,14 +58,19 @@ TEST_F(LedCubeTest, StartsAfterBegin) {
   EXPECT_EQ(cube.Start(), utl::Status::Ok());
 }
 
-// Tests Start() on a cube whose pins are not outputs yet.
+/*!
+ * Test that Start() on a cube whose pins are not outputs yet is refused.
+ */
 TEST_F(LedCubeTest, RefusesToStartBeforeBegin) {
   Cube cube;
 
   EXPECT_EQ(cube.Start(), Error::kWrongState);
 }
 
-// Tests a second Start() right after the first, without Stop() between.
+/*!
+ * Test that a second Start() right after the first, without Stop() between, is
+ * refused.
+ */
 TEST_F(LedCubeTest, RefusesToStartWhileRunning) {
   Cube cube;
   cube.Begin();
@@ -66,15 +79,20 @@ TEST_F(LedCubeTest, RefusesToStartWhileRunning) {
   EXPECT_EQ(cube.Start(), Error::kWrongState);
 }
 
-// Tests a cube just made, before the setup() of a sketch calls Begin().
+/*!
+ * Test that a cube just made, before the setup() of a sketch calls Begin(), has
+ * no state.
+ */
 TEST_F(LedCubeTest, HasNoStateBeforeBegin) {
   Cube cube;
 
   EXPECT_EQ(cube.state(), CubeState::kNone);
 }
 
-// Tests the state between Begin() and Start(), in which Update() does
-// nothing.
+/*!
+ * Test that Begin() makes the cube ready, the state between Begin() and
+ * Start(), in which Update() does nothing.
+ */
 TEST_F(LedCubeTest, IsReadyAfterBegin) {
   Cube cube;
 
@@ -83,7 +101,10 @@ TEST_F(LedCubeTest, IsReadyAfterBegin) {
   EXPECT_EQ(cube.state(), CubeState::kReady);
 }
 
-// Tests the state in which each Update() shows a layer.
+/*!
+ * Test that Start() makes the cube run, the state in which each Update() shows
+ * a layer.
+ */
 TEST_F(LedCubeTest, IsRunningAfterStart) {
   Cube cube;
   cube.Begin();
@@ -93,8 +114,10 @@ TEST_F(LedCubeTest, IsRunningAfterStart) {
   EXPECT_EQ(cube.state(), CubeState::kRunning);
 }
 
-// Tests the state after Stop(), which tells a stopped cube from one never
-// started.
+/*!
+ * Test that Stop() leaves the cube stopped, a state that tells a stopped cube
+ * from one never started.
+ */
 TEST_F(LedCubeTest, IsStoppedAfterStop) {
   Cube cube;
   Start(cube);
@@ -104,7 +127,10 @@ TEST_F(LedCubeTest, IsStoppedAfterStop) {
   EXPECT_EQ(cube.state(), CubeState::kStopped);
 }
 
-// Tests the layer that the first Update() after Start() shows.
+/*!
+ * Test that a cube just started is at layer 0, the one the first Update() after
+ * Start() shows.
+ */
 TEST_F(LedCubeTest, StartsAtTheFirstLayer) {
   Cube cube;
 
@@ -113,7 +139,9 @@ TEST_F(LedCubeTest, StartsAtTheFirstLayer) {
   EXPECT_EQ(cube.current_layer(), 0);
 }
 
-// Tests one Update(), which moves on from layer 0 to layer 1.
+/*!
+ * Test that one Update() moves on from layer 0 to layer 1.
+ */
 TEST_F(LedCubeTest, CountsTheLayerOnEachTask) {
   Cube cube;
   Start(cube);
@@ -123,7 +151,10 @@ TEST_F(LedCubeTest, CountsTheLayerOnEachTask) {
   EXPECT_EQ(cube.current_layer(), 1);
 }
 
-// Tests a cube just started, whose next frame nothing has drawn yet.
+/*!
+ * Test that a cube just started, whose next frame nothing has drawn yet, has it
+ * not marked ready.
+ */
 TEST_F(LedCubeTest, HasTheNextFrameNotReadyAtStart) {
   Cube cube;
 
@@ -132,7 +163,10 @@ TEST_F(LedCubeTest, HasTheNextFrameNotReadyAtStart) {
   EXPECT_FALSE(cube.next_frame_ready());
 }
 
-// Tests the mark before an Update() shows the frame and clears it.
+/*!
+ * Test that SetNextFrameReady() sets the mark, which stays until an Update()
+ * shows the frame and clears it.
+ */
 TEST_F(LedCubeTest, MarksTheNextFrameReady) {
   Cube cube;
   Start(cube);
@@ -142,8 +176,10 @@ TEST_F(LedCubeTest, MarksTheNextFrameReady) {
   EXPECT_TRUE(cube.next_frame_ready());
 }
 
-// Tests the mark after the eight layers and the swap of the frames, so that
-// the sketch may draw again.
+/*!
+ * Test that the mark is cleared after the eight layers and the swap of the
+ * frames, so that the sketch may draw again.
+ */
 TEST_F(LedCubeTest, ClearsTheMarkWhenItShowsTheNextFrame) {
   Cube cube;
   Start(cube);
@@ -153,11 +189,12 @@ TEST_F(LedCubeTest, ClearsTheMarkWhenItShowsTheNextFrame) {
   EXPECT_FALSE(cube.next_frame_ready());
 }
 
-/*
- * Tests that a frame drawn after a swap starts from the one shown:
- * - draws voxel 3 of row 1 and shows it;
- * - draws voxel 5 of the same row and shows it;
- * - the next frame then holds both, 0x28, not voxel 5 alone.
+/*!
+ * Test that a frame drawn after a swap starts from the one shown.
+ *
+ * - Draws voxel 3 of row 1 and shows it.
+ * - Draws voxel 5 of the same row and shows it.
+ * - The next frame then holds both, 0x28, not voxel 5 alone.
  */
 TEST_F(LedCubeTest, DrawsTheNextFrameOnTheShownOne) {
   Cube cube;
@@ -173,8 +210,10 @@ TEST_F(LedCubeTest, DrawsTheNextFrameOnTheShownOne) {
   EXPECT_EQ(voxels, 0x28);
 }
 
-// Tests Start() after Begin(), Start() and Stop(), as a sketch resumes a cube
-// it paused.
+/*!
+ * Test that Start() after Begin(), Start() and Stop() succeeds, as a sketch
+ * resumes a cube it paused.
+ */
 TEST_F(LedCubeTest, StartsAgainAfterStop) {
   Cube cube;
   cube.Begin();
@@ -184,8 +223,10 @@ TEST_F(LedCubeTest, StartsAgainAfterStop) {
   EXPECT_EQ(cube.Start(), utl::Status::Ok());
 }
 
-// Tests an Update() between Begin() and Start(), as the timer's interrupt may
-// come before the sketch starts the cube.
+/*!
+ * Test that an Update() between Begin() and Start() writes no pin, as the
+ * timer's interrupt may come before the sketch starts the cube.
+ */
 TEST_F(LedCubeTest, ShiftsNothingBeforeStart) {
   Cube cube;
   cube.Begin();
@@ -196,8 +237,10 @@ TEST_F(LedCubeTest, ShiftsNothingBeforeStart) {
   EXPECT_TRUE(mock_pins.writes.empty());
 }
 
-// Tests the latch of the first Update(): the byte of the layers selects layer
-// 0, and the rows of the empty frame are dark.
+/*!
+ * Test that in the latch of the first Update() the byte of the layers selects
+ * layer 0, and the rows of the empty frame are dark.
+ */
 TEST_F(LedCubeTest, ShowsTheFirstLayerOnTheFirstTask) {
   Cube cube;
   cube.Begin();
@@ -210,7 +253,9 @@ TEST_F(LedCubeTest, ShowsTheFirstLayerOnTheFirstTask) {
             (Bytes{0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
-// Tests the second Update(), whose byte of the layers selects layer 1.
+/*!
+ * Test that the byte of the layers of the second Update() selects layer 1.
+ */
 TEST_F(LedCubeTest, ShowsTheNextLayerOnEachTask) {
   Cube cube;
   cube.Begin();
@@ -224,11 +269,12 @@ TEST_F(LedCubeTest, ShowsTheNextLayerOnEachTask) {
             (Bytes{0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
-/*
- * Tests the swap of the frames at the end of a refresh:
- * - draws voxel 3 of row 1 in layer 0 and marks the frame ready;
- * - runs the eight layers of the frame shown;
- * - the ninth Update() shows layer 0 of the new frame, the voxel lit.
+/*!
+ * Test that the frames are swapped at the end of a refresh.
+ *
+ * - Draws voxel 3 of row 1 in layer 0 and marks the frame ready.
+ * - Runs the eight layers of the frame shown.
+ * - The ninth Update() shows layer 0 of the new frame, the voxel lit.
  */
 TEST_F(LedCubeTest, ShowsTheNextFrameAfterTheLastLayer) {
   Cube cube;
@@ -245,8 +291,10 @@ TEST_F(LedCubeTest, ShowsTheNextFrameAfterTheLastLayer) {
             (Bytes{0x01, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
-// Tests a frame drawn but not marked ready, which the ninth Update() does not
-// show: layer 0 stays dark.
+/*!
+ * Test that a frame drawn but not marked ready is not shown by the ninth
+ * Update(): layer 0 stays dark.
+ */
 TEST_F(LedCubeTest, KeepsTheFrameWhileTheNextIsNotReady) {
   Cube cube;
   cube.Begin();
@@ -261,8 +309,10 @@ TEST_F(LedCubeTest, KeepsTheFrameWhileTheNextIsNotReady) {
             (Bytes{0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
-// Tests a duration of 2 refreshes: after one, the frame marked ready waits,
-// and layer 0 of the shown frame stays dark.
+/*!
+ * Test that at a duration of 2 refreshes, the frame marked ready still waits
+ * after one, and layer 0 of the shown frame stays dark.
+ */
 TEST_F(LedCubeTest, KeepsTheFrameForItsDuration) {
   Cube cube;
   cube.SetFrameDuration(2);
@@ -279,7 +329,9 @@ TEST_F(LedCubeTest, KeepsTheFrameForItsDuration) {
             (Bytes{0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
-// Tests Stop() on a cube that is ready but has not started.
+/*!
+ * Test that Stop() on a cube that is ready but has not started is refused.
+ */
 TEST_F(LedCubeTest, RefusesToStopBeforeStart) {
   Cube cube;
   cube.Begin();
@@ -287,8 +339,10 @@ TEST_F(LedCubeTest, RefusesToStopBeforeStart) {
   EXPECT_EQ(cube.Stop(), Error::kWrongState);
 }
 
-// Tests a cube that shows every voxel lit, which Stop() darkens by one latch
-// of zeros, as the layer shown last would stay lit.
+/*!
+ * Test that Stop() darkens a cube that shows every voxel lit by one latch of
+ * zeros, as the layer shown last would stay lit.
+ */
 TEST_F(LedCubeTest, DarkensTheCubeOnStop) {
   Cube cube;
   Start(cube);
@@ -302,7 +356,9 @@ TEST_F(LedCubeTest, DarkensTheCubeOnStop) {
                                             0x00, 0x00, 0x00}}));
 }
 
-// Tests a Stop() refused before Start(), which leaves the pins alone.
+/*!
+ * Test that a Stop() refused before Start() leaves the pins alone.
+ */
 TEST_F(LedCubeTest, ShiftsNothingWhenItRefusesToStop) {
   Cube cube;
   cube.Begin();
@@ -313,8 +369,10 @@ TEST_F(LedCubeTest, ShiftsNothingWhenItRefusesToStop) {
   EXPECT_TRUE(mock_pins.writes.empty());
 }
 
-// Tests SetNextFrameReady() between Begin() and Start(), when no Update()
-// would show the frame.
+/*!
+ * Test that SetNextFrameReady() between Begin() and Start(), when no Update()
+ * would show the frame, is refused.
+ */
 TEST_F(LedCubeTest, RefusesToMarkTheNextFrameReadyBeforeStart) {
   Cube cube;
   cube.Begin();
@@ -322,8 +380,10 @@ TEST_F(LedCubeTest, RefusesToMarkTheNextFrameReadyBeforeStart) {
   EXPECT_EQ(cube.SetNextFrameReady(), Error::kWrongState);
 }
 
-// Tests a duration of 2 refreshes on a frame marked ready at once: the
-// Update() after the second refresh shows it.
+/*!
+ * Test that at a duration of 2 refreshes, a frame marked ready at once is shown
+ * by the Update() after the second refresh.
+ */
 TEST_F(LedCubeTest, ShowsTheNextFrameOnceItsDurationIsOver) {
   Cube cube;
   cube.SetFrameDuration(2);
@@ -339,10 +399,12 @@ TEST_F(LedCubeTest, ShowsTheNextFrameOnceItsDurationIsOver) {
             (Bytes{0x01, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
-/*
- * Tests a frame marked ready after the shown one has had its duration:
- * - a duration of 2, and three refreshes run before the frame is drawn;
- * - the next Update() starts a refresh and shows the new frame at once.
+/*!
+ * Test that a frame marked ready after the shown one has had its duration is
+ * shown at the next refresh.
+ *
+ * - A duration of 2, and three refreshes run before the frame is drawn.
+ * - The next Update() starts a refresh and shows the new frame at once.
  */
 TEST_F(LedCubeTest, ShowsAFrameMarkedAfterItsDurationAtTheNextRefresh) {
   Cube cube;
@@ -359,11 +421,12 @@ TEST_F(LedCubeTest, ShowsAFrameMarkedAfterItsDurationAtTheNextRefresh) {
             (Bytes{0x01, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
-/*
- * Tests that the duration counts again from a swap:
- * - a duration of 2, and an empty frame shown after two refreshes;
- * - a frame drawn and marked ready right after it;
- * - the Update() after one more refresh still shows the empty frame.
+/*!
+ * Test that the duration counts again from a swap.
+ *
+ * - A duration of 2, and an empty frame shown after two refreshes.
+ * - A frame drawn and marked ready right after it.
+ * - The Update() after one more refresh still shows the empty frame.
  */
 TEST_F(LedCubeTest, KeepsTheFrameItShowedForItsDurationAsWell) {
   Cube cube;
@@ -384,10 +447,10 @@ TEST_F(LedCubeTest, KeepsTheFrameItShowedForItsDurationAsWell) {
             (Bytes{0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
-/*
- * Tests a frame shown for 300 refreshes, beyond the 255 of the longest
- * duration, which the count holds at 255 rather than wrap to 0: a frame
- * marked ready then is shown by the next Update().
+/*!
+ * Test that a frame shown for 300 refreshes, beyond the 255 of the longest
+ * duration, has its count held at 255 rather than wrapped to 0: a frame marked
+ * ready then is shown by the next Update().
  */
 TEST_F(LedCubeTest, CountsTheRefreshesBeyondTheLongestDuration) {
   Cube cube;
@@ -404,8 +467,10 @@ TEST_F(LedCubeTest, CountsTheRefreshesBeyondTheLongestDuration) {
             (Bytes{0x01, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
-// Tests that Draw() calls the drawing with the next frame: once marked ready
-// and shown, layer 0 shows the voxel it drew.
+/*!
+ * Test that Draw() calls the drawing with the next frame: once marked ready and
+ * shown, layer 0 shows the voxel it drew.
+ */
 TEST_F(LedCubeTest, DrawsIntoTheNextFrame) {
   Cube cube;
   Start(cube);
@@ -421,8 +486,10 @@ TEST_F(LedCubeTest, DrawsIntoTheNextFrame) {
             (Bytes{0x01, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
-// Tests the frame that Draw() hands over after a swap, which holds the voxel
-// of the frame shown.
+/*!
+ * Test that the frame Draw() hands over after a swap holds the voxel of the
+ * frame shown.
+ */
 TEST_F(LedCubeTest, DrawsOnACopyOfTheShownFrame) {
   Cube cube;
   Start(cube);
@@ -439,8 +506,10 @@ TEST_F(LedCubeTest, DrawsOnACopyOfTheShownFrame) {
   EXPECT_EQ(voxels, 0x08);
 }
 
-// Tests Draw() after the nine Update() that show the frame marked ready and
-// hand the next one back to the sketch.
+/*!
+ * Test that Draw() succeeds after the nine Update() that show the frame marked
+ * ready and hand the next one back to the sketch.
+ */
 TEST_F(LedCubeTest, DrawsAgainOnceTheNextFrameIsShown) {
   Cube cube;
   MarkTheNextFrameReady(cube);
@@ -449,8 +518,10 @@ TEST_F(LedCubeTest, DrawsAgainOnceTheNextFrameIsShown) {
   EXPECT_EQ(cube.Draw([](Frame&) {}), utl::Status::Ok());
 }
 
-// Tests Draw() on a frame marked ready that Update() may copy into at any
-// time; the drawing is not called.
+/*!
+ * Test that Draw() on a frame marked ready, which Update() may copy into at any
+ * time, is refused, and the drawing is not called.
+ */
 TEST_F(LedCubeTest, RefusesToDrawWhileTheNextFrameIsReady) {
   Cube cube;
   MarkTheNextFrameReady(cube);
@@ -461,8 +532,10 @@ TEST_F(LedCubeTest, RefusesToDrawWhileTheNextFrameIsReady) {
   EXPECT_FALSE(drawn);
 }
 
-// Tests the full level on a cube that dims: Update() latches layer 1 of the
-// lit frame itself, without Light().
+/*!
+ * Test that on a cube that dims, at the full level, Update() latches layer 1 of
+ * the lit frame itself, without Light().
+ */
 TEST_F(LedCubeTest, ShowsALayerAtOnceAtTheFullBrightness) {
   DimmedCube cube;
   StartLitAt(cube, kMaxBrightness);
@@ -474,8 +547,10 @@ TEST_F(LedCubeTest, ShowsALayerAtOnceAtTheFullBrightness) {
             (Bytes{0x02, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}));
 }
 
-// Tests level 8: Update() latches only the zeros that darken the layer
-// before, and leaves layer 1 waiting for Light().
+/*!
+ * Test that at level 8, Update() latches only the zeros that darken the layer
+ * before, and leaves layer 1 waiting for Light().
+ */
 TEST_F(LedCubeTest, LeavesALayerDarkUntilLightBelowTheFullBrightness) {
   DimmedCube cube;
   StartLitAt(cube, 8u);
@@ -488,8 +563,10 @@ TEST_F(LedCubeTest, LeavesALayerDarkUntilLightBelowTheFullBrightness) {
                 {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}}));
 }
 
-// Tests level 8: Light() latches layer 1, which the Update() before shifted
-// out.
+/*!
+ * Test that at level 8, Light() latches layer 1, which the Update() before
+ * shifted out.
+ */
 TEST_F(LedCubeTest, LightsTheLayerOnLightBelowTheFullBrightness) {
   DimmedCube cube;
   StartLitAt(cube, 8u);
@@ -503,8 +580,10 @@ TEST_F(LedCubeTest, LightsTheLayerOnLightBelowTheFullBrightness) {
                 {0x02, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}}));
 }
 
-// Tests level 8: the Update() after Light() latches zeros first, so that the
-// lit time of a layer ends at the same point for each.
+/*!
+ * Test that at level 8, the Update() after Light() latches zeros first, so that
+ * the lit time of a layer ends at the same point for each.
+ */
 TEST_F(LedCubeTest, DarkensTheLayerItLitOnTheNextTask) {
   DimmedCube cube;
   StartLitAt(cube, 8u);
@@ -519,8 +598,10 @@ TEST_F(LedCubeTest, DarkensTheLayerItLitOnTheNextTask) {
                 {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}}));
 }
 
-// Tests level 0, at which Update() latches only the zeros and shifts no
-// layer, so that Light() has none to light.
+/*!
+ * Test that at level 0, Update() latches only the zeros and shifts no layer, so
+ * that Light() has none to light.
+ */
 TEST_F(LedCubeTest, ShowsNothingAtBrightnessZero) {
   DimmedCube cube;
   StartLitAt(cube, 0u);
@@ -534,8 +615,10 @@ TEST_F(LedCubeTest, ShowsNothingAtBrightnessZero) {
                 {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}}));
 }
 
-// Tests Light() at the full level, where Update() showed the layer itself:
-// an interrupt that still comes writes no pin.
+/*!
+ * Test that at the full level, where Update() showed the layer itself, a
+ * Light() of an interrupt that still comes writes no pin.
+ */
 TEST_F(LedCubeTest, IgnoresLightAtTheFullBrightness) {
   DimmedCube cube;
   StartLitAt(cube, kMaxBrightness);
@@ -547,8 +630,10 @@ TEST_F(LedCubeTest, IgnoresLightAtTheFullBrightness) {
   EXPECT_TRUE(mock_pins.writes.empty());
 }
 
-// Tests Light() on a cube set to level 8 but not started, with no layer that
-// Update() left waiting.
+/*!
+ * Test that Light() on a cube set to level 8 but not started, with no layer
+ * that Update() left waiting, writes no pin.
+ */
 TEST_F(LedCubeTest, IgnoresLightWhileItDoesNotRun) {
   DimmedCube cube;
   cube.Begin();
@@ -560,15 +645,21 @@ TEST_F(LedCubeTest, IgnoresLightWhileItDoesNotRun) {
   EXPECT_TRUE(mock_pins.writes.empty());
 }
 
-// Tests 16, one above the kMaxBrightness of Atmega328pTimer1.
+/*!
+ * Test that 16, one above the kMaxBrightness of Atmega328pTimer1, is refused as
+ * out of range.
+ */
 TEST_F(LedCubeTest, RefusesABrightnessAboveTheFull) {
   DimmedCube cube;
 
   EXPECT_EQ(cube.SetBrightness(16u), Error::kOutOfRange);
 }
 
-// Tests 16 refused on a cube at level 8, which still leaves the next layer to
-// Light(), where the full level would show it at once.
+/*!
+ * Test that 16 refused on a cube at level 8 leaves it at 8: the next Update()
+ * still leaves the layer to Light(), where the full level would show it at
+ * once.
+ */
 TEST_F(LedCubeTest, KeepsItsBrightnessWhenItRefusesOne) {
   DimmedCube cube;
   StartLitAt(cube, 8u);
@@ -582,8 +673,10 @@ TEST_F(LedCubeTest, KeepsItsBrightnessWhenItRefusesOne) {
                 {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}}));
 }
 
-// Tests level 8, which moves compare match B, the interrupt of Light(), to
-// as long before the next layer as the level lights one.
+/*!
+ * Test that level 8 moves compare match B, the interrupt of Light(), to as long
+ * before the next layer as the level lights one.
+ */
 TEST_F(LedCubeTest, SetsTheTimerToLightTheLayerAtTheBrightness) {
   DimmedCube cube;
 
@@ -592,8 +685,10 @@ TEST_F(LedCubeTest, SetsTheTimerToLightTheLayerAtTheBrightness) {
   EXPECT_EQ(OCR1B, 1966u);
 }
 
-// Tests a second Light() after the first lit the waiting layer, which finds
-// none left to light.
+/*!
+ * Test that a second Light() after the first lit the waiting layer finds none
+ * left to light.
+ */
 TEST_F(LedCubeTest, IgnoresLightWithNoLayerWaiting) {
   DimmedCube cube;
   StartLitAt(cube, 8u);
@@ -606,11 +701,14 @@ TEST_F(LedCubeTest, IgnoresLightWithNoLayerWaiting) {
   EXPECT_TRUE(LatchedFrom(before).empty());
 }
 
-/*
- * Tests a level dropped from 1 to 0 while a layer waits for Light(). That
- * layer, which the new level never lights, would be latched by the next dark
- * edge, and at 0 by every one after it: two tasks with their Light() latch
- * only zeros.
+/*!
+ * Test that a level dropped from 1 to 0 while a layer waits for Light() keeps
+ * the cube dark. That layer, which the new level never lights, would be latched
+ * by the next dark edge, and at 0 by every one after it.
+ *
+ * - Starts at level 1, and Update() leaves a layer waiting.
+ * - SetBrightness(0).
+ * - Two tasks with their Light() latch only zeros.
  */
 TEST_F(LedCubeTest, StaysDarkWhenTheLevelDropsToZeroBeforeLight) {
   DimmedCube cube;
@@ -630,8 +728,10 @@ TEST_F(LedCubeTest, StaysDarkWhenTheLevelDropsToZeroBeforeLight) {
                 {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}}));
 }
 
-// Tests a level raised from 1 to the full while a layer waits for Light():
-// the next Update() latches zeros over it first, then layer 2 at once.
+/*!
+ * Test that after a level raised from 1 to the full while a layer waits for
+ * Light(), the next Update() latches zeros over it first, then layer 2 at once.
+ */
 TEST_F(LedCubeTest, DarkensBeforeTheNextLayerWhenTheLevelRisesToTheFull) {
   DimmedCube cube;
   StartLitAt(cube, 1u);
@@ -647,8 +747,10 @@ TEST_F(LedCubeTest, DarkensBeforeTheNextLayerWhenTheLevelRisesToTheFull) {
                 {0x04, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}}));
 }
 
-// Tests a level changed from 1 to 8 while a layer waits for Light(): the
-// next Update() latches zeros over it, and leaves the next layer waiting.
+/*!
+ * Test that after a level changed from 1 to 8 while a layer waits for Light(),
+ * the next Update() latches zeros over it, and leaves the next layer waiting.
+ */
 TEST_F(LedCubeTest, DarkensALayerLeftUnlitWhenTheLevelChangesBelowTheFull) {
   DimmedCube cube;
   StartLitAt(cube, 1u);
@@ -663,8 +765,10 @@ TEST_F(LedCubeTest, DarkensALayerLeftUnlitWhenTheLevelChangesBelowTheFull) {
                 {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}}));
 }
 
-// Tests Stop() and Start() while a layer waits for Light(), so that a late
-// interrupt after the restart lights nothing.
+/*!
+ * Test that Stop() and Start() while a layer waits for Light() leave none
+ * waiting, so that a late interrupt after the restart lights nothing.
+ */
 TEST_F(LedCubeTest, LeavesNoLayerWaitingOnStop) {
   DimmedCube cube;
   StartLitAt(cube, 8u);
@@ -678,8 +782,11 @@ TEST_F(LedCubeTest, LeavesNoLayerWaitingOnStop) {
   EXPECT_TRUE(LatchedFrom(before).empty());
 }
 
-// Tests Update() between Begin() and Start() on a cube set to level 8, as the
-// timer's interrupt may come before the sketch starts the cube.
+/*!
+ * Test that an Update() between Begin() and Start() on a cube set to level 8
+ * writes no pin, as the timer's interrupt may come before the sketch starts the
+ * cube.
+ */
 TEST_F(LedCubeTest, ShiftsNothingBeforeStartThoughItDims) {
   DimmedCube cube;
   cube.Begin();
@@ -691,8 +798,8 @@ TEST_F(LedCubeTest, ShiftsNothingBeforeStartThoughItDims) {
   EXPECT_TRUE(mock_pins.writes.empty());
 }
 
-/*
- * Tests the first two writes of an Update() at level 8, a pulse of the
+/*!
+ * Test that the first two writes of an Update() at level 8 are a pulse of the
  * storage pin. The lit time of every dimmed level ends at this edge: a shift
  * before the latch would lengthen each by the time of 72 bits.
  */
@@ -710,8 +817,10 @@ TEST_F(LedCubeTest, DarkensByALatchAloneAtTheStartOfATask) {
   EXPECT_EQ(mock_pins.writes[1].level, LOW);
 }
 
-// Tests Begin() again while a layer waits for Light(), so that a late
-// interrupt lights nothing.
+/*!
+ * Test that Begin() again while a layer waits for Light() leaves none waiting,
+ * so that a late interrupt lights nothing.
+ */
 TEST_F(LedCubeTest, LeavesNoLayerWaitingOnBeginAgain) {
   DimmedCube cube;
   StartLitAt(cube, 8u);

@@ -11,15 +11,19 @@
 namespace ledcube::internal {
 namespace {
 
-// Tests the position before the first step, of one made at run time, as an
-// effect's member is.
+/*!
+ * Test that one made at run time, as an effect's member is, is at position 0
+ * before the first step.
+ */
 TEST(BackAndForthTest, StartsAtZero) {
   BackAndForth const bounce{MadeTo(3u)};
 
   EXPECT_EQ(bounce.position(), 0u);
 }
 
-// Tests a last of 3, reached in as many steps.
+/*!
+ * Test that a last of 3 is reached in as many steps.
+ */
 TEST(BackAndForthTest, CountsUpToItsLast) {
   BackAndForth bounce{3u};
 
@@ -30,7 +34,9 @@ TEST(BackAndForthTest, CountsUpToItsLast) {
   EXPECT_EQ(bounce.position(), 3u);
 }
 
-// Tests the step after the last, which goes down rather than past it.
+/*!
+ * Test that the step after the last goes down, to 2, rather than past it.
+ */
 TEST(BackAndForthTest, TurnsBackAtItsLast) {
   BackAndForth bounce{3u};
   bounce.Step();
@@ -42,8 +48,13 @@ TEST(BackAndForthTest, TurnsBackAtItsLast) {
   EXPECT_EQ(bounce.position(), 2u);
 }
 
-// Tests a last of 2: two steps up and two down, of which only the last ends the
-// round.
+/*!
+ * Test that a round of a last of 2, two steps up and two down, ends only with
+ * the last of them, back at 0.
+ *
+ * - The first three steps do not end the round.
+ * - The fourth does, at position 0.
+ */
 TEST(BackAndForthTest, EndsARoundBackAtZero) {
   BackAndForth bounce{2u};
   ASSERT_FALSE(bounce.Step());
@@ -54,8 +65,13 @@ TEST(BackAndForthTest, EndsARoundBackAtZero) {
   EXPECT_EQ(bounce.position(), 0u);
 }
 
-// Tests a last of 1, the least, whose round is two steps: the third goes up
-// again.
+/*!
+ * Test that a last of 1, the least, whose round is two steps, goes up again at
+ * the third.
+ *
+ * - The second step ends the round.
+ * - The third ends none, and goes up to 1.
+ */
 TEST(BackAndForthTest, GoesUpAgainAfterARound) {
   BackAndForth bounce{1u};
   ASSERT_FALSE(bounce.Step());

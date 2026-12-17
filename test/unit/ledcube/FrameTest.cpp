@@ -14,7 +14,10 @@
 namespace ledcube {
 namespace {
 
-// Tests a voxel inside the cube, read back as bit x of its row along x.
+/*!
+ * Test that a voxel inside the cube is lit and reads back as bit x of its row
+ * along x.
+ */
 TEST(FrameTest, SetsAVoxel) {
   Frame frame;
 
@@ -23,14 +26,20 @@ TEST(FrameTest, SetsAVoxel) {
   EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x08);
 }
 
-// Tests an x of 8, the first coordinate past the edge of the cube.
+/*!
+ * Test that an x of 8, the first coordinate past the edge of the cube, is
+ * refused as out of range.
+ */
 TEST(FrameTest, RefusesAVoxelBeyondTheCube) {
   Frame frame;
 
   EXPECT_EQ(frame.SetVoxel(8, 0, 0), Error::kOutOfRange);
 }
 
-// Tests a frame with every voxel lit, so that only the one bit clears.
+/*!
+ * Test that clearing a voxel of a frame with every voxel lit darkens only its
+ * one bit.
+ */
 TEST(FrameTest, ClearsAVoxel) {
   Frame frame;
   frame.SetVoxels();
@@ -40,14 +49,19 @@ TEST(FrameTest, ClearsAVoxel) {
   EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0xF7);
 }
 
-// Tests a y of 8, the first coordinate past the edge, on the second axis.
+/*!
+ * Test that a y of 8, the first coordinate past the edge, on the second axis,
+ * is refused as out of range.
+ */
 TEST(FrameTest, RefusesToClearAVoxelBeyondTheCube) {
   Frame frame;
 
   EXPECT_EQ(frame.ClearVoxel(0, 8, 0), Error::kOutOfRange);
 }
 
-// Tests a value of true on a dark frame, which lights the one voxel.
+/*!
+ * Test that a value of true on a dark frame lights the one voxel.
+ */
 TEST(FrameTest, WritesAVoxelOn) {
   Frame frame;
 
@@ -56,7 +70,10 @@ TEST(FrameTest, WritesAVoxelOn) {
   EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x08);
 }
 
-// Tests a value of false on a frame with every voxel lit.
+/*!
+ * Test that a value of false on a frame with every voxel lit darkens only the
+ * one voxel.
+ */
 TEST(FrameTest, WritesAVoxelOff) {
   Frame frame;
   frame.SetVoxels();
@@ -66,14 +83,19 @@ TEST(FrameTest, WritesAVoxelOff) {
   EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0xF7);
 }
 
-// Tests a z of 8, the first coordinate past the edge, on the third axis.
+/*!
+ * Test that a z of 8, the first coordinate past the edge, on the third axis,
+ * is refused as out of range.
+ */
 TEST(FrameTest, RefusesToWriteAVoxelBeyondTheCube) {
   Frame frame;
 
   EXPECT_EQ(frame.WriteVoxel(0, 0, 8, true), Error::kOutOfRange);
 }
 
-// Tests a voxel read back after it was lit.
+/*!
+ * Test that a voxel reads back as lit after it was lit.
+ */
 TEST(FrameTest, GetsAVoxelItDrew) {
   Frame frame;
   ASSERT_EQ(frame.SetVoxel(3, 1, 0), utl::Status::Ok());
@@ -84,7 +106,10 @@ TEST(FrameTest, GetsAVoxelItDrew) {
   EXPECT_TRUE(on.value());
 }
 
-// Tests the dark neighbour of a lit voxel, so that a read takes its own bit.
+/*!
+ * Test that the dark neighbour of a lit voxel reads as dark, so that a read
+ * takes its own bit.
+ */
 TEST(FrameTest, GetsAVoxelThatIsOff) {
   Frame frame;
   ASSERT_EQ(frame.SetVoxel(3, 1, 0), utl::Status::Ok());
@@ -95,7 +120,9 @@ TEST(FrameTest, GetsAVoxelThatIsOff) {
   EXPECT_FALSE(on.value());
 }
 
-// Tests an x of 8, past the edge, on a read rather than a write.
+/*!
+ * Test that an x of 8, past the edge, is refused on a read as on a write.
+ */
 TEST(FrameTest, RefusesToGetAVoxelBeyondTheCube) {
   Frame const frame{};
 
@@ -104,7 +131,9 @@ TEST(FrameTest, RefusesToGetAVoxelBeyondTheCube) {
   EXPECT_EQ(on.status(), Error::kOutOfRange);
 }
 
-// Tests a row of lit and dark voxels, 0xA5, read back as it was written.
+/*!
+ * Test that a row of lit and dark voxels, 0xA5, reads back as it was written.
+ */
 TEST(FrameTest, SetsTheVoxelsAlongX) {
   Frame frame;
 
@@ -113,14 +142,20 @@ TEST(FrameTest, SetsTheVoxelsAlongX) {
   EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0xA5);
 }
 
-// Tests a y of 8, past the edge, of the row along x at y and z.
+/*!
+ * Test that a y of 8, past the edge, of the row along x at y and z is refused
+ * as out of range.
+ */
 TEST(FrameTest, RefusesToSetVoxelsAlongXBeyondTheCube) {
   Frame frame;
 
   EXPECT_EQ(frame.SetVoxelsX(8, 0, 0xA5), Error::kOutOfRange);
 }
 
-// Tests a row written unchecked and read back through the checked read.
+/*!
+ * Test that a row written unchecked reads back as it was through the checked
+ * read.
+ */
 TEST(FrameTest, GetsTheVoxelsAlongX) {
   Frame frame;
   frame.SetVoxelsXFast(1, 0, 0xA5);
@@ -131,7 +166,10 @@ TEST(FrameTest, GetsTheVoxelsAlongX) {
   EXPECT_EQ(voxels.value(), 0xA5);
 }
 
-// Tests a z of 8, past the edge, of the row along x at y and z.
+/*!
+ * Test that a z of 8, past the edge, of the row along x at y and z is refused
+ * as out of range.
+ */
 TEST(FrameTest, RefusesToGetVoxelsAlongXBeyondTheCube) {
   Frame const frame{};
 
@@ -140,8 +178,14 @@ TEST(FrameTest, RefusesToGetVoxelsAlongXBeyondTheCube) {
   EXPECT_EQ(voxels.status(), Error::kOutOfRange);
 }
 
-// Tests 0xA5 along y at x 3: bit y of the value is bit 3 of the row along x
-// at that y, checked at a lit y, a dark one and the last.
+/*!
+ * Test that 0xA5 along y at x 3 sets bit 3 of the row along x at each y to bit
+ * y of the value.
+ *
+ * - At y 0, a lit bit of the value, the row along x is 0x08.
+ * - At y 1, a dark one, it is 0x00.
+ * - At y 7, the last, it is 0x08.
+ */
 TEST(FrameTest, SetsTheVoxelsAlongY) {
   Frame frame;
 
@@ -152,15 +196,20 @@ TEST(FrameTest, SetsTheVoxelsAlongY) {
   EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0x08);
 }
 
-// Tests a z of 8, past the edge, of the row along y at x and z.
+/*!
+ * Test that a z of 8, past the edge, of the row along y at x and z is refused
+ * as out of range.
+ */
 TEST(FrameTest, RefusesToSetVoxelsAlongYBeyondTheCube) {
   Frame frame;
 
   EXPECT_EQ(frame.SetVoxelsY(0, 8, 0xA5), Error::kOutOfRange);
 }
 
-// Tests the voxels at y 0 and 7 of x 3, the ends of the row along y, which
-// read as its lowest and its highest bit.
+/*!
+ * Test that the voxels at y 0 and 7 of x 3, the ends of the row along y, read
+ * as its lowest and its highest bit, 0x81.
+ */
 TEST(FrameTest, GetsTheVoxelsAlongY) {
   Frame frame;
   frame.SetVoxelsXFast(0, 0, 0x08);
@@ -172,7 +221,10 @@ TEST(FrameTest, GetsTheVoxelsAlongY) {
   EXPECT_EQ(voxels.value(), 0x81);
 }
 
-// Tests an x of 8, past the edge, of the row along y at x and z.
+/*!
+ * Test that an x of 8, past the edge, of the row along y at x and z is refused
+ * as out of range.
+ */
 TEST(FrameTest, RefusesToGetVoxelsAlongYBeyondTheCube) {
   Frame const frame{};
 
@@ -181,8 +233,14 @@ TEST(FrameTest, RefusesToGetVoxelsAlongYBeyondTheCube) {
   EXPECT_EQ(voxels.status(), Error::kOutOfRange);
 }
 
-// Tests 0xA5 along z at x 3 and y 1: bit z of the value is bit 3 of the row
-// along x in layer z, checked at a lit layer, a dark one and the last.
+/*!
+ * Test that 0xA5 along z at x 3 and y 1 sets bit 3 of the row along x in each
+ * layer z to bit z of the value.
+ *
+ * - In layer 0, a lit bit of the value, the row along x is 0x08.
+ * - In layer 1, a dark one, it is 0x00.
+ * - In layer 7, the last, it is 0x08.
+ */
 TEST(FrameTest, SetsTheVoxelsAlongZ) {
   Frame frame;
 
@@ -193,15 +251,20 @@ TEST(FrameTest, SetsTheVoxelsAlongZ) {
   EXPECT_EQ(frame.GetVoxelsXFast(1, 7), 0x08);
 }
 
-// Tests an x of 8, past the edge, of the row along z at x and y.
+/*!
+ * Test that an x of 8, past the edge, of the row along z at x and y is refused
+ * as out of range.
+ */
 TEST(FrameTest, RefusesToSetVoxelsAlongZBeyondTheCube) {
   Frame frame;
 
   EXPECT_EQ(frame.SetVoxelsZ(8, 0, 0xA5), Error::kOutOfRange);
 }
 
-// Tests the voxels at z 0 and 7 of x 3 and y 1, the ends of the row along z,
-// which read as its lowest and its highest bit.
+/*!
+ * Test that the voxels at z 0 and 7 of x 3 and y 1, the ends of the row along
+ * z, read as its lowest and its highest bit, 0x81.
+ */
 TEST(FrameTest, GetsTheVoxelsAlongZ) {
   Frame frame;
   frame.SetVoxelsXFast(1, 0, 0x08);
@@ -213,7 +276,10 @@ TEST(FrameTest, GetsTheVoxelsAlongZ) {
   EXPECT_EQ(voxels.value(), 0x81);
 }
 
-// Tests a y of 8, past the edge, of the row along z at x and y.
+/*!
+ * Test that a y of 8, past the edge, of the row along z at x and y is refused
+ * as out of range.
+ */
 TEST(FrameTest, RefusesToGetVoxelsAlongZBeyondTheCube) {
   Frame const frame{};
 
@@ -222,7 +288,10 @@ TEST(FrameTest, RefusesToGetVoxelsAlongZBeyondTheCube) {
   EXPECT_EQ(voxels.status(), Error::kOutOfRange);
 }
 
-// Tests a voxel inside the cube, as the unchecked call asks of its caller.
+/*!
+ * Test that a voxel inside the cube, as the unchecked call asks of its caller,
+ * is lit.
+ */
 TEST(FrameTest, SetsAVoxelWithoutACheck) {
   Frame frame;
 
@@ -231,7 +300,10 @@ TEST(FrameTest, SetsAVoxelWithoutACheck) {
   EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x08);
 }
 
-// Tests a frame with every voxel lit, so that only the one bit clears.
+/*!
+ * Test that clearing a voxel unchecked on a frame with every voxel lit darkens
+ * only its one bit.
+ */
 TEST(FrameTest, ClearsAVoxelWithoutACheck) {
   Frame frame;
   frame.SetVoxels();
@@ -241,7 +313,10 @@ TEST(FrameTest, ClearsAVoxelWithoutACheck) {
   EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0xF7);
 }
 
-// Tests a value of true on a dark frame, which lights the one voxel.
+/*!
+ * Test that a value of true written unchecked on a dark frame lights the one
+ * voxel.
+ */
 TEST(FrameTest, WritesAVoxelWithoutACheck) {
   Frame frame;
 
@@ -250,7 +325,9 @@ TEST(FrameTest, WritesAVoxelWithoutACheck) {
   EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x08);
 }
 
-// Tests a lit voxel and its dark neighbour, which read as 1 and 0.
+/*!
+ * Test that a lit voxel and its dark neighbour read unchecked as 1 and 0.
+ */
 TEST(FrameTest, GetsAVoxelWithoutACheck) {
   Frame frame;
   frame.SetVoxelsXFast(1, 0, 0x08);
@@ -259,7 +336,10 @@ TEST(FrameTest, GetsAVoxelWithoutACheck) {
   EXPECT_EQ(frame.GetVoxelFast(2, 1, 0), 0);
 }
 
-// Tests 0x81, the two ends of the row along y, read back unchecked.
+/*!
+ * Test that 0x81, the two ends of the row along y, reads back unchecked as it
+ * was written.
+ */
 TEST(FrameTest, SetsTheVoxelsAlongYWithoutACheck) {
   Frame frame;
 
@@ -268,7 +348,10 @@ TEST(FrameTest, SetsTheVoxelsAlongYWithoutACheck) {
   EXPECT_EQ(frame.GetVoxelsYFast(3, 0), 0x81);
 }
 
-// Tests 0x81, the two ends of the row along z, read back unchecked.
+/*!
+ * Test that 0x81, the two ends of the row along z, reads back unchecked as it
+ * was written.
+ */
 TEST(FrameTest, SetsTheVoxelsAlongZWithoutACheck) {
   Frame frame;
 
@@ -277,7 +360,10 @@ TEST(FrameTest, SetsTheVoxelsAlongZWithoutACheck) {
   EXPECT_EQ(frame.GetVoxelsZFast(3, 1), 0x81);
 }
 
-// Tests the first and the last row along x, at y and z 0 and at 7.
+/*!
+ * Test that lighting every voxel lights the first and the last row along x,
+ * at y and z 0 and at 7.
+ */
 TEST(FrameTest, SetsEveryVoxel) {
   Frame frame;
 
@@ -287,7 +373,10 @@ TEST(FrameTest, SetsEveryVoxel) {
   EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0xFF);
 }
 
-// Tests a frame with every voxel lit, at its first and its last row.
+/*!
+ * Test that clearing a frame with every voxel lit darkens its first and its
+ * last row.
+ */
 TEST(FrameTest, ClearsEveryVoxel) {
   Frame frame;
   frame.SetVoxels();
@@ -298,7 +387,9 @@ TEST(FrameTest, ClearsEveryVoxel) {
   EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0x00);
 }
 
-// Tests the last plane across x, bit 7 of every row along x.
+/*!
+ * Test that the last plane across x lights bit 7 of every row along x.
+ */
 TEST(FrameTest, SetsAPlaneAcrossX) {
   Frame frame;
 
@@ -308,8 +399,10 @@ TEST(FrameTest, SetsAPlaneAcrossX) {
   EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0x80);
 }
 
-// Tests the plane at y 2, whole rows along x in each layer, and the rows
-// beside it, which stay dark.
+/*!
+ * Test that the plane at y 2 lights whole rows along x in each layer, and the
+ * rows beside it stay dark.
+ */
 TEST(FrameTest, SetsAPlaneAcrossY) {
   Frame frame;
 
@@ -321,8 +414,10 @@ TEST(FrameTest, SetsAPlaneAcrossY) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 7), 0x00);
 }
 
-// Tests the plane at z 0, the first layer, and the layer above, which stays
-// dark.
+/*!
+ * Test that the plane at z 0 lights the first layer, and the layer above stays
+ * dark.
+ */
 TEST(FrameTest, SetsAPlaneAcrossZ) {
   Frame frame;
 
@@ -333,7 +428,10 @@ TEST(FrameTest, SetsAPlaneAcrossZ) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 1), 0x00);
 }
 
-// Tests the first plane across x on a lit frame, bit 0 of every row.
+/*!
+ * Test that the first plane across x on a lit frame darkens bit 0 of every
+ * row.
+ */
 TEST(FrameTest, ClearsAPlaneAcrossX) {
   Frame frame;
   frame.SetVoxels();
@@ -344,8 +442,10 @@ TEST(FrameTest, ClearsAPlaneAcrossX) {
   EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0xFE);
 }
 
-// Tests the last plane across y on a lit frame, and the row beside it, which
-// stays lit.
+/*!
+ * Test that the last plane across y on a lit frame darkens its rows, and the
+ * row beside it stays lit.
+ */
 TEST(FrameTest, ClearsAPlaneAcrossY) {
   Frame frame;
   frame.SetVoxels();
@@ -357,8 +457,10 @@ TEST(FrameTest, ClearsAPlaneAcrossY) {
   EXPECT_EQ(frame.GetVoxelsXFast(6, 0), 0xFF);
 }
 
-// Tests the layer at z 4 on a lit frame, and the layers on both sides, which
-// stay lit.
+/*!
+ * Test that the layer at z 4 on a lit frame darkens, and the layers on both
+ * sides stay lit.
+ */
 TEST(FrameTest, ClearsAPlaneAcrossZ) {
   Frame frame;
   frame.SetVoxels();
@@ -371,8 +473,10 @@ TEST(FrameTest, ClearsAPlaneAcrossZ) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 5), 0xFF);
 }
 
-// Tests an index of 8 across z, which lights nothing, not even the last
-// layer.
+/*!
+ * Test that an index of 8 across z is refused and lights nothing, not even the
+ * last layer.
+ */
 TEST(FrameTest, RefusesToSetAPlaneBeyondTheCube) {
   Frame frame;
 
@@ -380,7 +484,10 @@ TEST(FrameTest, RefusesToSetAPlaneBeyondTheCube) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 7), 0x00);
 }
 
-// Tests an index of 8 across x on a lit frame, which darkens nothing.
+/*!
+ * Test that an index of 8 across x on a lit frame is refused and darkens
+ * nothing.
+ */
 TEST(FrameTest, RefusesToClearAPlaneBeyondTheCube) {
   Frame frame;
   frame.SetVoxels();
@@ -389,7 +496,9 @@ TEST(FrameTest, RefusesToClearAPlaneBeyondTheCube) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFF);
 }
 
-// Tests an axis of 3, one past Axis::kZ, which lights nothing.
+/*!
+ * Test that an axis of 3, one past Axis::kZ, is refused and lights nothing.
+ */
 TEST(FrameTest, RefusesToSetAPlaneAcrossAnAxisItDoesNotName) {
   Frame frame;
   // SetPlane() refuses a value no enumerator names (coding-style.md T-15).
@@ -400,8 +509,10 @@ TEST(FrameTest, RefusesToSetAPlaneAcrossAnAxisItDoesNotName) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00);
 }
 
-// Tests an axis of 3, one past Axis::kZ, on a lit frame, which darkens
-// nothing.
+/*!
+ * Test that an axis of 3, one past Axis::kZ, on a lit frame is refused and
+ * darkens nothing.
+ */
 TEST(FrameTest, RefusesToClearAPlaneAcrossAnAxisItDoesNotName) {
   Frame frame;
   frame.SetVoxels();

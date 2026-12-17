@@ -13,7 +13,10 @@
 namespace ledcube::sim {
 namespace {
 
-// Tests a look right after SimulatorBegin(), before any time has passed.
+/*!
+ * Test that a look right after SimulatorBegin(), before any time has
+ * passed, sees a dark cube.
+ */
 TEST_F(ExportsTest, ShowsADarkCubeOnceBegun) {
   SimulatorBegin();
 
@@ -22,7 +25,10 @@ TEST_F(ExportsTest, ShowsADarkCubeOnceBegun) {
   EXPECT_EQ(rows, Rows{});
 }
 
-// Tests a look after a second of the show, which has lit a voxel by then.
+/*!
+ * Test that a look after a second of the show sees a voxel it has lit by
+ * then.
+ */
 TEST_F(ExportsTest, ShowsTheShowAsItAdvances) {
   SimulatorBegin();
 
@@ -32,7 +38,10 @@ TEST_F(ExportsTest, ShowsTheShowAsItAdvances) {
   EXPECT_NE(rows, Rows{});
 }
 
-// Tests 25 ms, of which the show runs the two whole refreshes, 20 ms.
+/*!
+ * Test that of 25 ms the show runs the two whole refreshes, 20 ms, and
+ * gives that time.
+ */
 TEST_F(ExportsTest, GivesTheTimeTheShowRan) {
   SimulatorBegin();
 
@@ -41,8 +50,10 @@ TEST_F(ExportsTest, GivesTheTimeTheShowRan) {
   EXPECT_EQ(SimulatorNow(), 20u);
 }
 
-// Tests a second SimulatorBegin() after 500 ms, which sets the time back to
-// 0 and the cube dark.
+/*!
+ * Test that a second SimulatorBegin() after 500 ms sets the time back to 0
+ * and the cube dark.
+ */
 TEST_F(ExportsTest, StartsTheShowOverOnBegin) {
   SimulatorBegin();
   SimulatorAdvance(500);
@@ -54,7 +65,9 @@ TEST_F(ExportsTest, StartsTheShowOverOnBegin) {
   EXPECT_EQ(rows, Rows{});
 }
 
-// Tests a seed of 7, whose first number the effects then draw.
+/*!
+ * Test that after a seed of 7 the effects draw its first number.
+ */
 TEST_F(ExportsTest, SeedsTheChanceOfTheEffects) {
   SimulatorSeed(7u);
 
@@ -63,8 +76,10 @@ TEST_F(ExportsTest, SeedsTheChanceOfTheEffects) {
   EXPECT_EQ(drawn, kFirstOfSeed7);
 }
 
-// Tests a seed given before SimulatorBegin(), as the browser gives it, which
-// the begin does not replace.
+/*!
+ * Test that a seed given before SimulatorBegin(), as the browser gives it,
+ * is not replaced by the begin.
+ */
 TEST_F(ExportsTest, KeepsTheSeedOverBegin) {
   SimulatorSeed(7u);
 

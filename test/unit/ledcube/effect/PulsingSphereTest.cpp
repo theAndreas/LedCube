@@ -13,15 +13,19 @@
 namespace ledcube {
 namespace {
 
-// Tests, where the compiler checks it, that it has the members a Player calls,
-// of the types Animation.h names.
+/*!
+ * Test that PulsingSphere has the members a Player calls, of the types
+ * Animation.h names, as the compiler checks.
+ */
 TEST(PulsingSphereTest, MeetsTheContractOfAnAnimation) {
   static_assert(internal::IsAnimation<PulsingSphere>::kValue,
                 "PulsingSphere is an animation a Player can play");
 }
 
-// Tests the sphere before a step, of radius 3 half voxels: the eight voxels
-// about the center.
+/*!
+ * Test that before a step the sphere, of radius 3 half voxels, is the eight
+ * voxels about the center.
+ */
 TEST(PulsingSphereTest, StartsAsTheEightVoxelsAboutTheCenter) {
   PulsingSphere const sphere;
   Frame frame;
@@ -32,7 +36,9 @@ TEST(PulsingSphereTest, StartsAsTheEightVoxelsAboutTheCenter) {
   EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x00u);
 }
 
-// Tests a frame lit in full, of which only the shell may stay lit.
+/*!
+ * Test that drawing on a frame lit in full darkens all of it but the shell.
+ */
 TEST(PulsingSphereTest, DarkensWhatItFindsFirst) {
   PulsingSphere const sphere;
   Frame frame;
@@ -43,8 +49,11 @@ TEST(PulsingSphereTest, DarkensWhatItFindsFirst) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
 }
 
-// Tests the first step, radius 4: the shell about the eight voxels, which it
-// leaves dark, as a radius of 2 would show the same as the one of 3.
+/*!
+ * Test that the first step goes to radius 4, the shell about the eight
+ * voxels, which it leaves dark, as a radius of 2 would show the same as the
+ * one of 3.
+ */
 TEST(PulsingSphereTest, GrowsBeyondTheCenterAtItsFirstStep) {
   PulsingSphere sphere;
   StepBy(sphere, 1u);
@@ -55,8 +64,10 @@ TEST(PulsingSphereTest, GrowsBeyondTheCenterAtItsFirstStep) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x24u);
 }
 
-// Tests step 5, radius 8, four voxels: the shell touches the middle of each
-// face, and is hollow inside.
+/*!
+ * Test that at step 5, radius 8, four voxels, the shell touches the middle
+ * of each face, and is hollow inside.
+ */
 TEST(PulsingSphereTest, GrowsToTouchTheFacesOfTheCube) {
   PulsingSphere sphere;
   StepBy(sphere, 5u);
@@ -68,7 +79,13 @@ TEST(PulsingSphereTest, GrowsToTouchTheFacesOfTheCube) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x81u);
 }
 
-// Tests step 10, which brings it back to radius 3, against step 9.
+/*!
+ * Test that it is done at step 10, which brings it back to radius 3, and not
+ * at step 9.
+ *
+ * - After step 9, it is not done.
+ * - After step 10, it is.
+ */
 TEST(PulsingSphereTest, IsDoneOnceBackAtTheCenter) {
   PulsingSphere sphere;
   StepBy(sphere, 9u);
@@ -79,14 +96,18 @@ TEST(PulsingSphereTest, IsDoneOnceBackAtTheCenter) {
   EXPECT_TRUE(sphere.IsDone());
 }
 
-// Tests the time of a step, also where the compiler computes it.
+/*!
+ * Test that a step takes 80 ms, also where the compiler computes it.
+ */
 TEST(PulsingSphereTest, StepsEach80Milliseconds) {
   static_assert(PulsingSphere::GetMillisecondsPerStep() == 80u, "80 ms");
 
   EXPECT_EQ(PulsingSphere::GetMillisecondsPerStep(), 80u);
 }
 
-// Tests steps past its end, which leave the eight voxels about the center.
+/*!
+ * Test that steps past its end leave the eight voxels about the center.
+ */
 TEST(PulsingSphereTest, StaysAtItsEnd) {
   PulsingSphere sphere;
   StepBy(sphere, 12u);

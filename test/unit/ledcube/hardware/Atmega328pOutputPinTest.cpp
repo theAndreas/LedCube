@@ -13,15 +13,20 @@
 namespace ledcube::internal {
 namespace {
 
-// Tests pin 13, bit 5 of port B, from a port whose pins are all inputs.
+/*!
+ * Test that Begin() makes pin 13, bit 5 of port B, an output, from a port whose
+ * pins are all inputs.
+ */
 TEST_F(Atmega328pOutputPinTest, MakesThePinAnOutput) {
   Atmega328pOutputPin<13>::Begin();
 
   EXPECT_EQ(DDRB, 0x20u);
 }
 
-// Tests a port with another pin an output before, which Begin() must not
-// clear.
+/*!
+ * Test that Begin() does not clear another pin of the port that was an output
+ * before.
+ */
 TEST_F(Atmega328pOutputPinTest, LeavesTheDirectionOfTheOtherPins) {
   DDRB = 0x01u;
 
@@ -30,7 +35,10 @@ TEST_F(Atmega328pOutputPinTest, LeavesTheDirectionOfTheOtherPins) {
   EXPECT_EQ(DDRB, 0x21u);
 }
 
-// Tests pin 7, the last of port D, and that port B, which follows it, is left.
+/*!
+ * Test that Begin() makes pin 7, the last of port D, an output, and leaves port
+ * B, which follows it.
+ */
 TEST_F(Atmega328pOutputPinTest, MakesTheLastPinOfPortDAnOutput) {
   Atmega328pOutputPin<7>::Begin();
 
@@ -38,7 +46,10 @@ TEST_F(Atmega328pOutputPinTest, MakesTheLastPinOfPortDAnOutput) {
   EXPECT_EQ(DDRB, 0x00u);
 }
 
-// Tests pin 14, A0, whose port C counts its bits from pin 14, not from 8.
+/*!
+ * Test that Begin() makes pin 14, A0, an output at bit 0 of port C, which
+ * counts its bits from pin 14, not from 8, and leaves port B.
+ */
 TEST_F(Atmega328pOutputPinTest, MakesTheFirstPinOfPortCAnOutput) {
   Atmega328pOutputPin<14>::Begin();
 
@@ -46,14 +57,19 @@ TEST_F(Atmega328pOutputPinTest, MakesTheFirstPinOfPortCAnOutput) {
   EXPECT_EQ(DDRB, 0x00u);
 }
 
-// Tests pin 13 from a port at 0, so that its bit alone is set.
+/*!
+ * Test that HIGH on pin 13, from a port at 0, sets its bit alone.
+ */
 TEST_F(Atmega328pOutputPinTest, WritesHigh) {
   Atmega328pOutputPin<13>::Write(HIGH);
 
   EXPECT_EQ(PORTB, 0x20u);
 }
 
-// Tests pin 13 from a port with every bit set, so that its bit alone clears.
+/*!
+ * Test that LOW on pin 13, from a port with every bit set, clears its bit
+ * alone.
+ */
 TEST_F(Atmega328pOutputPinTest, WritesLow) {
   PORTB = 0xFFu;
 
@@ -62,7 +78,10 @@ TEST_F(Atmega328pOutputPinTest, WritesLow) {
   EXPECT_EQ(PORTB, 0xDFu);
 }
 
-// Tests a port with another pin high before, which Write() must not clear.
+/*!
+ * Test that Write() does not clear another pin of the port that was high
+ * before.
+ */
 TEST_F(Atmega328pOutputPinTest, LeavesTheLevelOfTheOtherPins) {
   PORTB = 0x01u;
 
@@ -71,21 +90,29 @@ TEST_F(Atmega328pOutputPinTest, LeavesTheLevelOfTheOtherPins) {
   EXPECT_EQ(PORTB, 0x21u);
 }
 
-// Tests a level of 2, which the core's digitalWrite() takes as HIGH as well.
+/*!
+ * Test that a level of 2 is written as HIGH, as the core's digitalWrite() takes
+ * it.
+ */
 TEST_F(Atmega328pOutputPinTest, WritesALevelOtherThanLowAsHigh) {
   Atmega328pOutputPin<13>::Write(2u);
 
   EXPECT_EQ(PORTB, 0x20u);
 }
 
-// Tests pin 0, the first of the board and of port D.
+/*!
+ * Test that pin 0, the first of the board, is the first of port D as well.
+ */
 TEST_F(Atmega328pOutputPinTest, WritesTheFirstPinToBitZeroOfPortD) {
   Atmega328pOutputPin<0>::Write(HIGH);
 
   EXPECT_EQ(PORTD, 0x01u);
 }
 
-// Tests the last pin of port D, and that port B, which follows it, is left.
+/*!
+ * Test that the last pin of port D is written there, and port B, which follows
+ * it, is left.
+ */
 TEST_F(Atmega328pOutputPinTest, WritesPinSevenToBitSevenOfPortD) {
   Atmega328pOutputPin<7>::Write(HIGH);
 
@@ -93,8 +120,10 @@ TEST_F(Atmega328pOutputPinTest, WritesPinSevenToBitSevenOfPortD) {
   EXPECT_EQ(PORTB, 0x00u);
 }
 
-// Tests the first pin of port B, whose bits count from pin 8, and that port D,
-// before it, is left.
+/*!
+ * Test that the first pin of port B, whose bits count from pin 8, is written
+ * there, and port D, before it, is left.
+ */
 TEST_F(Atmega328pOutputPinTest, WritesPinEightToBitZeroOfPortB) {
   Atmega328pOutputPin<8>::Write(HIGH);
 
@@ -102,7 +131,10 @@ TEST_F(Atmega328pOutputPinTest, WritesPinEightToBitZeroOfPortB) {
   EXPECT_EQ(PORTD, 0x00u);
 }
 
-// Tests A0, the first pin of port C, and that port B, before it, is left.
+/*!
+ * Test that A0, the first pin of port C, is written there, and port B, before
+ * it, is left.
+ */
 TEST_F(Atmega328pOutputPinTest, WritesPinFourteenToBitZeroOfPortC) {
   Atmega328pOutputPin<14>::Write(HIGH);
 
@@ -110,7 +142,10 @@ TEST_F(Atmega328pOutputPinTest, WritesPinFourteenToBitZeroOfPortC) {
   EXPECT_EQ(PORTB, 0x00u);
 }
 
-// Tests pin 19, A5, the last pin the class takes.
+/*!
+ * Test that pin 19, A5, the last pin the class takes, is written to port C as
+ * well.
+ */
 TEST_F(Atmega328pOutputPinTest, WritesTheLastPinToBitFiveOfPortC) {
   Atmega328pOutputPin<19>::Write(HIGH);
 

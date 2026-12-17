@@ -16,8 +16,10 @@
 namespace ledcube::internal {
 namespace {
 
-// Tests the three pins of the chain: as inputs, a write would only switch
-// their pull-ups.
+/*!
+ * Test that Begin() makes the three pins of the chain outputs: as inputs, a
+ * write would only switch their pull-ups.
+ */
 TEST_F(ShiftRegisterChainTest, MakesItsPinsOutputsOnBegin) {
   Chain::Begin();
 
@@ -26,26 +28,37 @@ TEST_F(ShiftRegisterChainTest, MakesItsPinsOutputsOnBegin) {
   EXPECT_EQ(mock_pins.modes[kStoragePin], OUTPUT);
 }
 
-// Tests the three pins of the chain, which no other part, as OE, may take.
+/*!
+ * Test that the chain takes its three pins, which no other part, as OE, may
+ * take.
+ */
 TEST_F(ShiftRegisterChainTest, TakesThePinsItIsGiven) {
   EXPECT_TRUE(Chain::TakesPin(kDataPin));
   EXPECT_TRUE(Chain::TakesPin(kClockPin));
   EXPECT_TRUE(Chain::TakesPin(kStoragePin));
 }
 
-// Tests pin 9, which the example of Atmega328pTimer1Oe takes for OE.
+/*!
+ * Test that the chain leaves pin 9, which the example of Atmega328pTimer1Oe
+ * takes for OE.
+ */
 TEST_F(ShiftRegisterChainTest, LeavesAnyOtherPin) {
   EXPECT_FALSE(Chain::TakesPin(9u));
 }
 
-// Tests MISO in either build: the SPI makes it an input, so that a write to
-// it would only switch its pull-up.
+/*!
+ * Test that MISO is taken in the build with the SPI and left in the one
+ * without: the SPI makes it an input, so that a write to it would only switch
+ * its pull-up.
+ */
 TEST_F(ShiftRegisterChainTest, TakesMisoOnlyWithTheSpi) {
   EXPECT_EQ(Chain::TakesPin(MISO), LEDCUBE_USE_SPI == 1);
 }
 
-// Tests one latch of zeros in all nine registers, so that the cube is dark
-// whatever they held at power-on.
+/*!
+ * Test that Begin() latches zeros in all nine registers, once, so that the cube
+ * is dark whatever they held at power-on.
+ */
 TEST_F(ShiftRegisterChainTest, ClearsEveryRegisterOnBegin) {
   Chain::Begin();
 
@@ -53,8 +66,9 @@ TEST_F(ShiftRegisterChainTest, ClearsEveryRegisterOnBegin) {
                                             0x00, 0x00, 0x00}}));
 }
 
-/*
- * Tests Clear() after a layer with every voxel lit was shown.
+/*!
+ * Test that Clear() darkens a layer with every voxel lit that was shown.
+ *
  * - Shows layer 0 of a frame with every voxel set, then forgets the writes.
  * - Clear() latches zeros into all nine registers, once.
  */
@@ -72,8 +86,10 @@ TEST_F(ShiftRegisterChainTest, ClearsEveryRegister) {
                                             0x00, 0x00, 0x00}}));
 }
 
-// Tests a lit layer shifted in without Show(): the outputs keep what they
-// latched before, so no latch comes.
+/*!
+ * Test that a lit layer shifted in without Show() is not latched: the outputs
+ * keep what they latched before.
+ */
 TEST_F(ShiftRegisterChainTest, ShowsNothingWhileItShiftsALayer) {
   Chain::Begin();
   Frame frame;
@@ -85,9 +101,10 @@ TEST_F(ShiftRegisterChainTest, ShowsNothingWhileItShiftsALayer) {
   EXPECT_TRUE(Latched().empty());
 }
 
-/*
- * Tests layer 5 with voxels at both ends of its rows, beside a lit row of
- * layer 4.
+/*!
+ * Test that layer 5, with voxels at both ends of its rows, beside a lit row of
+ * layer 4, is shown by its bit, then its rows.
+ *
  * - Sets rows 0 and 7 of layer 5, and row 3 of layer 4, which must not show.
  * - Shifts layer 5 in and shows it.
  * - One latch: the byte of the layers with bit 5, then the rows 0 to 7.
@@ -107,11 +124,12 @@ TEST_F(ShiftRegisterChainTest, ShowsTheBitOfTheLayerThenItsRows) {
                                             0x00, 0x00, 0x80}}));
 }
 
-/*
- * Tests Darken() after a lit layer was shown. The layer shown before would
- * light the next layer's rows for as long as its transistor takes to switch
- * off, as both latch on the same edge; and a brightness below the full darkens
- * the layer before its time is over.
+/*!
+ * Test that Darken() after a lit layer was shown latches zeros. The layer shown
+ * before would light the next layer's rows for as long as its transistor takes
+ * to switch off, as both latch on the same edge; and a brightness below the
+ * full darkens the layer before its time is over.
+ *
  * - Shows layer 0 of a frame with every voxel set, then forgets the writes.
  * - Darken() latches zeros into all nine registers.
  */
@@ -129,8 +147,8 @@ TEST_F(ShiftRegisterChainTest, DarkensTheCubeAfterItShowedALayer) {
                                             0x00, 0x00, 0x00}}));
 }
 
-/*
- * Tests that Darken() after a shown layer only pulses RCLK, at once: a
+/*!
+ * Test that Darken() after a shown layer only pulses RCLK, at once: a
  * brightness of a few microseconds is the time between two latches, which a
  * shift between them would lengthen.
  */
@@ -151,15 +169,19 @@ TEST_F(ShiftRegisterChainTest, DarkensByALatchAlone) {
 
 #if LEDCUBE_USE_SPI
 
-// Tests the build with LEDCUBE_USE_SPI, whose Begin() starts the SPI as well.
+/*!
+ * Test that in the build with LEDCUBE_USE_SPI, Begin() starts the SPI as well.
+ */
 TEST_F(ShiftRegisterChainTest, MakesTheSpiTheMasterOfItsBusOnBegin) {
   Chain::Begin();
 
   EXPECT_EQ(SPCR, 0x50u);
 }
 
-/*
- * Tests the bytes the SPI sends for a layer shown.
+/*!
+ * Test that the SPI sends the bytes of a layer shown, then the zeros for
+ * Darken().
+ *
  * - Sets rows 0 and 7 of layer 5, and forgets what Begin() sent.
  * - Shifts layer 5 in and shows it.
  * - Sent: the byte of the layers with bit 5, the 8 rows, then 9 zeros, which
@@ -183,8 +205,10 @@ TEST_F(ShiftRegisterChainTest, SendsTheLayerThenTheZerosToDarkenOverTheBus) {
 
 #else
 
-// Tests the build without LEDCUBE_USE_SPI, which bit-bangs the pins: the SPI
-// stays off and sends nothing.
+/*!
+ * Test that the build without LEDCUBE_USE_SPI, which bit-bangs the pins, leaves
+ * the SPI off and sends nothing over it.
+ */
 TEST_F(ShiftRegisterChainTest, LeavesTheBusAlone) {
   Chain::Begin();
   Frame const frame{};

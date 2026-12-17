@@ -23,9 +23,10 @@
 namespace ledcube {
 namespace {
 
-/*
- * Tests ScrollingText as it comes in, on an "A", whose 4 columns are 0x7E,
- * 0x11, 0x11 and 0x7E, the top pixel as bit 0:
+/*!
+ * Test that ScrollingText, on an "A", whose 4 columns are 0x7E, 0x11, 0x11
+ * and 0x7E, the top pixel as bit 0, comes in at the right of the front face.
+ *
  * - After its first step the front face shows the glyph's first column at
  *   y 7, the right, and nothing else.
  * - After its fourth it shows the whole glyph at y 4 to 7, and no other
@@ -50,9 +51,10 @@ TEST_F(TextTest, ScrollsInAtTheRightOfTheFrontFace) {
   EXPECT_EQ(LitPlanesAlongX(fourth), 0x01u);
 }
 
-/*
- * Tests ScrollingText as it leaves, on an "A" of 4 columns and its dark one
- * after:
+/*!
+ * Test that ScrollingText, on an "A" of 4 columns and its dark one after, is
+ * done once it has left the front face, not before.
+ *
  * - After its 11th step the glyph's last column, 0x7E, is left at y 0.
  * - After the 13th the face is dark and the text done.
  */
@@ -72,9 +74,10 @@ TEST_F(TextTest, IsDoneOnceTheTextHasLeftTheFrontFace) {
   EXPECT_TRUE(player.IsDone());
 }
 
-/*
- * Tests the loop() of examples/ScrollingText, which starts the text anew
- * once it is done:
+/*!
+ * Test that the loop() of examples/ScrollingText, which starts the text
+ * anew once it is done, shows in its second run what it showed in its first.
+ *
  * - Four steps into its second run the cube shows what it showed four steps
  *   into its first.
  */
@@ -95,9 +98,10 @@ TEST_F(TextTest, ScrollsInAgainOnceStartedAnewAsTheExampleDoes) {
   EXPECT_EQ(CountDiffering(first_run, second_run), 0u);
 }
 
-/*
- * Tests FlyingText on "AB", whose "A" has the columns 0x7E, 0x11, 0x11 and
- * 0x7E:
+/*!
+ * Test that FlyingText on "AB", whose "A" has the columns 0x7E, 0x11, 0x11
+ * and 0x7E, flies each character from the back plane to the front.
+ *
  * - Before its first step the "A" is in the back plane, x 7, alone.
  * - After its 6th it is in the plane behind the front.
  * - From its 7th to its 14th it holds at the front, in the middle of it.
@@ -127,8 +131,10 @@ TEST_F(TextTest, FliesEachCharacterFromTheBackToTheFront) {
   EXPECT_GT(CountDiffering(appeared, next), 0u);
 }
 
-/*
- * Tests FlyingText on "AB" at its end:
+/*!
+ * Test that FlyingText on "AB" is done once its last character has held at
+ * the front, not before.
+ *
  * - After its 29th step, the last of the 8 it holds, the "B" is still at
  *   the front.
  * - After its 30th the cube is dark and the text done.
@@ -149,9 +155,10 @@ TEST_F(TextTest, IsDoneOnceTheLastCharacterHasHeld) {
   EXPECT_TRUE(player.IsDone());
 }
 
-/*
- * Tests the loop() of examples/FlyingText, which starts the text anew once
- * it is done:
+/*!
+ * Test that the loop() of examples/FlyingText, which starts the text anew
+ * once it is done, shows in its second run what it showed in its first.
+ *
  * - Four steps into its second run the cube shows what it showed four steps
  *   into its first.
  */
@@ -172,10 +179,10 @@ TEST_F(TextTest, FliesInAgainOnceStartedAnewAsTheExampleDoes) {
   EXPECT_EQ(CountDiffering(first_run, second_run), 0u);
 }
 
-/*
- * Tests CirclingText on an "A": the cube lights the side faces in the order
- * it runs round them, the front, the left, the back and the right, and the
- * text is done once it has gone round.
+/*!
+ * Test that CirclingText on an "A" lights the side faces in the order it
+ * runs round them, the front, the left, the back and the right, and is done
+ * once it has gone round.
  */
 TEST_F(TextTest, RunsRoundTheSideFacesInTurn) {
   Board board;
@@ -192,9 +199,10 @@ TEST_F(TextTest, RunsRoundTheSideFacesInTurn) {
   EXPECT_TRUE(player.IsDone());
 }
 
-/*
- * Tests the loop() of examples/CirclingText, which starts the text anew
- * once it is done:
+/*!
+ * Test that the loop() of examples/CirclingText, which starts the text anew
+ * once it is done, shows in its second run what it showed in its first.
+ *
  * - Four steps into its second run the cube shows what it showed four steps
  *   into its first.
  */
@@ -215,10 +223,10 @@ TEST_F(TextTest, RunsRoundAgainOnceStartedAnewAsTheExampleDoes) {
   EXPECT_EQ(CountDiffering(first_run, second_run), 0u);
 }
 
-/*
- * Tests CirclingTime on 9:05 beside CirclingText on "09:05", the one played
- * first, then the other, each on a board of its own: at each of their first
- * 40 steps the two cubes show the same, a text lit.
+/*!
+ * Test that CirclingTime on 9:05 shows what CirclingText shows of "09:05",
+ * the one played first, then the other, each on a board of its own: at each
+ * of their first 40 steps the two cubes show the same, a text lit.
  */
 TEST_F(TextTest, RunsATimeAsItsHoursAndMinutesWithLeadingZeros) {
   Board time_board;
@@ -237,10 +245,11 @@ TEST_F(TextTest, RunsATimeAsItsHoursAndMinutesWithLeadingZeros) {
   EXPECT_EQ(CountStepsDiffering(of_time, of_text), 0u);
 }
 
-/*
- * Tests CirclingTime on 24:00, a time beyond the day, beside CirclingText on
- * "--:--", the one played first, then the other, each on a board of its own:
- * at each of their first 40 steps the two cubes show the same, a text lit.
+/*!
+ * Test that CirclingTime on 24:00, a time beyond the day, shows what
+ * CirclingText shows of "--:--", the one played first, then the other, each
+ * on a board of its own: at each of their first 40 steps the two cubes show
+ * the same, a text lit.
  */
 TEST_F(TextTest, RunsATimeBeyondTheDayAsDashes) {
   Board time_board;
@@ -259,9 +268,10 @@ TEST_F(TextTest, RunsATimeBeyondTheDayAsDashes) {
   EXPECT_EQ(CountStepsDiffering(of_time, of_text), 0u);
 }
 
-/*
- * Tests the loop() of examples/CirclingTime, which starts the time anew once
- * it is done, with the time its clock has then:
+/*!
+ * Test that the loop() of examples/CirclingTime, which starts the time anew
+ * once it is done, circles in each run the time its clock has then.
+ *
  * - The first run circles 12:00; before the second the clock turns to 12:01.
  * - 24 steps into the second run, the last digit on the belt, the cube shows
  *   what CirclingText shows of "12:01" there, and not what the first run

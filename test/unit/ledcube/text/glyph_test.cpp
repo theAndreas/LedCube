@@ -17,9 +17,13 @@
 namespace ledcube::internal {
 namespace {
 
-/*
- * Tests a pixel at each end, which must land at the other, and a lopsided
- * column, which shows the turn where a dark, a lit and a symmetric one do not.
+/*!
+ * Test that a glyph's column, whose bit 0 is its top pixel, is drawn turned
+ * over, from the top layer down.
+ *
+ * - A pixel at each end must land at the other.
+ * - A lopsided column shows the turn, where a dark, a lit and a symmetric one
+ *   do not.
  */
 TEST_P(DrawGlyphColumnTest, DrawsTheColumnTurnedOverFromTheTop) {
   ColumnCase const& sample{GetParam()};
@@ -41,8 +45,10 @@ INSTANTIATE_TEST_SUITE_P(
                       ColumnCase{"Lit", 0xFFu, 0xFFu}),
     NameOfColumn);
 
-// Tests a column of one pixel drawn on a lit frame: the 7 voxels off it go
-// dark.
+/*!
+ * Test that a column of one pixel drawn on a lit frame darkens the 7 voxels
+ * off it.
+ */
 TEST(DrawGlyphColumnTest, DarkensTheVoxelsOfTheColumnItDoesNotLight) {
   Frame frame;
   frame.SetVoxels();
@@ -52,8 +58,10 @@ TEST(DrawGlyphColumnTest, DarkensTheVoxelsOfTheColumnItDoesNotLight) {
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 3u), 0x80u);
 }
 
-// Tests a dark column drawn on a lit frame: its neighbours along x and along
-// y stay lit.
+/*!
+ * Test that a dark column drawn on a lit frame leaves its neighbours along x
+ * and along y lit.
+ */
 TEST(DrawGlyphColumnTest, LeavesTheOtherColumns) {
   Frame frame;
   frame.SetVoxels();
@@ -64,8 +72,10 @@ TEST(DrawGlyphColumnTest, LeavesTheOtherColumns) {
   EXPECT_EQ(frame.GetVoxelsZFast(2u, 4u), 0xFFu);
 }
 
-// Tests 'A' of 4 columns, whose fifth is left dark, at the start of a text:
-// the position moves past its one byte.
+/*!
+ * Test that 'A' at the start of a text gives its glyph of 4 columns, whose
+ * fifth is left dark, and moves the position past its one byte.
+ */
 TEST(ReadNextGlyphTest, ReadsTheGlyphOfTheCharacterAndMovesPastIt) {
   utl::flash_string_view const text{F("A\xC3\xA4")};
   size_t position{0u};
@@ -79,8 +89,10 @@ TEST(ReadNextGlyphTest, ReadsTheGlyphOfTheCharacterAndMovesPastIt) {
   EXPECT_EQ(glyph.columns, (Columns{{0x7Eu, 0x11u, 0x11u, 0x7Eu, 0x00u}}));
 }
 
-// Tests the a with umlaut after the 'A', 0xC3 0xA4 in UTF-8: the position
-// moves past both its bytes.
+/*!
+ * Test that the a with umlaut after the 'A', 0xC3 0xA4 in UTF-8, gives its
+ * glyph and moves the position past both its bytes.
+ */
 TEST(ReadNextGlyphTest, ReadsACharacterOfTwoBytes) {
   utl::flash_string_view const text{F("A\xC3\xA4")};
   size_t position{1u};
@@ -93,8 +105,11 @@ TEST(ReadNextGlyphTest, ReadsACharacterOfTwoBytes) {
   EXPECT_EQ(glyph.columns, (Columns{{0x20u, 0x56u, 0x56u, 0x78u, 0x00u}}));
 }
 
-// Tests the euro sign, valid UTF-8 the font has no glyph for: the position
-// moves past its 3 bytes, so that the text reads on after it.
+/*!
+ * Test that the euro sign, valid UTF-8 the font has no glyph for, gives no
+ * glyph and moves the position past its 3 bytes, so that the text reads on
+ * after it.
+ */
 TEST(ReadNextGlyphTest, MovesPastACharacterTheFontHasNoGlyphFor) {
   utl::flash_string_view const text{F("\xE2\x82\xAC")};
   size_t position{0u};
@@ -106,8 +121,10 @@ TEST(ReadNextGlyphTest, MovesPastACharacterTheFontHasNoGlyphFor) {
   EXPECT_EQ(position, 3u);
 }
 
-// Tests a continuation byte alone before 'A': the position moves on by one,
-// so that the 'A' after it is read next.
+/*!
+ * Test that a continuation byte alone before 'A' gives no glyph and moves the
+ * position on by one, so that the 'A' after it is read next.
+ */
 TEST(ReadNextGlyphTest, MovesPastAByteThatIsNoUtf8ByOne) {
   utl::flash_string_view const text{
       F("\x80"
@@ -121,7 +138,9 @@ TEST(ReadNextGlyphTest, MovesPastAByteThatIsNoUtf8ByOne) {
   EXPECT_EQ(position, 1u);
 }
 
-// Tests a text in RAM, a utl::string_view, read as one in flash is.
+/*!
+ * Test that a text in RAM, a utl::string_view, is read as one in flash is.
+ */
 TEST(ReadNextGlyphTest, ReadsACharacterOfATextInRam) {
   utl::string_view const text{"A\xC3\xA4", 3u};
   size_t position{1u};

@@ -13,15 +13,19 @@
 namespace ledcube {
 namespace {
 
-// Tests, where the compiler checks it, that it has the members a Player calls,
-// of the types Animation.h names.
+/*!
+ * Test that it has, where the compiler checks it, the members a Player calls,
+ * of the types Animation.h names.
+ */
 TEST(HourglassTest, MeetsTheContractOfAnAnimation) {
   static_assert(internal::IsAnimation<Hourglass>::kValue,
                 "Hourglass is an animation a Player can play");
 }
 
-// Tests the sand before a step: a square of 8 x 8 voxels in layer 7, 6 x 6 in
-// layer 6, 4 x 4 in layer 5 and 2 x 2 in layer 4, the neck.
+/*!
+ * Test that the sand before a step is a square of 8 x 8 voxels in layer 7, 6
+ * x 6 in layer 6, 4 x 4 in layer 5 and 2 x 2 in layer 4, the neck.
+ */
 TEST(HourglassTest, StartsWithTheSandInTheTopHalf) {
   Hourglass const hourglass;
   Frame frame;
@@ -35,7 +39,9 @@ TEST(HourglassTest, StartsWithTheSandInTheTopHalf) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00u);
 }
 
-// Tests a frame lit in full, of which only the sand may stay lit.
+/*!
+ * Test that drawing on a frame lit in full darkens all of it but the sand.
+ */
 TEST(HourglassTest, DarkensWhatItFindsFirst) {
   Hourglass const hourglass;
   Frame frame;
@@ -46,10 +52,10 @@ TEST(HourglassTest, DarkensWhatItFindsFirst) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
 }
 
-/*
- * Tests the first step: a grain leaves the middle of the top layer and lands in
- * the middle of the bottom one, while a stream falls through the bottom half's
- * middle.
+/*!
+ * Test that at the first step a grain leaves the middle of the top layer and
+ * lands in the middle of the bottom one, while a stream falls through the
+ * bottom half's middle.
  */
 TEST(HourglassTest, LetsTheFirstGrainTrickleThroughTheMiddle) {
   Hourglass hourglass;
@@ -63,8 +69,10 @@ TEST(HourglassTest, LetsTheFirstGrainTrickleThroughTheMiddle) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x18u);
 }
 
-// Tests 20 grains, which fill the pile's shells 0 and 1 and hollow the top half
-// out about its middle.
+/*!
+ * Test that 20 grains fill the pile's shells 0 and 1 and hollow the top half
+ * out about its middle.
+ */
 TEST(HourglassTest, HollowsTheTopAsThePileGrows) {
   Hourglass hourglass;
   StepBy(hourglass, 20u);
@@ -77,8 +85,10 @@ TEST(HourglassTest, HollowsTheTopAsThePileGrows) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x3Cu);
 }
 
-// Tests the 21st grain, the first of the next shell, at (1, 1) of the bottom
-// layer.
+/*!
+ * Test that the 21st grain, the first of the next shell, lands at (1, 1) of the
+ * bottom layer.
+ */
 TEST(HourglassTest, StartsTheNextShellOfThePileGrainByGrain) {
   Hourglass hourglass;
   StepBy(hourglass, 21u);
@@ -90,8 +100,10 @@ TEST(HourglassTest, StartsTheNextShellOfThePileGrainByGrain) {
   EXPECT_EQ(frame.GetVoxelsXFast(1, 7), 0xFDu);
 }
 
-// Tests 56 grains, which fill the shells 0 to 2 and leave (0, 0) of the bottom
-// layer, in the last shell, dark.
+/*!
+ * Test that 56 grains fill the shells 0 to 2 and leave (0, 0) of the bottom
+ * layer, in the last shell, dark.
+ */
 TEST(HourglassTest, FillsTheFirstThreeShellsWith56Grains) {
   Hourglass hourglass;
   StepBy(hourglass, 56u);
@@ -103,8 +115,10 @@ TEST(HourglassTest, FillsTheFirstThreeShellsWith56Grains) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 7), 0xFFu);
 }
 
-// Tests the 57th grain, the first of the last shell, at (0, 0) of the bottom
-// layer.
+/*!
+ * Test that the 57th grain, the first of the last shell, lands at (0, 0) of the
+ * bottom layer.
+ */
 TEST(HourglassTest, StartsTheLastShellWithThe57thGrain) {
   Hourglass hourglass;
   StepBy(hourglass, 57u);
@@ -116,8 +130,10 @@ TEST(HourglassTest, StartsTheLastShellWithThe57thGrain) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 7), 0xFEu);
 }
 
-// Tests step 119: the last grain still in the neck, at (4, 4, 4); its place in
-// the pile, (4, 4, 3), lit by the stream.
+/*!
+ * Test that at step 119 the last grain is still in the neck, at (4, 4, 4), and
+ * its place in the pile, (4, 4, 3), is lit by the stream.
+ */
 TEST(HourglassTest, KeepsTheLastGrainInTheNeckAfter119Steps) {
   Hourglass hourglass;
   StepBy(hourglass, 119u);
@@ -130,7 +146,9 @@ TEST(HourglassTest, KeepsTheLastGrainInTheNeckAfter119Steps) {
   EXPECT_EQ(frame.GetVoxelsXFast(4, 3), 0x18u);
 }
 
-// Tests step 120, at which the last of the 120 grains has fallen.
+/*!
+ * Test that at step 120 the last of the 120 grains has fallen.
+ */
 TEST(HourglassTest, HasAllTheSandInTheBottomHalfAfter120Steps) {
   Hourglass hourglass;
   StepBy(hourglass, 120u);
@@ -144,7 +162,10 @@ TEST(HourglassTest, HasAllTheSandInTheBottomHalfAfter120Steps) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFFu);
 }
 
-// Tests step 130, the last of the ten the sand rests before it turns.
+/*!
+ * Test that at step 130, the last of the ten the sand rests before it turns, it
+ * is not done and the sand lies at the bottom.
+ */
 TEST(HourglassTest, RestsAtTheBottomUntilStep130) {
   Hourglass hourglass;
   StepBy(hourglass, 130u);
@@ -156,8 +177,12 @@ TEST(HourglassTest, RestsAtTheBottomUntilStep130) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFFu);
 }
 
-// Tests step 131, a quarter turn about the x axis: the bottom layer becomes the
-// side at y 0, the pile's tip the voxels at (3, 3, 4) and (4, 3, 4).
+/*!
+ * Test that step 131 turns it a quarter about the x axis, not yet done.
+ *
+ * - The bottom layer becomes the side at y 0.
+ * - The pile's tip becomes the voxels at (3, 3, 4) and (4, 3, 4).
+ */
 TEST(HourglassTest, TurnsAQuarterAtStep131) {
   Hourglass hourglass;
   StepBy(hourglass, 131u);
@@ -174,8 +199,10 @@ TEST(HourglassTest, TurnsAQuarterAtStep131) {
   EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x00u);
 }
 
-// Tests step 132, the second quarter turn: the sand in the top half, and the
-// hourglass done.
+/*!
+ * Test that step 132, the second quarter turn, leaves the sand in the top half
+ * and the hourglass done.
+ */
 TEST(HourglassTest, IsDoneTurnedOverAfter132Steps) {
   Hourglass hourglass;
   StepBy(hourglass, 132u);
@@ -189,7 +216,9 @@ TEST(HourglassTest, IsDoneTurnedOverAfter132Steps) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
 }
 
-// Tests steps past its end, which leave the sand at the top.
+/*!
+ * Test that steps past its end leave the sand at the top.
+ */
 TEST(HourglassTest, StaysWithTheSandAtTheTopOnceDone) {
   Hourglass hourglass;
   StepBy(hourglass, 200u);
@@ -202,7 +231,9 @@ TEST(HourglassTest, StaysWithTheSandAtTheTopOnceDone) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
 }
 
-// Tests the time of a step, also where the compiler computes it.
+/*!
+ * Test that a step takes 50 ms, also where the compiler computes it.
+ */
 TEST(HourglassTest, StepsEach50Milliseconds) {
   static_assert(Hourglass::GetMillisecondsPerStep() == 50u, "50 ms");
   EXPECT_EQ(Hourglass::GetMillisecondsPerStep(), 50u);

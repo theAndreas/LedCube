@@ -10,10 +10,10 @@
 namespace ledcube {
 namespace {
 
-/*
- * Tests each eighth of a turn, and the steps beside a quarter, a half and
- * the end of the turn, where the table of a quarter wave is mirrored for the
- * other quarters.
+/*!
+ * Test that Sine() gives the sine of each eighth of a turn, and of the steps
+ * beside a quarter, a half and the end of the turn, where the table of a
+ * quarter wave is mirrored for the other quarters.
  */
 TEST_P(SineTest, ReturnsTheSineOfTheAngle) {
   AngleCase const& sample{GetParam()};
@@ -38,8 +38,11 @@ INSTANTIATE_TEST_SUITE_P(
                       AngleCase{"TheLastStep", 255, -3}),
     NameOfAngle);
 
-// Tests each quarter turn, an eighth and the last step: the cosine is the
-// sine a quarter turn further, which wraps around past the end of the turn.
+/*!
+ * Test that Cosine() gives the cosine of each quarter turn, an eighth and the
+ * last step: the cosine is the sine a quarter turn further, which wraps around
+ * past the end of the turn.
+ */
 TEST_P(CosineTest, ReturnsTheCosineOfTheAngle) {
   AngleCase const& sample{GetParam()};
 
@@ -55,8 +58,11 @@ INSTANTIATE_TEST_SUITE_P(Angles, CosineTest,
                                            AngleCase{"TheLastStep", 255, 127}),
                          NameOfAngle);
 
-// Tests both ends, one step inside each, the middle that rounds up, and
-// -128, which no Sine() gives.
+/*!
+ * Test that ToCoordinate() scales both ends of the wave, one step inside each,
+ * the middle that rounds up, and -128, which no Sine() gives, to a coordinate
+ * of 0 to 7.
+ */
 TEST_P(ToCoordinateTest, ScalesTheWaveToACoordinateRounded) {
   CoordinateCase const& sample{GetParam()};
 
@@ -76,8 +82,10 @@ INSTANTIATE_TEST_SUITE_P(
                       CoordinateCase{"BeyondTheLeast", -128, 0}),
     NameOfCoordinate);
 
-// Tests the greatest value where the compiler computes it, and the least at
-// run time.
+/*!
+ * Test that ToCoordinate() gives the greatest value where the compiler computes
+ * it, and the least at run time.
+ */
 TEST(ToCoordinateTest, IsComputedWhenCompiling) {
   static_assert(ToCoordinate(127) == 7u, "the greatest, the far edge");
   EXPECT_EQ(ToCoordinate(-127), 0u);

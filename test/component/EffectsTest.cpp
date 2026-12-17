@@ -30,8 +30,10 @@ TYPED_TEST_SUITE(EffectsTest, Effects);
 TYPED_TEST_SUITE(FiniteEffectsTest, FiniteEffects);
 TYPED_TEST_SUITE(EndlessEffectsTest, EndlessEffects);
 
-// Tests each effect, started by a Player: in a refresh of its first second
-// the cube lights a voxel of it.
+/*!
+ * Test that each effect, started by a Player, lights a voxel of the cube in
+ * a refresh of its first second.
+ */
 TYPED_TEST(EffectsTest, LightsTheCubeWithinASecond) {
   Board board;
   this->Start(board);
@@ -43,8 +45,9 @@ TYPED_TEST(EffectsTest, LightsTheCubeWithinASecond) {
   EXPECT_GT(CountLit(seen), 0u);
 }
 
-/*
- * Tests each effect the table gives a time, against that time:
+/*!
+ * Test that each effect the table gives a time is done after that time.
+ *
  * - 50 ms before it, the Player's effect is not done.
  * - 50 ms after it, it is.
  */
@@ -63,8 +66,10 @@ TYPED_TEST(FiniteEffectsTest, IsDoneAfterTheTimeTheReadmeGives) {
   EXPECT_TRUE(player.IsDone());
 }
 
-/*
- * Tests each effect the table says is never done:
+/*!
+ * Test that each effect the table says is never done is not, neither when
+ * compiling nor after it has played.
+ *
  * - Its IsDone() is false when compiling, whatever it has played.
  * - A Player of it is not done after a second.
  */
@@ -80,8 +85,9 @@ TYPED_TEST(EndlessEffectsTest, IsNeverDone) {
   EXPECT_FALSE(player.IsDone());
 }
 
-/*
- * Tests the seed of the effects' chance, on Rain:
+/*!
+ * Test that the seed of the effects' chance decides what Rain shows.
+ *
  * - Two boards seeded alike show the same drops over their first second.
  * - A third seeded otherwise shows other drops.
  */
@@ -114,8 +120,10 @@ TEST_F(PlayingEffectsTest, ShowsTheSameOfASeedAndOtherOfAnother) {
   EXPECT_GT(CountDiffering(first_seen, other_seen), 0u);
 }
 
-/*
- * Tests the playlist of examples/Effects, played from its loop():
+/*!
+ * Test that the playlist of examples/Effects, played from its loop(), plays
+ * its effects in turn, each after its transition.
+ *
  * - 5 s in, after its dissolve of a second, the wave lights each column, a
  *   voxel or two as it moves on in a refresh.
  * - 12 s in, after the wave's 10 s and a wipe of half a second, the plane
@@ -161,10 +169,11 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
   EXPECT_EQ(CountLit(plane), 64u);
 }
 
-/*
- * Tests the README's "an effect that is done ... starts anew for the entry's
- * next run", on an entry of two runs of Lightning, 0.5 s each, before the
- * wave:
+/*!
+ * Test that an entry of two runs of Lightning, 0.5 s each, before the wave
+ * starts its effect anew for the second run, as the README's "an effect
+ * that is done ... starts anew for the entry's next run" says.
+ *
  * - In its second run, from 0.5 s to 1 s, the cube shows a bolt from the
  *   top layer to the bottom one, in fewer than half the columns, where the
  *   wave lights each.

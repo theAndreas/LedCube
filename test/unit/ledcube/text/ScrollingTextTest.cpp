@@ -13,8 +13,10 @@
 namespace ledcube {
 namespace {
 
-// Tests the text before its first step, when none of its columns has come
-// in.
+/*!
+ * Test that the text before its first step, when none of its columns has come
+ * in, shows nothing.
+ */
 TEST(ScrollingTextTest, ShowsNothingAtTheStart) {
   ScrollingText text{F("A"), kStep};
   Frame frame;
@@ -25,7 +27,9 @@ TEST(ScrollingTextTest, ShowsNothingAtTheStart) {
   EXPECT_EQ(ReadFace(frame), kDark);
 }
 
-// Tests the first step, which brings the first column of 'A' in at y = 7.
+/*!
+ * Test that the first step brings the first column of 'A' in at y = 7.
+ */
 TEST(ScrollingTextTest, BringsInTheFirstColumnAtTheRight) {
   ScrollingText text{F("A"), kStep};
   Frame frame;
@@ -36,8 +40,10 @@ TEST(ScrollingTextTest, BringsInTheFirstColumnAtTheRight) {
   EXPECT_EQ(ReadFace(frame), (Face{{0u, 0u, 0u, 0u, 0u, 0u, 0u, kAOuter}}));
 }
 
-// Tests 4 steps, after which the 4 lit columns of 'A' lie whole at y = 4 to
-// 7, its first leftmost.
+/*!
+ * Test that after 4 steps the 4 lit columns of 'A' lie whole at y = 4 to 7,
+ * its first leftmost.
+ */
 TEST(ScrollingTextTest, MovesTheTextLeftAColumnEachStep) {
   ScrollingText text{F("A"), kStep};
   Frame frame;
@@ -48,8 +54,10 @@ TEST(ScrollingTextTest, MovesTheTextLeftAColumnEachStep) {
   EXPECT_EQ(ReadFace(frame), kAInFull);
 }
 
-// Tests "AA" after 6 steps: the dark column after the first 'A' lies at
-// y = 6, between the two.
+/*!
+ * Test that "AA" after 6 steps has the dark column after the first 'A' at
+ * y = 6, between the two.
+ */
 TEST(ScrollingTextTest, LeavesADarkColumnAfterEachGlyph) {
   ScrollingText text{F("AA"), kStep};
   Frame frame;
@@ -61,8 +69,10 @@ TEST(ScrollingTextTest, LeavesADarkColumnAfterEachGlyph) {
             (Face{{0u, 0u, kAOuter, kAInner, kAInner, kAOuter, 0u, kAOuter}}));
 }
 
-// Tests 11 steps: "A" is 5 columns with its dark one, so that its last lit
-// column is at the left edge.
+/*!
+ * Test that after 11 steps the last lit column of "A", 5 columns with its dark
+ * one, is at the left edge.
+ */
 TEST(ScrollingTextTest, RunsOutAtTheLeft) {
   ScrollingText text{F("A"), kStep};
   Frame frame;
@@ -73,8 +83,10 @@ TEST(ScrollingTextTest, RunsOutAtTheLeft) {
   EXPECT_EQ(ReadFace(frame), (Face{{kAOuter, 0u, 0u, 0u, 0u, 0u, 0u, 0u}}));
 }
 
-// Tests 12 steps, one short of the 13 in which "A", 5 columns, crosses the 8
-// of the face.
+/*!
+ * Test that after 12 steps, one short of the 13 in which "A", 5 columns,
+ * crosses the 8 of the face, the text is not done.
+ */
 TEST(ScrollingTextTest, IsNotDoneWhileTheTextRuns) {
   ScrollingText text{F("A"), kStep};
 
@@ -83,8 +95,10 @@ TEST(ScrollingTextTest, IsNotDoneWhileTheTextRuns) {
   EXPECT_FALSE(text.IsDone());
 }
 
-// Tests the 13th step, after which "A", 5 columns, has crossed the 8 of the
-// face, and a lit frame is drawn dark.
+/*!
+ * Test that after the 13th step "A", 5 columns, has crossed the 8 of the face,
+ * and a lit frame is drawn dark.
+ */
 TEST(ScrollingTextTest, IsDoneOnceTheTextHasLeft) {
   ScrollingText text{F("A"), kStep};
   Frame frame;
@@ -98,8 +112,10 @@ TEST(ScrollingTextTest, IsDoneOnceTheTextHasLeft) {
   EXPECT_TRUE(IsDarkBehindTheFace(frame));
 }
 
-// Tests 7 steps past the 13 that end it, in which it neither starts again nor
-// lights a voxel.
+/*!
+ * Test that 7 steps past the 13 that end it, the text neither starts again nor
+ * lights a voxel.
+ */
 TEST(ScrollingTextTest, StaysDoneAndDarkOnceTheTextHasLeft) {
   ScrollingText text{F("A"), kStep};
   Frame frame;
@@ -111,8 +127,10 @@ TEST(ScrollingTextTest, StaysDoneAndDarkOnceTheTextHasLeft) {
   EXPECT_EQ(ReadFace(frame), kDark);
 }
 
-// Tests an empty text, of no column, which is done once the face's 8 steps
-// have passed.
+/*!
+ * Test that an empty text, of no column, is done once the face's 8 steps have
+ * passed.
+ */
 TEST(ScrollingTextTest, IsDoneOnceAnEmptyTextHasCrossedTheFace) {
   ScrollingText text{F(""), kStep};
 
@@ -121,15 +139,20 @@ TEST(ScrollingTextTest, IsDoneOnceAnEmptyTextHasCrossedTheFace) {
   EXPECT_TRUE(text.IsDone());
 }
 
-// Tests the time of a step, which the Player waits, handed back as given.
+/*!
+ * Test that the time of a step, which the Player waits, is handed back as
+ * given.
+ */
 TEST(ScrollingTextTest, StepsInTheTimeItIsGiven) {
   ScrollingText const text{F("A"), kStep};
 
   EXPECT_EQ(text.GetMillisecondsPerStep(), kStep);
 }
 
-// Tests the a with umlaut, two bytes in UTF-8, drawn whole after 4 steps as
-// one glyph.
+/*!
+ * Test that the a with umlaut, two bytes in UTF-8, is drawn whole after 4
+ * steps as one glyph.
+ */
 TEST(ScrollingTextTest, DrawsAnUmlautWrittenInUtf8) {
   ScrollingText text{F("\xC3\xA4"), kStep};
   Frame frame;
@@ -141,8 +164,10 @@ TEST(ScrollingTextTest, DrawsAnUmlautWrittenInUtf8) {
             (Face{{0u, 0u, 0u, 0u, 0x04u, 0x6Au, 0x6Au, 0x1Eu}}));
 }
 
-// Tests the euro sign before 'A', which the font has no glyph for and which
-// takes no column: 'A' lies as it would alone.
+/*!
+ * Test that the euro sign before 'A', which the font has no glyph for, takes
+ * no column, so that 'A' lies as it would alone.
+ */
 TEST(ScrollingTextTest, SkipsACharacterTheFontHasNoGlyphFor) {
   ScrollingText text{F("\xE2\x82\xAC"
                        "A"),
@@ -155,8 +180,10 @@ TEST(ScrollingTextTest, SkipsACharacterTheFontHasNoGlyphFor) {
   EXPECT_EQ(ReadFace(frame), kAInFull);
 }
 
-// Tests a continuation byte alone before 'A', which takes no column: 'A'
-// lies as it would alone.
+/*!
+ * Test that a continuation byte alone before 'A' takes no column, so that 'A'
+ * lies as it would alone.
+ */
 TEST(ScrollingTextTest, SkipsAByteThatIsNoUtf8) {
   ScrollingText text{F("\x80"
                        "A"),
@@ -169,8 +196,10 @@ TEST(ScrollingTextTest, SkipsAByteThatIsNoUtf8) {
   EXPECT_EQ(ReadFace(frame), kAInFull);
 }
 
-// Tests a lit frame, which Draw() darkens behind the front face too, where
-// the text never runs.
+/*!
+ * Test that Draw() darkens a lit frame behind the front face too, where the
+ * text never runs.
+ */
 TEST(ScrollingTextTest, DarkensTheFrameBehindTheFace) {
   ScrollingText text{F("A"), kStep};
   Frame frame;
@@ -183,8 +212,10 @@ TEST(ScrollingTextTest, DarkensTheFrameBehindTheFace) {
   EXPECT_TRUE(IsDarkBehindTheFace(frame));
 }
 
-// Tests a text of the euro sign alone, of no column, drawn on a lit frame
-// after 3 steps.
+/*!
+ * Test that a text of the euro sign alone, of no column, drawn on a lit frame
+ * after 3 steps, shows nothing.
+ */
 TEST(ScrollingTextTest, ShowsNothingOfATextWithoutAGlyph) {
   ScrollingText text{F("\xE2\x82\xAC"), kStep};
   Frame frame;
@@ -197,9 +228,13 @@ TEST(ScrollingTextTest, ShowsNothingOfATextWithoutAGlyph) {
   EXPECT_TRUE(IsDarkBehindTheFace(frame));
 }
 
-/*
- * Tests "AAA", an 'A' at the columns 0, 5 and 10, each with its dark column
- * after it: the first has run out at step 13 and is no longer read at 14.
+/*!
+ * Test that "AAA" draws the same once its first 'A' has run out at step 13
+ * and is no longer read at 14.
+ *
+ * - The three 'A' lie at the columns 0, 5 and 10, each with its dark column
+ *   after it.
+ * - After 14 steps, the end of the second 'A' and the third lie on the face.
  */
 TEST(ScrollingTextTest, DrawsTheSameOnceItsFirstGlyphHasRunOut) {
   ScrollingText text{F("AAA"), kStep};
@@ -212,8 +247,10 @@ TEST(ScrollingTextTest, DrawsTheSameOnceItsFirstGlyphHasRunOut) {
                                     kAInner, kAInner, kAOuter}}));
 }
 
-// Tests 0x01 between two 'A': a character without a glyph takes no column,
-// and runs out with the glyph before it.
+/*!
+ * Test that 0x01 between two 'A', a character without a glyph, takes no
+ * column, and runs out with the glyph before it.
+ */
 TEST(ScrollingTextTest, PassesACharacterWithoutAGlyphThatHasRunOut) {
   ScrollingText text{F("A\x01"
                        "A"),
@@ -227,7 +264,9 @@ TEST(ScrollingTextTest, PassesACharacterWithoutAGlyphThatHasRunOut) {
             (Face{{kAOuter, kAInner, kAInner, kAOuter, 0u, 0u, 0u, 0u}}));
 }
 
-// Tests an empty text drawn on a lit frame after 3 steps.
+/*!
+ * Test that an empty text drawn on a lit frame after 3 steps shows nothing.
+ */
 TEST(ScrollingTextTest, ShowsNothingOfAnEmptyText) {
   ScrollingText text{F(""), kStep};
   Frame frame;

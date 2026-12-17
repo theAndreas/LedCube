@@ -10,9 +10,9 @@
 namespace ledcube {
 namespace {
 
-/*
- * Tests that Discard() drops the result and not the call. That it silences
- * the warning is checked by the build itself, with warnings as errors under
+/*!
+ * Test that Discard() drops the result and not the call. That it silences the
+ * warning is checked by the build itself, with warnings as errors under
  * `make check`: before C++17 GCC warns through a cast to void.
  */
 TEST(DiscardTest, LeavesTheCallItsEffect) {

@@ -11,7 +11,10 @@
 namespace ledcube {
 namespace {
 
-// Tests the numbers of a Xorshift32 of seed 1: 25 of 64, then 6 of 8.
+/*!
+ * Test that the effects, seeded with 1, draw the numbers of a Xorshift32 of
+ * seed 1: 25 of 64, then 6 of 8.
+ */
 TEST(RandomTest, DrawsFromTheSeedTheSketchGives) {
   SeedEffects(1u);
 
@@ -22,8 +25,10 @@ TEST(RandomTest, DrawsFromTheSeedTheSketchGives) {
   EXPECT_EQ(second, 6u);
 }
 
-// Tests a seed given again after a number was drawn, which gives the first
-// number again.
+/*!
+ * Test that a seed given again after a number was drawn gives the first
+ * number again.
+ */
 TEST(RandomTest, StartsOverWhenSeededAgain) {
   SeedEffects(1u);
   Discard(internal::EffectRandom().Below(64u));  // A number drawn before
@@ -33,7 +38,10 @@ TEST(RandomTest, StartsOverWhenSeededAgain) {
   EXPECT_EQ(internal::EffectRandom().Below(64u), 25u);
 }
 
-// Tests seed 2, not the 1 it starts from: 50 of 64, then 5 of 8.
+/*!
+ * Test that seed 2, not the 1 it starts from, draws other numbers: 50 of 64,
+ * then 5 of 8.
+ */
 TEST(RandomTest, DrawsFromAnotherSeedOtherNumbers) {
   SeedEffects(2u);
 

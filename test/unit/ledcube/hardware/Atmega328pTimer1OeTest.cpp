@@ -17,8 +17,10 @@
 namespace ledcube {
 namespace {
 
-// Tests OE at pin 9: an output, written low last, which turns the outputs of
-// the layers' 74HC595 on.
+/*!
+ * Test that Begin() makes OE at pin 9 an output, written low last, which turns
+ * the outputs of the layers' 74HC595 on.
+ */
 TEST_F(Atmega328pTimer1OeTest, MakesOutputEnableAnOutputAtLowOnBegin) {
   Timer::Begin();
 
@@ -28,8 +30,10 @@ TEST_F(Atmega328pTimer1OeTest, MakesOutputEnableAnOutputAtLowOnBegin) {
   EXPECT_EQ(mock_pins.writes.back().level, LOW);
 }
 
-// Tests the top of 2499 and OCIE1A, the clock of the layers Atmega328pTimer1
-// starts as well.
+/*!
+ * Test that Begin() starts the clock of the layers as Atmega328pTimer1 does:
+ * the top of 2499 and OCIE1A.
+ */
 TEST_F(Atmega328pTimer1OeTest, Interrupts800TimesASecondFromBeginOn) {
   Timer::Begin();
 
@@ -37,20 +41,27 @@ TEST_F(Atmega328pTimer1OeTest, Interrupts800TimesASecondFromBeginOn) {
   EXPECT_EQ(TIMSK1, 0x02u);
 }
 
-// Tests the level before any SetBrightness(): 255, the full of the 256.
+/*!
+ * Test that the level before any SetBrightness() is 255, the full of the 256.
+ */
 TEST_F(Atmega328pTimer1OeTest, IsAtTheFullBrightnessAtStart) {
   EXPECT_EQ(Timer::Brightness(), 255u);
 }
 
-// Tests level 136, beyond the 16 levels of Atmega328pTimer1.
+/*!
+ * Test that level 136, beyond the 16 levels of Atmega328pTimer1, is kept as
+ * set.
+ */
 TEST_F(Atmega328pTimer1OeTest, KeepsTheBrightnessItWasSet) {
   Timer::SetBrightness(136u);
 
   EXPECT_EQ(Timer::Brightness(), 136u);
 }
 
-/*
- * Tests level 136, 8 times 17, above the levels of a pulse.
+/*!
+ * Test that level 136, 8 times 17, above the levels of a pulse, leaves the next
+ * layer to Light().
+ *
  * - Starts the cube at 136 with every voxel lit, up to its first layer.
  * - Update() leaves the next layer to Light(): OCR1B at 1966, as at level 8 of
  *   Atmega328pTimer1, and OCIE1B on.
@@ -65,7 +76,10 @@ TEST_F(Atmega328pTimer1OeTest, LightsALayerLateAtTheMiddleLevel) {
   EXPECT_EQ(TIMSK1, 0x06u);
 }
 
-// Tests level 59, the darkest above a pulse, which Light() lights late instead.
+/*!
+ * Test that level 59, the darkest above a pulse, is not pulsed but left to
+ * Light(), with OCIE1B on.
+ */
 TEST_F(Atmega328pTimer1OeTest, LightsALayerLateFromLevel59On) {
   OeCube cube;
   StartLitAt(cube, 59u);
@@ -76,8 +90,10 @@ TEST_F(Atmega328pTimer1OeTest, LightsALayerLateFromLevel59On) {
   EXPECT_EQ(TIMSK1, 0x06u);
 }
 
-// Tests the 1 written to OCF1B as the layer is left to Light(): a match
-// flagged before would light it at once.
+/*!
+ * Test that a 1 is written to OCF1B as the layer is left to Light(): a match
+ * flagged before would light it at once.
+ */
 TEST_F(Atmega328pTimer1OeTest, ClearsAMatchFlaggedBeforeTheLayerWaits) {
   OeCube cube;
   StartLitAt(cube, 136u);
@@ -88,7 +104,10 @@ TEST_F(Atmega328pTimer1OeTest, ClearsAMatchFlaggedBeforeTheLayerWaits) {
   EXPECT_EQ(TIFR1, 0x04u);
 }
 
-// Tests level 58, the brightest a pulse lights, after 136 turned OCIE1B on.
+/*!
+ * Test that level 58, the brightest a pulse lights, turns OCIE1B off after 136
+ * turned it on.
+ */
 TEST_F(Atmega328pTimer1OeTest, NeedsNoSecondInterruptUpToLevel58) {
   OeCube cube;
   StartLitAt(cube, 136u);
@@ -99,8 +118,10 @@ TEST_F(Atmega328pTimer1OeTest, NeedsNoSecondInterruptUpToLevel58) {
   EXPECT_EQ(TIMSK1, 0x02u);
 }
 
-// Tests the full level after 136 turned OCIE1B on: Update() shows the layer
-// itself.
+/*!
+ * Test that the full level turns OCIE1B off after 136 turned it on: Update()
+ * shows the layer itself.
+ */
 TEST_F(Atmega328pTimer1OeTest, NeedsNoSecondInterruptAtTheFullLevel) {
   OeCube cube;
   StartLitAt(cube, 136u);
@@ -111,8 +132,10 @@ TEST_F(Atmega328pTimer1OeTest, NeedsNoSecondInterruptAtTheFullLevel) {
   EXPECT_EQ(TIMSK1, 0x02u);
 }
 
-// Tests 0 after 136 turned OCIE1B on: SetBrightness() turns it off, as no
-// Show() comes at 0 to do it.
+/*!
+ * Test that 0 turns OCIE1B off after 136 turned it on: SetBrightness() does it,
+ * as no Show() comes at 0 to do it.
+ */
 TEST_F(Atmega328pTimer1OeTest, NeedsNoSecondInterruptAtZero) {
   OeCube cube;
   StartLitAt(cube, 136u);
@@ -123,9 +146,10 @@ TEST_F(Atmega328pTimer1OeTest, NeedsNoSecondInterruptAtZero) {
   EXPECT_EQ(TIMSK1, 0x02u);
 }
 
-/*
- * Tests a level changed while a layer waits for Light(), which left the layer
- * dark before, a flicker as the cube fades.
+/*!
+ * Test that Light() lights the layer that waits for it though the level changed
+ * meanwhile, which left the layer dark before, a flicker as the cube fades.
+ *
  * - Starts at 136, and Update() leaves the next layer waiting.
  * - SetBrightness(1), then Light().
  * - The count and OCIE1B stay those of 136, and Light() latches the layer.
@@ -144,10 +168,11 @@ TEST_F(Atmega328pTimer1OeTest, LightsTheLayerThatWaitsThoughTheLevelChanges) {
   EXPECT_EQ(LatchesFrom(before), (std::vector<Latch>{{SecondLayer(), LOW}}));
 }
 
-/*
- * Tests level 254, lit from count 23 on, with the count at 23 as the layer is
- * shifted: the shifting took longer than the layer was to stay dark, and its
- * match is over.
+/*!
+ * Test that a layer whose match is over as it is shifted is shown at once:
+ * level 254 lights from count 23 on, and the count is at 23 as the layer is
+ * shifted, as the shifting took longer than the layer was to stay dark.
+ *
  * - Update() darkens, then latches the layer itself and leaves none waiting.
  */
 TEST_F(Atmega328pTimer1OeTest, ShowsALayerAtOnceWhoseTimeToLightIsOver) {
@@ -163,8 +188,10 @@ TEST_F(Atmega328pTimer1OeTest, ShowsALayerAtOnceWhoseTimeToLightIsOver) {
   EXPECT_FALSE(Timer::LayerWaiting());
 }
 
-// Tests level 254 with the count at 22, one before the match: Light() lights
-// the layer.
+/*!
+ * Test that level 254 with the count at 22, one before the match, leaves the
+ * layer for Light() to light.
+ */
 TEST_F(Atmega328pTimer1OeTest, LeavesALayerToLightACountBeforeItsTime) {
   OeCube cube;
   StartLitAt(cube, 254u);
@@ -175,8 +202,10 @@ TEST_F(Atmega328pTimer1OeTest, LeavesALayerToLightACountBeforeItsTime) {
   EXPECT_TRUE(Timer::LayerWaiting());
 }
 
-// Tests the interrupts on before: the level is written with them off, so that
-// an Update() finds all of it or none, then they are back on.
+/*!
+ * Test that interrupts on before are back on after the level is written with
+ * them off, so that an Update() finds all of it or none.
+ */
 TEST_F(Atmega328pTimer1OeTest, TurnsTheInterruptsBackOnAfterItSetsTheLevel) {
   SREG = 0x80u;
 
@@ -185,11 +214,12 @@ TEST_F(Atmega328pTimer1OeTest, TurnsTheInterruptsBackOnAfterItSetsTheLevel) {
   EXPECT_EQ(SREG, 0x80u);
 }
 
-/*
- * Tests level 1, the darkest, which Update() lights by a pulse. The layer is
+/*!
+ * Test that Update() lights level 1, the darkest, by a pulse. The layer is
  * latched with the outputs off, so that the pulse starts with every column on,
  * and ends by a latch of zeros with them on, which empties the gates of the
  * layers (roadmap.md D-10).
+ *
  * - Latched: zeros to darken, the layer with OE high, then zeros with OE low.
  */
 TEST_F(Atmega328pTimer1OeTest, PulsesALayerByOutputEnableAtADarkLevel) {
@@ -204,8 +234,10 @@ TEST_F(Atmega328pTimer1OeTest, PulsesALayerByOutputEnableAtADarkLevel) {
                 {Dark(), LOW}, {SecondLayer(), HIGH}, {Dark(), LOW}}));
 }
 
-// Tests what the chain shows while the pulse of level 1 waits: the layer, with
-// OE low.
+/*!
+ * Test that while the pulse of level 1 waits, the chain shows the layer, with
+ * OE low.
+ */
 TEST_F(Atmega328pTimer1OeTest, ShowsTheLayerForAsLongAsItPulses) {
   OeCube cube;
   StartLitAt(cube, 1u);
@@ -215,8 +247,10 @@ TEST_F(Atmega328pTimer1OeTest, ShowsTheLayerForAsLongAsItPulses) {
   EXPECT_EQ(AtTheLastDelay(), (Latch{SecondLayer(), LOW}));
 }
 
-// Tests Light() after the pulse of level 1, which must not show the layer a
-// second time.
+/*!
+ * Test that Light() after the pulse of level 1 does not show the layer a second
+ * time.
+ */
 TEST_F(Atmega328pTimer1OeTest, LeavesNoLayerWaitingAfterAPulse) {
   OeCube cube;
   StartLitAt(cube, 1u);
@@ -228,8 +262,10 @@ TEST_F(Atmega328pTimer1OeTest, LeavesNoLayerWaitingAfterAPulse) {
   EXPECT_TRUE(LatchesFrom(before).empty());
 }
 
-// Tests level 59, the darkest above a pulse: Light() latches the layer, and
-// nothing waits.
+/*!
+ * Test that at level 59, the darkest above a pulse, Light() latches the layer,
+ * and nothing waits.
+ */
 TEST_F(Atmega328pTimer1OeTest, LeavesALayerToLightAboveTheDarkLevels) {
   OeCube cube;
   StartLitAt(cube, 59u);
@@ -243,7 +279,9 @@ TEST_F(Atmega328pTimer1OeTest, LeavesALayerToLightAboveTheDarkLevels) {
   EXPECT_TRUE(mock_pins.delays.empty());
 }
 
-// Tests the full level: Update() darkens and latches the layer itself.
+/*!
+ * Test that at the full level, Update() darkens and latches the layer itself.
+ */
 TEST_F(Atmega328pTimer1OeTest, ShowsALayerAtOnceAtTheFullLevel) {
   OeCube cube;
   StartLitAt(cube, 255u);
@@ -255,7 +293,10 @@ TEST_F(Atmega328pTimer1OeTest, ShowsALayerAtOnceAtTheFullLevel) {
             (std::vector<Latch>{{Dark(), LOW}, {SecondLayer(), LOW}}));
 }
 
-// Tests level 0: Update() darkens, and neither it nor Light() latches a layer.
+/*!
+ * Test that at level 0, Update() darkens, and neither it nor Light() latches a
+ * layer.
+ */
 TEST_F(Atmega328pTimer1OeTest, ShowsNothingAtZero) {
   OeCube cube;
   StartLitAt(cube, 0u);
@@ -267,8 +308,10 @@ TEST_F(Atmega328pTimer1OeTest, ShowsNothingAtZero) {
   EXPECT_EQ(LatchesFrom(before), (std::vector<Latch>{{Dark(), LOW}}));
 }
 
-// Tests a rise from level 1 to the full: the next Update() latches the layer
-// at once, with no pulse.
+/*!
+ * Test that after a rise from level 1 to the full, the next Update() latches
+ * the layer at once, with no pulse.
+ */
 TEST_F(Atmega328pTimer1OeTest, PulsesNoMoreOnceTheLevelRisesToTheFull) {
   OeCube cube;
   StartLitAt(cube, 1u);
@@ -281,7 +324,9 @@ TEST_F(Atmega328pTimer1OeTest, PulsesNoMoreOnceTheLevelRisesToTheFull) {
             (std::vector<Latch>{{Dark(), LOW}, {SecondLayer(), LOW}}));
 }
 
-// Tests a drop from level 1 to 0: the next Update() only darkens.
+/*!
+ * Test that after a drop from level 1 to 0, the next Update() only darkens.
+ */
 TEST_F(Atmega328pTimer1OeTest, StaysDarkOnceTheLevelDropsFromAPulseToZero) {
   OeCube cube;
   StartLitAt(cube, 1u);
@@ -293,9 +338,10 @@ TEST_F(Atmega328pTimer1OeTest, StaysDarkOnceTheLevelDropsFromAPulseToZero) {
   EXPECT_EQ(LatchesFrom(before), (std::vector<Latch>{{Dark(), LOW}}));
 }
 
-/*
- * Tests a drop from 136 to level 1 while a layer waits for Light(): the layer
- * left waiting is darkened first, not pulsed with.
+/*!
+ * Test that after a drop from 136 to level 1 while a layer waits for Light(),
+ * the layer left waiting is darkened first, not pulsed with.
+ *
  * - Starts at 136, and Update() leaves layer 1 waiting.
  * - SetBrightness(1), then Update().
  * - Latched: zeros, layer 2 with OE high, then zeros again.
@@ -315,8 +361,11 @@ TEST_F(Atmega328pTimer1OeTest, PulsesTheNextLayerWhenTheLevelDropsBeforeLight) {
       (std::vector<Latch>{{Dark(), LOW}, {third_layer, HIGH}, {Dark(), LOW}}));
 }
 
-// Tests the darkest level, the next, a coarse level and the brightest a pulse
-// lights, each against the loops its share of the 20000 cycles takes.
+/*!
+ * Test that a pulse takes the loops of its level's share of the 20000 cycles,
+ * for the darkest level, the next, a coarse level and the brightest a pulse
+ * lights.
+ */
 TEST_P(Atmega328pTimer1OePulseTest, PulsesForTheTimeOfTheLevel) {
   OeCube cube;
   StartLitAt(cube, GetParam().level);

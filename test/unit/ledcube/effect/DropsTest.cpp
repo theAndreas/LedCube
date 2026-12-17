@@ -12,15 +12,20 @@
 namespace ledcube::internal {
 namespace {
 
-// Tests drops not yet stepped, which have no column before the first step.
+/*!
+ * Test that drops not yet stepped have no column before the first step, so none
+ * is visited.
+ */
 TEST_F(DropsTest, VisitsNoDropBeforeTheFirstStep) {
   Drops const drops;
 
   EXPECT_EQ(CountedIn(drops), 0u);
 }
 
-// Tests seed 1 three steps in: two of the twelve drops have come in, the other
-// ten wait above the cube.
+/*!
+ * Test that with seed 1, three steps in, only the two of the twelve drops that
+ * have come in are visited; the other ten wait above the cube.
+ */
 TEST_F(DropsTest, VisitsOnlyTheDropsInTheCube) {
   Drops drops;
   StepBy(drops, 3u);
@@ -28,8 +33,10 @@ TEST_F(DropsTest, VisitsOnlyTheDropsInTheCube) {
   EXPECT_EQ(CountedIn(drops), 2u);
 }
 
-// Tests seed 1 three steps in: the first drop at (1, 7, 5), the second just
-// come in at (0, 3, 7).
+/*!
+ * Test that with seed 1, three steps in, the first drop is visited at
+ * (1, 7, 5), the second, just come in, at (0, 3, 7).
+ */
 TEST_F(DropsTest, VisitsEachAtItsColumnAndHeight) {
   Drops drops;
   StepBy(drops, 3u);
@@ -40,7 +47,9 @@ TEST_F(DropsTest, VisitsEachAtItsColumnAndHeight) {
   EXPECT_EQ(frame.GetVoxelFast(0, 3, 7), 1u);
 }
 
-// Tests seed 1 a step later: both drops a layer lower.
+/*!
+ * Test that with seed 1, a step later, both drops are a layer lower.
+ */
 TEST_F(DropsTest, LetsEachFallALayerAStep) {
   Drops drops;
   StepBy(drops, 4u);

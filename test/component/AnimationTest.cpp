@@ -18,8 +18,10 @@
 namespace ledcube {
 namespace {
 
-/*
- * Tests the README's Blink, played by a Player from loop():
+/*!
+ * Test that the README's Blink, played by a Player from loop(), lights and
+ * darkens the whole cube in turn.
+ *
  * - Before its first step, at 500 ms, the cube is dark.
  * - After it, the whole cube is lit.
  * - After the second, at 1000 ms, the cube is dark again.
@@ -45,8 +47,10 @@ TEST_F(AnimationTest, BlinksTheCubeEach500Milliseconds) {
   EXPECT_EQ(CountLit(after_two), 0u);
 }
 
-/*
- * Tests examples/SineWave, its wave played by a Player from loop():
+/*!
+ * Test that examples/SineWave, its wave played by a Player from loop(),
+ * lights a voxel in each column, which moves on.
+ *
  * - Each column lights a voxel, one or, as the wave moves on in a refresh,
  *   two.
  * - Half a wave later, 512 ms, the cube shows another picture.

@@ -13,15 +13,19 @@
 namespace ledcube {
 namespace {
 
-// Tests, where the compiler checks it, that it has the members a Player calls,
-// of the types Animation.h names.
+/*!
+ * Test that PulsingCube has the members a Player calls, of the types
+ * Animation.h names, as the compiler checks.
+ */
 TEST(PulsingCubeTest, MeetsTheContractOfAnAnimation) {
   static_assert(internal::IsAnimation<PulsingCube>::kValue,
                 "PulsingCube is an animation a Player can play");
 }
 
-// Tests the cube before a step, the least: the 2 x 2 x 2 voxels about the
-// center.
+/*!
+ * Test that before a step the cube is the least, the 2 x 2 x 2 voxels about
+ * the center.
+ */
 TEST(PulsingCubeTest, StartsAsTheEightVoxelsAboutTheCenter) {
   PulsingCube const cube;
   Frame frame;
@@ -33,7 +37,10 @@ TEST(PulsingCubeTest, StartsAsTheEightVoxelsAboutTheCenter) {
   EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x00u);
 }
 
-// Tests a frame lit in full, of which only the edges of the box may stay lit.
+/*!
+ * Test that drawing on a frame lit in full darkens all of it but the edges
+ * of the box.
+ */
 TEST(PulsingCubeTest, DarkensWhatItFindsFirst) {
   PulsingCube const cube;
   Frame frame;
@@ -44,8 +51,10 @@ TEST(PulsingCubeTest, DarkensWhatItFindsFirst) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
 }
 
-// Tests step 3, a voxel grown on each side each step: the edges of the whole
-// cube, hollow inside.
+/*!
+ * Test that at step 3, a voxel grown on each side each step, the box is the
+ * edges of the whole cube, hollow inside.
+ */
 TEST(PulsingCubeTest, GrowsToTheEdgesOfTheCube) {
   PulsingCube cube;
   StepBy(cube, 3u);
@@ -58,7 +67,10 @@ TEST(PulsingCubeTest, GrowsToTheEdgesOfTheCube) {
   EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00u);
 }
 
-// Tests step 4, a step after the edges: a voxel smaller on each side.
+/*!
+ * Test that at step 4, a step after the edges, the box is a voxel smaller on
+ * each side.
+ */
 TEST(PulsingCubeTest, ShrinksAgainAfterTheEdges) {
   PulsingCube cube;
   StepBy(cube, 4u);
@@ -70,8 +82,13 @@ TEST(PulsingCubeTest, ShrinksAgainAfterTheEdges) {
   EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
 }
 
-// Tests step 6, which brings it back to the eight voxels about the center,
-// against step 5.
+/*!
+ * Test that it is done at step 6, which brings it back to the eight voxels
+ * about the center, and not at step 5.
+ *
+ * - After step 5, it is not done.
+ * - After step 6, it is.
+ */
 TEST(PulsingCubeTest, IsDoneOnceBackAtTheCenter) {
   PulsingCube cube;
   StepBy(cube, 5u);
@@ -82,14 +99,18 @@ TEST(PulsingCubeTest, IsDoneOnceBackAtTheCenter) {
   EXPECT_TRUE(cube.IsDone());
 }
 
-// Tests the time of a step, also where the compiler computes it.
+/*!
+ * Test that a step takes 100 ms, also where the compiler computes it.
+ */
 TEST(PulsingCubeTest, StepsEach100Milliseconds) {
   static_assert(PulsingCube::GetMillisecondsPerStep() == 100u, "100 ms");
 
   EXPECT_EQ(PulsingCube::GetMillisecondsPerStep(), 100u);
 }
 
-// Tests steps past its end, which leave the eight voxels about the center.
+/*!
+ * Test that steps past its end leave the eight voxels about the center.
+ */
 TEST(PulsingCubeTest, StaysAtItsEnd) {
   PulsingCube cube;
   StepBy(cube, 8u);

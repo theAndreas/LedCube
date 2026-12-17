@@ -22,8 +22,11 @@
 namespace ledcube {
 namespace {
 
-// Tests a cube that dims, left at the brightness it starts at: each
-// interrupt of compare match A shows a layer at once, without Light().
+/*!
+ * Test that a cube that dims, left at the brightness it starts at, shows a
+ * layer at once in each interrupt of compare match A, without Light(), and
+ * leaves compare match B off.
+ */
 TEST_F(BrightnessTest, ShowsEachLayerAtOnceAtTheFullItStartsAt) {
   DimmedCube cube;
   StartAllLit<DimmedCube, Atmega328pTimer1>(cube);
@@ -34,8 +37,10 @@ TEST_F(BrightnessTest, ShowsEachLayerAtOnceAtTheFullItStartsAt) {
   EXPECT_FALSE(utl::Bit<uint8_t>::ReadBit(TIMSK1, OCIE1B));
 }
 
-/*
- * Tests the README's level 8 of 16, as its sketch sets it:
+/*!
+ * Test that at the README's level 8 of 16, as its sketch sets it, a layer
+ * is lit by the second interrupt of the two.
+ *
  * - The interrupt of compare match A darkens the cube and leaves the layer.
  * - The interrupt of compare match B, which the timer switched on, lights it.
  */
@@ -53,11 +58,11 @@ TEST_F(BrightnessTest, LightsEachLayerOnTheSecondInterruptBelowTheFull) {
   EXPECT_TRUE(LightsAVoxel(LastLatch()));
 }
 
-/*
- * Tests the README's promise for level 8, that it lights a layer a fifth of
- * its 1.25 ms: of the 2500 counts of Timer1, those from compare match B to
- * compare match A, between 18% and 23% of them, as the lightness of CIE 1931
- * gives 21.3%.
+/*!
+ * Test that the README's level 8 lights a layer a fifth of its 1.25 ms, as
+ * it promises: of the 2500 counts of Timer1, those from compare match B to
+ * compare match A are between 18% and 23% of them, as the lightness of CIE
+ * 1931 gives 21.3%.
  */
 TEST_F(BrightnessTest, LightsALayerAFifthOfItsTimeAtLevel8) {
   DimmedCube cube;
@@ -70,8 +75,10 @@ TEST_F(BrightnessTest, LightsALayerAFifthOfItsTimeAtLevel8) {
   EXPECT_LE(LitCounts(), 575u);
 }
 
-// Tests the README's level 1, which lights a layer for 9 us, 18 counts of
-// Timer1 at 2 MHz.
+/*!
+ * Test that the README's level 1 lights a layer for 9 us, 18 counts of
+ * Timer1 at 2 MHz.
+ */
 TEST_F(BrightnessTest, LightsALayerFor9MicrosecondsAtLevel1) {
   DimmedCube cube;
   StartAllLit<DimmedCube, Atmega328pTimer1>(cube);
@@ -82,12 +89,12 @@ TEST_F(BrightnessTest, LightsALayerFor9MicrosecondsAtLevel1) {
   EXPECT_LE(LitCounts(), 20u);
 }
 
-/*
- * Tests the timer's setting at a level against the level above: it lights
- * a layer for fewer counts of Timer1, so that a fade up never steps back in
- * the time the timer gives. The light seen of the lowest levels is alike, as
- * the README says: a layer stays lit at least while the zeros that darken it
- * are shifted in.
+/*!
+ * Test that the timer's setting at a level lights a layer for fewer counts
+ * of Timer1 than the level above, so that a fade up never steps back in the
+ * time the timer gives. The light seen of the lowest levels is alike, as the
+ * README says: a layer stays lit at least while the zeros that darken it are
+ * shifted in.
  */
 TEST_P(BrightnessLevelTest, SetsFewerCountsLitThanTheLevelAbove) {
   DimmedCube cube;
@@ -111,8 +118,10 @@ INSTANTIATE_TEST_SUITE_P(BelowTheFull, BrightnessLevelTest,
                            return "Level" + std::to_string(level.param);
                          });
 
-// Tests level 0: over two refreshes, neither interrupt shows a layer, though
-// the cube latches the chain at each.
+/*!
+ * Test that at level 0, over two refreshes, neither interrupt shows a layer,
+ * though the cube latches the chain at each.
+ */
 TEST_F(BrightnessTest, ShowsNothingAtLevel0) {
   DimmedCube cube;
   StartAllLit<DimmedCube, Atmega328pTimer1>(cube);
@@ -125,9 +134,10 @@ TEST_F(BrightnessTest, ShowsNothingAtLevel0) {
   EXPECT_EQ(CountLatchesLightingFrom(before), 0u);
 }
 
-/*
- * Tests examples/Brightness, its loop() each millisecond and the cube's
- * interrupts 800 times a second:
+/*!
+ * Test that examples/Brightness, its loop() each millisecond and the cube's
+ * interrupts 800 times a second, fades the cube up to the full and down.
+ *
  * - At 1.6 s it stands at 8, a layer lit 533 of its 2500 counts, and the
  *   cube shows its layers.
  * - At 3 s at the full, 15, compare match B switched off.
@@ -160,8 +170,10 @@ TEST_F(BrightnessTest, FadesTheCubeUpAndDownAsTheExampleDoes) {
   EXPECT_TRUE(late_at_3200);
 }
 
-/*
- * Tests the README's cube that dims by OE at D9, at level 1 of 256:
+/*!
+ * Test that the README's cube that dims by OE at D9, at level 1 of 256,
+ * lights a layer for a pulse of OE and nothing after it.
+ *
  * - The interrupt of compare match A shows the layer for a pulse of OE alone,
  *   the chain holding it while OE is low.
  * - It ends with OE high again or the chain dark, so that nothing is lit
@@ -181,8 +193,11 @@ TEST_F(BrightnessTest, LightsALayerForAPulseOfOutputEnableAtLevel1) {
   EXPECT_TRUE((after.output_enable == HIGH) || !LightsAVoxel(after.shown));
 }
 
-// Tests the README's "each 17th level is as bright as one of the 16": 136 of
-// OE's lights a layer as long as 8 of Timer1 alone.
+/*!
+ * Test that level 136 of OE's lights a layer as long as level 8 of Timer1
+ * alone, as the README's "each 17th level is as bright as one of the 16"
+ * says.
+ */
 TEST_F(BrightnessTest, LightsLevel136OfOutputEnableAsLevel8OfSixteen) {
   OeCube cube;
   StartAllLit<OeCube, OeTimer>(cube);

@@ -16,8 +16,10 @@
 namespace ledcube::sim {
 namespace {
 
-// Tests a run of 3 ms from the start, whose loop sees each millisecond from
-// 0.
+/*!
+ * Test that a run of 3 ms from the start calls the loop with each
+ * millisecond from 0.
+ */
 TEST_F(SimulationTest, CallsTheLoopOnceAMillisecondWithTheTime) {
   CubeSimulation simulation;
   std::vector<uint32_t> times;
@@ -27,7 +29,10 @@ TEST_F(SimulationTest, CallsTheLoopOnceAMillisecondWithTheTime) {
   EXPECT_EQ(times, (std::vector<uint32_t>{0, 1, 2}));
 }
 
-// Tests a run of 0 ms on a started cube: neither the loop nor an Update().
+/*!
+ * Test that a run of 0 ms on a started cube calls neither the loop nor
+ * Update().
+ */
 TEST_F(SimulationTest, RunsNothingForNoTime) {
   CubeSimulation simulation;
   StartCube(simulation);
@@ -39,8 +44,10 @@ TEST_F(SimulationTest, RunsNothingForNoTime) {
   EXPECT_EQ(simulation.cube().current_layer(), 0);
 }
 
-// Tests a second run of 2 ms after a first, whose times follow on from 2
-// rather than start at 0 again.
+/*!
+ * Test that a second run of 2 ms after a first gives the loop times that
+ * follow on from 2 rather than start at 0 again.
+ */
 TEST_F(SimulationTest, GoesOnFromTheTimeTheRunBeforeEnded) {
   CubeSimulation simulation;
   simulation.Run(2, DoNothing);
@@ -51,7 +58,9 @@ TEST_F(SimulationTest, GoesOnFromTheTimeTheRunBeforeEnded) {
   EXPECT_EQ(times, (std::vector<uint32_t>{2, 3}));
 }
 
-// Tests two runs of 3 and 4 ms, whose times add up.
+/*!
+ * Test that the times of two runs of 3 and 4 ms add up.
+ */
 TEST_F(SimulationTest, GivesTheTimeItRan) {
   CubeSimulation simulation;
 
@@ -61,8 +70,10 @@ TEST_F(SimulationTest, GivesTheTimeItRan) {
   EXPECT_EQ(simulation.now(), 7u);
 }
 
-// Tests 5 ms and 10 ms: 4 and 8 calls of Update(), one each 1.25 ms, as
-// Timer1 calls it on the board.
+/*!
+ * Test that 5 ms and 10 ms make 4 and 8 calls of Update(), one each
+ * 1.25 ms, as Timer1 calls it on the board.
+ */
 TEST_F(SimulationTest, UpdatesTheCube800TimesASecond) {
   CubeSimulation simulation;
   StartCube(simulation);
@@ -76,16 +87,20 @@ TEST_F(SimulationTest, UpdatesTheCube800TimesASecond) {
   EXPECT_EQ(after_10_ms, 8);
 }
 
-// Tests the length of a refresh, 8 layers at 800 a second, where the compiler
-// computes it and at run time.
+/*!
+ * Test that a refresh, 8 layers at 800 a second, is 10 ms long, where the
+ * compiler computes it and at run time.
+ */
 TEST_F(SimulationTest, RefreshesEveryLayerIn10Milliseconds) {
   static_assert(CubeSimulation::kMillisecondsPerRefresh == 10u);
 
   EXPECT_EQ(CubeSimulation::kMillisecondsPerRefresh, 10u);
 }
 
-// Tests a voxel of the top layer that the loop draws for 20 ms, two
-// refreshes, which the look then shows.
+/*!
+ * Test that a voxel of the top layer that the loop draws for 20 ms, two
+ * refreshes, is shown by the look then.
+ */
 TEST_F(SimulationTest, ShowsWhatTheLoopDraws) {
   CubeSimulation simulation;
   StartCube(simulation);
@@ -96,11 +111,12 @@ TEST_F(SimulationTest, ShowsWhatTheLoopDraws) {
   EXPECT_EQ(simulation.Look().GetVoxelFast(1, 2, 7), 1);
 }
 
-/*
- * Tests the look after Stop():
- * - the loop draws a voxel for 20 ms, and a look sees it;
- * - the cube stops and runs on for 20 ms;
- * - the next look sees the voxel dark.
+/*!
+ * Test that a look after Stop() sees the cube dark.
+ *
+ * - The loop draws a voxel for 20 ms, and a look sees it.
+ * - The cube stops and runs on for 20 ms.
+ * - The next look sees the voxel dark.
  */
 TEST_F(SimulationTest, ShowsADarkCubeOnceStopped) {
   CubeSimulation simulation;
