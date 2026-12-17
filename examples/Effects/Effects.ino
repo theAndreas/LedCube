@@ -30,9 +30,11 @@ namespace {
 // each, the pendulums and the ball once, the heart four beats, the rain for
 // 10 s, the random fill once, four strikes of lightning, three splashes, the
 // digital rain for 10 s, the voxels up and down once, the hourglass twice,
-// the equalizer for 10 s and the falling blocks for 20 s, each after a dissolve
-// or a wipe of half a second to a second, or a cut into what starts dark.
-constexpr utl::array<ledcube::PlaylistEntry, 19> kShow PROGMEM{
+// the equalizer for 10 s, the falling blocks for 20 s, the growing box three
+// times, the bouncing box once, the diagonal plane twice and the nested cubes
+// four times, each after a dissolve or a wipe of half a second to a second, or
+// a cut into what starts dark.
+constexpr utl::array<ledcube::PlaylistEntry, 23> kShow PROGMEM{
     {{0u, 10u, 0u, ledcube::Transition::kDissolve, 10u},
      {1u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},
      {2u, 0u, 4u, ledcube::Transition::kDissolve, 5u},
@@ -51,7 +53,11 @@ constexpr utl::array<ledcube::PlaylistEntry, 19> kShow PROGMEM{
      {15u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
      {16u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},
      {17u, 10u, 0u, ledcube::Transition::kWipeUp, 5u},
-     {18u, 20u, 0u, ledcube::Transition::kWipeDown, 5u}}};
+     {18u, 20u, 0u, ledcube::Transition::kWipeDown, 5u},
+     {19u, 0u, 3u, ledcube::Transition::kCut, 0u},
+     {20u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
+     {21u, 0u, 2u, ledcube::Transition::kWipeAlongX, 5u},
+     {22u, 0u, 4u, ledcube::Transition::kDissolve, 5u}}};
 
 ledcube::LedCube<kDataPin, kClockPin, kStoragePin> cube;
 ledcube::Playlist<
@@ -60,7 +66,9 @@ ledcube::Playlist<
     ledcube::Helix, ledcube::PendulumWave, ledcube::BouncingBall,
     ledcube::Heartbeat, ledcube::Rain, ledcube::RandomFill, ledcube::Lightning,
     ledcube::Splash, ledcube::DigitalRain, ledcube::UpAndDown,
-    ledcube::Hourglass, ledcube::Equalizer, ledcube::FallingBlocks>
+    ledcube::Hourglass, ledcube::Equalizer, ledcube::FallingBlocks,
+    ledcube::GrowingBox, ledcube::BouncingBox, ledcube::DiagonalPlane,
+    ledcube::NestedCubes>
     playlist{utl::flash_span<ledcube::PlaylistEntry>{kShow}};
 
 }  // namespace
