@@ -17,9 +17,11 @@ constexpr uint8_t kBack{kLastCoordinate};
 constexpr uint8_t kLeft{0u};
 constexpr uint8_t kRight{kLastCoordinate};
 
-// Where each side of the ring starts on the track. The front takes its 8
-// columns; each side after it starts past the corner it shares with the
-// side before, so takes 7, and the right 6, as both its corners are taken.
+/*
+ * Where each side of the ring starts on the track. The front takes its 8
+ * columns; each side after it starts past the corner it shares with the
+ * side before, so takes 7, and the right 6, as both its corners are taken.
+ */
 constexpr uint8_t kLeftStart{kLedsPerSide};
 constexpr uint8_t kBackStart{kLeftStart + kLastCoordinate};
 constexpr uint8_t kRightStart{kBackStart + kLastCoordinate};

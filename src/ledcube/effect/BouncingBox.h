@@ -53,9 +53,11 @@ class BouncingBox {
   static constexpr uint16_t kMillisecondsPerStep{50u};
   static constexpr uint8_t kSteps{100u};
 
-  // Along one axis: the box's lowest coordinate, in quarters of a voxel, and
-  // the quarters it moves a step, below 0 toward 0. A speed of 0 is a box not
-  // yet started.
+  /*
+   * Along one axis: the box's lowest coordinate, in quarters of a voxel, and
+   * the quarters it moves a step, below 0 toward 0. A speed of 0 is a box not
+   * yet started.
+   */
   struct Motion {
     uint8_t quarters{0u};
     int8_t speed{0};

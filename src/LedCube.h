@@ -12,9 +12,11 @@
  * included by its path in every file after it.
  */
 
-// The name is the library's, as Arduino expects, not lower case as Google's.
-// The export pragmas tell clang-tidy's include-cleaner that this header
-// provides what it includes.
+/*
+ * The name is the library's, as Arduino expects, not lower case as Google's.
+ * The export pragmas tell clang-tidy's include-cleaner that this header
+ * provides what it includes.
+ */
 
 #ifndef LEDCUBE_SRC_LEDCUBE_H_
 #define LEDCUBE_SRC_LEDCUBE_H_

@@ -22,10 +22,12 @@ namespace ledcube {
 /*! \cond */
 namespace internal {
 
-// Reads the glyph of the character at `*position` of `text`, UTF-8 in flash,
-// into `glyph` and moves `*position` past it; false for a character the font
-// has no glyph for, and for bytes that are no UTF-8. `*position` lies below
-// `text.size()`.
+/*
+ * Reads the glyph of the character at `*position` of `text`, UTF-8 in flash,
+ * into `glyph` and moves `*position` past it; false for a character the font
+ * has no glyph for, and for bytes that are no UTF-8. `*position` lies below
+ * `text.size()`.
+ */
 bool ReadNextGlyph(utl::flash_string_view text, size_t* position,
                    SpriteGlyph* glyph);
 // The same for a text in RAM.
@@ -38,9 +40,11 @@ struct ColumnAt {
   uint8_t y;
 };
 
-// Draws `pixels`, a glyph's column whose bit 0 is its top pixel, on the
-// column `at` of `frame`, from the top layer down: it lights the voxels of
-// the bits set and darkens the others. `at` lies within the cube.
+/*
+ * Draws `pixels`, a glyph's column whose bit 0 is its top pixel, on the
+ * column `at` of `frame`, from the top layer down: it lights the voxels of
+ * the bits set and darkens the others. `at` lies within the cube.
+ */
 void DrawGlyphColumn(Frame& frame, ColumnAt at, uint8_t pixels);
 
 }  // namespace internal

@@ -30,15 +30,17 @@ struct Track {
   ColumnAt (*column_at)(uint8_t index);
 };
 
-// A text that runs along a track, a column each step, in kFontSprite5x8 with
-// a dark column after each glyph; a character the font has no glyph for, and
-// a byte that is no UTF-8, is left out. It holds where the text is, not the
-// text: an animation holds the text beside it and its phases, and gives it
-// the text and its track at each call, always the same text. So the text may
-// lie in the animation itself, as one it writes in RAM, and the animation
-// stays copyable. `Text` is utl::flash_string_view or utl::string_view, for
-// which TextOnTrack.cpp makes each function. It takes 14 bytes of RAM on the
-// AVR.
+/*
+ * A text that runs along a track, a column each step, in kFontSprite5x8 with
+ * a dark column after each glyph; a character the font has no glyph for, and
+ * a byte that is no UTF-8, is left out. It holds where the text is, not the
+ * text: an animation holds the text beside it and its phases, and gives it
+ * the text and its track at each call, always the same text. So the text may
+ * lie in the animation itself, as one it writes in RAM, and the animation
+ * stays copyable. `Text` is utl::flash_string_view or utl::string_view, for
+ * which TextOnTrack.cpp makes each function. It takes 14 bytes of RAM on the
+ * AVR.
+ */
 class TextOnTrack {
  public:
   template <typename Text>
@@ -48,9 +50,11 @@ class TextOnTrack {
   template <typename Text>
   void Step(Text text, Track track);
 
-  // Draws the glyphs' columns of `text` that lie on `track` on `frame`. The
-  // dark column after each glyph is not drawn: it stays as it is, as does
-  // every voxel off the glyphs, so that a caller darkens the frame first.
+  /*
+   * Draws the glyphs' columns of `text` that lie on `track` on `frame`. The
+   * dark column after each glyph is not drawn: it stays as it is, as does
+   * every voxel off the glyphs, so that a caller darkens the frame first.
+   */
   template <typename Text>
   void Draw(Frame& frame, Text text, Track track) const;
 

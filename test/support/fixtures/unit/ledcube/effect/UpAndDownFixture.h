@@ -32,9 +32,11 @@ inline uint8_t CountedAtTheTop(Frame const& frame) {
   return count;
 }
 
-// Each test seeds the effects with 1: the columns drop in an order that
-// starts with (7, 0) and (5, 5) and ends with (4, 4), and rise in one that
-// starts with (0, 3) and ends with (5, 3).
+/*
+ * Each test seeds the effects with 1: the columns drop in an order that
+ * starts with (7, 0) and (5, 5) and ends with (4, 4), and rise in one that
+ * starts with (0, 3) and ends with (5, 3).
+ */
 class UpAndDownTest : public ::testing::Test {
  protected:
   void SetUp() override { SeedEffects(1u); }

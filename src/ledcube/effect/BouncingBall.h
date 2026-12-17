@@ -55,9 +55,11 @@ class BouncingBall {
 
   void Bounce();
 
-  // The height of the ball's bottom above the bottom layer, and its speed
-  // upward, in 64ths of a voxel and of a voxel a step: at most 28, as fast as
-  // it falls from the top, within a byte.
+  /*
+   * The height of the ball's bottom above the bottom layer, and its speed
+   * upward, in 64ths of a voxel and of a voxel a step: at most 28, as fast as
+   * it falls from the top, within a byte.
+   */
   int16_t height_{kStart};
   int8_t speed_{0};
   bool done_{false};

@@ -16,11 +16,13 @@
 namespace ledcube {
 namespace internal {
 
-// Every voxel of the cube once, in an order of chance: the states of an LFSR
-// of 9 bits, every one but 0, from the one it starts at, each the number of a
-// voxel, x in its lowest 3 bits, then y, then z; the voxel 0, which it never
-// gives, last. What a dissolve and a random fill take over in turn. 4 bytes
-// of RAM.
+/*
+ * Every voxel of the cube once, in an order of chance: the states of an LFSR
+ * of 9 bits, every one but 0, from the one it starts at, each the number of a
+ * voxel, x in its lowest 3 bits, then y, then z; the voxel 0, which it never
+ * gives, last. What a dissolve and a random fill take over in turn. 4 bytes
+ * of RAM.
+ */
 class VoxelOrder {
  public:
   // Starts at the state `start`. Pre: `start` is 1 to 511.

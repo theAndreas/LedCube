@@ -13,9 +13,11 @@
 
 namespace ledcube {
 
-// The glyphs' columns turned over, bit z for the voxel at z. "09:05" is
-// '0', '9', ':' of 2 columns, '0' and '5', each with its dark column after
-// it: 23 columns.
+/*
+ * The glyphs' columns turned over, bit z for the voxel at z. "09:05" is
+ * '0', '9', ':' of 2 columns, '0' and '5', each with its dark column after
+ * it: 23 columns.
+ */
 constexpr Row kZeroComesIn{{0u, 0u, 0u, 0u, 0x7Cu, 0x82u, 0x82u, 0x7Cu}};
 constexpr Row kDashComesIn{{0u, 0u, 0u, 0u, 0x10u, 0x10u, 0x10u, 0x10u}};
 

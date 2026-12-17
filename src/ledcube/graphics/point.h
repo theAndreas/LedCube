@@ -39,9 +39,11 @@ struct PlaneVoxel {
   uint8_t v;
 };
 
-// The voxel of the cube at `voxel` of the plane at `depth` across `axis`: the
-// plane's two axes follow `axis` in the order x, y, z, x. Pre: `axis` is
-// named, and `voxel` and `depth` lie within the cube.
+/*
+ * The voxel of the cube at `voxel` of the plane at `depth` across `axis`: the
+ * plane's two axes follow `axis` in the order x, y, z, x. Pre: `axis` is
+ * named, and `voxel` and `depth` lie within the cube.
+ */
 Point ToCube(Axis axis, PlaneVoxel voxel, uint8_t depth);
 
 // Whether the voxel at `point` is lit. Pre: `point` lies within the cube.

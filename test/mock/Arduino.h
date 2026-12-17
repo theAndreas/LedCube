@@ -1,14 +1,16 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// The part of the Arduino core that the library uses, for the tests on the
-// host: its types and bit macros; pinMode() and digitalWrite(), which record
-// into mock_pins what the tests read; __FlashStringHelper and F(); Print and
-// Serial, which print into a std::string the tests read; and Stream, which
-// <Utl.h> names. The host has no
-// separate flash, so a text "in flash" is a text in RAM here; that the library
-// reads flash with pgm_read is what SelfCheck in simavr checks, not these
-// tests. Extend it as the library comes to use more of the core.
+
+/*
+ * The part of the Arduino core that the library uses, for the tests on the
+ * host: its types and bit macros; pinMode() and digitalWrite(), which record
+ * into mock_pins what the tests read; __FlashStringHelper and F(); Print and
+ * Serial, which print into a std::string the tests read; and Stream, which
+ * <Utl.h> names. The host has no
+ * separate flash, so a text "in flash" is a text in RAM here; that the library
+ * reads flash with pgm_read is what SelfCheck in simavr checks, not these
+ * tests. Extend it as the library comes to use more of the core.
+ */
 
 #ifndef LEDCUBE_TEST_MOCK_ARDUINO_H_
 #define LEDCUBE_TEST_MOCK_ARDUINO_H_

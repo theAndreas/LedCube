@@ -1,9 +1,11 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// A sketch that plays a text by a Player: the README's "Text", with
-// ScrollingText, FlyingText, CirclingText and CirclingTime as their examples
-// play them.
+
+/*
+ * A sketch that plays a text by a Player: the README's "Text", with
+ * ScrollingText, FlyingText, CirclingText and CirclingTime as their examples
+ * play them.
+ */
 
 #include <Arduino.h>
 #include <gtest/gtest.h>

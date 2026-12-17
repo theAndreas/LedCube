@@ -25,15 +25,17 @@ constexpr uint8_t kNoisePin{A0};
 
 namespace {
 
-// The wave and the surface for 10 s each, the plane twice, the cube four
-// times and the sphere three times, the spinning plane and the helix for 8 s
-// each, the pendulums and the ball once, the heart four beats, the rain for
-// 10 s, the random fill once, four strikes of lightning, three splashes, the
-// digital rain for 10 s, the voxels up and down once, the hourglass twice,
-// the equalizer for 10 s, the falling blocks for 20 s, the growing box three
-// times, the bouncing box once, the diagonal plane twice and the nested cubes
-// four times, each after a dissolve or a wipe of half a second to a second, or
-// a cut into what starts dark.
+/*
+ * The wave and the surface for 10 s each, the plane twice, the cube four
+ * times and the sphere three times, the spinning plane and the helix for 8 s
+ * each, the pendulums and the ball once, the heart four beats, the rain for
+ * 10 s, the random fill once, four strikes of lightning, three splashes, the
+ * digital rain for 10 s, the voxels up and down once, the hourglass twice,
+ * the equalizer for 10 s, the falling blocks for 20 s, the growing box three
+ * times, the bouncing box once, the diagonal plane twice and the nested cubes
+ * four times, each after a dissolve or a wipe of half a second to a second, or
+ * a cut into what starts dark.
+ */
 constexpr utl::array<ledcube::PlaylistEntry, 23> kShow PROGMEM{
     {{0u, 10u, 0u, ledcube::Transition::kDissolve, 10u},
      {1u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},

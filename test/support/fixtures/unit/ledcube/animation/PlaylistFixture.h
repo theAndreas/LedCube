@@ -118,9 +118,11 @@ constexpr utl::array<PlaylistEntry, 33> kThirtyThree PROGMEM{
 constexpr utl::array<PlaylistEntry, 4> kFourWithOneNotGiven PROGMEM{
     {{0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {9u, 1u, 0u}}};
 
-// A seed of 0 takes the state of Marsaglia's paper, whose numbers are
-// 723471715, 2497366906, 2064144800, 2008045182, 3532304609 and 374114282,
-// each taken modulo the entries not yet played this round.
+/*
+ * A seed of 0 takes the state of Marsaglia's paper, whose numbers are
+ * 723471715, 2497366906, 2064144800, 2008045182, 3532304609 and 374114282,
+ * each taken modulo the entries not yet played this round.
+ */
 constexpr uint32_t kSeed{0u};
 
 // The mark of the entry that plays after an Update() at `now`.

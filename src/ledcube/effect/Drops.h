@@ -18,9 +18,11 @@
 namespace ledcube {
 namespace internal {
 
-// Twelve drops that fall through the cube, each waiting 1 to 8 steps above a
-// column of chance before it comes in; their chance from the generator
-// SeedEffects() seeds. 25 bytes of RAM.
+/*
+ * Twelve drops that fall through the cube, each waiting 1 to 8 steps above a
+ * column of chance before it comes in; their chance from the generator
+ * SeedEffects() seeds. 25 bytes of RAM.
+ */
 class Drops {
  public:
   /*

@@ -1,11 +1,13 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// The simulator (roadmap.md V-1): the library's animations in a terminal, as
-// the cube shows them. `make sim` builds and starts it; Ctrl+C ends it. The
-// random effects take their seed from the host, so that the show differs from
-// one start to the next; it is shown below the cube, and `--seed N` plays the
-// show of seed N again, as the time of the show does not depend on the host's.
+
+/*
+ * The simulator (roadmap.md V-1): the library's animations in a terminal, as
+ * the cube shows them. `make sim` builds and starts it; Ctrl+C ends it. The
+ * random effects take their seed from the host, so that the show differs from
+ * one start to the next; it is shown below the cube, and `--seed N` plays the
+ * show of seed N again, as the time of the show does not depend on the host's.
+ */
 
 #include <stddef.h>
 #include <stdint.h>

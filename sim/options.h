@@ -13,9 +13,11 @@
 
 namespace ledcube::sim {
 
-// Returns the seed of the effects that `arguments`, as main() takes them, ask
-// for: that of `--seed N`, N from 0 to 2^32 - 1; `otherwise` where there is no
-// argument but the program's name; none for any other.
+/*
+ * Returns the seed of the effects that `arguments`, as main() takes them, ask
+ * for: that of `--seed N`, N from 0 to 2^32 - 1; `otherwise` where there is no
+ * argument but the program's name; none for any other.
+ */
 std::optional<uint32_t> ReadSeed(utl::span<char const* const> arguments,
                                  uint32_t otherwise);
 

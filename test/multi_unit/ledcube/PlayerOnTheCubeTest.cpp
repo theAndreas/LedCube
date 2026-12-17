@@ -1,9 +1,11 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// The animations as a sketch plays them, each in a Player on a running cube:
-// the Player refuses, when compiling, a type that breaks the contract of
-// Animation.h, and an update hands the cube a frame.
+
+/*
+ * The animations as a sketch plays them, each in a Player on a running cube:
+ * the Player refuses, when compiling, a type that breaks the contract of
+ * Animation.h, and an update hands the cube a frame.
+ */
 
 #include <Utl.h>
 #include <gtest/gtest.h>

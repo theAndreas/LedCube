@@ -23,11 +23,13 @@ namespace internal {
 // names it; no font has a glyph for it.
 constexpr uint32_t kReplacementCharacter{0xFFFDu};
 
-// Decodes the code point that starts at `*position` of `text` and moves
-// `*position` past it. Bytes that are no UTF-8, as a continuation without its
-// lead, a sequence the view cuts, an overlong form, a surrogate or one beyond
-// U+10FFFF, give kReplacementCharacter and move on by one byte, so that the
-// next is read on its own. `*position` lies below `text.size()`.
+/*
+ * Decodes the code point that starts at `*position` of `text` and moves
+ * `*position` past it. Bytes that are no UTF-8, as a continuation without its
+ * lead, a sequence the view cuts, an overlong form, a surrogate or one beyond
+ * U+10FFFF, give kReplacementCharacter and move on by one byte, so that the
+ * next is read on its own. `*position` lies below `text.size()`.
+ */
 uint32_t DecodeUtf8(utl::flash_string_view text, size_t* position);
 // The same for a text in RAM.
 uint32_t DecodeUtf8(utl::string_view text, size_t* position);

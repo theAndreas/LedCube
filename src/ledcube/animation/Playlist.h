@@ -345,9 +345,11 @@ class Playlist {
     return next;
   }
 
-  // Starts the entry at `position`; one of an animation it has not is
-  // failed_, and the next starts at the next call, before the Player, which
-  // kept the animation before, is updated again.
+  /*
+   * Starts the entry at `position`; one of an animation it has not is
+   * failed_, and the next starts at the next call, before the Player, which
+   * kept the animation before, is updated again.
+   */
   utl::Status StartEntry(size_t position) {
     position_ = position;
     runs_ = 0u;
@@ -356,9 +358,11 @@ class Playlist {
     return started;
   }
 
-  // Whether it passes into the entry it plays: a transition runs, and
-  // UseTransitions() turned them on. One that runs while they are off, as
-  // its entry named one, is no more than a cut.
+  /*
+   * Whether it passes into the entry it plays: a transition runs, and
+   * UseTransitions() turned them on. One that runs while they are off, as
+   * its entry named one, is no more than a cut.
+   */
   bool IsPassing() const {
     return (pass_ != nullptr) && transition_.IsRunning();
   }
@@ -475,9 +479,11 @@ class Playlist {
     return count;
   }
 
-  // The position of the entry that is the `nth`, from 0, of those whose bit
-  // `mask` does not set; `nth` lies below their number, so the walk ends at
-  // an entry of the table.
+  /*
+   * The position of the entry that is the `nth`, from 0, of those whose bit
+   * `mask` does not set; `nth` lies below their number, so the walk ends at
+   * an entry of the table.
+   */
   static size_t NthOutside(Mask mask, uint32_t nth) {
     size_t position{FirstOutside(mask, 0u)};
     for (uint32_t passed{0u}; passed < nth; passed++) {
@@ -517,9 +523,11 @@ class Playlist {
   Drawing draw_{nullptr};
   Xorshift32 random_{0u};
   uint32_t played_{0u};
-  // What walks past the entries left out, once SetFavourite() is called, and
-  // those entries, a bit each, none at the start: 0, so that a playlist made
-  // on the stack is not copied from an image in RAM.
+  /*
+   * What walks past the entries left out, once SetFavourite() is called, and
+   * those entries, a bit each, none at the start: 0, so that a playlist made
+   * on the stack is not copied from an image in RAM.
+   */
   Walking walk_{nullptr};
   uint32_t skipped_{0u};
 

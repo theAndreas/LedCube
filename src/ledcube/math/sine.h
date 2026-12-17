@@ -61,9 +61,11 @@ constexpr int16_t kWaveRange{2 * kWavePeak};
 // `wave` shifted to 0 to 254, or -1 for the -128 that no Sine() gives.
 constexpr int_fast16_t ToPositive(int8_t wave) { return wave + kWavePeak; }
 
-// `positive` scaled to 254ths of the last coordinate, half a step added, so
-// that the division by the range rounds: at most 254 * 7 + 127, 1905, within
-// an int of 16 bits (T-19).
+/*
+ * `positive` scaled to 254ths of the last coordinate, half a step added, so
+ * that the division by the range rounds: at most 254 * 7 + 127, 1905, within
+ * an int of 16 bits (T-19).
+ */
 constexpr int_fast16_t ScaledToRound(int_fast16_t positive) {
   return (positive * kLastCoordinate) + kWavePeak;
 }

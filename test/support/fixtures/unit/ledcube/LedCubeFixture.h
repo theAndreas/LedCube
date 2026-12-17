@@ -24,9 +24,11 @@
 
 namespace ledcube {
 
-// Every member, not only those a test calls: gcov counts a member of a
-// template only where it is instantiated, so one no test calls would be
-// missing from the coverage, not shown as a gap (roadmap.md T-12).
+/*
+ * Every member, not only those a test calls: gcov counts a member of a
+ * template only where it is instantiated, so one no test calls would be
+ * missing from the coverage, not shown as a gap (roadmap.md T-12).
+ */
 template class LedCube<11, 13, 10>;
 template class LedCube<11, 13, 10, Atmega328pTimer1>;
 
@@ -74,9 +76,11 @@ class LedCubeTest : public ::testing::Test {
 
   static void ForgetWrites() { mock_pins.writes.clear(); }
 
-  // What the shift registers took over from the latch `first` on. Of every
-  // write since the start, as the chain latches again what it shifted in
-  // before, which ForgetWrites() would leave the model of it without.
+  /*
+   * What the shift registers took over from the latch `first` on. Of every
+   * write since the start, as the chain latches again what it shifted in
+   * before, which ForgetWrites() would leave the model of it without.
+   */
   static std::vector<Bytes> LatchedFrom(size_t first) {
     std::vector<Bytes> const all{Latched()};
     // Parentheses: braces would take the two iterators as elements (T-3).
@@ -84,9 +88,11 @@ class LedCubeTest : public ::testing::Test {
                               all.end());
   }
 
-  // What the chain's outputs show after the last latch; none before the
-  // first. The latches before it are the chain's
-  // concern, as the one that darkens the cube before each layer.
+  /*
+   * What the chain's outputs show after the last latch; none before the
+   * first. The latches before it are the chain's
+   * concern, as the one that darkens the cube before each layer.
+   */
   static Bytes Shown() {
     std::vector<Bytes> const latched{Latched()};
     return latched.empty() ? Bytes{} : latched.back();
