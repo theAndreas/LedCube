@@ -18,11 +18,14 @@ sim: ## The simulator: the library's animations in the terminal, as the cube sho
 	cmake --build build/host --target ledcube_sim
 	build/host/ledcube_sim
 
-.PHONY: web
+.PHONY: web web-build
 
-# The emsdk, about 1.8 GB, is installed into build/emsdk-<version> at the first run; Ctrl+C ends
-# the server.
-web: ## The simulator in the browser: built into build/web, served at http://localhost:8000
+# The emsdk, about 1.8 GB, is installed into build/emsdk-<version> at the first run, so that
+# `make check` leaves it out; .github/workflows/web.yml runs it for every pull request.
+web-build: ## The simulator for the browser: built into build/web, its smoke test in Node.js
 	cmake --preset default >/dev/null
 	sim/web/build.sh
+
+# Ctrl+C ends the server.
+web: web-build ## The simulator in the browser, as web-build, served at http://localhost:8000
 	python3 -m http.server --bind 127.0.0.1 --directory build/web 8000

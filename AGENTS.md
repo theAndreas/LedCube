@@ -143,5 +143,5 @@ it, so that the note is given its id and reason or is taken out.
   `test/multi_unit/sim/`; the coverage of `make coverage` counts `src/` alone, so a line of
   `sim/` is reached by a test by review.
   `sim/web/` builds it for the browser, `make web`, through an emsdk of 1.8 GB that `make check`
-  does not install: after a change of `sim/`, run `sim/web/build.sh`, whose smoke test in Node.js
-  checks the WebAssembly.
+  does not install: after a change of `sim/` or `src/`, run `make web-build`, whose smoke test in
+  Node.js checks the WebAssembly; the workflow `web.yml` runs it for every pull request.

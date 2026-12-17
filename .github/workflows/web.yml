@@ -1,0 +1,57 @@
+# The simulator built for the browser, as `make web-build` builds it: the library, the mock of the
+# core and sim/ as WebAssembly, with the warnings of the tests as errors, and its smoke test in
+# Node.js. Neither `make check` nor ci.yml builds it, as the emsdk takes 1.8 GB; so a change of
+# src/ that only Emscripten refuses, as a narrowing where its int_fast16_t is a short, is found
+# here before the merge rather than at the next `make web`. The emsdk is cached, keyed by
+# sim/web/build.sh, which pins its version. A workflow of the project's own, beside the
+# template's ci.yml, so that `copier update` merges nothing into either.
+name: Web
+
+on:
+  pull_request:
+  # Started by hand as well: the action pins-pull-request starts it on the branch of its pull
+  # request, which the workflow's token opens and GitHub runs no workflow for.
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+# Read the repository and nothing else: the job writes nothing to it.
+permissions:
+  contents: read
+
+# A second push to the same branch makes the first answer worthless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  web:
+    name: Simulator in the browser
+    runs-on: ubuntu-26.04
+    # The emsdk's install takes the most of it, once a version; the build itself under a minute.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      # CMake fetches Utl into build/host, from where the build includes it.
+      - name: Install the toolchain
+        uses: ./.github/actions/apt-install
+        with:
+          packages: cmake ninja-build libgtest-dev
+          # And the project's own, as its dev container has them.
+          file: .devcontainer/apt-packages.txt
+
+      - name: Cache the emsdk
+        uses: actions/cache@v6
+        with:
+          path: build/emsdk-*
+          key: emsdk-${{ runner.os }}-${{ hashFiles('sim/web/build.sh') }}
+
+      - name: make web-build
+        run: make web-build
