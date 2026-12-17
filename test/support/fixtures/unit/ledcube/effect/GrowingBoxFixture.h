@@ -9,6 +9,10 @@
 #include <gtest/gtest.h>
 #include <stdint.h>
 
+#include <ostream>
+#include <string>
+
+#include "ledcube/Frame.h"
 #include "ledcube/effect/GrowingBox.h"
 #include "ledcube/effect/random.h"
 
@@ -26,6 +30,29 @@ class GrowingBoxTest : public ::testing::Test {
  protected:
   void SetUp() override { SeedEffects(1u); }
 };
+
+/*
+ * A seed, the corner the box grows from and the one it shrinks into, which
+ * lies 1 to 7 corners on, counted by the bits x, y and z and past 7 back to
+ * 0: the least step on, the greatest, which passes 7, and one from the corner
+ * before the last.
+ */
+struct CornerCase {
+  char const* name;
+  uint32_t seed;
+  Voxel from;
+  Voxel into;
+};
+
+inline void PrintTo(CornerCase const& sample, std::ostream* out) {
+  *out << sample.name;
+}
+
+inline std::string NameOf(::testing::TestParamInfo<CornerCase> const& info) {
+  return info.param.name;
+}
+
+class GrowingBoxCornerTest : public ::testing::TestWithParam<CornerCase> {};
 
 }  // namespace ledcube
 

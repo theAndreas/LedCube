@@ -21,7 +21,9 @@ constexpr int16_t kMostQuarters{(kLedsPerSide - kBoxSide) * kQuartersPerVoxel};
 // The speeds, in quarters a step, one for each axis.
 constexpr uint8_t kSlowest{2u};
 constexpr uint8_t kSpeeds{3u};
-constexpr uint8_t kSumOfSpeeds{2u + 3u + 4u};
+// kSlowest, one more and two more: kSpeeds times kSlowest, and 0, 1 and 2.
+constexpr uint8_t kSumOfSpeeds{(kSpeeds * kSlowest) +
+                               ((kSpeeds * (kSpeeds - 1u)) / 2u)};
 
 // The box's lowest coordinate, rounded to the nearest voxel.
 uint8_t ToCoordinate(uint8_t quarters) {

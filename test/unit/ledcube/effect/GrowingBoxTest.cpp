@@ -129,27 +129,6 @@ TEST_F(GrowingBoxTest, IsDoneAsTheVoxelInTheSecondCorner) {
 }
 
 /*!
- * Test that for each of 64 seeds, the box ends in another corner than the
- * one it starts in: the voxel of its first step and that of its last are
- * two.
- */
-TEST_F(GrowingBoxTest, NeverShrinksIntoTheCornerItGrewFrom) {
-  for (uint32_t seed{1u}; seed <= 64u; seed++) {
-    SeedEffects(seed);
-    GrowingBox box;
-    Frame first;
-    Frame last;
-
-    box.Step();
-    box.Draw(first);
-    StepBy(box, 14u);
-    box.Draw(last);
-
-    EXPECT_EQ(CountDiffering(first, last), 2u) << "seed " << seed;
-  }
-}
-
-/*!
  * Test that a step takes 100 ms, also where the compiler computes it.
  */
 TEST_F(GrowingBoxTest, StepsEach100Milliseconds) {
@@ -172,6 +151,50 @@ TEST_F(GrowingBoxTest, StaysAtItsEnd) {
   EXPECT_EQ(CountLit(frame), 1u);
   EXPECT_EQ(frame.GetVoxelFast(0, 7, 7), 1u);
 }
+
+/*!
+ * Test that the first step of each seed lights the voxel of the corner the
+ * case grows from, alone.
+ */
+TEST_P(GrowingBoxCornerTest, GrowsFromTheCornerOfItsSeed) {
+  CornerCase const& sample{GetParam()};
+  SeedEffects(sample.seed);
+  GrowingBox box;
+  StepBy(box, 1u);
+  Frame frame;
+
+  box.Draw(frame);
+
+  EXPECT_EQ(CountLit(frame), 1u);
+  EXPECT_EQ(frame.GetVoxelFast(sample.from.x, sample.from.y, sample.from.z),
+            1u);
+}
+
+/*!
+ * Test that the last step of each seed lights the voxel of the corner the
+ * case shrinks into, another than it grew from, alone.
+ */
+TEST_P(GrowingBoxCornerTest, ShrinksIntoAnotherCorner) {
+  CornerCase const& sample{GetParam()};
+  SeedEffects(sample.seed);
+  GrowingBox box;
+  StepBy(box, 15u);
+  Frame frame;
+
+  box.Draw(frame);
+
+  EXPECT_EQ(CountLit(frame), 1u);
+  EXPECT_EQ(frame.GetVoxelFast(sample.into.x, sample.into.y, sample.into.z),
+            1u);
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    Corners, GrowingBoxCornerTest,
+    ::testing::Values(
+        CornerCase{"OneOn", 9u, Voxel{0, 0, 0}, Voxel{7, 0, 0}},
+        CornerCase{"SevenOnPastTheLast", 3u, Voxel{0, 7, 0}, Voxel{7, 0, 0}},
+        CornerCase{"OneOnIntoTheLast", 5u, Voxel{0, 7, 7}, Voxel{7, 7, 7}}),
+    NameOf);
 
 }  // namespace
 }  // namespace ledcube

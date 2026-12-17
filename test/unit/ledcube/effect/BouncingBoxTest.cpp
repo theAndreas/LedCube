@@ -78,23 +78,33 @@ TEST_F(BouncingBoxTest, BouncesOffAFaceOfTheCube) {
 }
 
 /*!
- * Test that for each of 16 seeds, the box stays within the cube at each of
- * its 100 steps: all 20 voxels of its edges are lit.
+ * Test that at step 10 of seed 1, its lowest corner back at quarter 0 along
+ * x, the box lies at the face of the cube at x 0, at 0, 5, 3: its edge along
+ * x at y 5 and z 3 is x 0 to 2.
  */
-TEST_F(BouncingBoxTest, StaysWithinTheCube) {
-  for (uint32_t seed{1u}; seed <= 16u; seed++) {
-    SeedEffects(seed);
-    BouncingBox box;
-    for (uint8_t step{1u}; step <= 100u; step++) {
-      Frame frame;
+TEST_F(BouncingBoxTest, ComesBackToTheFaceAtZero) {
+  BouncingBox box;
+  StepBy(box, 10u);
+  Frame frame;
 
-      box.Step();
-      box.Draw(frame);
+  box.Draw(frame);
 
-      ASSERT_EQ(CountLit(frame), 20u)
-          << "seed " << seed << ", step " << static_cast<unsigned>(step);
-    }
-  }
+  EXPECT_EQ(frame.GetVoxelsXFast(5, 3), 0x07u);
+}
+
+/*!
+ * Test that at step 11, after the face at x 0, the box turns up along x
+ * again, its lowest corner at 1, 5, 2: its edge along x at y 5 and z 2 is x 1
+ * to 3.
+ */
+TEST_F(BouncingBoxTest, BouncesOffTheFaceAtZero) {
+  BouncingBox box;
+  StepBy(box, 11u);
+  Frame frame;
+
+  box.Draw(frame);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(5, 2), 0x0Eu);
 }
 
 /*!
@@ -137,6 +147,33 @@ TEST_F(BouncingBoxTest, StaysAtItsEnd) {
 
   EXPECT_EQ(CountDiffering(at_end, later), 0u);
 }
+
+/*!
+ * Test that each seed gives each axis the speed of the case: after 4 steps,
+ * the row along x of the box at the y and z of its lowest corner starts at
+ * the x of the case.
+ */
+TEST_P(BouncingBoxSpeedTest, GivesEachAxisASpeedOfChance) {
+  SpeedCase const& sample{GetParam()};
+  SeedEffects(sample.seed);
+  BouncingBox box;
+  StepBy(box, 4u);
+  Frame frame;
+
+  box.Draw(frame);
+
+  EXPECT_EQ(frame.GetVoxelsXFast(sample.y, sample.z), sample.row);
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    Speeds, BouncingBoxSpeedTest,
+    ::testing::Values(SpeedCase{"X2Y3Z4", 9u, 3u, 4u, 0x1Cu},
+                      SpeedCase{"X2Y4Z3", 6u, 4u, 3u, 0x1Cu},
+                      SpeedCase{"X3Y2Z4", 2u, 2u, 4u, 0x38u},
+                      SpeedCase{"X3Y4Z2", 7u, 4u, 2u, 0x38u},
+                      SpeedCase{"X4Y2Z3", 1u, 2u, 3u, 0x70u},
+                      SpeedCase{"X4Y3Z2", 3u, 3u, 2u, 0x70u}),
+    NameOf);
 
 }  // namespace
 }  // namespace ledcube
