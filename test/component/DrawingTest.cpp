@@ -1,9 +1,11 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// A sketch that draws shapes and moves them on the cube: the README's
-// "Shapes", "Transformations" and "Integer math", and the turning circles of
-// examples/Demo.
+
+/*
+ * A sketch that draws shapes and moves them on the cube: the README's
+ * "Shapes", "Transformations" and "Integer math", and the turning circles of
+ * examples/Demo.
+ */
 
 #include <gtest/gtest.h>
 #include <stdint.h>

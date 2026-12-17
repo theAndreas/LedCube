@@ -1,11 +1,13 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// avr-libc's critical sections, for the tests on the host: ATOMIC_BLOCK with
-// ATOMIC_RESTORESTATE, the one kind the library takes (AVR-2). Built as
-// avr-libc builds it, a for loop that runs once with the interrupts off, and
-// a copy of SREG that its cleanup puts back however the block is left, so
-// that the mock's SREG goes the way the board's does. As MaxMatrix's mock.
+
+/*
+ * avr-libc's critical sections, for the tests on the host: ATOMIC_BLOCK with
+ * ATOMIC_RESTORESTATE, the one kind the library takes (AVR-2). Built as
+ * avr-libc builds it, a for loop that runs once with the interrupts off, and
+ * a copy of SREG that its cleanup puts back however the block is left, so
+ * that the mock's SREG goes the way the board's does. As MaxMatrix's mock.
+ */
 
 #ifndef LEDCUBE_TEST_MOCK_UTIL_ATOMIC_H_
 #define LEDCUBE_TEST_MOCK_UTIL_ATOMIC_H_

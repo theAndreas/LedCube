@@ -1,9 +1,11 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// avr-libc's interrupts, for the tests on the host: cli(), which a critical
-// section of ATOMIC_BLOCK holds the interrupts off with. It clears the I bit
-// of SREG, which the section puts back by restoring SREG.
+
+/*
+ * avr-libc's interrupts, for the tests on the host: cli(), which a critical
+ * section of ATOMIC_BLOCK holds the interrupts off with. It clears the I bit
+ * of SREG, which the section puts back by restoring SREG.
+ */
 
 #ifndef LEDCUBE_TEST_MOCK_AVR_INTERRUPT_H_
 #define LEDCUBE_TEST_MOCK_AVR_INTERRUPT_H_

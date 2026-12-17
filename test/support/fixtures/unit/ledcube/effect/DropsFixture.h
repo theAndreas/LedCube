@@ -37,9 +37,11 @@ inline uint8_t CountedIn(Drops const& drops) {
   return count;
 }
 
-// Each test seeds the effects with 1: three steps in, the first drop is at
-// (1, 7, 5) and the second has just come in at (0, 3, 7), the other ten still
-// above the cube.
+/*
+ * Each test seeds the effects with 1: three steps in, the first drop is at
+ * (1, 7, 5) and the second has just come in at (0, 3, 7), the other ten still
+ * above the cube.
+ */
 class DropsTest : public ::testing::Test {
  protected:
   void SetUp() override { SeedEffects(1u); }

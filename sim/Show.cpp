@@ -15,16 +15,18 @@ namespace ledcube::sim {
 
 namespace {
 
-// The wave for 10 s, after a dissolve of 1 s, then the greeting once, after a
-// wipe down of 0.8 s, which wipes the wave away, as the greeting starts dark;
-// then the plane twice, the cube four times, the sphere three times, the
-// surface for 10 s, the spinning plane and the helix for 8 s, the pendulums
-// and the ball once, the heart four beats, the rain for 10 s, the random fill
-// once, four strikes of lightning, three splashes, the digital rain for
-// 10 s, the voxels up and down once, the hourglass twice, the equalizer for
-// 10 s, the falling blocks for 20 s, the growing box three times, the bouncing
-// box once, the diagonal plane twice and the nested cubes four times, each
-// after a transition of its own, or a cut into what starts dark.
+/*
+ * The wave for 10 s, after a dissolve of 1 s, then the greeting once, after a
+ * wipe down of 0.8 s, which wipes the wave away, as the greeting starts dark;
+ * then the plane twice, the cube four times, the sphere three times, the
+ * surface for 10 s, the spinning plane and the helix for 8 s, the pendulums
+ * and the ball once, the heart four beats, the rain for 10 s, the random fill
+ * once, four strikes of lightning, three splashes, the digital rain for
+ * 10 s, the voxels up and down once, the hourglass twice, the equalizer for
+ * 10 s, the falling blocks for 20 s, the growing box three times, the bouncing
+ * box once, the diagonal plane twice and the nested cubes four times, each
+ * after a transition of its own, or a cut into what starts dark.
+ */
 constexpr utl::array<PlaylistEntry, 24> kEntries PROGMEM{
     {{0u, 10u, 0u, Transition::kDissolve, 10u},
      {1u, 0u, 1u, Transition::kWipeDown, 8u},

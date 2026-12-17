@@ -14,9 +14,11 @@
 
 namespace ledcube {
 
-// A row of 8 columns, each a byte, bit z for the voxel at z: a glyph's
-// column, whose bit 0 is its top pixel, reads turned over, 0x11 of 'A' as
-// 0x88.
+/*
+ * A row of 8 columns, each a byte, bit z for the voxel at z: a glyph's
+ * column, whose bit 0 is its top pixel, reads turned over, 0x11 of 'A' as
+ * 0x88.
+ */
 using Row = utl::array<uint8_t, kLedsPerSide>;
 
 // The columns at `x` along y, from y = 0: the front at x = 0, the back at 7.

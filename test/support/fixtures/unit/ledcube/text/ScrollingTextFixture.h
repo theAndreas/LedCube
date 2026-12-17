@@ -14,9 +14,11 @@
 
 namespace ledcube {
 
-// The front face, x = 0, as its 8 columns from the left, y = 0 to 7, each a
-// byte, bit z for the voxel at z: a glyph's column, whose bit 0 is its top
-// pixel, reads turned over, 0x11 of 'A' as 0x88.
+/*
+ * The front face, x = 0, as its 8 columns from the left, y = 0 to 7, each a
+ * byte, bit z for the voxel at z: a glyph's column, whose bit 0 is its top
+ * pixel, reads turned over, 0x11 of 'A' as 0x88.
+ */
 using Face = utl::array<uint8_t, kLedsPerSide>;
 
 inline Face ReadFace(Frame const& frame) {

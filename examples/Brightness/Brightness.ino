@@ -1,9 +1,11 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Every voxel lit, the brightness up through its 16 levels and down again,
-// one level every 200 ms: by the lightness of CIE 1931, each step looks as
-// large as the one before.
+
+/*
+ * Every voxel lit, the brightness up through its 16 levels and down again,
+ * one level every 200 ms: by the lightness of CIE 1931, each step looks as
+ * large as the one before.
+ */
 
 #include <Arduino.h>
 #include <avr/interrupt.h>

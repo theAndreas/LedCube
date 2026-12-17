@@ -1,9 +1,11 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// avr-libc's registers of the ATmega328P that the library writes, for the
-// tests on the host: a variable each, which a test sets and reads, where
-// avr-libc makes each a macro of the byte at the register's address.
+
+/*
+ * avr-libc's registers of the ATmega328P that the library writes, for the
+ * tests on the host: a variable each, which a test sets and reads, where
+ * avr-libc makes each a macro of the byte at the register's address.
+ */
 
 #ifndef LEDCUBE_TEST_MOCK_AVR_IO_H_
 #define LEDCUBE_TEST_MOCK_AVR_IO_H_
@@ -49,24 +51,28 @@ extern uint8_t volatile TIFR1;
 // NOLINTNEXTLINE(readability-identifier-naming)
 extern uint16_t volatile TCNT1;
 
-// The data register of the SPI. Written, it records the byte in mock_spi and,
-// where SPCR makes the SPI the master of its bus, drives MOSI and SCK through
-// digitalWrite() as the chip does in mode 0, the most significant bit first:
-// so the model of the 74HC595 in sim/, which reads the edges of the pins, sees
-// from the bus what it sees from bit-banging. Then SPSR reports the byte out,
-// also where the chip would never finish, so that a test fails rather than
-// hangs. Behaviour of the chip, beyond the core's that testing.md TS-20 allows
-// the mock: without it no test could read what the chain shows through the
-// SPI. The wire takes the most significant bit first in any case, so a wrong
-// SPCR is caught by the tests of its value alone.
+/*
+ * The data register of the SPI. Written, it records the byte in mock_spi and,
+ * where SPCR makes the SPI the master of its bus, drives MOSI and SCK through
+ * digitalWrite() as the chip does in mode 0, the most significant bit first:
+ * so the model of the 74HC595 in sim/, which reads the edges of the pins, sees
+ * from the bus what it sees from bit-banging. Then SPSR reports the byte out,
+ * also where the chip would never finish, so that a test fails rather than
+ * hangs. Behaviour of the chip, beyond the core's that testing.md TS-20 allows
+ * the mock: without it no test could read what the chain shows through the
+ * SPI. The wire takes the most significant bit first in any case, so a wrong
+ * SPCR is caught by the tests of its value alone.
+ */
 class SpiDataRegister {
  public:
   SpiDataRegister& operator=(uint8_t data);
 };
 
-// The status register of the SPI. After a byte written into SPDR, its first
-// read still finds SPIF clear, as the chip's while the byte goes out, and
-// each read after it set.
+/*
+ * The status register of the SPI. After a byte written into SPDR, its first
+ * read still finds SPIF clear, as the chip's while the byte goes out, and
+ * each read after it set.
+ */
 class SpiStatusRegister {
  public:
   SpiStatusRegister& operator=(uint8_t value);

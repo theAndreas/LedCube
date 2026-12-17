@@ -1,9 +1,11 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// A model of a chain of 74HC595 on the host, fed the writes the mock of the
-// core recorded: for the tests, and for the simulator, which reads what the
-// cube shows from it.
+
+/*
+ * A model of a chain of 74HC595 on the host, fed the writes the mock of the
+ * core recorded: for the tests, and for the simulator, which reads what the
+ * cube shows from it.
+ */
 
 #ifndef LEDCUBE_SIM_HC595CHAIN_H_
 #define LEDCUBE_SIM_HC595CHAIN_H_
@@ -23,14 +25,16 @@ namespace ledcube::sim {
 
 using Bytes = std::vector<uint8_t>;
 
-// A chain of kShiftRegisters 74HC595 on the pins given: on each rising edge of
-// the clock it shifts in the level of the data pin, each register handing its
-// top bit on to the next and the farthest dropping it, and on each rising edge
-// of the storage pin it takes over what its shift registers hold, which they
-// go on holding, as the chip's do. The bytes are in the order of the chain
-// from its far end: the first byte of nine shifted in is the first, its most
-// significant bit the first shifted. The shift registers start at 0, as Begin()
-// leaves them.
+/*
+ * A chain of kShiftRegisters 74HC595 on the pins given: on each rising edge of
+ * the clock it shifts in the level of the data pin, each register handing its
+ * top bit on to the next and the farthest dropping it, and on each rising edge
+ * of the storage pin it takes over what its shift registers hold, which they
+ * go on holding, as the chip's do. The bytes are in the order of the chain
+ * from its far end: the first byte of nine shifted in is the first, its most
+ * significant bit the first shifted. The shift registers start at 0, as Begin()
+ * leaves them.
+ */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
 class Hc595Chain {
  public:
@@ -52,9 +56,11 @@ class Hc595Chain {
     return std::exchange(latched_, std::vector<Bytes>{});
   }
 
-  // Takes the writes in the order the mock recorded them. A write to a pin
-  // that is not an output switches its pull-up on the AVR and drives no edge,
-  // so the chain ignores it.
+  /*
+   * Takes the writes in the order the mock recorded them. A write to a pin
+   * that is not an output switches its pull-up on the AVR and drives no edge,
+   * so the chain ignores it.
+   */
   void Apply(PinWrite write) {
     if (write.mode != OUTPUT) {
       return;

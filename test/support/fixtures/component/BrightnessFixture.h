@@ -163,10 +163,12 @@ class BrightnessTest : public CleanBoard {
     return latches;
   }
 
-  // What the chain shows, and the level of OE, while the cube waits out the
-  // last pulse it gave OE: the delay of util/delay_basic.h it waited in.
-  // A test fails, and it returns no latch, where the cube waited in none or
-  // latched nothing before.
+  /*
+   * What the chain shows, and the level of OE, while the cube waits out the
+   * last pulse it gave OE: the delay of util/delay_basic.h it waited in.
+   * A test fails, and it returns no latch, where the cube waited in none or
+   * latched nothing before.
+   */
   static OeLatch ShownDuringTheLastPulse() {
     if (mock_pins.delays.empty()) {
       ADD_FAILURE() << "the cube waited out no pulse of OE";

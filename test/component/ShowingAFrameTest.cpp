@@ -1,11 +1,13 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// A sketch that draws a frame and has the cube show it: the README's "Using
-// it", "Two frames" and "Errors", and the frame duration of examples/Demo.
-// Its "Hardware SPI" too: these tests, as every component test, run in the
-// variant spi as well, whose cube shifts by the SPI, and the simulator reads
-// what it latches the same way.
+
+/*
+ * A sketch that draws a frame and has the cube show it: the README's "Using
+ * it", "Two frames" and "Errors", and the frame duration of examples/Demo.
+ * Its "Hardware SPI" too: these tests, as every component test, run in the
+ * variant spi as well, whose cube shifts by the SPI, and the simulator reads
+ * what it latches the same way.
+ */
 
 #include <Utl.h>
 #include <gtest/gtest.h>

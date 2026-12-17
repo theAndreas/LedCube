@@ -18,10 +18,12 @@
 constexpr uint8_t kDataPin{11};     // SER, the serial input of the first
 constexpr uint8_t kClockPin{13};    // SRCLK, the shift clock of every one
 constexpr uint8_t kStoragePin{10};  // RCLK, the storage clock of every one
-// True to watch Update() on a scope at pin 7: high while it shows a layer, so
-// that a pulse is as long as Update() takes and the pulses come 800 times a
-// second. Written through the port register, 2 cycles, as digitalWrite()
-// would lengthen the pulse by its own microseconds; false leaves the pin alone.
+/*
+ * True to watch Update() on a scope at pin 7: high while it shows a layer, so
+ * that a pulse is as long as Update() takes and the pulses come 800 times a
+ * second. Written through the port register, 2 cycles, as digitalWrite()
+ * would lengthen the pulse by its own microseconds; false leaves the pin alone.
+ */
 constexpr bool kMeasureUpdate{false};
 constexpr uint8_t kMeasurePin{7};
 // Pin 7 of the Uno is bit 7 of port D.

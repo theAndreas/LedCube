@@ -20,12 +20,14 @@ inline void StepBy(Equalizer& equalizer, uint8_t steps) {
   }
 }
 
-// Each test seeds the effects with 1: at the first step the bars, 2 x 2
-// columns each, from (0, 0) along x and then y, rise to 2, 5, 1 and 7, the
-// one at (0, 2) stays down, and the one at (6, 4) rises to 8; at the second,
-// the one at (0, 0) draws less and springs back to 1, while the one at
-// (4, 0) rises to 2; at the third, that one draws 2, no higher than it
-// stands, and springs back to 1.
+/*
+ * Each test seeds the effects with 1: at the first step the bars, 2 x 2
+ * columns each, from (0, 0) along x and then y, rise to 2, 5, 1 and 7, the
+ * one at (0, 2) stays down, and the one at (6, 4) rises to 8; at the second,
+ * the one at (0, 0) draws less and springs back to 1, while the one at
+ * (4, 0) rises to 2; at the third, that one draws 2, no higher than it
+ * stands, and springs back to 1.
+ */
 class EqualizerTest : public ::testing::Test {
  protected:
   void SetUp() override { SeedEffects(1u); }

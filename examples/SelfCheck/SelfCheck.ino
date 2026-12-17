@@ -1,11 +1,13 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Checks the library on the board, or in simavr through tools/self_check.sh,
-// where the board differs from the host: the tables read from flash, the port
-// registers of the ATmega328P, and the cube's arithmetic in an int of 16 bits.
-// It prints one line per check and the number of checks that failed;
-// SelfCheck.expected is what a correct run prints.
+
+/*
+ * Checks the library on the board, or in simavr through tools/self_check.sh,
+ * where the board differs from the host: the tables read from flash, the port
+ * registers of the ATmega328P, and the cube's arithmetic in an int of 16 bits.
+ * It prints one line per check and the number of checks that failed;
+ * SelfCheck.expected is what a correct run prints.
+ */
 
 #include <Arduino.h>
 #include <LedCube.h>
@@ -113,9 +115,11 @@ struct RowAtZ6 {
 using LowHalf = RowAtZ6<0x0Fu>;
 using HighHalf = RowAtZ6<0xF0u>;
 
-// The low half for 70 s, then the high half: entries of 6 bytes, which flash
-// gives by memcpy_P(), and seconds that an int of 16 bits would wrap at
-// 65.536 s if they were not widened before they are multiplied.
+/*
+ * The low half for 70 s, then the high half: entries of 6 bytes, which flash
+ * gives by memcpy_P(), and seconds that an int of 16 bits would wrap at
+ * 65.536 s if they were not widened before they are multiplied.
+ */
 constexpr utl::array<ledcube::PlaylistEntry, 2> kHalves PROGMEM{
     {{0u, 70u, 0u}, {1u, 1u, 0u}}};
 
@@ -360,18 +364,22 @@ void setup() {
         F("Playlist reads an entry's transition from flash"));
 
 #if !LEDCUBE_USE_SPI
-  // Not with the hardware SPI: simavr ends a byte on it after 100 us, 1600
-  // cycles, where the chip takes 16, so that an Update() takes 29000 cycles
-  // there, more than the 20000 between two interrupts. Its time is still to be
-  // measured on the board (roadmap.md D-2).
+  /*
+   * Not with the hardware SPI: simavr ends a byte on it after 100 us, 1600
+   * cycles, where the chip takes 16, so that an Update() takes 29000 cycles
+   * there, more than the 20000 between two interrupts. Its time is still to be
+   * measured on the board (roadmap.md D-2).
+   */
 
   // The core sets Timer1 to a PWM of 8 bits; a count of each cycle is normal
   // mode, with no prescaler.
   TCCR1A = 0u;
   TCCR1B = kCountEachCycle;
-  // The dearest task: a full frame, which it swaps in and copies. None of
-  // these can fail: the cube runs since setup() started it, and
-  // ShowNextFrame() above showed the frame it marked ready.
+  /*
+   * The dearest task: a full frame, which it swaps in and copies. None of
+   * these can fail: the cube runs since setup() started it, and
+   * ShowNextFrame() above showed the frame it marked ready.
+   */
   ledcube::Discard(cube.Draw([](ledcube::Frame& frame) { frame.SetVoxels(); }));
   ledcube::Discard(cube.SetNextFrameReady());
   RunToTheNextFrame();
@@ -406,10 +414,12 @@ void setup() {
   uint16_t const lit_at_eight{LitTicks()};
   bool const as_lit{(lit_at_eight >= 523u) && (lit_at_eight <= 543u)};
   Check(as_lit, F("Level 8 lights a layer 533 counts of Timer1"));
-  // Level 1 would light it 18 counts, but the 72 zeros Light() shifts after
-  // the layer, at 7 cycles a bit, hold the darkening interrupt back: some 77
-  // counts, 38 us, are the least a layer is lit, bit-banged (roadmap.md D-8).
-  // Cannot fail: 1 is a level.
+  /*
+   * Level 1 would light it 18 counts, but the 72 zeros Light() shifts after
+   * the layer, at 7 cycles a bit, hold the darkening interrupt back: some 77
+   * counts, 38 us, are the least a layer is lit, bit-banged (roadmap.md D-8).
+   * Cannot fail: 1 is a level.
+   */
   ledcube::Discard(cube.SetBrightness(1u));
   delay(20);
   uint16_t const lit_at_one{LitTicks()};

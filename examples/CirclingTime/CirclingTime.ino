@@ -1,10 +1,12 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// The time runs round the cube as a belt, across its four side faces, played
-// by a Player. The clock counts the minutes by millis() from a time set
-// below, and drifts as the board's crystal does; a sketch with a clock chip
-// reads the time from it instead.
+
+/*
+ * The time runs round the cube as a belt, across its four side faces, played
+ * by a Player. The clock counts the minutes by millis() from a time set
+ * below, and drifts as the board's crystal does; a sketch with a clock chip
+ * reads the time from it instead.
+ */
 
 #include <Arduino.h>
 #include <avr/interrupt.h>
