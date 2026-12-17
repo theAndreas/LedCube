@@ -25,7 +25,7 @@ void CirclingText::Step() {
       StepRunning();
       break;
     case Phase::kDone:
-      break;  // stays dark
+      break;  // Stays dark
   }
 }
 

@@ -16,7 +16,7 @@ void BouncingPlane::Step() {
       StepTurning();
       break;
     case Phase::kDone:
-      break;  // stays at its end
+      break;  // Stays at its end
   }
 }
 

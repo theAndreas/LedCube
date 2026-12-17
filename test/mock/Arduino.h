@@ -15,7 +15,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <string.h>  // the core includes it, for memset() and memcpy()
+#include <string.h>  // The core includes it, for memset() and memcpy()
 
 #include <map>
 #include <string>
@@ -55,20 +55,20 @@ static uint8_t const SCK{13};
 struct PinWrite {
   uint8_t pin;
   uint8_t level;
-  uint8_t mode;  // what pinMode() had set the pin to, INPUT as after reset
+  uint8_t mode;  // What pinMode() had set the pin to, INPUT as after reset
 };
 
 // One call of avr-libc's _delay_loop_1(), of util/delay_basic.h.
 struct PinDelay {
-  size_t writes_before;  // the writes to the pins before it
+  size_t writes_before;  // The writes to the pins before it
   uint8_t loops;
 };
 
 // What the sketch would have done to the pins.
 struct MockPins {
-  std::map<uint8_t, uint8_t> modes;  // the mode pinMode() set last, by pin
-  std::vector<PinWrite> writes;      // each digitalWrite(), in order
-  std::vector<PinDelay> delays;      // each _delay_loop_1(), in order
+  std::map<uint8_t, uint8_t> modes;  // The mode pinMode() set last, by pin
+  std::vector<PinWrite> writes;      // Each digitalWrite(), in order
+  std::vector<PinDelay> delays;      // Each _delay_loop_1(), in order
 };
 
 // A global, as test/.clang-tidy allows.

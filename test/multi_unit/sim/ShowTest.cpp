@@ -46,7 +46,7 @@ TEST_F(ShowTest, PlaysTheGreetingOnTheFrontAfterTheWave) {
   // The wave's dissolve of 1 s, its 10 s, the wipe of 0.8 s into the
   // greeting, and its first steps.
   play(12360);
-  simulation.Look();  // forgets what the refreshes before showed
+  simulation.Look();  // Forgets what the refreshes before showed
 
   play(10);
   std::string const front{RenderFront(simulation.Look())};

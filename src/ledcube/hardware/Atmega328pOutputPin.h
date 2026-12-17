@@ -35,8 +35,10 @@ namespace internal {
 template <uint8_t Pin>
 class Atmega328pOutputPin {
  public:
-  /*! \brief Makes the pin an output, the other pins of its port left as they
-   *         were. */
+  /*!
+   * \brief Makes the pin an output, the other pins of its port left as they
+   *        were.
+   */
   static void Begin() {
     utl::Bit<uint8_t>::SetBits(DirectionRegister(), kMask);
   }

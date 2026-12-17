@@ -258,7 +258,7 @@ class Player {
     }
   }
 
-  // monostate first: none, before Start() and after Stop().
+  // `monostate` first: none, before Start() and after Stop().
   using Variant = utl::variant<utl::monostate, Animations...>;
 
   Variant animation_{};

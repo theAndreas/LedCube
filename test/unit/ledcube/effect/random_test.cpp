@@ -26,7 +26,7 @@ TEST(RandomTest, DrawsFromTheSeedTheSketchGives) {
 // number again.
 TEST(RandomTest, StartsOverWhenSeededAgain) {
   SeedEffects(1u);
-  Discard(internal::EffectRandom().Below(64u));  // a number drawn before
+  Discard(internal::EffectRandom().Below(64u));  // A number drawn before
 
   SeedEffects(1u);
 
