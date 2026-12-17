@@ -141,8 +141,8 @@ A function that can fail returns Utl's `utl::Status`, or a `utl::Result` where i
 compare with a Status as they are: `if (drawn == ledcube::Error::kWrongState)`. As in Utl, a sketch
 may drop the Status of a call that draws, which draws nothing beyond the cube. The calls whose
 Status a sketch has to look at warn when it is dropped: `Start()` and `Stop()` of the cube, `Draw()`,
-`SetNextFrameReady()`, `ReadGlyph()`, `StartAt()` and `Update()` of a player, and `Update()` and
-`Shuffle()` of a playlist. `ledcube::Discard()` drops one on purpose, with the reason in a comment,
+`SetNextFrameReady()`, `ReadGlyph()`, `StartAt()` and `Update()` of a player, and `Update()`,
+`Shuffle()` and `SetFavourite()` of a playlist. `ledcube::Discard()` drops one on purpose, with the reason in a comment,
 and a Result gives its value or a fallback:
 
 ```cpp
@@ -264,6 +264,17 @@ void setup() {
   // Cannot fail: kShow has fewer than 33 entries.
   ledcube::Discard(playlist.Shuffle(static_cast<uint32_t>(analogRead(A0))));
 }
+```
+
+Every entry is a favourite until `SetFavourite()` leaves it out, for a table of up to 32 entries:
+the playlist plays the favourites alone, in order and shuffled, so that a sketch chooses its
+entries while it runs, as from a button or a message, with the table in flash as it is. An entry
+left out while it plays plays on to its end, and the last favourite cannot be left out, which
+`kWrongState` says:
+
+```cpp
+// Cannot fail: kShow has an entry 1 and another favourite.
+ledcube::Discard(playlist.SetFavourite(1, false));  // the blinking no more
 ```
 
 An entry may say how the playlist passes into it, and in how many tenths of a second: the picture
@@ -452,10 +463,10 @@ What the examples take on the Uno:
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
 | Demo | 3564 | 3528 | 143 | 143 |
-| Effects | 10546 | 10506 | 217 | 217 |
+| Effects | 10588 | 10608 | 223 | 223 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
-| SelfCheck | 13384 | 11804 | 468 | 465 |
+| SelfCheck | 13412 | 11832 | 468 | 465 |
 | SineWave | 1376 | 1340 | 150 | 150 |
 <!-- /sizes -->
 
