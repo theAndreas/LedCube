@@ -3,8 +3,9 @@
 //
 // The part of the Arduino core that the library uses, for the tests on the
 // host: its types and bit macros; pinMode() and digitalWrite(), which record
-// into mock_pins what the tests read; __FlashStringHelper and F(); and Print
-// and Serial, which print into a std::string the tests read. The host has no
+// into mock_pins what the tests read; __FlashStringHelper and F(); Print and
+// Serial, which print into a std::string the tests read; and Stream, which
+// <Utl.h> names. The host has no
 // separate flash, so a text "in flash" is a text in RAM here; that the library
 // reads flash with pgm_read is what SelfCheck in simavr checks, not these
 // tests. Extend it as the library comes to use more of the core.
@@ -101,6 +102,15 @@ class Print {  // NOLINT(cppcoreguidelines-special-member-functions)
   size_t print(char c) { return write(static_cast<uint8_t>(c)); }
   size_t print(unsigned int number);
   size_t println();
+};
+
+// As the core's Stream, which Utl's reader of commands takes, so that
+// <Utl.h> compiles: what a derived class provides.
+class Stream : public Print {
+ public:
+  virtual int available() = 0;
+  virtual int read() = 0;
+  virtual int peek() = 0;
 };
 
 // What the sketch would print on Serial, in `output`.
