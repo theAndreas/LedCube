@@ -254,7 +254,8 @@ void loop() { ledcube::Discard(playlist.Update(cube, millis())); }  // as the Pl
 ```
 
 `Shuffle()` plays the entries in an order of chance instead, each once a round and in another order
-each round, the first of a round never the last of the one before, for a table of up to 32 entries.
+each round, the first of a round never the last of the one before where there are two or more, for a
+table of up to 32 entries.
 The order comes from `ledcube::Xorshift32`, a small generator of pseudo-random numbers of the
 library, seeded by the sketch, as from the noise of a pin that is not connected:
 

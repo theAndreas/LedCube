@@ -212,12 +212,12 @@ class Playlist {
   }
 
   /*!
-   * \brief From the next entry on, plays the entries in an order of chance:
+   * \brief From the next entry on, plays the favourites in an order of chance:
    *        each once a round, in another order each round.
    *
    * The first entry of a round is never the last of the round before, where
-   * there are two or more, so that none plays twice in a row. Called before
-   * the first Update(), it draws the first entry too; called later, the
+   * there are two favourites or more, so that none plays twice in a row. Called
+   * before the first Update(), it draws the first entry too; called later, the
    * entry that plays counts as played in the round it begins. Called again, it
    * begins a round anew from its seed. The order comes from a Xorshift32 of
    * `seed`: a sketch gives it what differs from one start to the next, as the
