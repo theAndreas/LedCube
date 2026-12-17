@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // A sketch that plays animations one after another by a Playlist: the
-// README's "Animations", its table of entries, Shuffle() and the
-// transitions.
+// README's "Animations", its table of entries, Shuffle(), the favourites and
+// the transitions.
 
 #include "ledcube/animation/Playlist.h"
 
@@ -76,6 +76,24 @@ TEST_F(PlaylistTest, ShufflesEachEntryOnceARoundInAnotherOrder) {
 
   EXPECT_EQ(shown, (utl::array<uint8_t, 8>{{0x08u, 0x04u, 0x02u, 0x01u, 0x08u,
                                             0x04u, 0x01u, 0x02u}}));
+}
+
+/*!
+ * Test that a table of the layers 0 to 3, a second each, with entry 1 left out
+ * by SetFavourite(), plays the layers 0, 2 and 3 in turn, and never 1.
+ */
+TEST_F(PlaylistTest, PlaysItsFavouritesAlone) {
+  static constexpr utl::array<PlaylistEntry, 4> kFourInTurn PROGMEM{
+      {{0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}}};
+  Board board;
+  Start(board);
+  LayerPlaylist playlist{utl::flash_span<PlaylistEntry>{kFourInTurn}};
+  ASSERT_EQ(playlist.SetFavourite(1u, false), utl::Status::Ok());
+
+  utl::array<uint8_t, 8> const shown{LayersEachSecond(board, playlist)};
+
+  EXPECT_EQ(shown, (utl::array<uint8_t, 8>{{0x01u, 0x04u, 0x08u, 0x01u, 0x04u,
+                                            0x08u, 0x01u, 0x04u}}));
 }
 
 /*!

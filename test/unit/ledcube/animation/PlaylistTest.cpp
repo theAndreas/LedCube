@@ -573,6 +573,238 @@ TEST(PlaylistShuffleTest, DrawsNothingFromAnEmptyPlaylist) {
 }
 
 /*!
+ * Test that each of the four entries of a new playlist is a favourite, the
+ * first and the last among them.
+ */
+TEST(PlaylistFavouriteTest, MakesEveryEntryAFavourite) {
+  MarkedPlaylist const playlist{utl::flash_span<PlaylistEntry>{kFour}};
+
+  EXPECT_TRUE(playlist.IsFavourite(0u));
+  EXPECT_TRUE(playlist.IsFavourite(3u));
+}
+
+/*!
+ * Test that entry 1, left out, is no favourite, and that the playlist in
+ * order plays 0, then 2.
+ */
+TEST(PlaylistFavouriteTest, PlaysPastAnEntryLeftOut) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+
+  EXPECT_EQ(playlist.SetFavourite(1u, false), utl::Status::Ok());
+
+  EXPECT_FALSE(playlist.IsFavourite(1u));
+  EXPECT_EQ(MarkAt(playlist, cube, 1000u), 0x01u);
+  EXPECT_EQ(MarkAt(playlist, cube, 2000u), 0x04u);
+}
+
+/*!
+ * Test that with entry 0 left out before the first Update(), the playlist
+ * starts with entry 1, the first favourite.
+ */
+TEST(PlaylistFavouriteTest, StartsWithTheFirstFavourite) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.SetFavourite(0u, false), utl::Status::Ok());
+
+  uint8_t const first{MarkAt(playlist, cube, 1000u)};
+
+  EXPECT_EQ(first, 0x02u);
+}
+
+/*!
+ * Test that with the last entry, 3, left out, entry 2 is followed by entry 0:
+ * the walk past the end of the table begins at its start.
+ */
+TEST(PlaylistFavouriteTest, StartsOverPastALastEntryLeftOut) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.SetFavourite(3u, false), utl::Status::Ok());
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x01u);
+  ASSERT_EQ(MarkAt(playlist, cube, 2000u), 0x02u);
+  ASSERT_EQ(MarkAt(playlist, cube, 3000u), 0x04u);
+
+  uint8_t const fourth{MarkAt(playlist, cube, 4000u)};
+
+  EXPECT_EQ(fourth, 0x01u);
+}
+
+/*!
+ * Test that entry 1, left out and taken back before it would play, plays
+ * after entry 0 again.
+ */
+TEST(PlaylistFavouriteTest, PlaysAnEntryTakenBack) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.SetFavourite(1u, false), utl::Status::Ok());
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x01u);
+
+  EXPECT_EQ(playlist.SetFavourite(1u, true), utl::Status::Ok());
+
+  EXPECT_TRUE(playlist.IsFavourite(1u));
+  EXPECT_EQ(MarkAt(playlist, cube, 2000u), 0x02u);
+}
+
+/*!
+ * Test that entry 0, left out while it plays, plays on to the end of its
+ * second, 1999 ms, and entry 1 follows at 2000 ms.
+ */
+TEST(PlaylistFavouriteTest, PlaysOnTheEntryLeftOutWhileItPlays) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x01u);
+
+  EXPECT_EQ(playlist.SetFavourite(0u, false), utl::Status::Ok());
+
+  EXPECT_EQ(MarkAt(playlist, cube, 1999u), 0x01u);
+  EXPECT_EQ(MarkAt(playlist, cube, 2000u), 0x02u);
+}
+
+/*!
+ * Test that entry 0, the only favourite left, starts anew after its second,
+ * as no other is there to follow it: its animation is made anew, so the
+ * frame is marked again.
+ */
+TEST(PlaylistFavouriteTest, PlaysItsOnlyFavouriteAgain) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.SetFavourite(1u, false), utl::Status::Ok());
+  ASSERT_EQ(playlist.SetFavourite(2u, false), utl::Status::Ok());
+  ASSERT_EQ(playlist.SetFavourite(3u, false), utl::Status::Ok());
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x01u);
+
+  uint8_t const second{MarkAt(playlist, cube, 2000u)};
+
+  EXPECT_EQ(second, 0x01u);
+}
+
+/*!
+ * Test that entry 3, once 0, 1 and 2 are left out, is the last favourite and
+ * cannot be left out too: kWrongState, and it stays a favourite.
+ */
+TEST(PlaylistFavouriteTest, RefusesToLeaveOutTheLastFavourite) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  ASSERT_EQ(playlist.SetFavourite(0u, false), utl::Status::Ok());
+  ASSERT_EQ(playlist.SetFavourite(1u, false), utl::Status::Ok());
+  ASSERT_EQ(playlist.SetFavourite(2u, false), utl::Status::Ok());
+
+  EXPECT_EQ(playlist.SetFavourite(3u, false), Error::kWrongState);
+
+  EXPECT_TRUE(playlist.IsFavourite(3u));
+}
+
+/*!
+ * Test that entry 0, left out already, is left out again while entry 3 is the
+ * only favourite: it is not the last favourite, so Ok.
+ */
+TEST(PlaylistFavouriteTest, LeavesOutAnEntryLeftOutAlready) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  ASSERT_EQ(playlist.SetFavourite(0u, false), utl::Status::Ok());
+  ASSERT_EQ(playlist.SetFavourite(1u, false), utl::Status::Ok());
+  ASSERT_EQ(playlist.SetFavourite(2u, false), utl::Status::Ok());
+
+  EXPECT_EQ(playlist.SetFavourite(0u, false), utl::Status::Ok());
+
+  EXPECT_FALSE(playlist.IsFavourite(0u));
+}
+
+/*!
+ * Test that position 4, one beyond the four entries, gives kOutOfRange, and
+ * is no favourite.
+ */
+TEST(PlaylistFavouriteTest, RefusesAPositionBeyondTheTable) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+
+  EXPECT_EQ(playlist.SetFavourite(4u, false), Error::kOutOfRange);
+
+  EXPECT_FALSE(playlist.IsFavourite(4u));
+}
+
+/*!
+ * Test that in a table of 33 entries, one more than the bits of the
+ * favourites, none can be left out, entry 0 among them: kOutOfRange, and it
+ * stays a favourite.
+ */
+TEST(PlaylistFavouriteTest, RefusesAFavouriteOfMoreThanThirtyTwoEntries) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
+
+  EXPECT_EQ(playlist.SetFavourite(0u, false), Error::kOutOfRange);
+
+  EXPECT_TRUE(playlist.IsFavourite(0u));
+}
+
+/*!
+ * Test that entry 32 of a table of 33, beyond the bits of the favourites, is
+ * a favourite.
+ */
+TEST(PlaylistFavouriteTest, MakesAnEntryBeyondThirtyTwoAFavourite) {
+  MarkedPlaylist const playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
+
+  EXPECT_TRUE(playlist.IsFavourite(32u));
+}
+
+/*!
+ * Test that a shuffle of the four entries from the seed 0, with entry 3 left
+ * out, draws among 0, 1 and 2 alone.
+ *
+ * - 723471715 % 3 is 1, of 0, 1 and 2: entry 1 first.
+ * - 2497366906 % 2 is 0, of 0 and 2: entry 0; 2 is left.
+ */
+TEST(PlaylistFavouriteTest, ShufflesTheFavouritesAlone) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.SetFavourite(3u, false), utl::Status::Ok());
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
+
+  uint8_t const first{MarkAt(playlist, cube, 1000u)};
+  uint8_t const second{MarkAt(playlist, cube, 2000u)};
+  uint8_t const third{MarkAt(playlist, cube, 3000u)};
+
+  EXPECT_EQ(first, 0x02u);
+  EXPECT_EQ(second, 0x01u);
+  EXPECT_EQ(third, 0x04u);
+}
+
+/*!
+ * Test that a shuffle with entry 3 left out begins the next round once the
+ * three favourites have played, without the last of them.
+ *
+ * - The first round, from the seed 0, plays 1, 0 and 2.
+ * - 2008045182 % 2 is 0, of 0 and 1, which leave 2 and 3 out: entry 0.
+ */
+TEST(PlaylistFavouriteTest, BeginsTheNextShuffledRoundAfterTheFavourites) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.SetFavourite(3u, false), utl::Status::Ok());
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x02u);
+  ASSERT_EQ(MarkAt(playlist, cube, 2000u), 0x01u);
+  ASSERT_EQ(MarkAt(playlist, cube, 3000u), 0x04u);
+
+  uint8_t const fourth{MarkAt(playlist, cube, 4000u)};
+
+  EXPECT_EQ(fourth, 0x01u);
+}
+
+/*!
+ * Test that a shuffle of one favourite, entry 2, plays it each round, though
+ * it was the last of the round before.
+ */
+TEST(PlaylistFavouriteTest, ShufflesItsOnlyFavouriteEachRound) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.SetFavourite(0u, false), utl::Status::Ok());
+  ASSERT_EQ(playlist.SetFavourite(1u, false), utl::Status::Ok());
+  ASSERT_EQ(playlist.SetFavourite(3u, false), utl::Status::Ok());
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x04u);
+
+  uint8_t const second{MarkAt(playlist, cube, 2000u)};
+
+  EXPECT_EQ(second, 0x04u);
+}
+
+/*!
  * Test that the Update() that starts the wipe into High, at 2000 ms, has
  * reached no plane yet: the row of Low stays.
  */
