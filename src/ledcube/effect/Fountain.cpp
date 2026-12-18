@@ -39,9 +39,9 @@ constexpr uint8_t kStagger{7u};
  * an int of 16 bits (T-19).
  */
 int_fast16_t HeightOf(internal::FountainDrop drop) {
-  int_fast16_t const risen{drop.rise * drop.age};
-  int_fast16_t const fallen{(drop.age * (drop.age + 1)) / 2};
-  return risen - fallen;
+  auto const risen{static_cast<int_fast16_t>(drop.rise * drop.age)};
+  auto const fallen{static_cast<int_fast16_t>((drop.age * (drop.age + 1)) / 2)};
+  return static_cast<int_fast16_t>(risen - fallen);
 }
 
 /*
@@ -51,7 +51,8 @@ int_fast16_t HeightOf(internal::FountainDrop drop) {
  * the coordinate 41 to 471 parts, within the cube.
  */
 uint8_t CoordinateAlong(int8_t wave, int_fast16_t distance) {
-  int_fast16_t const aside{(distance * wave) / internal::kWavePeak};
+  auto const aside{
+      static_cast<int_fast16_t>((distance * wave) / internal::kWavePeak)};
   return static_cast<uint8_t>((kMiddle + aside) / kPartsPerVoxel);
 }
 
@@ -64,7 +65,8 @@ uint8_t StepsOfFlight(FountainDrop drop) {
 }
 
 Voxel PositionOf(FountainDrop drop) {
-  int_fast16_t const distance{(drop.spread * drop.age) + kHalfVoxel};
+  auto const distance{
+      static_cast<int_fast16_t>((drop.spread * drop.age) + kHalfVoxel)};
   uint8_t const x{CoordinateAlong(Cosine(drop.angle), distance)};
   uint8_t const y{CoordinateAlong(Sine(drop.angle), distance)};
   auto const z{static_cast<uint8_t>(HeightOf(drop) / kPartsPerVoxel)};
