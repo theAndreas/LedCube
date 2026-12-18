@@ -30,7 +30,7 @@ class BitPatterns {
  public:
   /*!
    * \brief Moves the pattern on by a step, or on to the next pattern after its
-   *        64th; once done, it stays dark.
+   *        last.
    */
   void Step();
 
