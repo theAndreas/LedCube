@@ -116,6 +116,23 @@ TEST(TornadoTest, TurnsCounterclockwise) {
 }
 
 /*!
+ * Test that 32 steps, a whole turn, wrap the angle round to the frame before
+ * the first step, so that the funnel turns on past it.
+ */
+TEST(TornadoTest, TurnsOnceIn32StepsAndOnPastTheTurn) {
+  Tornado const start;
+  Frame before;
+  start.Draw(before);
+  Tornado tornado;
+  StepBy(tornado, 32u);
+  Frame frame;
+
+  tornado.Draw(frame);
+
+  EXPECT_EQ(CountDiffering(before, frame), 0u);
+}
+
+/*!
  * Test that a tornado turns on and on, never done: its end is the Playlist's
  * seconds.
  */
