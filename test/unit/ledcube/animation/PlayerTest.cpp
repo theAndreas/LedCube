@@ -11,6 +11,8 @@
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
+#include "ledcube/animation/Animation.h"
+#include "ledcube/picture/Picture.h"
 #include "test/support/fakes/CubeFake.h"
 #include "test/support/fixtures/unit/ledcube/animation/PlayerFixture.h"
 
@@ -516,6 +518,80 @@ TEST(PlayerTest, DrawsTheAnimationOnAFrameWithoutAStep) {
   player.Draw(frame);
 
   EXPECT_EQ(frame.GetVoxelsX(0, 0), 1u);
+}
+
+/*!
+ * Test that an animation with a Draw() of a picture is known as one, and one
+ * with a Draw() of a frame alone is not, as the compiler checks.
+ */
+TEST(HasPictureDrawTest, TellsAnAnimationThatDrawsAtLevels) {
+  static_assert(internal::HasPictureDraw<Glowing>::kValue,
+                "Glowing draws on a picture");
+  static_assert(!internal::HasPictureDraw<FixedRow>::kValue,
+                "FixedRow draws on a frame alone");
+}
+
+/*!
+ * Test that on a cube that shows pictures an animation that draws at levels
+ * is drawn by its Draw() of a picture: its voxel at kGlow, and not the row its
+ * Draw() of a frame lights.
+ */
+TEST(PlayerTest, DrawsAnAnimationOfLevelsAtItsLevels) {
+  PicturePlayer player;
+  PictureCubeFake cube;
+  player.Start<Glowing>();
+
+  EXPECT_EQ(player.Update(cube, 100u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxel(1, 2, 3), kGlow);
+  EXPECT_EQ(cube.frame.GetVoxel(0, 0, 0), 0u);
+  EXPECT_EQ(cube.frames_marked, 1u);
+}
+
+/*!
+ * Test that on a cube that shows pictures an animation of one bit, a FixedRow
+ * of 0x81, is laid at the full level, and the voxel lit before it at level 3,
+ * which it does not darken, too.
+ */
+TEST(PlayerTest, LaysAnAnimationOfOneBitAtTheFullLevel) {
+  PicturePlayer player;
+  PictureCubeFake cube;
+  cube.frame.SetVoxel(5, 5, 5, Pen{3u});
+  player.Start<FixedRow>(uint8_t{0x81u});
+
+  EXPECT_EQ(player.Update(cube, 100u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxel(0, 0, 0), kMaxLevel);
+  EXPECT_EQ(cube.frame.GetVoxel(7, 0, 0), kMaxLevel);
+  EXPECT_EQ(cube.frame.GetVoxel(1, 0, 0), 0u);
+  EXPECT_EQ(cube.frame.GetVoxel(5, 5, 5), kMaxLevel);
+}
+
+/*!
+ * Test that on a cube that shows frames an animation that draws at levels is
+ * drawn by its Draw() of a frame, the whole row.
+ */
+TEST(PlayerTest, DrawsAnAnimationOfLevelsOnAFrameInOneBit) {
+  PicturePlayer player;
+  CubeFake cube;
+  player.Start<Glowing>();
+
+  EXPECT_EQ(player.Update(cube, 100u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0xFFu);
+}
+
+/*!
+ * Test that the overload for a monostate of the drawing on a picture leaves
+ * the picture as it is.
+ */
+TEST(DrawAnimationOnPictureTest, DrawsNothingForNoAnimation) {
+  Picture picture;
+  picture.SetVoxel(1, 2, 3, Pen{kGlow});
+
+  internal::DrawAnimationOnPicture{picture}(utl::monostate{});
+
+  EXPECT_EQ(picture.GetVoxel(1, 2, 3), kGlow);
 }
 
 }  // namespace

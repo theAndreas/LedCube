@@ -126,6 +126,28 @@ class Picture {
   utl::array<Frame, kBitPlanes> planes_{};
 };
 
+/*! \cond */
+namespace internal {
+
+// Reads the voxels of `picture` lit at any level into `lit`.
+void ReadLitVoxels(Picture const& picture, Frame& lit);
+
+/*
+ * Draws a drawing of one bit on `picture`: it is given the voxels lit at any
+ * level, and what it leaves lit is laid at the full level, the rest dark. Two
+ * frames on the stack, 128 bytes, while it runs.
+ */
+template <typename Drawing>
+void DrawOneBit(Picture& picture, Drawing const& drawing) {
+  Frame lit{};
+  ReadLitVoxels(picture, lit);
+  drawing(lit);
+  picture.ClearVoxels();
+  picture.Draw(Pen{kMaxLevel}, [&lit](Frame& drawn) { drawn = lit; });
+}
+
+}  // namespace internal
+/*! \endcond */
 }  // namespace ledcube
 
 #endif  // LEDCUBE_SRC_LEDCUBE_PICTURE_PICTURE_H_

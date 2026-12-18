@@ -14,6 +14,7 @@
 #include <utl/array.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/picture/Picture.h"
 
 namespace ledcube {
 
@@ -25,9 +26,11 @@ namespace ledcube {
  * At each layer a spark goes out with a chance of its height in eighths, so
  * that most go out in the lower half and few reach the top; one that is out
  * comes in again above a column of chance with a chance of a quarter a step.
- * Half the embers are lit, on the average. It draws its chance from the
- * generator that SeedEffects() seeds. An animation for a Player. 26 bytes of
- * RAM.
+ * Half the embers are lit, on the average, each at a level of chance, 1 to
+ * kMaxLevel, which a picture shows and a frame does not; on a picture a spark
+ * also dims a level a layer as it rises, from the full level at layer 1. It
+ * draws its chance from the generator that SeedEffects() seeds. An animation
+ * for a Player. 50 bytes of RAM.
  */
 class Fire {
  public:
@@ -44,6 +47,14 @@ class Fire {
    */
   void Draw(Frame& frame) const;
 
+  /*!
+   * \brief Draws the embers and the sparks on `picture`, which it darkens
+   *        first, each at its level.
+   *
+   * \param[in,out] picture The picture to draw on.
+   */
+  void Draw(Picture& picture) const;
+
   /*! \brief Returns false: the fire burns on and on. */
   static constexpr bool IsDone() { return false; }
 
@@ -55,9 +66,16 @@ class Fire {
  private:
   static constexpr uint16_t kMillisecondsPerStep{80u};
   static constexpr uint8_t kSparks{6u};
+  // Two embers to a byte, a level of 4 bits each.
+  static constexpr uint8_t kEmbersPerByte{2u};
+  static constexpr uint8_t kEmberBytesPerRow{kLedsPerSide / kEmbersPerByte};
 
-  // The embers along x, a bit each, of each y of the bottom layer.
-  utl::array<uint8_t, kLedsPerSide> embers_{};
+  void LightEmbers();
+  uint8_t EmberAt(uint8_t x, uint8_t y) const;
+
+  // The level of each ember of the bottom layer, 0 for one not lit: by rows
+  // along x, of each y, the ember of the even x in the low half of a byte.
+  utl::array<uint8_t, kEmberBytesPerRow * kLedsPerSide> embers_{};
   // Each spark at its x, y and layer, 1 to 7; at layer 0 while it is out.
   utl::array<Voxel, kSparks> sparks_{};
 };

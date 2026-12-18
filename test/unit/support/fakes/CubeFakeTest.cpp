@@ -8,6 +8,7 @@
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
+#include "ledcube/picture/Picture.h"
 
 namespace ledcube {
 namespace {
@@ -35,6 +36,35 @@ TEST(CubeFakeTest, LendsItsFrameToADrawing) {
             utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxel(1, 2, 3), 1u);
+}
+
+/*!
+ * Test that the cube that shows pictures hands the drawing its own picture,
+ * which then keeps the level drawn.
+ */
+TEST(CubeFakeTest, LendsItsPictureToADrawing) {
+  PictureCubeFake cube{};
+
+  EXPECT_EQ(
+      cube.Draw([](Picture& picture) { picture.SetVoxel(1, 2, 3, Pen{5u}); }),
+      utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxel(1, 2, 3), 5u);
+}
+
+/*!
+ * Test that the cube that shows pictures lays a drawing of one bit at the full
+ * level, as LedCube does: the voxel lit before at level 2 and the one drawn.
+ */
+TEST(CubeFakeTest, LaysADrawingOfOneBitOnItsPictureAtTheFullLevel) {
+  PictureCubeFake cube{};
+  cube.frame.SetVoxel(4, 4, 4, Pen{2u});
+
+  EXPECT_EQ(cube.Draw([](Frame& frame) { frame.SetVoxel(1, 2, 3); }),
+            utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxel(1, 2, 3), kMaxLevel);
+  EXPECT_EQ(cube.frame.GetVoxel(4, 4, 4), kMaxLevel);
 }
 
 /*!

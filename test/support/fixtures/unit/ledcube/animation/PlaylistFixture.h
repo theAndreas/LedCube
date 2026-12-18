@@ -15,6 +15,7 @@
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Playlist.h"
 #include "ledcube/animation/Transition.h"
+#include "ledcube/picture/Picture.h"
 #include "test/support/fakes/CubeFake.h"
 
 namespace ledcube {
@@ -59,6 +60,30 @@ class Short {
 };
 
 using TestPlaylist = Playlist<Low, High, Counter, Short>;
+
+// The level Glimmer draws its voxel at.
+constexpr uint8_t kGlimmer{3u};
+
+// Draws the voxel at the origin at kGlimmer on a picture, and the row at y 0
+// and z 0 on a frame; never done.
+class Glimmer {
+ public:
+  void Step() {}
+  void Draw(Frame& frame) const { frame.SetVoxelsX(0, 0, row_); }
+  void Draw(Picture& picture) const { picture.SetVoxel(0, 0, 0, pen_); }
+  [[nodiscard]] static bool IsDone() { return false; }
+  [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return kStepTime; }
+
+ private:
+  uint8_t row_{0xFFu};
+  Pen pen_{kGlimmer};
+};
+
+using LevelsPlaylist = Playlist<Glimmer, Low>;
+
+// Glimmer for a second, then Low for a second.
+constexpr utl::array<PlaylistEntry, 2> kGlimmerThenLow PROGMEM{
+    {{0u, 1u, 0u}, {1u, 1u, 0u}}};
 
 // Low for 2 s, High for 1 s, the Counter for 3 s.
 constexpr utl::array<PlaylistEntry, 3> kShow PROGMEM{

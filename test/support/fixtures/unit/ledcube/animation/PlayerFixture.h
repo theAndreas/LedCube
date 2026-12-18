@@ -11,6 +11,7 @@
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Player.h"
+#include "ledcube/picture/Picture.h"
 #include "test/support/fakes/CubeFake.h"
 
 namespace ledcube {
@@ -90,6 +91,27 @@ class Full {
 
 // For StartAt(), which makes each animation by its default constructor.
 using DefaultPlayer = Player<Steps, Full>;
+
+// The level Glowing draws its voxel at.
+constexpr uint8_t kGlow{4u};
+
+// Draws the voxel at x 1, y 2 and z 3 at kGlow on a picture, and the whole row
+// at y 0 and z 0 on a frame; never done.
+class Glowing {
+ public:
+  void Step() {}
+  void Draw(Frame& frame) const { frame.SetVoxelsX(0, 0, row_); }
+  void Draw(Picture& picture) const { picture.SetVoxel(1, 2, 3, pen_); }
+  [[nodiscard]] static bool IsDone() { return false; }
+  [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return kStepTime; }
+
+ private:
+  uint8_t row_{0xFFu};
+  Pen pen_{kGlow};
+};
+
+// An animation that draws at levels, and one of one bit.
+using PicturePlayer = Player<Glowing, FixedRow>;
 
 }  // namespace ledcube
 
