@@ -15,7 +15,7 @@ namespace {
 
 /*
  * The 16 levels of kMaxBrightness, their share of the time times 15 rounded to
- * a code, those that come out alike taken once (roadmap.md I-18): 0, 0.1, 0.2
+ * a code, those that come out alike taken once (roadmap.md D-12): 0, 0.1, 0.2
  * and 0.4 are 0, 0.7 and 1.2 are 1, 1.7 and 2.4 are 2, and 3.2, 4.2, 5.4, 6.8,
  * 8.5, 10.4, 12.6 and 15 the rest.
  */
