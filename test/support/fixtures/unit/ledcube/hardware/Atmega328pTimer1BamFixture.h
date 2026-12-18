@@ -82,14 +82,17 @@ class Atmega328pTimer1BamTest : public ::testing::Test {
     return bytes;
   }
 
-  // Shows the planes of layer kLayer of `picture` that wait, as the interrupts
-  // of compare match B do; returns the planes shown, in order.
-  static std::vector<uint8_t> LightPlanes(Picture const& picture) {
-    std::vector<uint8_t> planes{};
+  /*
+   * Shows the planes of layer kLayer of `picture` that wait, as the interrupts
+   * of compare match B do; returns, for each in order, whether its slice holds
+   * the copy of a picture.
+   */
+  static std::vector<bool> LightPlanes(Picture const& picture) {
+    std::vector<bool> copies{};
     while (Timer::LayerWaiting()) {
-      planes.push_back(Timer::LightPlane<Chain>(picture, kLayer));
+      copies.push_back(Timer::LightPlane<Chain>(picture, kLayer));
     }
-    return planes;
+    return copies;
   }
 
   // The counts of Timer1 from each match of compare match B to the next, and

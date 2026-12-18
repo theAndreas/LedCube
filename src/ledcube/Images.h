@@ -17,7 +17,6 @@
 
 #include "ledcube/Error.h"
 #include "ledcube/picture/Picture.h"
-#include "ledcube/picture/level.h"
 
 namespace ledcube {
 
@@ -118,15 +117,14 @@ class Images<Picture> {
 
   /*
    * Shows the plane that waits; returns whether it copied. A picture just
-   * swapped it copies after the first plane of the layer, whose slice is the
-   * longest, so that the copy of its 256 bytes delays no plane's start.
+   * swapped it copies where Timer says the time after the plane holds it, so
+   * that the copy of its 256 bytes delays no plane's start.
    */
   template <typename Timer, typename Chain>
   bool LightLayer(uint8_t const volatile& next_layer) {
     uint8_t const layer{static_cast<uint8_t>(next_layer - 1u)};
-    uint8_t const plane{Timer::template LightPlane<Chain>(Current(), layer)};
-    bool const first{plane == (kBitPlanes - 1u)};
-    return first && CopyIfPending();
+    bool const holds_copy{Timer::template LightPlane<Chain>(Current(), layer)};
+    return holds_copy && CopyIfPending();
   }
 
   // Sets the brightness of Timer, unless it is below the least it takes.

@@ -15,4 +15,8 @@
 // NOLINTNEXTLINE(readability-identifier-naming,bugprone-reserved-identifier)
 void _delay_loop_1(uint8_t count);
 
+// Four cycles a loop; 0 counts as 65536. Named as _delay_loop_1().
+// NOLINTNEXTLINE(readability-identifier-naming,bugprone-reserved-identifier)
+void _delay_loop_2(uint16_t count);
+
 #endif  // LEDCUBE_TEST_MOCK_UTIL_DELAY_BASIC_H_

@@ -61,10 +61,12 @@ struct PinWrite {
   uint8_t mode;  // What pinMode() had set the pin to, INPUT as after reset
 };
 
-// One call of avr-libc's _delay_loop_1(), of util/delay_basic.h.
+// One call of avr-libc's _delay_loop_1() or _delay_loop_2(), of
+// util/delay_basic.h.
 struct PinDelay {
-  size_t writes_before;  // The writes to the pins before it
-  uint8_t loops;
+  size_t writes_before;     // The writes to the pins before it
+  uint16_t loops;           // Its count, as it was called with
+  uint8_t cycles_per_loop;  // 3 for _delay_loop_1(), 4 for _delay_loop_2()
 };
 
 // What the sketch would have done to the pins.

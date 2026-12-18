@@ -20,6 +20,7 @@
 #include "ledcube/LedCube.h"
 #include "ledcube/attributes.h"
 #include "ledcube/hardware/Atmega328pTimer1Bam.h"
+#include "ledcube/hardware/Atmega328pTimer1OeBam.h"
 #include "ledcube/picture/Pen.h"
 #include "ledcube/picture/Picture.h"
 #include "ledcube/picture/level.h"
@@ -29,6 +30,9 @@
 namespace ledcube {
 
 using LevelsCube = LedCube<11, 13, 10, Atmega328pTimer1Bam>;
+// The same with OE at D9, as the README shows it.
+using OeLevelsTimer = Atmega328pTimer1OeBam<kOutputEnablePin>;
+using OeLevelsCube = LedCube<11, 13, 10, OeLevelsTimer>;
 
 // An animation of one bit that lights the voxel at the origin alone, a step
 // each 10 ms; never done.
@@ -87,10 +91,11 @@ class TrailSketch {
 class LevelsTest : public CleanBoard {
  protected:
   // Begins and starts `cube`, and its timer, as a sketch's setup() does.
-  static void StartLevels(LevelsCube& cube) {
+  template <typename Timer>
+  static void StartLevels(LedCube<11, 13, 10, Timer>& cube) {
     cube.Begin();
     Discard(cube.Start());
-    Atmega328pTimer1Bam::Begin();
+    Timer::Begin();
   }
 
   /*
@@ -98,15 +103,17 @@ class LevelsTest : public CleanBoard {
    * match A, Update(), and compare match B, Light(), for each plane that
    * waits.
    */
-  static void RunLayer(LevelsCube& cube) {
+  template <typename Timer>
+  static void RunLayer(LedCube<11, 13, 10, Timer>& cube) {
     cube.Update();
-    while (Atmega328pTimer1Bam::LayerWaiting()) {
+    while (Timer::LayerWaiting()) {
       cube.Light();
     }
   }
 
   // Runs `cube` for `layers` layers.
-  static void RunLayers(LevelsCube& cube, uint8_t layers) {
+  template <typename Cube>
+  static void RunLayers(Cube& cube, uint8_t layers) {
     for (uint8_t layer{0u}; layer < layers; layer++) {
       RunLayer(cube);
     }
@@ -114,7 +121,8 @@ class LevelsTest : public CleanBoard {
 
   // Runs `cube` until it shows the picture the sketch marked ready, two
   // refreshes at most.
-  static void RunUntilShown(LevelsCube& cube) {
+  template <typename Cube>
+  static void RunUntilShown(Cube& cube) {
     for (uint8_t layer{0u}; cube.next_frame_ready() && (layer < (kLayers * 2u));
          layer++) {
       RunLayer(cube);
@@ -123,8 +131,8 @@ class LevelsTest : public CleanBoard {
 
   // Draws `drawing` on the next picture, marks it ready and runs `cube` until
   // it shows it.
-  template <typename Drawing>
-  static void Show(LevelsCube& cube, Drawing const& drawing) {
+  template <typename Cube, typename Drawing>
+  static void Show(Cube& cube, Drawing const& drawing) {
     EXPECT_EQ(cube.Draw(drawing), utl::Status::Ok());
     EXPECT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
     RunUntilShown(cube);
@@ -132,7 +140,8 @@ class LevelsTest : public CleanBoard {
 
   // Runs `cube` up to the layer before layer 0, so that the next layer it
   // shows is layer 0.
-  static void RunToLayer0(LevelsCube& cube) {
+  template <typename Cube>
+  static void RunToLayer0(Cube& cube) {
     while (cube.current_layer() < kLayers) {
       RunLayer(cube);
     }
