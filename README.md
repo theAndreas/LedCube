@@ -157,6 +157,13 @@ the interrupt that shifts in the next, so it takes no level below 13 bit-banged,
 through the hardware SPI, and returns `ledcube::Error::kOutOfRange` there; 0 darkens the cube. The
 example `Levels` sends a layer up through the cube with a trail that fades below it.
 
+With OE at a pin, `ledcube::Atmega328pTimer1OeBam<9>` shows the levels per voxel just so and takes
+every brightness of the 256 of `ledcube::Atmega328pTimer1Oe`: a plane whose share of the layer is too
+short for the interrupt after it is lit by a pulse at OE within its own interrupt, which waits for
+the pulse's end, some 52 µs at most. It takes 30% of the CPU at the full brightness, as
+`ledcube::Atmega328pTimer1Bam`, and up to 47% at the dark levels, where each pulse shifts the zeros
+as well, bit-banged and measured in simavr; through the hardware SPI an estimated 11 to 20%.
+
 ### Two frames
 
 The cube holds two frames of 64 bytes each: the one it shows and the next one, which the sketch
@@ -513,9 +520,9 @@ What the examples take on the Uno:
 | Demo | 3634 | 3598 | 143 | 143 |
 | Effects | 12012 | 12012 | 223 | 223 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
-| Levels | 2040 | 1976 | 544 | 544 |
+| Levels | 2040 | 1980 | 544 | 544 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
-| SelfCheck | 15092 | 12374 | 992 | 988 |
+| SelfCheck | 17500 | 12320 | 481 | 469 |
 | SineWave | 1376 | 1340 | 150 | 150 |
 <!-- /sizes -->
 

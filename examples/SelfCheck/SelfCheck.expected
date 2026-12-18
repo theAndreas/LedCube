@@ -27,4 +27,9 @@ pass Update shifts plane 3 within the cycles of Atmega328pTimer1Bam
 pass Light shifts a plane within the cycles of Atmega328pTimer1Bam
 pass Light of plane 3 copies within the cycles of Atmega328pTimer1Bam
 pass Light shifts the zeros within the cycles of Atmega328pTimer1Bam
+pass Update shifts plane 0 within the cycles of Atmega328pTimer1OeBam
+pass Light pulses a plane within the cycles of Atmega328pTimer1OeBam
+pass Light of the last pulse copies within those cycles
+pass Light shows a long plane within the cycles of Atmega328pTimer1OeBam
+pass Light of the last long plane shifts the zeros within those cycles
 failed: 0

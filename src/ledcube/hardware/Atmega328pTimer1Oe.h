@@ -20,6 +20,7 @@
 #include "ledcube/hardware/OutputPin.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/hardware/layer_clock.h"
+#include "ledcube/hardware/oe_pulse.h"
 
 namespace ledcube {
 
@@ -208,25 +209,10 @@ class Atmega328pTimer1Oe {
     }
   }
 
-  /*
-   * The layer is latched with the outputs off, so that the columns are on, and
-   * the zeros for the end of the pulse shifted in, before it starts. A latch of
-   * the zeros ends it, not OE: at high, OE lets go of the gates of the layers,
-   * which the resistors of the adapter take some 10 us to empty, measured on
-   * the cube by its current; with OE still low the 74HC595 pulls them down. The
-   * columns go dark with them, whose drivers took 63 mA with OE high alone.
-   *
-   * It waits in an interrupt, against H-1 and H-5, 48 us at most: a pulse as
-   * short as that of level 1 is over before another interrupt could end it,
-   * and one the interrupts of the core hold back would flicker.
-   */
+  // A pulse of `loops` of _delay_loop_1().
   template <typename Chain>
   static void Pulse(uint8_t loops) {
-    OutputEnable::Write(HIGH);
-    Chain::Show();
-    OutputEnable::Write(LOW);
-    _delay_loop_1(loops);
-    Chain::Darken();
+    internal::PulseAtOe<Chain, OutputEnable>([loops] { _delay_loop_1(loops); });
   }
 };
 

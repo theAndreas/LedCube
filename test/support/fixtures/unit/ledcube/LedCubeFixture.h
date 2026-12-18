@@ -20,6 +20,7 @@
 #include "ledcube/LedCube.h"
 #include "ledcube/hardware/Atmega328pTimer1.h"
 #include "ledcube/hardware/Atmega328pTimer1Bam.h"
+#include "ledcube/hardware/Atmega328pTimer1OeBam.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/picture/Picture.h"
 #include "sim/Hc595Chain.h"
@@ -34,6 +35,7 @@ namespace ledcube {
 template class LedCube<11, 13, 10>;
 template class LedCube<11, 13, 10, Atmega328pTimer1>;
 template class LedCube<11, 13, 10, Atmega328pTimer1Bam>;
+template class LedCube<11, 13, 10, Atmega328pTimer1OeBam<9>>;
 
 constexpr uint8_t kDataPin{11};
 constexpr uint8_t kClockPin{13};
@@ -45,6 +47,9 @@ using DimmedCube = LedCube<kDataPin, kClockPin, kStoragePin, Atmega328pTimer1>;
 // A cube that shows a picture by BAM.
 using PictureCube =
     LedCube<kDataPin, kClockPin, kStoragePin, Atmega328pTimer1Bam>;
+// A cube that shows a picture by BAM, with a pin at OE.
+using OePictureCube =
+    LedCube<kDataPin, kClockPin, kStoragePin, Atmega328pTimer1OeBam<9>>;
 using sim::Bytes;
 
 class LedCubeTest : public ::testing::Test {
@@ -56,6 +61,8 @@ class LedCubeTest : public ::testing::Test {
     Atmega328pTimer1::SetLayerWaiting(false);
     Atmega328pTimer1Bam::SetBrightness(Atmega328pTimer1Bam::kMaxBrightness);
     Atmega328pTimer1Bam::SetLayerWaiting(false);
+    Atmega328pTimer1OeBam<9>::SetBrightness(kMaxFineBrightness);
+    Atmega328pTimer1OeBam<9>::SetLayerWaiting(false);
     TIMSK1 = 0u;
     TIFR1 = 0u;
     OCR1B = 0u;
@@ -153,9 +160,19 @@ class LedCubeTest : public ::testing::Test {
     }
   }
 
+  // Runs a layer of a cube that shows pictures with a pin at OE, as
+  // RunLayer() above.
+  static void RunLayer(OePictureCube& cube) {
+    cube.Update();
+    while (Atmega328pTimer1OeBam<9>::LayerWaiting()) {
+      cube.Light();
+    }
+  }
+
   // Runs `cube` up to the layer before layer 0, so that the next Update()
   // ends the refresh.
-  static void RunToTheEndOfTheRefresh(PictureCube& cube) {
+  template <typename AnyPictureCube>
+  static void RunToTheEndOfTheRefresh(AnyPictureCube& cube) {
     while (cube.current_layer() < kLayers) {
       RunLayer(cube);
     }
@@ -180,8 +197,17 @@ class LedCubeTest : public ::testing::Test {
     Atmega328pTimer1Bam::Begin();
   }
 
+  // Begins and starts a cube that shows pictures with a pin at OE, and its
+  // timer.
+  static void Start(OePictureCube& cube) {
+    cube.Begin();
+    ASSERT_EQ(cube.Start(), utl::Status::Ok());
+    Atmega328pTimer1OeBam<9>::Begin();
+  }
+
   // The level of the voxel at `x`, `y` and `z` of the next picture of `cube`.
-  static uint8_t LevelOfNext(PictureCube& cube, uint8_t x, uint8_t y,
+  template <typename AnyPictureCube>
+  static uint8_t LevelOfNext(AnyPictureCube& cube, uint8_t x, uint8_t y,
                              uint8_t z) {
     uint8_t level{0u};
     EXPECT_EQ(cube.Draw([&level, x, y, z](Picture& picture) {

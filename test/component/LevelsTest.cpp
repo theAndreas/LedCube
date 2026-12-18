@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// A sketch that lights voxels at levels, by a cube given Atmega328pTimer1Bam:
-// the README's "Levels".
+// A sketch that lights voxels at levels, by a cube given Atmega328pTimer1Bam
+// or, with OE at a pin, Atmega328pTimer1OeBam: the README's "Levels".
 
 #include <gtest/gtest.h>
 #include <stddef.h>
@@ -76,6 +76,47 @@ TEST_F(LevelsTest, PlaysAnAnimationOfOneBitAtTheFullLevel) {
  */
 TEST_F(LevelsTest, ShowsNothingAtLevel0) {
   LevelsCube cube;
+  StartLevels(cube);
+  Show(cube, [](Frame& frame) { frame.SetVoxels(); });
+  ASSERT_EQ(cube.SetBrightness(0u), utl::Status::Ok());
+  size_t const before{Latched().size()};
+
+  RunLayers(cube, kLayers * 2u);
+
+  std::vector<bool> const lit{FirstVoxelLitFrom(before)};
+  EXPECT_FALSE(lit.empty());
+  EXPECT_EQ(lit, std::vector<bool>(lit.size(), false));
+}
+
+/*!
+ * Test that with OE at a pin a voxel at level 8, code 10, is lit at the
+ * darkest brightness as well: each plane by a pulse of its own, from plane 0
+ * up, each latched and then darkened by a latch of the zeros, the voxel lit in
+ * planes 1 and 3.
+ */
+TEST_F(LevelsTest, PulsesTheVoxelInThePlanesOfItsLevelAtTheDarkestWithOe) {
+  OeLevelsCube cube;
+  StartLevels(cube);
+  Show(cube, [](Picture& picture) { picture.SetVoxel(0u, 0u, 0u, Pen{8u}); });
+  ASSERT_EQ(cube.SetBrightness(1u), utl::Status::Ok());
+  RunToLayer0(cube);
+  size_t const before{Latched().size()};
+
+  RunLayer(cube);
+
+  // The zeros that darken the layer before, then planes 0 to 3, each with the
+  // zeros that end its pulse.
+  EXPECT_EQ(FirstVoxelLitFrom(before),
+            (std::vector<bool>{false, false, false, true, false, false, false,
+                               true, false}));
+}
+
+/*!
+ * Test that with OE at a pin, at level 0, no latch lights a voxel, over two
+ * refreshes.
+ */
+TEST_F(LevelsTest, ShowsNothingAtLevel0WithOe) {
+  OeLevelsCube cube;
   StartLevels(cube);
   Show(cube, [](Frame& frame) { frame.SetVoxels(); });
   ASSERT_EQ(cube.SetBrightness(0u), utl::Status::Ok());

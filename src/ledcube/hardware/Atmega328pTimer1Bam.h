@@ -14,27 +14,15 @@
 #include <avr/io.h>
 #include <stdint.h>
 #include <util/atomic.h>
-#include <utl/bit.h>
 #include <utl/min_max.h>
 
-// For LEDCUBE_USE_SPI.
-#include "ledcube/config.h"  // IWYU pragma: keep
+#include "ledcube/hardware/bam.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/hardware/layer_clock.h"
 #include "ledcube/math/divide_up.h"
 #include "ledcube/picture/Picture.h"
-#include "ledcube/picture/level.h"
 
 namespace ledcube {
-
-namespace internal {
-
-// The counts of Timer1 that `cycles` take at the least.
-constexpr uint32_t ToCounts(uint32_t cycles) {
-  return DivideUp(cycles, kPrescaler);
-}
-
-}  // namespace internal
 
 /*!
  * \brief Timer1 of an ATmega328P as the clock of LedCube::Update(), which shows
@@ -119,7 +107,8 @@ class Atmega328pTimer1Bam {
    */
   static void SetBrightness(uint8_t level) {
     uint16_t const slice_unit{ToSliceUnit(level)};
-    uint16_t const lit_counts{static_cast<uint16_t>(slice_unit * kSliceUnits)};
+    uint16_t const lit_counts{
+        static_cast<uint16_t>(slice_unit * internal::kSliceUnits)};
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
       // Off until the next Update() starts the slices of the new level.
       internal::StopLightingLayersLate();
@@ -143,8 +132,8 @@ class Atmega328pTimer1Bam {
   template <typename Chain>
   static void ShowPlanes(Picture const& picture, uint8_t layer) {
     internal::LightLayersLate(LightAt());
-    Chain::ShiftLayer(picture.GetBitPlane(kFirstPlane), layer);
-    WaitingPlane() = kFirstPlane;
+    Chain::ShiftLayer(picture.GetBitPlane(internal::kTopPlane), layer);
+    WaitingPlane() = internal::kTopPlane;
     SetLayerWaiting(true);
   }
 
@@ -158,27 +147,22 @@ class Atmega328pTimer1Bam {
    * \tparam Chain The chain of 74HC595 that shows the layers.
    * \param[in] picture The picture shown.
    * \param[in] layer The layer shown.
-   * \return The plane it showed.
+   * \return Whether the slice it started holds the copy of a picture: that of
+   *         plane 3, the longest.
    * \pre LayerWaiting().
    */
   template <typename Chain>
-  static uint8_t LightPlane(Picture const& picture, uint8_t layer) {
+  static bool LightPlane(Picture const& picture, uint8_t layer) {
     uint8_t const plane{WaitingPlane()};
     if (plane == 0u) {
       // Its slice ends at the next Update(), which latches the zeros.
       Chain::Show();
       SetLayerWaiting(false);
     } else {
-      Chain::Latch();
-      // From the match, not from now, so that a late interrupt shortens no
-      // slice after it.
-      OCR1B = static_cast<uint16_t>(
-          OCR1B + utl::Bit<uint16_t>::ShiftUp(SliceUnit(), plane));
-      uint8_t const next{static_cast<uint8_t>(plane - 1u)};
-      Chain::ShiftLayer(picture.GetBitPlane(next), layer);
-      WaitingPlane() = next;
+      WaitingPlane() = internal::ShowLongSlice<Chain>(
+          picture, layer, internal::LongSlice{plane, SliceUnit()});
     }
-    return plane;
+    return plane == internal::kTopPlane;
   }
 
   /*!
@@ -210,71 +194,51 @@ class Atmega328pTimer1Bam {
    * \name The cycles the slices are made for
    *
    * At most, of the CPU, without the entry and return of their interrupt.
-   * Measured in simavr, with a margin: 1360, 1370, 575 and 1715 bit-banged; by
-   * the SPI estimated from simavr less its time of a byte (roadmap.md D-2),
-   * some 340, 365 and 220. examples/SelfCheck checks them on the board.
+   * Measured in simavr, with a margin, bit-banged; estimated by the SPI.
+   * examples/SelfCheck checks them on the board.
    */
   /*! \{ */
   /*! \brief Of LedCube::Update(), up to the end of plane 3's shift. */
-  static constexpr uint16_t kUpdateCycles{LEDCUBE_USE_SPI ? 400u : 1450u};
+  static constexpr uint16_t kUpdateCycles{internal::kBamUpdateCycles};
   /*! \brief Of a LedCube::Light() that shows a plane and shifts the next. */
-  static constexpr uint16_t kPlaneCycles{LEDCUBE_USE_SPI ? 400u : 1450u};
+  static constexpr uint16_t kPlaneCycles{internal::kBamPlaneCycles};
   /*!
    * \brief Of the LedCube::Light() that shows plane 0 and shifts the zeros
    *        after it.
    */
-  static constexpr uint16_t kZerosCycles{LEDCUBE_USE_SPI ? 250u : 650u};
+  static constexpr uint16_t kZerosCycles{internal::kBamZerosCycles};
   /*!
    * \brief Of the copy of a picture, which the LedCube::Light() of plane 3 adds
    *        once a new picture is shown.
    */
-  static constexpr uint16_t kCopyCycles{1900u};
+  static constexpr uint16_t kCopyCycles{internal::kBamCopyCycles};
   /*! \} */
 
  private:
-  static constexpr uint8_t kFirstPlane{kBitPlanes - 1u};
-  // A layer's lit time in slices of plane 0: 8, 4, 2 and 1 of them.
-  static constexpr uint8_t kSliceUnits{utl::Bit<uint8_t>::ToMask(kBitPlanes) -
-                                       1u};
-
-  /*
-   * Besides each interrupt's own cycles: its entry and return, estimated, and
-   * those by which the core's interrupt of Timer0, for millis(), may hold it
-   * back (roadmap.md D-8).
-   */
-  static constexpr uint32_t kHeldBackCycles{100u + 80u};
-
-  // The count at which the slices start at the earliest: Update() has shifted
-  // in plane 3 by then.
-  static constexpr uint32_t kEarliestCount{
-      internal::ToCounts(kUpdateCycles + kHeldBackCycles)};
-  static_assert(kEarliestCount < internal::kCountsPerLayer,
-                "Atmega328pTimer1Bam: Update() takes the whole of a layer");
-  static constexpr uint32_t kLitWindow{internal::kCountsPerLayer -
-                                       kEarliestCount};
-
   /*
    * The least slice of plane 0, in counts, at which each slice holds its
    * interrupt, the greatest of three. Plane 0's holds the shift of the zeros.
    */
   static constexpr uint32_t kZerosSliceUnit{
-      internal::ToCounts(kZerosCycles + kHeldBackCycles)};
+      internal::ToCounts(kZerosCycles + internal::kHeldBackCycles)};
   // Plane 1's, twice as long, the shift of the next plane, which plane 2 then
   // holds as well.
   static constexpr uint32_t kPlaneSliceUnit{internal::DivideUp(
-      internal::ToCounts(kPlaneCycles + kHeldBackCycles), 2u)};
+      internal::ToCounts(kPlaneCycles + internal::kHeldBackCycles), 2u)};
   // Plane 3's, eight times as long, the copy besides.
-  static constexpr uint32_t kCopySliceUnit{internal::DivideUp(
-      internal::ToCounts(kPlaneCycles + kCopyCycles + kHeldBackCycles), 8u)};
+  static constexpr uint32_t kCopySliceUnit{
+      internal::DivideUp(internal::ToCounts(kPlaneCycles + kCopyCycles +
+                                            internal::kHeldBackCycles),
+                         8u)};
   static constexpr uint32_t kLeastSliceUnit{
       utl::Max(utl::Max(kZerosSliceUnit, kPlaneSliceUnit), kCopySliceUnit)};
 
   // The slice of plane 0 at `level`, in counts: a fifteenth of the time lit.
   static uint16_t ToSliceUnit(uint8_t level) {
     uint_fast32_t const lit_counts{
-        (internal::ToLitFraction(level) * kLitWindow) /
+        (internal::ToLitFraction(level) * internal::kBamLitWindow) /
         internal::kFractionsPerLayer};
-    return static_cast<uint16_t>(lit_counts / kSliceUnits);
+    return static_cast<uint16_t>(lit_counts / internal::kSliceUnits);
   }
 
   // The count at which plane 3 is shown.

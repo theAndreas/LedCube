@@ -83,8 +83,9 @@ enum class CubeState : uint8_t {
  * \tparam StoragePin The pin at the storage clock (RCLK) of every 74HC595.
  * \tparam Timer The timer the cube dims through, for SetBrightness(), as
  *               Atmega328pTimer1, or Atmega328pTimer1Oe for a cube with a pin
- *               at OE, or Atmega328pTimer1Bam for a level per voxel; none by
- *               default, and the cube shows each layer at the full brightness.
+ *               at OE, or Atmega328pTimer1Bam for a level per voxel, or
+ *               Atmega328pTimer1OeBam for both; none by default, and the cube
+ *               shows each layer at the full brightness.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin,
           typename Timer = internal::NoDimming>
@@ -191,11 +192,11 @@ class LedCube {
    * ledcube::Discard(cube.SetNextFrameReady());  // drawn: show it
    * \endcode
    *
-   * With Atmega328pTimer1Bam the cube shows a Picture, and `drawing` takes a
-   * `Picture&` to draw at a level per voxel, or a `Frame&` as above, as a
-   * Player draws: then it is given the voxels lit at any level, and what it
-   * leaves lit is shown at the full level, the rest dark. That takes 128 bytes
-   * of the stack while it runs.
+   * With Atmega328pTimer1Bam or Atmega328pTimer1OeBam the cube shows a
+   * Picture, and `drawing` takes a `Picture&` to draw at a level per voxel, or
+   * a `Frame&` as above, as a Player draws: then it is given the voxels lit at
+   * any level, and what it leaves lit is shown at the full level, the rest
+   * dark. That takes 128 bytes of the stack while it runs.
    *
    * \code{.cpp}
    * utl::Status const drawn{cube.Draw([](ledcube::Picture& picture) {
@@ -274,7 +275,8 @@ class LedCube {
    *
    * With Atmega328pTimer1Bam the brightness dims every level of the picture
    * alike, and only down to a bound, see its TakesLevel(); the sketch calls
-   * Light() at every level.
+   * Light() at every level. Atmega328pTimer1OeBam dims so too, with no bound,
+   * in 256 levels.
    *
    * \tparam Dims Whether Timer dims; a template only so that a cube without one
    *              compiles until this is called.
@@ -365,11 +367,13 @@ utl::Status LedCube<DataPin, ClockPin, StoragePin, Timer>::Stop() {
  * one layer and its 64 voxels. At the full brightness it shows the layer at
  * once, below it Light() does, at 0 nothing does; at the dark levels of
  * Atmega328pTimer1Oe it lights the layer itself and waits until it is dark
- * again, 48 us at most. With Atmega328pTimer1Bam it shifts the first plane of
- * the layer, and Light() shows each; a picture that no Light() of plane 3
- * copied, after a change of the level or Stop() between the swap and that
- * plane, it copies itself, beyond the cycles of the slices, so that at the
- * full level that one layer stays dark. Does nothing unless the cube runs.
+ * again, 48 us at most. With Atmega328pTimer1Bam or Atmega328pTimer1OeBam it
+ * shifts the first plane of the layer, and Light() shows each; a picture that
+ * no Light() copied, after a change of the level or Stop() between the swap
+ * and the plane whose slice holds the copy, it copies itself, beyond the
+ * cycles of the slices, so that at the full level, and at the levels of
+ * Atmega328pTimer1OeBam that pulse, that one layer stays dark. Does nothing
+ * unless the cube runs.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin, typename Timer>
 void LedCube<DataPin, ClockPin, StoragePin, Timer>::Update() {
@@ -407,10 +411,10 @@ void LedCube<DataPin, ClockPin, StoragePin, Timer>::Update() {
  *
  * Called from the timer's second interrupt, which comes as long before the
  * next Update() as the brightness lights a layer; see SetBrightness(). With
- * Atmega328pTimer1Bam it comes four times a layer, at every level, and shows
- * a plane each time. Does nothing unless Update() left a layer waiting for it,
- * so that an interrupt that comes as the level changes, or while the cube does
- * not run, lights nothing it should not.
+ * Atmega328pTimer1Bam or Atmega328pTimer1OeBam it comes four times a layer, at
+ * every level, and shows a plane each time. Does nothing unless Update() left a
+ * layer waiting for it, so that an interrupt that comes as the level changes,
+ * or while the cube does not run, lights nothing it should not.
  */
 template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin, typename Timer>
 void LedCube<DataPin, ClockPin, StoragePin, Timer>::Light() {

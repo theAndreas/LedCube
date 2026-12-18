@@ -50,9 +50,10 @@ TEST_F(Atmega328pTimer1BamTest, LeavesPlane3WaitingForCompareMatchB) {
 
 /*!
  * Test that the interrupts of compare match B show planes 3 to 0 of the layer,
- * one each, and return which. Levels 1, 2, 4 and 8 have the codes 1, 2, 4 and
- * 10, which set the planes apart: plane 3 lights x 3 alone, 0x08, plane 2 x 2,
- * 0x04, plane 1 x 1 and x 3, 0x0A, and plane 0 x 0, 0x01.
+ * one each, and that the slice of plane 3 alone holds the copy. Levels 1, 2, 4
+ * and 8 have the codes 1, 2, 4 and 10, which set the planes apart: plane 3
+ * lights x 3 alone, 0x08, plane 2 x 2, 0x04, plane 1 x 1 and x 3, 0x0A, and
+ * plane 0 x 0, 0x01.
  */
 TEST_F(Atmega328pTimer1BamTest, ShowsThePlanesFrom3To0) {
   Timer::Begin();
@@ -60,9 +61,9 @@ TEST_F(Atmega328pTimer1BamTest, ShowsThePlanesFrom3To0) {
   Timer::ShowPlanes<Chain>(picture, kLayer);
   size_t const before{Latched().size()};
 
-  std::vector<uint8_t> const planes{LightPlanes(picture)};
+  std::vector<bool> const copies{LightPlanes(picture)};
 
-  EXPECT_EQ(planes, (std::vector<uint8_t>{3u, 2u, 1u, 0u}));
+  EXPECT_EQ(copies, (std::vector<bool>{true, false, false, false}));
   EXPECT_EQ(
       LatchedFrom(before),
       (std::vector<sim::Bytes>{LayerWithRow0(0x08u), LayerWithRow0(0x04u),

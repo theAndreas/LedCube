@@ -30,7 +30,15 @@ void digitalWrite(uint8_t pin, uint8_t val) {
 }
 
 void _delay_loop_1(uint8_t count) {
-  mock_pins.delays.push_back(PinDelay{mock_pins.writes.size(), count});
+  constexpr uint8_t kCyclesPerLoop{3u};
+  mock_pins.delays.push_back(
+      PinDelay{mock_pins.writes.size(), count, kCyclesPerLoop});
+}
+
+void _delay_loop_2(uint16_t count) {
+  constexpr uint8_t kCyclesPerLoop{4u};
+  mock_pins.delays.push_back(
+      PinDelay{mock_pins.writes.size(), count, kCyclesPerLoop});
 }
 
 size_t Print::print(__FlashStringHelper const* text) {

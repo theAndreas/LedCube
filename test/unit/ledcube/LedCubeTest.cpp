@@ -16,6 +16,7 @@
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
 #include "ledcube/hardware/Atmega328pTimer1Bam.h"
+#include "ledcube/hardware/Atmega328pTimer1OeBam.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/picture/Pen.h"
 #include "ledcube/picture/Picture.h"
@@ -1027,6 +1028,46 @@ TEST_F(LedCubeTest, RefusesALevelBelowTheLeastOfItsTimer) {
 
   EXPECT_EQ(set, Error::kOutOfRange);
   EXPECT_EQ(Atmega328pTimer1Bam::Brightness(), kMaxBrightness);
+}
+
+/*!
+ * Test that a cube with Atmega328pTimer1OeBam takes level 1, the darkest, which
+ * a cube with Atmega328pTimer1Bam refuses.
+ */
+TEST_F(LedCubeTest, TakesTheDarkestLevelWithAPinAtOe) {
+  OePictureCube cube;
+  Start(cube);
+
+  EXPECT_EQ(cube.SetBrightness(1u), utl::Status::Ok());
+  EXPECT_EQ(Atmega328pTimer1OeBam<9>::Brightness(), 1u);
+}
+
+/*!
+ * Test that at the darkest level, where every plane is a pulse, plane 3's the
+ * last, the next picture is copied after that pulse, and handed back to the
+ * sketch only then.
+ */
+TEST_F(LedCubeTest, HandsTheNextPictureBackAfterTheLastPulse) {
+  OePictureCube cube;
+  Start(cube);
+  ASSERT_EQ(cube.SetBrightness(1u), utl::Status::Ok());
+  ASSERT_EQ(cube.Draw([](Picture& picture) {
+    picture.SetVoxel(0u, 0u, 0u, Pen{6u});
+  }),
+            utl::Status::Ok());
+  ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
+  RunToTheEndOfTheRefresh(cube);
+  cube.Update();
+  cube.Light();
+  cube.Light();
+  cube.Light();
+  bool const ready_before_the_last{cube.next_frame_ready()};
+
+  cube.Light();
+
+  EXPECT_TRUE(ready_before_the_last);
+  EXPECT_FALSE(cube.next_frame_ready());
+  EXPECT_EQ(LevelOfNext(cube, 0u, 0u, 0u), 6u);
 }
 
 }  // namespace
