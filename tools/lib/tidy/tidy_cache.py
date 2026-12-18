@@ -11,7 +11,8 @@ decides the result, and the same hash later is a pass again without clang-tidy:
   with its comments, as a NOLINT is one, and with every header it reads;
 - the bytes of the file and of every header it reads, as written: preprocessing drops a
   directive, as a #define, and a comment on its line, which a check of macros or of includes
-  reads, and its NOLINT;
+  reads, and its NOLINT; and the macros defined, which -dD keeps, as one a __has_include
+  switches by a file that is not read;
 - that command, and the arguments clang-tidy gets: the header filter, the module of our own
   checks;
 - the bytes of that module, the version of clang-tidy and the configuration it reads for the
@@ -104,7 +105,7 @@ def preprocess_command(entry, dependencies):
             command.append(argument)
     if any(argument.startswith(CLANG_ONLY_FLAG) for argument in command):
         command[0] = 'clang++' if command[0].endswith('++') else 'clang'
-    return command + ['-E', '-C', '-MD', '-MF', str(dependencies)]
+    return command + ['-E', '-C', '-dD', '-MD', '-MF', str(dependencies)]
 
 
 def files_read(dependencies):
