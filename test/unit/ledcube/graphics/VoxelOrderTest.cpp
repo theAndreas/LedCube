@@ -67,7 +67,7 @@ TEST(VoxelOrderTest, GivesTheVoxelZeroLast) {
   VoxelOrder order{138u};
   Frame frame;
   LightNext(order, frame, 511u);
-  ASSERT_EQ(frame.GetVoxelFast(0, 0, 0), 0u);
+  ASSERT_EQ(frame.GetVoxel(0, 0, 0), 0u);
 
   Voxel const last{order.Next()};
 

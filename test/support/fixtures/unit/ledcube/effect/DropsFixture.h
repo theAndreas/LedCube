@@ -24,9 +24,8 @@ inline void StepBy(Drops& drops, uint8_t steps) {
 // The drops in the cube, a voxel each.
 inline Frame DrawnFrom(Drops const& drops) {
   Frame frame;
-  drops.ForEachInCube([&frame](Voxel const& drop) {
-    frame.SetVoxelFast(drop.x, drop.y, drop.z);
-  });
+  drops.ForEachInCube(
+      [&frame](Voxel const& drop) { frame.SetVoxel(drop.x, drop.y, drop.z); });
   return frame;
 }
 

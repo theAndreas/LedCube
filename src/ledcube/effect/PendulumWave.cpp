@@ -34,8 +34,8 @@ void PendulumWave::Draw(Frame& frame) const {
     // In 256ths of a turn, a byte, so that the angle wraps at a turn.
     auto const angle{static_cast<uint8_t>(swings * step_)};
     // From Cosine(): let go together from y 7 at angle 0.
-    frame.SetVoxelsZFast(static_cast<uint8_t>(x), ToCoordinate(Cosine(angle)),
-                         kWholeColumn);
+    frame.SetVoxelsZ(static_cast<uint8_t>(x), ToCoordinate(Cosine(angle)),
+                     kWholeColumn);
   }
 }
 

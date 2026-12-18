@@ -31,7 +31,7 @@ TEST_P(DrawGlyphColumnTest, DrawsTheColumnTurnedOverFromTheTop) {
 
   DrawGlyphColumn(frame, ColumnAt{2u, 3u}, sample.pixels);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 3u), sample.layers);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 3u), sample.layers);
 }
 
 INSTANTIATE_TEST_SUITE_P(
@@ -55,7 +55,7 @@ TEST(DrawGlyphColumnTest, DarkensTheVoxelsOfTheColumnItDoesNotLight) {
 
   DrawGlyphColumn(frame, ColumnAt{2u, 3u}, 0x01u);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 3u), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 3u), 0x80u);
 }
 
 /*!
@@ -68,8 +68,8 @@ TEST(DrawGlyphColumnTest, LeavesTheOtherColumns) {
 
   DrawGlyphColumn(frame, ColumnAt{2u, 3u}, 0x00u);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(3u, 3u), 0xFFu);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 4u), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsZ(3u, 3u), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 4u), 0xFFu);
 }
 
 /*!

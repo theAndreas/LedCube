@@ -32,7 +32,7 @@ class FontsTest : public CleanBoard {
       uint8_t const z{static_cast<uint8_t>(kLastCoordinate - row)};
       for (uint8_t y{0u}; y < kLedsPerSide; y++) {
         if (utl::Bit<uint8_t>::ReadBit(pixels, y)) {
-          frame.SetVoxelFast(0u, y, z);
+          frame.SetVoxel(0u, y, z);
         }
       }
     }

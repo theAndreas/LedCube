@@ -26,7 +26,7 @@ void WriteFirst(Frame& frame, internal::VoxelOrder order, uint16_t count,
                 bool lit) {
   for (uint_fast16_t i{0u}; i < count; i++) {
     Voxel const voxel{order.Next()};
-    frame.WriteVoxelFast(voxel.x, voxel.y, voxel.z, lit);
+    frame.WriteVoxel(voxel.x, voxel.y, voxel.z, lit);
   }
 }
 

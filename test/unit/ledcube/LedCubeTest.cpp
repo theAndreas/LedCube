@@ -199,14 +199,14 @@ TEST_F(LedCubeTest, ClearsTheMarkWhenItShowsTheNextFrame) {
 TEST_F(LedCubeTest, DrawsTheNextFrameOnTheShownOne) {
   Cube cube;
   Start(cube);
-  Draw(cube, [](Frame& frame) { frame.SetVoxelFast(3, 1, 0); });
+  Draw(cube, [](Frame& frame) { frame.SetVoxel(3, 1, 0); });
   ShowNextFrame(cube);
-  Draw(cube, [](Frame& frame) { frame.SetVoxelFast(5, 1, 0); });
+  Draw(cube, [](Frame& frame) { frame.SetVoxel(5, 1, 0); });
 
   ShowNextFrame(cube);
 
   uint8_t voxels{0};
-  Draw(cube, [&voxels](Frame& frame) { voxels = frame.GetVoxelsXFast(1, 0); });
+  Draw(cube, [&voxels](Frame& frame) { voxels = frame.GetVoxelsX(1, 0); });
   EXPECT_EQ(voxels, 0x28);
 }
 
@@ -280,7 +280,7 @@ TEST_F(LedCubeTest, ShowsTheNextFrameAfterTheLastLayer) {
   Cube cube;
   cube.Begin();
   ASSERT_EQ(cube.Start(), utl::Status::Ok());
-  Draw(cube, [](Frame& frame) { frame.SetVoxelFast(3, 1, 0); });
+  Draw(cube, [](Frame& frame) { frame.SetVoxel(3, 1, 0); });
   ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
   RunTasks(cube, 8);
   ForgetWrites();
@@ -299,7 +299,7 @@ TEST_F(LedCubeTest, KeepsTheFrameWhileTheNextIsNotReady) {
   Cube cube;
   cube.Begin();
   ASSERT_EQ(cube.Start(), utl::Status::Ok());
-  Draw(cube, [](Frame& frame) { frame.SetVoxelFast(3, 1, 0); });
+  Draw(cube, [](Frame& frame) { frame.SetVoxel(3, 1, 0); });
   RunTasks(cube, 8);
   ForgetWrites();
 
@@ -318,7 +318,7 @@ TEST_F(LedCubeTest, KeepsTheFrameForItsDuration) {
   cube.SetFrameDuration(2);
   cube.Begin();
   ASSERT_EQ(cube.Start(), utl::Status::Ok());
-  Draw(cube, [](Frame& frame) { frame.SetVoxelFast(3, 1, 0); });
+  Draw(cube, [](Frame& frame) { frame.SetVoxel(3, 1, 0); });
   ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
   RunTasks(cube, 8);
   ForgetWrites();
@@ -388,7 +388,7 @@ TEST_F(LedCubeTest, ShowsTheNextFrameOnceItsDurationIsOver) {
   Cube cube;
   cube.SetFrameDuration(2);
   Start(cube);
-  Draw(cube, [](Frame& frame) { frame.SetVoxelFast(3, 1, 0); });
+  Draw(cube, [](Frame& frame) { frame.SetVoxel(3, 1, 0); });
   ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
   RunFrames(cube, 2);
   ForgetWrites();
@@ -411,7 +411,7 @@ TEST_F(LedCubeTest, ShowsAFrameMarkedAfterItsDurationAtTheNextRefresh) {
   cube.SetFrameDuration(2);
   Start(cube);
   RunFrames(cube, 3);
-  Draw(cube, [](Frame& frame) { frame.SetVoxelFast(3, 1, 0); });
+  Draw(cube, [](Frame& frame) { frame.SetVoxel(3, 1, 0); });
   ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
   ForgetWrites();
 
@@ -436,7 +436,7 @@ TEST_F(LedCubeTest, KeepsTheFrameItShowedForItsDurationAsWell) {
   RunFrames(cube, 2);
   cube.Update();
   ASSERT_FALSE(cube.next_frame_ready());
-  Draw(cube, [](Frame& frame) { frame.SetVoxelFast(3, 1, 0); });
+  Draw(cube, [](Frame& frame) { frame.SetVoxel(3, 1, 0); });
   ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
   RunTasks(cube, 7);
   ForgetWrites();
@@ -457,7 +457,7 @@ TEST_F(LedCubeTest, CountsTheRefreshesBeyondTheLongestDuration) {
   cube.SetFrameDuration(255);
   Start(cube);
   RunFrames(cube, 300);
-  Draw(cube, [](Frame& frame) { frame.SetVoxelFast(3, 1, 0); });
+  Draw(cube, [](Frame& frame) { frame.SetVoxel(3, 1, 0); });
   ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
   ForgetWrites();
 
@@ -475,7 +475,7 @@ TEST_F(LedCubeTest, DrawsIntoTheNextFrame) {
   Cube cube;
   Start(cube);
 
-  EXPECT_EQ(cube.Draw([](Frame& frame) { frame.SetVoxelFast(3, 1, 0); }),
+  EXPECT_EQ(cube.Draw([](Frame& frame) { frame.SetVoxel(3, 1, 0); }),
             utl::Status::Ok());
 
   ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
@@ -493,15 +493,14 @@ TEST_F(LedCubeTest, DrawsIntoTheNextFrame) {
 TEST_F(LedCubeTest, DrawsOnACopyOfTheShownFrame) {
   Cube cube;
   Start(cube);
-  ASSERT_EQ(cube.Draw([](Frame& frame) { frame.SetVoxelFast(3, 1, 0); }),
+  ASSERT_EQ(cube.Draw([](Frame& frame) { frame.SetVoxel(3, 1, 0); }),
             utl::Status::Ok());
   ShowNextFrame(cube);
   uint8_t voxels{0};
 
-  EXPECT_EQ(cube.Draw([&voxels](Frame& frame) {
-    voxels = frame.GetVoxelsXFast(1, 0);
-  }),
-            utl::Status::Ok());
+  EXPECT_EQ(
+      cube.Draw([&voxels](Frame& frame) { voxels = frame.GetVoxelsX(1, 0); }),
+      utl::Status::Ok());
 
   EXPECT_EQ(voxels, 0x08);
 }

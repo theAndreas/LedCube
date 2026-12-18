@@ -25,9 +25,9 @@ TEST(TextOnTrackTest, DrawsNothingBeforeTheFirstStep) {
 
   on_track.Draw(frame, text, kTrack);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), 0u);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), 0u);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 4u), 0u);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 0u), 0u);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 2u), 0u);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 4u), 0u);
 }
 
 /*!
@@ -42,9 +42,9 @@ TEST(TextOnTrackTest, BringsInTheFirstColumnAtTheStartOfTheTrack) {
 
   on_track.Draw(frame, text, kTrack);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), kAOuter);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), 0u);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 4u), 0u);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 0u), kAOuter);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 2u), 0u);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 4u), 0u);
 }
 
 /*!
@@ -59,9 +59,9 @@ TEST(TextOnTrackTest, MovesTheTextOnAColumnEachStep) {
 
   on_track.Draw(frame, text, kTrack);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), kAInner);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), kAInner);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 4u), kAOuter);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 0u), kAInner);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 2u), kAInner);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 4u), kAOuter);
 }
 
 /*!
@@ -81,9 +81,9 @@ TEST(TextOnTrackTest, LeavesTheVoxelsOffTheTextAsTheyAre) {
 
   on_track.Draw(frame, text, kTrack);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), kAOuter);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), 0xFFu);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 1u), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 0u), kAOuter);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 2u), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 1u), 0xFFu);
 }
 
 /*!
@@ -150,9 +150,9 @@ TEST(TextOnTrackTest, DrawsAnUmlautWrittenInUtf8) {
 
   on_track.Draw(frame, text, kTrack);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), 0x6Au);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), 0x6Au);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 4u), 0x04u);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 0u), 0x6Au);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 2u), 0x6Au);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 4u), 0x04u);
 }
 
 /*!
@@ -169,9 +169,9 @@ TEST(TextOnTrackTest, SkipsACharacterTheFontHasNoGlyphFor) {
 
   on_track.Draw(frame, text, kTrack);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), kAInner);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), kAInner);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 4u), kAOuter);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 0u), kAInner);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 2u), kAInner);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 4u), kAOuter);
 }
 
 /*!
@@ -188,9 +188,9 @@ TEST(TextOnTrackTest, SkipsAByteThatIsNoUtf8) {
 
   on_track.Draw(frame, text, kTrack);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), kAInner);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), kAInner);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 4u), kAOuter);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 0u), kAInner);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 2u), kAInner);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 4u), kAOuter);
 }
 
 /*!
@@ -208,9 +208,9 @@ TEST(TextOnTrackTest, PassesACharacterWithoutAGlyphThatHasRunOut) {
 
   on_track.Draw(frame, text, kTrack);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), kAOuter);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), kAInner);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 4u), kAInner);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 0u), kAOuter);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 2u), kAInner);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 4u), kAInner);
 }
 
 /*!
@@ -225,9 +225,9 @@ TEST(TextOnTrackTest, DrawsTheGlyphAfterOneThatHasRunOut) {
 
   on_track.Draw(frame, text, kTrack);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), kAOuter);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), kAInner);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 4u), kAInner);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 0u), kAOuter);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 2u), kAInner);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 4u), kAInner);
 }
 
 /*!
@@ -241,9 +241,9 @@ TEST(TextOnTrackTest, RunsATextInRam) {
 
   on_track.Draw(frame, text, kTrack);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 0u), kAInner);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 2u), kAInner);
-  EXPECT_EQ(frame.GetVoxelsZFast(2u, 4u), kAOuter);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 0u), kAInner);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 2u), kAInner);
+  EXPECT_EQ(frame.GetVoxelsZ(2u, 4u), kAOuter);
 }
 
 }  // namespace

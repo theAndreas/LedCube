@@ -79,11 +79,11 @@ void LightTurned(Frame& frame, Voxel at, uint_fast8_t quarters) {
   auto const y_back{static_cast<uint8_t>(kLastCoordinate - at.y)};
   auto const z_back{static_cast<uint8_t>(kLastCoordinate - at.z)};
   if (quarters == 1u) {
-    frame.SetVoxelFast(at.x, at.z, y_back);
+    frame.SetVoxel(at.x, at.z, y_back);
   } else if (quarters == 2u) {
-    frame.SetVoxelFast(at.x, y_back, z_back);
+    frame.SetVoxel(at.x, y_back, z_back);
   } else {
-    frame.SetVoxelFast(at.x, at.y, at.z);
+    frame.SetVoxel(at.x, at.y, at.z);
   }
 }
 

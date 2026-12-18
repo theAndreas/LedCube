@@ -31,10 +31,10 @@ TEST(CubeFakeTest, StartsRunningWithNoFrameWaiting) {
 TEST(CubeFakeTest, LendsItsFrameToADrawing) {
   CubeFake cube{};
 
-  EXPECT_EQ(cube.Draw([](Frame& frame) { frame.SetVoxelFast(1, 2, 3); }),
+  EXPECT_EQ(cube.Draw([](Frame& frame) { frame.SetVoxel(1, 2, 3); }),
             utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelFast(1, 2, 3), 1u);
+  EXPECT_EQ(cube.frame.GetVoxel(1, 2, 3), 1u);
 }
 
 /*!

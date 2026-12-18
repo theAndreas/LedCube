@@ -27,7 +27,7 @@ class Layer {
   void Draw(Frame& frame) const {
     frame.ClearVoxels();
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-      frame.SetVoxelsXFast(y, Z, 0xFFu);
+      frame.SetVoxelsX(y, Z, 0xFFu);
     }
   }
   [[nodiscard]] static bool IsDone() { return false; }
@@ -41,7 +41,7 @@ class AllLit {
   void Draw(Frame& frame) const {
     for (uint8_t z{0u}; z < kLedsPerSide; z++) {
       for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-        frame.SetVoxelsXFast(y, z, row_);
+        frame.SetVoxelsX(y, z, row_);
       }
     }
   }
@@ -64,7 +64,7 @@ class PlaylistTest : public CleanBoard {
     uint8_t lit{0u};
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
       for (uint8_t x{0u}; x < kLedsPerSide; x++) {
-        lit = static_cast<uint8_t>(lit + frame.GetVoxelFast(x, y, z));
+        lit = static_cast<uint8_t>(lit + frame.GetVoxel(x, y, z));
       }
     }
     return lit;

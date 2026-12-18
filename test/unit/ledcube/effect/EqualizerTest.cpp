@@ -33,8 +33,8 @@ TEST_F(EqualizerTest, StartsWithEveryBarDown) {
 
   equalizer.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(0, 0), 0x00u);
-  EXPECT_EQ(frame.GetVoxelsZFast(7, 7), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsZ(0, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsZ(7, 7), 0x00u);
 }
 
 /*!
@@ -48,8 +48,8 @@ TEST_F(EqualizerTest, RaisesABarToTheHeightItDraws) {
 
   equalizer.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(0, 0), 0x03u);
-  EXPECT_EQ(frame.GetVoxelsZFast(6, 0), 0x7Fu);
+  EXPECT_EQ(frame.GetVoxelsZ(0, 0), 0x03u);
+  EXPECT_EQ(frame.GetVoxelsZ(6, 0), 0x7Fu);
 }
 
 /*!
@@ -63,9 +63,9 @@ TEST_F(EqualizerTest, LightsTheFourColumnsOfABar) {
 
   equalizer.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(7, 1), 0x7Fu);
-  EXPECT_EQ(frame.GetVoxelsZFast(6, 1), 0x7Fu);
-  EXPECT_EQ(frame.GetVoxelsZFast(7, 0), 0x7Fu);
+  EXPECT_EQ(frame.GetVoxelsZ(7, 1), 0x7Fu);
+  EXPECT_EQ(frame.GetVoxelsZ(6, 1), 0x7Fu);
+  EXPECT_EQ(frame.GetVoxelsZ(7, 0), 0x7Fu);
 }
 
 /*!
@@ -79,7 +79,7 @@ TEST_F(EqualizerTest, KeepsABarDownThatDrawsNothing) {
 
   equalizer.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(0, 2), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsZ(0, 2), 0x00u);
 }
 
 /*!
@@ -93,7 +93,7 @@ TEST_F(EqualizerTest, LetsABarThatDrawsLessSpringBack) {
 
   equalizer.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(0, 0), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsZ(0, 0), 0x01u);
 }
 
 /*!
@@ -107,7 +107,7 @@ TEST_F(EqualizerTest, LetsABarThatDrawsNoHigherSpringBack) {
 
   equalizer.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(4, 0), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsZ(4, 0), 0x01u);
 }
 
 /*!
@@ -121,7 +121,7 @@ TEST_F(EqualizerTest, RaisesABarToTheTop) {
 
   equalizer.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(6, 4), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsZ(6, 4), 0xFFu);
 }
 
 /*!

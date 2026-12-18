@@ -32,9 +32,9 @@ TEST(PendulumWaveTest, StartsWithEveryPendulumAtOneSide) {
 
   wave.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0xFFu);
-  EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0xFFu);
-  EXPECT_EQ(frame.GetVoxelsXFast(6, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(7, 0), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsX(7, 7), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsX(6, 0), 0x00u);
 }
 
 /*!
@@ -48,7 +48,7 @@ TEST(PendulumWaveTest, DarkensWhatItFindsFirst) {
 
   wave.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x00u);
 }
 
 /*!
@@ -62,10 +62,10 @@ TEST(PendulumWaveTest, SwingsEachPendulumAtItsOwnPace) {
 
   wave.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsYFast(0, 0), 0x01u);
-  EXPECT_EQ(frame.GetVoxelsYFast(3, 0), 0x04u);
-  EXPECT_EQ(frame.GetVoxelsYFast(4, 0), 0x10u);
-  EXPECT_EQ(frame.GetVoxelsYFast(7, 0), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsY(0, 0), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsY(3, 0), 0x04u);
+  EXPECT_EQ(frame.GetVoxelsY(4, 0), 0x10u);
+  EXPECT_EQ(frame.GetVoxelsY(7, 0), 0x80u);
 }
 
 /*!
@@ -79,8 +79,8 @@ TEST(PendulumWaveTest, FormsTwoRowsHalfwayThrough) {
 
   wave.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0x55u);
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xAAu);
+  EXPECT_EQ(frame.GetVoxelsX(7, 0), 0x55u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0xAAu);
 }
 
 /*!
@@ -106,7 +106,7 @@ TEST(PendulumWaveTest, IsDoneOnceTheyMeetAgainAfterARound) {
   wave.Draw(frame);
 
   EXPECT_TRUE(wave.IsDone());
-  EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsX(7, 0), 0xFFu);
 }
 
 /*!
@@ -120,7 +120,7 @@ TEST(PendulumWaveTest, StaysAtItsEnd) {
   wave.Draw(frame);
 
   EXPECT_TRUE(wave.IsDone());
-  EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsX(7, 0), 0xFFu);
 }
 
 /*!

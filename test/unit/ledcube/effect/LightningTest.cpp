@@ -34,8 +34,8 @@ TEST_F(LightningTest, IsDarkBeforeItStrikes) {
 
   lightning.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelFast(3, 4, 7), 0u);
-  EXPECT_EQ(frame.GetVoxelFast(0, 0, 0), 0u);
+  EXPECT_EQ(frame.GetVoxel(3, 4, 7), 0u);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 0), 0u);
 }
 
 /*!
@@ -49,11 +49,11 @@ TEST_F(LightningTest, StrikesFromTheTopToTheBottomAtTheFirstStep) {
 
   lightning.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelFast(3, 4, 7), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(5, 3, 5), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(4, 2, 3), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(4, 1, 1), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(2, 2, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(3, 4, 7), 1u);
+  EXPECT_EQ(frame.GetVoxel(5, 3, 5), 1u);
+  EXPECT_EQ(frame.GetVoxel(4, 2, 3), 1u);
+  EXPECT_EQ(frame.GetVoxel(4, 1, 1), 1u);
+  EXPECT_EQ(frame.GetVoxel(2, 2, 0), 1u);
 }
 
 /*!
@@ -68,7 +68,7 @@ TEST_F(LightningTest, DrawsALineBetweenTwoPoints) {
   lightning.Draw(frame);
 
   // Between (3, 4, 7) and (5, 3, 5), by Bresenham's steps.
-  EXPECT_EQ(frame.GetVoxelFast(4, 3, 6), 1u);
+  EXPECT_EQ(frame.GetVoxel(4, 3, 6), 1u);
 }
 
 /*!
@@ -89,9 +89,9 @@ TEST_F(LightningTest, StrikesANewBoltAtTheNextRun) {
 
   // The next numbers of the same generator: from (4, 2, 7) through (5, 4, 5),
   // (5, 4, 3) and (4, 3, 1) to (4, 3, 0).
-  EXPECT_EQ(frame.GetVoxelFast(4, 2, 7), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(4, 3, 0), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(3, 4, 7), 0u);
+  EXPECT_EQ(frame.GetVoxel(4, 2, 7), 1u);
+  EXPECT_EQ(frame.GetVoxel(4, 3, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(3, 4, 7), 0u);
 }
 
 /*!
@@ -108,8 +108,8 @@ TEST_F(LightningTest, KeepsABoltThatTurnsBelowZeroAtZero) {
 
   lightning.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelFast(0, 1, 3), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(4, 2, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(0, 1, 3), 1u);
+  EXPECT_EQ(frame.GetVoxel(4, 2, 0), 1u);
 }
 
 /*!
@@ -126,8 +126,8 @@ TEST_F(LightningTest, KeepsABoltThatTurnsAboveSevenAtSeven) {
 
   lightning.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelFast(7, 3, 1), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(7, 4, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(7, 3, 1), 1u);
+  EXPECT_EQ(frame.GetVoxel(7, 4, 0), 1u);
 }
 
 /*!
@@ -141,7 +141,7 @@ TEST_F(LightningTest, LightsTheBoltForTwoSteps) {
 
   lightning.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelFast(2, 2, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(2, 2, 0), 1u);
 }
 
 /*!
@@ -154,8 +154,8 @@ TEST_F(LightningTest, FlickersOutAtTheThirdStep) {
 
   lightning.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelFast(3, 4, 7), 0u);
-  EXPECT_EQ(frame.GetVoxelFast(2, 2, 0), 0u);
+  EXPECT_EQ(frame.GetVoxel(3, 4, 7), 0u);
+  EXPECT_EQ(frame.GetVoxel(2, 2, 0), 0u);
 }
 
 /*!
@@ -168,8 +168,8 @@ TEST_F(LightningTest, StrikesTheSameBoltAgainAtTheFourthStep) {
 
   lightning.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelFast(3, 4, 7), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(2, 2, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(3, 4, 7), 1u);
+  EXPECT_EQ(frame.GetVoxel(2, 2, 0), 1u);
 }
 
 /*!
@@ -183,7 +183,7 @@ TEST_F(LightningTest, GoesOutAfterIt) {
 
   lightning.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelFast(2, 2, 0), 0u);
+  EXPECT_EQ(frame.GetVoxel(2, 2, 0), 0u);
 }
 
 /*!
@@ -220,7 +220,7 @@ TEST_F(LightningTest, StaysDarkAtItsEnd) {
   lightning.Draw(frame);
 
   EXPECT_TRUE(lightning.IsDone());
-  EXPECT_EQ(frame.GetVoxelFast(2, 2, 0), 0u);
+  EXPECT_EQ(frame.GetVoxel(2, 2, 0), 0u);
 }
 
 /*!

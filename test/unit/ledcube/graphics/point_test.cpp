@@ -59,8 +59,8 @@ TEST(LightTest, LightsTheVoxelAtThePoint) {
 
   Light(frame, Point{{1, 2, 3}}, true);
 
-  EXPECT_EQ(frame.GetVoxelFast(1, 2, 3), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(3, 2, 1), 0u);
+  EXPECT_EQ(frame.GetVoxel(1, 2, 3), 1u);
+  EXPECT_EQ(frame.GetVoxel(3, 2, 1), 0u);
 }
 
 /*!
@@ -68,11 +68,11 @@ TEST(LightTest, LightsTheVoxelAtThePoint) {
  */
 TEST(LightTest, DarkensTheVoxelAtThePoint) {
   Frame frame;
-  frame.SetVoxelFast(1, 2, 3);
+  frame.SetVoxel(1, 2, 3);
 
   Light(frame, Point{{1, 2, 3}}, false);
 
-  EXPECT_EQ(frame.GetVoxelFast(1, 2, 3), 0u);
+  EXPECT_EQ(frame.GetVoxel(1, 2, 3), 0u);
 }
 
 /*!
@@ -81,7 +81,7 @@ TEST(LightTest, DarkensTheVoxelAtThePoint) {
  */
 TEST(IsLitTest, SaysWhetherTheVoxelAtThePointIsLit) {
   Frame frame;
-  frame.SetVoxelFast(1, 2, 3);
+  frame.SetVoxel(1, 2, 3);
 
   EXPECT_TRUE(IsLit(frame, Point{{1, 2, 3}}));
   EXPECT_FALSE(IsLit(frame, Point{{3, 2, 1}}));

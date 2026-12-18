@@ -50,8 +50,7 @@ void CosineSurface::Draw(Frame& frame) const {
     for (uint_fast8_t x{0u}; x < kLedsPerSide; x++) {
       auto const column_x{static_cast<uint8_t>(x)};
       auto const column_y{static_cast<uint8_t>(y)};
-      frame.SetVoxelFast(column_x, column_y,
-                         Height(column_x, column_y, phase_));
+      frame.SetVoxel(column_x, column_y, Height(column_x, column_y, phase_));
     }
   }
 }

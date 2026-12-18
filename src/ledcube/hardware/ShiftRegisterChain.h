@@ -101,7 +101,7 @@ class ShiftRegisterChain {
   static void ShiftLayer(Frame const& frame, uint8_t layer) {
     Send(utl::Bit<uint8_t>::ToMask(layer));
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-      Send(frame.GetVoxelsXFast(y, layer));
+      Send(frame.GetVoxelsX(y, layer));
     }
   }
 

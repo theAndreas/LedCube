@@ -29,7 +29,7 @@ inline void StepBy(Fire& fire, uint16_t steps) {
 // layer, a bit each: the sparks in it.
 inline uint8_t SparksAt(Frame const& frame, uint8_t x, uint8_t y) {
   constexpr uint8_t kAboveTheBottom{0xFEu};
-  return utl::Bit<uint8_t>::ReadBitGroup(frame.GetVoxelsZFast(x, y),
+  return utl::Bit<uint8_t>::ReadBitGroup(frame.GetVoxelsZ(x, y),
                                          kAboveTheBottom);
 }
 
@@ -38,7 +38,7 @@ inline uint8_t CountLitInLayer(Frame const& frame, uint8_t z) {
   uint8_t lit{0u};
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
     for (uint8_t x{0u}; x < kLedsPerSide; x++) {
-      lit = static_cast<uint8_t>(lit + frame.GetVoxelFast(x, y, z));
+      lit = static_cast<uint8_t>(lit + frame.GetVoxel(x, y, z));
     }
   }
   return lit;

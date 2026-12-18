@@ -155,11 +155,11 @@ class LedCube {
    *
    * The next frame starts as a copy of the one shown. Within `drawing` it is
    * the sketch's alone, so that the unchecked functions of Frame, those
-   * ending in `Fast`, need no check of their own:
+   * without `At`, need no check of their own:
    *
    * \code{.cpp}
    * utl::Status const drawn{cube.Draw([](ledcube::Frame& frame) {
-   *   frame.SetVoxelFast(3, 4, 7);
+   *   frame.SetVoxel(3, 4, 7);
    *   frame.SetPlane(ledcube::Plane{ledcube::Axis::kZ, 0});
    * })};
    * ledcube::Discard(cube.SetNextFrameReady());  // drawn: show it

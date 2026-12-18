@@ -35,7 +35,7 @@ TEST(DiagonalPlaneTest, StartsAsTheVoxelAtZero) {
   plane.Draw(frame);
 
   EXPECT_EQ(CountLit(frame), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(0, 0, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 0), 1u);
 }
 
 /*!
@@ -52,10 +52,10 @@ TEST(DiagonalPlaneTest, LightsTheVoxelsOfTheSameSum) {
   plane.Draw(frame);
 
   EXPECT_EQ(CountLit(frame), 36u);
-  EXPECT_EQ(frame.GetVoxelFast(7, 0, 0), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(0, 0, 7), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(2, 2, 3), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(1, 1, 1), 0u);
+  EXPECT_EQ(frame.GetVoxel(7, 0, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 7), 1u);
+  EXPECT_EQ(frame.GetVoxel(2, 2, 3), 1u);
+  EXPECT_EQ(frame.GetVoxel(1, 1, 1), 0u);
 }
 
 /*!
@@ -84,7 +84,7 @@ TEST(DiagonalPlaneTest, ReachesTheOppositeCorner) {
   plane.Draw(frame);
 
   EXPECT_EQ(CountLit(frame), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(7, 7, 7), 1u);
+  EXPECT_EQ(frame.GetVoxel(7, 7, 7), 1u);
 }
 
 /*!
@@ -104,7 +104,7 @@ TEST(DiagonalPlaneTest, IsDoneOnceBackAtZero) {
 
   EXPECT_TRUE(plane.IsDone());
   EXPECT_EQ(CountLit(frame), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(0, 0, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 0), 1u);
 }
 
 /*!
@@ -128,7 +128,7 @@ TEST(DiagonalPlaneTest, StaysAtItsEnd) {
 
   EXPECT_TRUE(plane.IsDone());
   EXPECT_EQ(CountLit(frame), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(0, 0, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 0), 1u);
 }
 
 }  // namespace

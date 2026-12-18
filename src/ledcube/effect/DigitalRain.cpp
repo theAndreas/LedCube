@@ -23,7 +23,7 @@ void DigitalRain::Draw(Frame& frame) const {
     for (uint_fast8_t i{0u}; i < kLength; i++) {
       auto const z{static_cast<uint8_t>(head.z + i)};
       if (z < kLedsPerSide) {
-        frame.SetVoxelFast(head.x, head.y, z);
+        frame.SetVoxel(head.x, head.y, z);
       }
     }
   });

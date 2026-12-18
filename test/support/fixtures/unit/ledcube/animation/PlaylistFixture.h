@@ -26,7 +26,7 @@ constexpr uint16_t kStepTime{10u};
 template <uint8_t Voxels>
 struct Half {
   void Step() {}
-  void Draw(Frame& frame) const { frame.SetVoxelsXFast(0, 0, Voxels); }
+  void Draw(Frame& frame) const { frame.SetVoxelsX(0, 0, Voxels); }
   [[nodiscard]] static bool IsDone() { return false; }
   [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return kStepTime; }
 };
@@ -38,7 +38,7 @@ using High = Half<0xF0u>;
 class Counter {
  public:
   void Step() { ++steps_; }
-  void Draw(Frame& frame) const { frame.SetVoxelsXFast(1, 0, steps_); }
+  void Draw(Frame& frame) const { frame.SetVoxelsX(1, 0, steps_); }
   [[nodiscard]] static bool IsDone() { return false; }
   [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return kStepTime; }
 
@@ -50,7 +50,7 @@ class Counter {
 class Short {
  public:
   void Step() { ++steps_; }
-  void Draw(Frame& frame) const { frame.SetVoxelsXFast(2, 0, steps_); }
+  void Draw(Frame& frame) const { frame.SetVoxelsX(2, 0, steps_); }
   [[nodiscard]] bool IsDone() const { return steps_ == 2u; }
   [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return kStepTime; }
 
@@ -130,7 +130,7 @@ inline uint8_t MarkAt(MarkedPlaylist& playlist, CubeFake& cube, uint32_t now) {
   cube.waiting = false;
   utl::Status const updated{playlist.Update(cube, now)};
   EXPECT_EQ(updated, utl::Status::Ok());
-  return cube.frame.GetVoxelsXFast(0, 0);
+  return cube.frame.GetVoxelsX(0, 0);
 }
 
 }  // namespace ledcube

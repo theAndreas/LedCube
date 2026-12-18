@@ -26,7 +26,7 @@ inline uint8_t CountedAtTheTop(Frame const& frame) {
   uint8_t count{0u};
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
     for (uint8_t x{0u}; x < kLedsPerSide; x++) {
-      count = static_cast<uint8_t>(count + frame.GetVoxelFast(x, y, 7u));
+      count = static_cast<uint8_t>(count + frame.GetVoxel(x, y, 7u));
     }
   }
   return count;

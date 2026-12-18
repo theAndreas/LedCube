@@ -22,7 +22,7 @@ constexpr uint16_t kStepTime{10u};
 class Steps {
  public:
   void Step() { ++steps_; }
-  void Draw(Frame& frame) const { frame.SetVoxelsXFast(0, 0, steps_); }
+  void Draw(Frame& frame) const { frame.SetVoxelsX(0, 0, steps_); }
   [[nodiscard]] static bool IsDone() { return false; }
   [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return kStepTime; }
 
@@ -34,7 +34,7 @@ class Steps {
 class ThreeSteps {
  public:
   void Step() { ++steps_; }
-  void Draw(Frame& frame) const { frame.SetVoxelsXFast(0, 0, steps_); }
+  void Draw(Frame& frame) const { frame.SetVoxelsX(0, 0, steps_); }
   [[nodiscard]] bool IsDone() const { return steps_ == 3u; }
   [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return kStepTime; }
 
@@ -46,7 +46,7 @@ class ThreeSteps {
 class EachUpdate {
  public:
   void Step() { ++steps_; }
-  void Draw(Frame& frame) const { frame.SetVoxelsXFast(0, 0, steps_); }
+  void Draw(Frame& frame) const { frame.SetVoxelsX(0, 0, steps_); }
   [[nodiscard]] static bool IsDone() { return false; }
   [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return 0u; }
 
@@ -59,7 +59,7 @@ class FixedRow {
  public:
   explicit FixedRow(uint8_t voxels) : voxels_{voxels} {}
   void Step() {}
-  void Draw(Frame& frame) const { frame.SetVoxelsXFast(0, 0, voxels_); }
+  void Draw(Frame& frame) const { frame.SetVoxelsX(0, 0, voxels_); }
   [[nodiscard]] static bool IsDone() { return false; }
   [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return kStepTime; }
 
@@ -80,7 +80,7 @@ inline utl::Status UpdateShown(TestPlayer& player, CubeFake& cube,
 class Full {
  public:
   void Step() {}
-  void Draw(Frame& frame) const { frame.SetVoxelsXFast(0, 0, voxels_); }
+  void Draw(Frame& frame) const { frame.SetVoxelsX(0, 0, voxels_); }
   [[nodiscard]] static bool IsDone() { return false; }
   [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return kStepTime; }
 

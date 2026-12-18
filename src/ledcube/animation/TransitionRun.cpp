@@ -76,19 +76,19 @@ void TransitionRun::TakeOver(Frame& frame, Frame const& picture,
 
 void TransitionRun::TakeOverVoxel(Frame& frame, Frame const& picture) {
   Voxel const voxel{order_.Next()};
-  frame.WriteVoxelFast(voxel.x, voxel.y, voxel.z,
-                       picture.GetVoxelFast(voxel.x, voxel.y, voxel.z) != 0u);
+  frame.WriteVoxel(voxel.x, voxel.y, voxel.z,
+                   picture.GetVoxel(voxel.x, voxel.y, voxel.z) != 0u);
 }
 
 void TransitionRun::TakeOverPlane(Frame& frame, Frame const& picture,
                                   uint8_t plane) const {
   for (uint8_t i{0u}; i < kLedsPerSide; i++) {
     if (transition_ == Transition::kWipeAlongX) {
-      frame.SetVoxelsYFast(plane, i, picture.GetVoxelsYFast(plane, i));
+      frame.SetVoxelsY(plane, i, picture.GetVoxelsY(plane, i));
     } else if (transition_ == Transition::kWipeAlongY) {
-      frame.SetVoxelsXFast(plane, i, picture.GetVoxelsXFast(plane, i));
+      frame.SetVoxelsX(plane, i, picture.GetVoxelsX(plane, i));
     } else {
-      frame.SetVoxelsXFast(i, plane, picture.GetVoxelsXFast(i, plane));
+      frame.SetVoxelsX(i, plane, picture.GetVoxelsX(i, plane));
     }
   }
 }

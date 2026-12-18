@@ -32,8 +32,8 @@ TEST(BouncingPlaneTest, StartsAsTheBottomLayer) {
 
   plane.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2, 5), 0x01u);
-  EXPECT_EQ(frame.GetVoxelsZFast(7, 0), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsZ(2, 5), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsZ(7, 0), 0x01u);
 }
 
 /*!
@@ -47,7 +47,7 @@ TEST(BouncingPlaneTest, DarkensWhatItFindsFirst) {
 
   plane.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2, 5), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsZ(2, 5), 0x01u);
 }
 
 /*!
@@ -60,7 +60,7 @@ TEST(BouncingPlaneTest, RisesALayerAStep) {
 
   plane.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2, 5), 0x08u);
+  EXPECT_EQ(frame.GetVoxelsZ(2, 5), 0x08u);
 }
 
 /*!
@@ -74,7 +74,7 @@ TEST(BouncingPlaneTest, FallsBackFromTheTop) {
 
   plane.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2, 5), 0x20u);
+  EXPECT_EQ(frame.GetVoxelsZ(2, 5), 0x20u);
 }
 
 /*!
@@ -88,7 +88,7 @@ TEST(BouncingPlaneTest, ComesBackToTheBottomLayer) {
 
   plane.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2, 5), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsZ(2, 5), 0x01u);
 }
 
 /*!
@@ -102,7 +102,7 @@ TEST(BouncingPlaneTest, TurnsToThePlaneAtXZeroAfterTheBottomLayer) {
 
   plane.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 5), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsX(2, 5), 0x01u);
 }
 
 /*!
@@ -115,7 +115,7 @@ TEST(BouncingPlaneTest, BouncesAlongX) {
 
   plane.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 5), 0x02u);
+  EXPECT_EQ(frame.GetVoxelsX(2, 5), 0x02u);
 }
 
 /*!
@@ -129,7 +129,7 @@ TEST(BouncingPlaneTest, ComesBackToXZeroBeforeY) {
 
   plane.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 5), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsX(2, 5), 0x01u);
 }
 
 /*!
@@ -143,7 +143,7 @@ TEST(BouncingPlaneTest, BouncesAlongYAfterX) {
 
   plane.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsYFast(2, 5), 0x02u);
+  EXPECT_EQ(frame.GetVoxelsY(2, 5), 0x02u);
 }
 
 /*!
@@ -180,7 +180,7 @@ TEST(BouncingPlaneTest, StaysAtItsEnd) {
 
   plane.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsYFast(2, 5), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsY(2, 5), 0x01u);
 }
 
 /*!

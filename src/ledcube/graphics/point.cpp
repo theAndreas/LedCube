@@ -24,11 +24,11 @@ constexpr uint8_t NextAxis(uint8_t axis) {
 }  // namespace
 
 bool IsLit(Frame const& frame, Point point) {
-  return frame.GetVoxelFast(point[kX], point[kY], point[kZ]) != 0u;
+  return frame.GetVoxel(point[kX], point[kY], point[kZ]) != 0u;
 }
 
 void Light(Frame& frame, Point point, bool lit) {
-  frame.WriteVoxelFast(point[kX], point[kY], point[kZ], lit);
+  frame.WriteVoxel(point[kX], point[kY], point[kZ], lit);
 }
 
 Point ToCube(Axis axis, PlaneVoxel voxel, uint8_t depth) {

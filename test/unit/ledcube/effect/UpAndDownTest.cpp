@@ -31,8 +31,8 @@ TEST_F(UpAndDownTest, StartsWithTheTopLayerLit) {
 
   effect.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(7, 0), 0x80u);
-  EXPECT_EQ(frame.GetVoxelsZFast(4, 4), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(7, 0), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(4, 4), 0x80u);
 }
 
 /*!
@@ -45,7 +45,7 @@ TEST_F(UpAndDownTest, DarkensWhatItFindsFirst) {
 
   effect.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(3, 3), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(3, 3), 0x80u);
 }
 
 /*!
@@ -59,7 +59,7 @@ TEST_F(UpAndDownTest, HoldsAllAtTheTopFor11Steps) {
 
   effect.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(7, 0), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(7, 0), 0x80u);
 }
 
 /*!
@@ -73,8 +73,8 @@ TEST_F(UpAndDownTest, DropsTheFirstColumnAtStep12) {
 
   effect.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(7, 0), 0x40u);
-  EXPECT_EQ(frame.GetVoxelsZFast(5, 5), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(7, 0), 0x40u);
+  EXPECT_EQ(frame.GetVoxelsZ(5, 5), 0x80u);
 }
 
 /*!
@@ -88,8 +88,8 @@ TEST_F(UpAndDownTest, DropsTheNextColumnAStepLater) {
 
   effect.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(7, 0), 0x20u);
-  EXPECT_EQ(frame.GetVoxelsZFast(5, 5), 0x40u);
+  EXPECT_EQ(frame.GetVoxelsZ(7, 0), 0x20u);
+  EXPECT_EQ(frame.GetVoxelsZ(5, 5), 0x40u);
 }
 
 /*!
@@ -103,7 +103,7 @@ TEST_F(UpAndDownTest, HoldsAVoxelAtTheBottom) {
 
   effect.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(7, 0), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsZ(7, 0), 0x01u);
 }
 
 /*!
@@ -117,7 +117,7 @@ TEST_F(UpAndDownTest, HasTheLastColumnStillFallingAtStep80) {
 
   effect.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(4, 4), 0x02u);
+  EXPECT_EQ(frame.GetVoxelsZ(4, 4), 0x02u);
 }
 
 /*!
@@ -131,7 +131,7 @@ TEST_F(UpAndDownTest, LetsTheLastColumnLandAtStep81) {
 
   effect.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(4, 4), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsZ(4, 4), 0x01u);
 }
 
 /*!
@@ -145,8 +145,8 @@ TEST_F(UpAndDownTest, HoldsAllAtTheBottomUntilStep92) {
 
   effect.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(0, 3), 0x01u);
-  EXPECT_EQ(frame.GetVoxelsZFast(7, 0), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsZ(0, 3), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsZ(7, 0), 0x01u);
 }
 
 /*!
@@ -160,8 +160,8 @@ TEST_F(UpAndDownTest, RaisesTheColumnsInAnotherOrderFromStep93) {
 
   effect.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(0, 3), 0x02u);
-  EXPECT_EQ(frame.GetVoxelsZFast(7, 0), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsZ(0, 3), 0x02u);
+  EXPECT_EQ(frame.GetVoxelsZ(7, 0), 0x01u);
 }
 
 /*!
@@ -175,7 +175,7 @@ TEST_F(UpAndDownTest, HasTheLastColumnStillRisingAtStep161) {
 
   effect.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(5, 3), 0x40u);
+  EXPECT_EQ(frame.GetVoxelsZ(5, 3), 0x40u);
 }
 
 /*!
@@ -190,8 +190,8 @@ TEST_F(UpAndDownTest, HasAllAtTheTopAgainAtStep162) {
   effect.Draw(frame);
 
   EXPECT_FALSE(effect.IsDone());
-  EXPECT_EQ(frame.GetVoxelsZFast(5, 3), 0x80u);
-  EXPECT_EQ(frame.GetVoxelsZFast(0, 3), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(5, 3), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(0, 3), 0x80u);
 }
 
 /*!
@@ -227,7 +227,7 @@ TEST_F(UpAndDownTest, StaysAtTheTopOnceDone) {
   effect.Draw(frame);
 
   EXPECT_TRUE(effect.IsDone());
-  EXPECT_EQ(frame.GetVoxelsZFast(5, 3), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(5, 3), 0x80u);
 }
 
 /*!
@@ -247,8 +247,8 @@ TEST_F(UpAndDownTest, DropsInANewOrderAtTheNextRun) {
   second.Draw(frame);
 
   // The next number of the same generator drops (5, 4) first, (7, 0) later.
-  EXPECT_EQ(frame.GetVoxelsZFast(5, 4), 0x40u);
-  EXPECT_EQ(frame.GetVoxelsZFast(7, 0), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(5, 4), 0x40u);
+  EXPECT_EQ(frame.GetVoxelsZ(7, 0), 0x80u);
 }
 
 /*!

@@ -32,8 +32,8 @@ TEST(HeartbeatTest, StartsAtRest) {
 
   heart.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x18u);
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 2), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 3), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(2, 2), 0x00u);
 }
 
 /*!
@@ -46,7 +46,7 @@ TEST(HeartbeatTest, DarkensWhatItFindsFirst) {
 
   heart.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x00u);
 }
 
 /*!
@@ -61,7 +61,7 @@ TEST_P(HeartbeatPictureTest, DrawsThePictureOfTheBeat) {
 
   heart.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 2), sample.row);
+  EXPECT_EQ(frame.GetVoxelsX(2, 2), sample.row);
 }
 
 // "ba" to 7 and back, "dum" to 6 and back, then the rest at 3: radius 3 is
@@ -116,7 +116,7 @@ TEST(HeartbeatTest, StaysAtItsEnd) {
   heart.Draw(frame);
 
   EXPECT_TRUE(heart.IsDone());
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 3), 0x18u);
 }
 
 /*!

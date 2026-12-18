@@ -32,9 +32,9 @@ TEST(BouncingBallTest, StartsAtTheTop) {
 
   ball.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 6), 0x18u);
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 7), 0x18u);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 5), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 6), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(4, 7), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 5), 0x00u);
 }
 
 /*!
@@ -47,7 +47,7 @@ TEST(BouncingBallTest, DarkensWhatItFindsFirst) {
 
   ball.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x00u);
 }
 
 /*!
@@ -61,8 +61,8 @@ TEST(BouncingBallTest, FallsFasterAndFaster) {
 
   ball.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 5), 0x18u);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 7), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 5), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 7), 0x00u);
 }
 
 /*!
@@ -76,8 +76,8 @@ TEST(BouncingBallTest, IsAboveTheBottomAfter24Steps) {
 
   ball.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 1), 0x18u);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 1), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 0), 0x00u);
 }
 
 /*!
@@ -91,8 +91,8 @@ TEST(BouncingBallTest, HitsTheBottomAfter28Steps) {
 
   ball.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x18u);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 1), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 0), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 1), 0x18u);
 }
 
 /*!
@@ -106,8 +106,8 @@ TEST(BouncingBallTest, BouncesUpAtThreeQuartersOfItsSpeed) {
 
   ball.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 2), 0x18u);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 1), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 2), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 1), 0x00u);
 }
 
 /*!
@@ -144,7 +144,7 @@ TEST(BouncingBallTest, StaysAtItsEnd) {
   ball.Draw(frame);
 
   EXPECT_TRUE(ball.IsDone());
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 0), 0x18u);
 }
 
 /*!

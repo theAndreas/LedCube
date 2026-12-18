@@ -34,7 +34,7 @@ namespace ledcube {
  * ledcube::Pen const ember{2u};
  * picture.SetVoxel(3u, 4u, 0u, ember);
  * picture.Draw(ledcube::Pen{ledcube::kMaxLevel}, [](ledcube::Frame& frame) {
- *   frame.SetVoxelsXFast(0u, 7u, 0xFFu);  // a row at the top, at the full
+ *   frame.SetVoxelsX(0u, 7u, 0xFFu);  // a row at the top, at the full
  * });
  * \endcode
  *

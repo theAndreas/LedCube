@@ -24,7 +24,7 @@ using PlaneColumns = utl::array<uint8_t, kLedsPerSide>;
 inline PlaneColumns ReadPlane(Frame const& frame, uint8_t x) {
   PlaneColumns plane{};
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    plane[y] = frame.GetVoxelsZFast(x, y);
+    plane[y] = frame.GetVoxelsZ(x, y);
   }
   return plane;
 }
@@ -35,7 +35,7 @@ inline bool IsDarkBesides(Frame const& frame, uint8_t lit_x) {
   for (uint8_t x{0u}; x < kLedsPerSide; x++) {
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
       bool const counted{x != lit_x};
-      dark = dark && (!counted || (frame.GetVoxelsZFast(x, y) == 0u));
+      dark = dark && (!counted || (frame.GetVoxelsZ(x, y) == 0u));
     }
   }
   return dark;

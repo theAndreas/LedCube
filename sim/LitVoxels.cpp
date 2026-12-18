@@ -43,7 +43,7 @@ void LitVoxels::Light(Bytes const& outputs) {
       continue;
     }
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-      lit_.SetVoxelsXFast(y, z, outputs[kFirstRowByte + y]);
+      lit_.SetVoxelsX(y, z, outputs[kFirstRowByte + y]);
     }
   }
 }

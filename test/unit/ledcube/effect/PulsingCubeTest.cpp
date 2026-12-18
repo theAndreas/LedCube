@@ -32,9 +32,9 @@ TEST(PulsingCubeTest, StartsAsTheEightVoxelsAboutTheCenter) {
 
   cube.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x18u);
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 4), 0x18u);
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 3), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(4, 4), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(2, 3), 0x00u);
 }
 
 /*!
@@ -48,7 +48,7 @@ TEST(PulsingCubeTest, DarkensWhatItFindsFirst) {
 
   cube.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x00u);
 }
 
 /*!
@@ -62,9 +62,9 @@ TEST(PulsingCubeTest, GrowsToTheEdgesOfTheCube) {
 
   cube.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFFu);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x81u);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsX(3, 0), 0x81u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 3), 0x00u);
 }
 
 /*!
@@ -78,8 +78,8 @@ TEST(PulsingCubeTest, ShrinksAgainAfterTheEdges) {
 
   cube.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 1), 0x7Eu);
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(1, 1), 0x7Eu);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x00u);
 }
 
 /*!
@@ -119,7 +119,7 @@ TEST(PulsingCubeTest, StaysAtItsEnd) {
   cube.Draw(frame);
 
   EXPECT_TRUE(cube.IsDone());
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 3), 0x18u);
 }
 
 }  // namespace

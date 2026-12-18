@@ -40,7 +40,7 @@ void setup() {
   // None of these can fail: the cube is ready after Begin() and running after
   // Start(), no frame waits to be shown yet, and the voxel lies within it.
   ledcube::Discard(cube.Start());
-  ledcube::Discard(cube.Draw([](ledcube::Frame& frame) { frame.SetVoxel(3, 4, 7); }));
+  ledcube::Discard(cube.Draw([](ledcube::Frame& frame) { frame.SetVoxelAt(3, 4, 7); }));
   ledcube::Discard(cube.SetNextFrameReady());
   ledcube::Atmega328pTimer1::Begin();
 }
@@ -131,13 +131,14 @@ next frame then starts as a copy of the one now shown, so that a sketch draws on
 `Draw()` returns `ledcube::Error::kWrongState` without calling the function, as `Update()` may copy
 into the next frame at any time: a sketch draws again once it is false.
 
-Each function that takes coordinates checks them and returns `ledcube::Error::kOutOfRange` beyond
-the cube; its twin ending in `Fast` does not check, for a loop whose bounds keep it within.
+Each function that takes coordinates and ends in `At` checks them and returns
+`ledcube::Error::kOutOfRange` beyond the cube; its twin without `At` does not check, for a loop whose
+bounds keep it within.
 
 ### Errors
 
 A function that can fail returns Utl's `utl::Status`, or a `utl::Result` where it reads a value, as
-`GetVoxel()` does. The codes are those of `ledcube::Error`, the group `ledcube` of Utl's errors, and
+`GetVoxelAt()` does. The codes are those of `ledcube::Error`, the group `ledcube` of Utl's errors, and
 compare with a Status as they are: `if (drawn == ledcube::Error::kWrongState)`. As in Utl, a sketch
 may drop the Status of a call that draws, which draws nothing beyond the cube. The calls whose
 Status a sketch has to look at warn when it is dropped: `Start()` and `Stop()` of the cube, `Draw()`,
@@ -147,7 +148,7 @@ and a Result gives its value or a fallback:
 
 ```cpp
 ledcube::Discard(cube.Start());  // cannot fail after Begin()
-utl::Result<bool> const lit{frame.GetVoxel(3, 4, 7)};  // or Error::kOutOfRange
+utl::Result<bool> const lit{frame.GetVoxelAt(3, 4, 7)};  // or Error::kOutOfRange
 bool const on{lit.ValueOr(false)};
 ```
 

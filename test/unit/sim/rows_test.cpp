@@ -28,9 +28,9 @@ TEST(RowsTest, GivesADarkFrameAsZeros) {
  */
 TEST(RowsTest, GivesTheRowAlongXAtYAndZAsTheByteAtZTimes8PlusY) {
   Frame frame{};
-  frame.SetVoxelFast(0, 0, 0);
-  frame.SetVoxelFast(7, 7, 7);
-  frame.SetVoxelFast(2, 5, 3);
+  frame.SetVoxel(0, 0, 0);
+  frame.SetVoxel(7, 7, 7);
+  frame.SetVoxel(2, 5, 3);
 
   Rows const rows{ToRows(frame)};
 

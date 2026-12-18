@@ -38,10 +38,10 @@ TEST_F(ShowingAFrameTest, ShowsTheVoxelTheSketchDrew) {
   Start(board);
 
   Frame const seen{Show(board, [](Frame& frame) {
-    EXPECT_EQ(frame.SetVoxel(3, 4, 7), utl::Status::Ok());
+    EXPECT_EQ(frame.SetVoxelAt(3, 4, 7), utl::Status::Ok());
   })};
 
-  EXPECT_EQ(seen.GetVoxelFast(3, 4, 7), 1u);
+  EXPECT_EQ(seen.GetVoxel(3, 4, 7), 1u);
   EXPECT_EQ(CountLit(seen), 1u);
 }
 
@@ -70,13 +70,12 @@ TEST_F(ShowingAFrameTest, ShowsNothingOfAFrameNotMarkedReady) {
 TEST_F(ShowingAFrameTest, DrawsTheNextFrameOnTheOneShown) {
   Board board;
   Start(board);
-  Show(board, [](Frame& frame) { frame.SetVoxelFast(3, 4, 7); });
+  Show(board, [](Frame& frame) { frame.SetVoxel(3, 4, 7); });
 
-  Frame const seen{
-      Show(board, [](Frame& frame) { frame.SetVoxelFast(0, 0, 0); })};
+  Frame const seen{Show(board, [](Frame& frame) { frame.SetVoxel(0, 0, 0); })};
 
-  EXPECT_EQ(seen.GetVoxelFast(3, 4, 7), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(0, 0, 0), 1u);
+  EXPECT_EQ(seen.GetVoxel(3, 4, 7), 1u);
+  EXPECT_EQ(seen.GetVoxel(0, 0, 0), 1u);
   EXPECT_EQ(CountLit(seen), 2u);
 }
 
@@ -88,14 +87,14 @@ TEST_F(ShowingAFrameTest, DrawsTheNextFrameOnTheOneShown) {
 TEST_F(ShowingAFrameTest, ShowsOnlyTheNewVoxelsOfAFrameStartedEmpty) {
   Board board;
   Start(board);
-  Show(board, [](Frame& frame) { frame.SetVoxelFast(3, 4, 7); });
+  Show(board, [](Frame& frame) { frame.SetVoxel(3, 4, 7); });
 
   Frame const seen{Show(board, [](Frame& frame) {
     frame.ClearVoxels();
-    frame.SetVoxelFast(0, 0, 0);
+    frame.SetVoxel(0, 0, 0);
   })};
 
-  EXPECT_EQ(seen.GetVoxelFast(0, 0, 0), 1u);
+  EXPECT_EQ(seen.GetVoxel(0, 0, 0), 1u);
   EXPECT_EQ(CountLit(seen), 1u);
 }
 
@@ -142,7 +141,7 @@ TEST_F(ShowingAFrameTest, HoldsAFrameForTheRefreshesItIsGiven) {
   Board board;
   Start(board);
   board.cube().SetFrameDuration(20u);
-  Show(board, [](Frame& frame) { frame.SetVoxelFast(3, 4, 7); });
+  Show(board, [](Frame& frame) { frame.SetVoxel(3, 4, 7); });
 
   utl::Status const drawn{
       board.cube().Draw([](Frame& frame) { frame.SetVoxels(); })};
@@ -173,9 +172,9 @@ TEST_F(ShowingAFrameTest, RefusesAVoxelBeyondTheCube) {
   bool lit{false};
 
   Frame const seen{Show(board, [&beyond, &lit](Frame& frame) {
-    frame.SetVoxelFast(3, 4, 7);
-    beyond = frame.SetVoxel(8, 0, 0);
-    lit = frame.GetVoxel(3, 4, 7).ValueOr(false);
+    frame.SetVoxel(3, 4, 7);
+    beyond = frame.SetVoxelAt(8, 0, 0);
+    lit = frame.GetVoxelAt(3, 4, 7).ValueOr(false);
   })};
 
   EXPECT_EQ(beyond, Error::kOutOfRange);
@@ -194,8 +193,7 @@ TEST_F(ShowingAFrameTest, ShiftsTheFrameShownOverTheSpi) {
   Start(board);
   size_t const sent_before{mock_spi.sent.size()};
 
-  Frame const seen{
-      Show(board, [](Frame& frame) { frame.SetVoxelFast(3, 4, 7); })};
+  Frame const seen{Show(board, [](Frame& frame) { frame.SetVoxel(3, 4, 7); })};
 
   EXPECT_EQ(CountLit(seen), 1u);
   EXPECT_GT(mock_spi.sent.size(), sent_before);

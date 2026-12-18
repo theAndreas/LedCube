@@ -25,7 +25,7 @@ using Row = utl::array<uint8_t, kLedsPerSide>;
 inline Row ReadAlongY(Frame const& frame, uint8_t x) {
   Row row{};
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    row[y] = frame.GetVoxelsZFast(x, y);
+    row[y] = frame.GetVoxelsZ(x, y);
   }
   return row;
 }
@@ -35,7 +35,7 @@ inline Row ReadAlongY(Frame const& frame, uint8_t x) {
 inline Row ReadAlongX(Frame const& frame, uint8_t y) {
   Row row{};
   for (uint8_t x{0u}; x < kLedsPerSide; x++) {
-    row[x] = frame.GetVoxelsZFast(x, y);
+    row[x] = frame.GetVoxelsZ(x, y);
   }
   return row;
 }
@@ -45,7 +45,7 @@ inline bool IsDarkInside(Frame const& frame) {
   bool dark{true};
   for (uint8_t x{1u}; x < kLastCoordinate; x++) {
     for (uint8_t y{1u}; y < kLastCoordinate; y++) {
-      dark = dark && (frame.GetVoxelsZFast(x, y) == 0u);
+      dark = dark && (frame.GetVoxelsZ(x, y) == 0u);
     }
   }
   return dark;
@@ -56,7 +56,7 @@ inline bool IsDark(Frame const& frame) {
   bool dark{true};
   for (uint8_t x{0u}; x < kLedsPerSide; x++) {
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-      dark = dark && (frame.GetVoxelsZFast(x, y) == 0u);
+      dark = dark && (frame.GetVoxelsZ(x, y) == 0u);
     }
   }
   return dark;

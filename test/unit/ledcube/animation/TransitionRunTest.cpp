@@ -165,7 +165,7 @@ TEST(TransitionRunTest, WipesTheTopLayerFirstDown) {
 
   run.Apply(frame, AllLit(), kStart + 100u);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(4, 4), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(4, 4), 0x80u);
 }
 
 /*!
@@ -178,7 +178,7 @@ TEST(TransitionRunTest, WipesTheBottomLayerFirstUp) {
 
   run.Apply(frame, AllLit(), kStart + 100u);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(4, 4), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsZ(4, 4), 0x01u);
 }
 
 /*!
@@ -191,7 +191,7 @@ TEST(TransitionRunTest, WipesThePlaneAtXZeroFirstAlongX) {
 
   run.Apply(frame, AllLit(), kStart + 100u);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 4), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsX(4, 4), 0x01u);
 }
 
 /*!
@@ -204,7 +204,7 @@ TEST(TransitionRunTest, WipesThePlaneAtYZeroFirstAlongY) {
 
   run.Apply(frame, AllLit(), kStart + 100u);
 
-  EXPECT_EQ(frame.GetVoxelsYFast(4, 4), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsY(4, 4), 0x01u);
 }
 
 /*!
@@ -244,8 +244,8 @@ TEST(TransitionRunTest, DissolvesTheVoxelsInTheLfsrsOrder) {
   run.Apply(frame, AllLit(), kStart + 4u);
 
   EXPECT_EQ(CountLit(frame), 2u);
-  EXPECT_EQ(frame.GetVoxelFast(1, 0, 0), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(0, 2, 4), 1u);
+  EXPECT_EQ(frame.GetVoxel(1, 0, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(0, 2, 4), 1u);
 }
 
 /*!
@@ -260,7 +260,7 @@ TEST(TransitionRunTest, DissolvesTheVoxelZeroLast) {
   run.Apply(frame, AllLit(), kStart + 999u);
 
   EXPECT_EQ(CountLit(frame), 511u);
-  EXPECT_EQ(frame.GetVoxelFast(0, 0, 0), 0u);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 0), 0u);
 }
 
 /*!
@@ -307,7 +307,7 @@ TEST(TransitionRunTest, WipesDownTheLayerBelowNext) {
 
   run.Apply(frame, AllLit(), kStart + 200u);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(4, 4), 0xC0u);
+  EXPECT_EQ(frame.GetVoxelsZ(4, 4), 0xC0u);
 }
 
 /*!
@@ -321,7 +321,7 @@ TEST(TransitionRunTest, WipesUpTheLayerAboveNext) {
 
   run.Apply(frame, AllLit(), kStart + 200u);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(4, 4), 0x03u);
+  EXPECT_EQ(frame.GetVoxelsZ(4, 4), 0x03u);
 }
 
 /*!
@@ -335,7 +335,7 @@ TEST(TransitionRunTest, WipesAlongXThePlaneAtXOneNext) {
 
   run.Apply(frame, AllLit(), kStart + 200u);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 4), 0x03u);
+  EXPECT_EQ(frame.GetVoxelsX(4, 4), 0x03u);
 }
 
 /*!
@@ -349,7 +349,7 @@ TEST(TransitionRunTest, WipesAlongYThePlaneAtYOneNext) {
 
   run.Apply(frame, AllLit(), kStart + 200u);
 
-  EXPECT_EQ(frame.GetVoxelsYFast(4, 4), 0x03u);
+  EXPECT_EQ(frame.GetVoxelsY(4, 4), 0x03u);
 }
 
 /*!
@@ -370,8 +370,8 @@ TEST(TransitionRunTest, DissolvesFromItsFirstVoxelWhenStartedAgain) {
   run.Apply(frame, AllLit(), kStart + 504u);
 
   EXPECT_EQ(CountLit(frame), 2u);
-  EXPECT_EQ(frame.GetVoxelFast(1, 0, 0), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(0, 2, 4), 1u);
+  EXPECT_EQ(frame.GetVoxel(1, 0, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(0, 2, 4), 1u);
 }
 
 }  // namespace

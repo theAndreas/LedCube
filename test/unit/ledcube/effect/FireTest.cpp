@@ -35,8 +35,8 @@ TEST_F(FireTest, ShowsNothingAtFirst) {
 
   fire.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
-  EXPECT_EQ(frame.GetVoxelsZFast(6, 5), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsZ(6, 5), 0x00u);
 }
 
 /*!
@@ -50,14 +50,14 @@ TEST_F(FireTest, LightsTheEmbersByChance) {
 
   fire.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x19u);
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x3Eu);
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 0), 0x3Au);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0xB5u);
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 0), 0x1Fu);
-  EXPECT_EQ(frame.GetVoxelsXFast(5, 0), 0x37u);
-  EXPECT_EQ(frame.GetVoxelsXFast(6, 0), 0xD0u);
-  EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0xBFu);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x19u);
+  EXPECT_EQ(frame.GetVoxelsX(1, 0), 0x3Eu);
+  EXPECT_EQ(frame.GetVoxelsX(2, 0), 0x3Au);
+  EXPECT_EQ(frame.GetVoxelsX(3, 0), 0xB5u);
+  EXPECT_EQ(frame.GetVoxelsX(4, 0), 0x1Fu);
+  EXPECT_EQ(frame.GetVoxelsX(5, 0), 0x37u);
+  EXPECT_EQ(frame.GetVoxelsX(6, 0), 0xD0u);
+  EXPECT_EQ(frame.GetVoxelsX(7, 0), 0xBFu);
 }
 
 /*!
@@ -71,14 +71,14 @@ TEST_F(FireTest, LetsTheEmbersFlicker) {
 
   fire.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x7Du);
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x3Fu);
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 0), 0xBFu);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0xDEu);
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 0), 0xD8u);
-  EXPECT_EQ(frame.GetVoxelsXFast(5, 0), 0xA2u);
-  EXPECT_EQ(frame.GetVoxelsXFast(6, 0), 0x1Cu);
-  EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0x49u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x7Du);
+  EXPECT_EQ(frame.GetVoxelsX(1, 0), 0x3Fu);
+  EXPECT_EQ(frame.GetVoxelsX(2, 0), 0xBFu);
+  EXPECT_EQ(frame.GetVoxelsX(3, 0), 0xDEu);
+  EXPECT_EQ(frame.GetVoxelsX(4, 0), 0xD8u);
+  EXPECT_EQ(frame.GetVoxelsX(5, 0), 0xA2u);
+  EXPECT_EQ(frame.GetVoxelsX(6, 0), 0x1Cu);
+  EXPECT_EQ(frame.GetVoxelsX(7, 0), 0x49u);
 }
 
 /*!
@@ -94,9 +94,9 @@ TEST_F(FireTest, LetsSparksComeInAboveTheEmbers) {
 
   EXPECT_EQ(SparksAt(frame, 6u, 4u), 0x02u);
   EXPECT_EQ(SparksAt(frame, 0u, 7u), 0x02u);
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 1), 0x00u);
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 1), 0x40u);
-  EXPECT_EQ(frame.GetVoxelsXFast(7, 1), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 1), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(4, 1), 0x40u);
+  EXPECT_EQ(frame.GetVoxelsX(7, 1), 0x01u);
 }
 
 /*!

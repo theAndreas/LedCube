@@ -39,11 +39,11 @@ TEST_F(DrawingTest, ShowsAWireframeOfTheCube) {
               utl::Status::Ok());
   })};
 
-  EXPECT_EQ(seen.GetVoxelFast(0, 0, 0), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(7, 7, 7), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(3, 0, 0), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(3, 3, 0), 0u);
-  EXPECT_EQ(seen.GetVoxelFast(3, 3, 3), 0u);
+  EXPECT_EQ(seen.GetVoxel(0, 0, 0), 1u);
+  EXPECT_EQ(seen.GetVoxel(7, 7, 7), 1u);
+  EXPECT_EQ(seen.GetVoxel(3, 0, 0), 1u);
+  EXPECT_EQ(seen.GetVoxel(3, 3, 0), 0u);
+  EXPECT_EQ(seen.GetVoxel(3, 3, 3), 0u);
   EXPECT_EQ(CountLit(seen), 80u);
 }
 
@@ -64,8 +64,8 @@ TEST_F(DrawingTest, ShowsASphereOfTheVoxelsWithinItsSquaredDistance) {
   })};
 
   EXPECT_EQ(CountLit(seen), 56u);
-  EXPECT_EQ(seen.GetVoxelFast(3, 3, 3), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(0, 0, 0), 0u);
+  EXPECT_EQ(seen.GetVoxel(3, 3, 3), 1u);
+  EXPECT_EQ(seen.GetVoxel(0, 0, 0), 0u);
   EXPECT_EQ(CountDiffering(seen, SphereBySquaredDistance(25u)), 0u);
 }
 
@@ -84,18 +84,18 @@ TEST_F(DrawingTest, ShowsASineAtTheHeightsOfItsIntegerMath) {
     for (uint8_t x{0u}; x < kLedsPerSide; x++) {
       uint8_t const phase{static_cast<uint8_t>(x * 32u)};
       uint8_t const height{static_cast<uint8_t>((Sine(phase) + 127) / 32)};
-      frame.SetVoxelFast(x, 0u, height);
+      frame.SetVoxel(x, 0u, height);
     }
   })};
 
-  EXPECT_EQ(seen.GetVoxelFast(0, 0, 3), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(1, 0, 6), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(2, 0, 7), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(3, 0, 6), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(4, 0, 3), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(5, 0, 1), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(6, 0, 0), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(7, 0, 1), 1u);
+  EXPECT_EQ(seen.GetVoxel(0, 0, 3), 1u);
+  EXPECT_EQ(seen.GetVoxel(1, 0, 6), 1u);
+  EXPECT_EQ(seen.GetVoxel(2, 0, 7), 1u);
+  EXPECT_EQ(seen.GetVoxel(3, 0, 6), 1u);
+  EXPECT_EQ(seen.GetVoxel(4, 0, 3), 1u);
+  EXPECT_EQ(seen.GetVoxel(5, 0, 1), 1u);
+  EXPECT_EQ(seen.GetVoxel(6, 0, 0), 1u);
+  EXPECT_EQ(seen.GetVoxel(7, 0, 1), 1u);
   EXPECT_EQ(CountLit(seen), 8u);
 }
 
@@ -113,14 +113,14 @@ TEST_F(DrawingTest, ShowsALineThroughTheCube) {
               utl::Status::Ok());
   })};
 
-  EXPECT_EQ(seen.GetVoxelFast(0, 7, 0), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(1, 6, 1), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(2, 5, 2), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(3, 4, 3), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(4, 3, 4), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(5, 2, 5), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(6, 1, 6), 1u);
-  EXPECT_EQ(seen.GetVoxelFast(7, 0, 7), 1u);
+  EXPECT_EQ(seen.GetVoxel(0, 7, 0), 1u);
+  EXPECT_EQ(seen.GetVoxel(1, 6, 1), 1u);
+  EXPECT_EQ(seen.GetVoxel(2, 5, 2), 1u);
+  EXPECT_EQ(seen.GetVoxel(3, 4, 3), 1u);
+  EXPECT_EQ(seen.GetVoxel(4, 3, 4), 1u);
+  EXPECT_EQ(seen.GetVoxel(5, 2, 5), 1u);
+  EXPECT_EQ(seen.GetVoxel(6, 1, 6), 1u);
+  EXPECT_EQ(seen.GetVoxel(7, 0, 7), 1u);
   EXPECT_EQ(CountLit(seen), 8u);
 }
 
@@ -139,8 +139,8 @@ TEST_F(DrawingTest, ShowsARingInTheBottomLayer) {
 
   EXPECT_EQ(LitLayers(seen), 0x01u);
   EXPECT_EQ(CountLit(seen), 16u);
-  EXPECT_EQ(seen.GetVoxelFast(3, 3, 0), 0u);
-  EXPECT_EQ(seen.GetVoxelFast(4, 4, 0), 0u);
+  EXPECT_EQ(seen.GetVoxel(3, 3, 0), 0u);
+  EXPECT_EQ(seen.GetVoxel(4, 4, 0), 0u);
 }
 
 /*!
@@ -169,11 +169,11 @@ TEST_F(DrawingTest, TurnsTheTopLayerInAtTheBottom) {
 TEST_F(DrawingTest, TurnsACornerCounterclockwiseAsTheDemoDoes) {
   Board board;
   Start(board);
-  Show(board, [](Frame& frame) { frame.SetVoxelFast(0, 0, 0); });
+  Show(board, [](Frame& frame) { frame.SetVoxel(0, 0, 0); });
 
   Frame const seen{ShowTurned(board, 1u)};
 
-  EXPECT_EQ(seen.GetVoxelFast(0, 1, 0), 1u);
+  EXPECT_EQ(seen.GetVoxel(0, 1, 0), 1u);
   EXPECT_EQ(CountLit(seen), 1u);
 }
 
@@ -184,11 +184,11 @@ TEST_F(DrawingTest, TurnsACornerCounterclockwiseAsTheDemoDoes) {
 TEST_F(DrawingTest, TurnsTheOuterCircleRoundIn28Turns) {
   Board board;
   Start(board);
-  Show(board, [](Frame& frame) { frame.SetVoxelFast(0, 0, 0); });
+  Show(board, [](Frame& frame) { frame.SetVoxel(0, 0, 0); });
 
   Frame const seen{ShowTurned(board, 28u)};
 
-  EXPECT_EQ(seen.GetVoxelFast(0, 0, 0), 1u);
+  EXPECT_EQ(seen.GetVoxel(0, 0, 0), 1u);
   EXPECT_EQ(CountLit(seen), 1u);
 }
 

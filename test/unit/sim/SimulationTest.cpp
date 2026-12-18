@@ -108,7 +108,7 @@ TEST_F(SimulationTest, ShowsWhatTheLoopDraws) {
   simulation.Run(20,
                  [&simulation](uint32_t /*now*/) { DrawAVoxel(simulation); });
 
-  EXPECT_EQ(simulation.Look().GetVoxelFast(1, 2, 7), 1);
+  EXPECT_EQ(simulation.Look().GetVoxel(1, 2, 7), 1);
 }
 
 /*!
@@ -123,12 +123,12 @@ TEST_F(SimulationTest, ShowsADarkCubeOnceStopped) {
   StartCube(simulation);
   simulation.Run(20,
                  [&simulation](uint32_t /*now*/) { DrawAVoxel(simulation); });
-  ASSERT_EQ(simulation.Look().GetVoxelFast(1, 2, 7), 1);
+  ASSERT_EQ(simulation.Look().GetVoxel(1, 2, 7), 1);
 
   ASSERT_EQ(simulation.cube().Stop(), utl::Status::Ok());
   simulation.Run(20, DoNothing);
 
-  EXPECT_EQ(simulation.Look().GetVoxelFast(1, 2, 7), 0);
+  EXPECT_EQ(simulation.Look().GetVoxel(1, 2, 7), 0);
 }
 
 }  // namespace

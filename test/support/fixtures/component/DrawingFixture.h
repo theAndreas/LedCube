@@ -26,7 +26,7 @@ class DrawingTest : public CleanBoard {
     Frame sphere{};
     for (uint8_t z{0u}; z < kLedsPerSide; z++) {
       for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-        sphere.SetVoxelsXFast(y, z, SphereRow(squared_radius, y, z));
+        sphere.SetVoxelsX(y, z, SphereRow(squared_radius, y, z));
       }
     }
     return sphere;

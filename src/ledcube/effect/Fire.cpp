@@ -60,11 +60,11 @@ void Fire::Step() {
 void Fire::Draw(Frame& frame) const {
   frame.ClearVoxels();
   for (uint_fast8_t y{0u}; y < kLedsPerSide; y++) {
-    frame.SetVoxelsXFast(static_cast<uint8_t>(y), kBottom, embers_[y]);
+    frame.SetVoxelsX(static_cast<uint8_t>(y), kBottom, embers_[y]);
   }
   for (Voxel const& spark : sparks_) {
     if (spark.z != kOut) {
-      frame.SetVoxelFast(spark.x, spark.y, spark.z);
+      frame.SetVoxel(spark.x, spark.y, spark.z);
     }
   }
 }

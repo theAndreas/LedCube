@@ -40,7 +40,7 @@ void DrawGlyphColumn(Frame& frame, ColumnAt at, uint8_t pixels) {
   for (uint8_t bit{0u}; bit < kLedsPerSide; bit++) {
     uint8_t const layer{static_cast<uint8_t>(kLastCoordinate - bit)};
     bool const lit{utl::Bit<uint8_t>::ReadBit(pixels, bit)};
-    frame.WriteVoxelFast(at.x, at.y, layer, lit);
+    frame.WriteVoxel(at.x, at.y, layer, lit);
   }
 }
 

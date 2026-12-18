@@ -23,11 +23,11 @@ TEST(SineWaveTest, LightsOneVoxelInEachColumnAtTheStart) {
 
   wave.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(3, 3), 0x01u);
-  EXPECT_EQ(frame.GetVoxelsZFast(2, 3), 0x02u);
-  EXPECT_EQ(frame.GetVoxelsZFast(0, 3), 0x40u);
-  EXPECT_EQ(frame.GetVoxelsZFast(5, 1), 0x80u);
-  EXPECT_EQ(frame.GetVoxelsZFast(7, 7), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsZ(3, 3), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsZ(2, 3), 0x02u);
+  EXPECT_EQ(frame.GetVoxelsZ(0, 3), 0x40u);
+  EXPECT_EQ(frame.GetVoxelsZ(5, 1), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(7, 7), 0x01u);
 }
 
 /*!
@@ -41,8 +41,8 @@ TEST(SineWaveTest, DarkensWhatTheFrameHeldBefore) {
 
   wave.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(3, 3), 0x01u);
-  EXPECT_EQ(frame.GetVoxelsZFast(0, 3), 0x40u);
+  EXPECT_EQ(frame.GetVoxelsZ(3, 3), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsZ(0, 3), 0x40u);
 }
 
 /*!
@@ -56,9 +56,9 @@ TEST(SineWaveTest, RaisesTheWaveWithTheTime) {
 
   wave.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(3, 3), 0x80u);
-  EXPECT_EQ(frame.GetVoxelsZFast(2, 3), 0x08u);
-  EXPECT_EQ(frame.GetVoxelsZFast(5, 1), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsZ(3, 3), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(2, 3), 0x08u);
+  EXPECT_EQ(frame.GetVoxelsZ(5, 1), 0x01u);
 }
 
 /*!
@@ -72,7 +72,7 @@ TEST(SineWaveTest, MovesTheWaveOutward) {
 
   wave.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2, 3), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(2, 3), 0x80u);
 }
 
 /*!
@@ -86,8 +86,8 @@ TEST(SineWaveTest, RepeatsTheWaveEach1024Milliseconds) {
 
   wave.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(3, 3), 0x80u);
-  EXPECT_EQ(frame.GetVoxelsZFast(2, 3), 0x08u);
+  EXPECT_EQ(frame.GetVoxelsZ(3, 3), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(2, 3), 0x08u);
 }
 
 /*!
@@ -119,7 +119,7 @@ TEST_P(SineWaveStepTest, HoldsTheColumnBelowTheMiddleUpToItsDistance) {
 
   wave.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(sample.x, sample.y), 0x08u);
+  EXPECT_EQ(frame.GetVoxelsZ(sample.x, sample.y), 0x08u);
 }
 
 /*!
@@ -133,7 +133,7 @@ TEST_P(SineWaveStepTest, RaisesTheColumnAboveTheMiddleAStepLater) {
 
   wave.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(sample.x, sample.y), 0x10u);
+  EXPECT_EQ(frame.GetVoxelsZ(sample.x, sample.y), 0x10u);
 }
 
 INSTANTIATE_TEST_SUITE_P(
