@@ -381,6 +381,7 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Tornado` | a funnel of four strands, a point at the bottom and the cube's width at the top, that twists upward and turns about the axis | never |
 | `ledcube::Fire` | embers that flicker on the bottom, and six sparks that rise from them and go out the sooner the higher they get; with levels each ember glows at a level of chance and a spark dims as it rises | never |
 | `ledcube::BitPatterns` | four patterns of bit operations on a voxel's coordinates and the time, 3.2 s each: bands of x ^ y ^ z that move along the diagonal, a Sierpinski tetrahedron that rises, a checkerboard of squares 1, 2 and 4 voxels wide, and planes across the diagonal that move toward a corner | 12.8 s |
+| `ledcube::TurningWireframe` | the edges of a cube, then of an octahedron, each tumbling about its center for 10.24 s, twice about z and three times about x at once | 20.48 s |
 
 The effects of chance draw from one generator, which a sketch seeds once in `setup()`, as from
 the noise of a pin that is not connected: `ledcube::SeedEffects(analogRead(A0))`. Without it they
