@@ -380,6 +380,7 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::NestedCubes` | the edges of four cubes one in another, lit from the inside out, a step behind each other, and put out again | 0.56 s |
 | `ledcube::Tornado` | a funnel of four strands, a point at the bottom and the cube's width at the top, that twists upward and turns about the axis | never |
 | `ledcube::Fire` | embers that flicker on the bottom, and six sparks that rise from them and go out the sooner the higher they get; with levels each ember glows at a level of chance and a spark dims as it rises | never |
+| `ledcube::BitPatterns` | four patterns of bit operations on a voxel's coordinates and the time, 3.2 s each: bands of x ^ y ^ z that move along the diagonal, a Sierpinski tetrahedron that rises, a checkerboard of squares 1, 2 and 4 voxels wide, and planes across the diagonal that move toward a corner | 12.8 s |
 
 The effects of chance draw from one generator, which a sketch seeds once in `setup()`, as from
 the noise of a pin that is not connected: `ledcube::SeedEffects(analogRead(A0))`. Without it they
@@ -520,7 +521,7 @@ What the examples take on the Uno:
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
 | Demo | 3634 | 3598 | 143 | 143 |
-| Effects | 12450 | 12390 | 247 | 247 |
+| Effects | 12784 | 12724 | 247 | 247 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | Levels | 2040 | 1980 | 544 | 544 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
