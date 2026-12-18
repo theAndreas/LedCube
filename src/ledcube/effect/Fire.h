@@ -25,8 +25,9 @@ namespace ledcube {
  * At each layer a spark goes out with a chance of its height in eighths, so
  * that most go out in the lower half and few reach the top; one that is out
  * comes in again above a column of chance with a chance of a quarter a step.
- * Half the embers are lit, on the average. Its chance from the generator that
- * SeedEffects() seeds. An animation for a Player. 26 bytes of RAM.
+ * Half the embers are lit, on the average. It draws its chance from the
+ * generator that SeedEffects() seeds. An animation for a Player. 26 bytes of
+ * RAM.
  */
 class Fire {
  public:
