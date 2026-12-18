@@ -35,6 +35,7 @@
 #include "ledcube/effect/SpinningPlane.h"
 #include "ledcube/effect/Splash.h"
 #include "ledcube/effect/Tornado.h"
+#include "ledcube/effect/TurningWireframe.h"
 #include "ledcube/effect/UpAndDown.h"
 #include "sim/Greeting.h"
 
@@ -59,7 +60,8 @@ class Show {
            CosineSurface, SpinningPlane, Helix, PendulumWave, BouncingBall,
            Heartbeat, Rain, RandomFill, Lightning, Splash, DigitalRain,
            UpAndDown, Hourglass, Equalizer, FallingBlocks, GrowingBox,
-           BouncingBox, DiagonalPlane, NestedCubes, Tornado, Fire, BitPatterns>
+           BouncingBox, DiagonalPlane, NestedCubes, Tornado, Fire, BitPatterns,
+           TurningWireframe>
       playlist_;
 };
 

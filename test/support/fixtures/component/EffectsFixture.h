@@ -36,6 +36,7 @@
 #include "ledcube/effect/SpinningPlane.h"
 #include "ledcube/effect/Splash.h"
 #include "ledcube/effect/Tornado.h"
+#include "ledcube/effect/TurningWireframe.h"
 #include "ledcube/effect/UpAndDown.h"
 #include "test/support/board.h"
 
@@ -48,7 +49,7 @@ using Effects =
                      BouncingBall, Heartbeat, Rain, RandomFill, Lightning,
                      Splash, DigitalRain, UpAndDown, Hourglass, Equalizer,
                      FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane,
-                     NestedCubes, Tornado, Fire, BitPatterns>;
+                     NestedCubes, Tornado, Fire, BitPatterns, TurningWireframe>;
 
 // An effect, and the milliseconds after which the README's table says it is
 // done.
@@ -67,7 +68,8 @@ using FiniteEffects =
                      Finite<Splash, 660u>, Finite<UpAndDown, 8650u>,
                      Finite<Hourglass, 6600u>, Finite<GrowingBox, 1500u>,
                      Finite<BouncingBox, 5000u>, Finite<DiagonalPlane, 2100u>,
-                     Finite<NestedCubes, 560u>, Finite<BitPatterns, 12800u>>;
+                     Finite<NestedCubes, 560u>, Finite<BitPatterns, 12800u>,
+                     Finite<TurningWireframe, 20480u>>;
 
 // The effects the table says are never done.
 using EndlessEffects =
@@ -80,7 +82,7 @@ using EffectsShow =
              SpinningPlane, Helix, PendulumWave, BouncingBall, Heartbeat, Rain,
              RandomFill, Lightning, Splash, DigitalRain, UpAndDown, Hourglass,
              Equalizer, FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane,
-             NestedCubes, Tornado, Fire, BitPatterns>;
+             NestedCubes, Tornado, Fire, BitPatterns, TurningWireframe>;
 
 template <typename Effect>
 class EffectsTest : public CleanBoard {};
