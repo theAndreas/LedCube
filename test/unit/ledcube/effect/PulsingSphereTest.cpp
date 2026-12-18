@@ -32,8 +32,8 @@ TEST(PulsingSphereTest, StartsAsTheEightVoxelsAboutTheCenter) {
 
   sphere.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x18u);
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 3), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 3), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(2, 3), 0x00u);
 }
 
 /*!
@@ -46,7 +46,7 @@ TEST(PulsingSphereTest, DarkensWhatItFindsFirst) {
 
   sphere.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x00u);
 }
 
 /*!
@@ -61,7 +61,7 @@ TEST(PulsingSphereTest, GrowsBeyondTheCenterAtItsFirstStep) {
 
   sphere.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x24u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 3), 0x24u);
 }
 
 /*!
@@ -75,8 +75,8 @@ TEST(PulsingSphereTest, GrowsToTouchTheFacesOfTheCube) {
 
   sphere.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x3Cu);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x81u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 0), 0x3Cu);
+  EXPECT_EQ(frame.GetVoxelsX(3, 3), 0x81u);
 }
 
 /*!
@@ -116,7 +116,7 @@ TEST(PulsingSphereTest, StaysAtItsEnd) {
   sphere.Draw(frame);
 
   EXPECT_TRUE(sphere.IsDone());
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 3), 0x18u);
 }
 
 }  // namespace

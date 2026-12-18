@@ -29,7 +29,7 @@ TEST(PlaylistTest, PlaysTheFirstEntryAtTheStart) {
 
   EXPECT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x0Fu);
 }
 
 /*!
@@ -42,7 +42,7 @@ TEST(PlaylistTest, KeepsAnEntryForItsSeconds) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 2999u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x0Fu);
 }
 
 /*!
@@ -56,7 +56,7 @@ TEST(PlaylistTest, PlaysTheNextEntryAfterItsSeconds) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 3000u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0xF0u);
 }
 
 /*!
@@ -72,7 +72,7 @@ TEST(PlaylistTest, StartsTheNextAnimationAnew) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 4010u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(1, 0), 1u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(1, 0), 1u);
 }
 
 /*!
@@ -88,7 +88,7 @@ TEST(PlaylistTest, StartsOverAfterTheLastEntry) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 7000u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x0Fu);
 }
 
 /*!
@@ -102,7 +102,7 @@ TEST(PlaylistTest, CountsTheSecondsAcrossTheOverflowOfTheClock) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 0x000003D0u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0xF0u);
 }
 
 /*!
@@ -116,7 +116,7 @@ TEST(PlaylistTest, KeepsAnEntryForTheLongestSeconds) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 65534999u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x0Fu);
 }
 
 /*!
@@ -129,7 +129,7 @@ TEST(PlaylistTest, PlaysTheNextEntryAfterTheLongestSeconds) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 65535000u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0xF0u);
 }
 
 /*!
@@ -146,7 +146,7 @@ TEST(PlaylistTest, KeepsAnEntryOfNoSecondsWhileItsAnimationRuns) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 0xF0000000u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x0Fu);
 }
 
 /*!
@@ -161,12 +161,12 @@ TEST(PlaylistTest, StartsAnEntryAnewForItsNextRun) {
   ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
   ASSERT_EQ(UpdateShown(playlist, cube, 1010u), utl::Status::Ok());
   ASSERT_EQ(UpdateShown(playlist, cube, 1020u), utl::Status::Ok());
-  ASSERT_EQ(cube.frame.GetVoxelsXFast(2, 0), 2u);
+  ASSERT_EQ(cube.frame.GetVoxelsX(2, 0), 2u);
 
   EXPECT_EQ(UpdateShown(playlist, cube, 1030u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(2, 0), 0u);
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x00u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(2, 0), 0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x00u);
 }
 
 /*!
@@ -187,7 +187,7 @@ TEST(PlaylistTest, PlaysTheNextEntryAfterItsRuns) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 1060u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0xF0u);
 }
 
 /*!
@@ -216,8 +216,8 @@ TEST(PlaylistTest, CountsTheRunsOfAnEntryAnewEachTimeItStarts) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 2090u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(2, 0), 0u);
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
+  EXPECT_EQ(cube.frame.GetVoxelsX(2, 0), 0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x0Fu);
 }
 
 /*!
@@ -238,8 +238,8 @@ TEST(PlaylistTest, StartsAnEntryOfNoRunsAnewAtEachEnd) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 1060u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(2, 0), 0u);
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x00u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(2, 0), 0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x00u);
 }
 
 /*!
@@ -254,7 +254,7 @@ TEST(PlaylistTest, EndsTheRunsOfAnEntryAtItsSeconds) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 2000u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0xF0u);
 }
 
 /*!
@@ -297,7 +297,7 @@ TEST(PlaylistTest, LeavesTheFrameBeforeForAnEntryOfAnAnimationItHasNot) {
   EXPECT_EQ(UpdateShown(playlist, cube, 2000u), Error::kOutOfRange);
 
   EXPECT_EQ(cube.frames_marked, 1u);
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x0Fu);
 }
 
 /*!
@@ -312,7 +312,7 @@ TEST(PlaylistTest, PlaysTheEntryAfterOneOfAnAnimationItHasNotAtTheNextUpdate) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 2001u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0xF0u);
 }
 
 /*!
@@ -330,7 +330,7 @@ TEST(PlaylistTest, StartsItsOnlyEntryAgainAfterItsSeconds) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 2000u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(1, 0), 0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(1, 0), 0u);
 }
 
 /*!
@@ -816,7 +816,7 @@ TEST(PlaylistTest, KeepsThePictureBeforeAtTheStartOfATransition) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 2000u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x0Fu);
 }
 
 /*!
@@ -832,7 +832,7 @@ TEST(PlaylistTest, TakesOverTheNextEntrysPictureAsItsTransitionGoes) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 2100u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Eu);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x0Eu);
 }
 
 /*!
@@ -847,7 +847,7 @@ TEST(PlaylistTest, ShowsTheNextEntryOnceItsTransitionIsOver) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 2800u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0xF0u);
 }
 
 /*!
@@ -864,7 +864,7 @@ TEST(PlaylistTest, KeepsAnEntryForItsSecondsAfterItsTransition) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 3799u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0xF0u);
 }
 
 /*!
@@ -881,7 +881,7 @@ TEST(PlaylistTest, PlaysTheNextEntryAfterTheSecondsAfterItsTransition) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 3800u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x0Fu);
 }
 
 /*!
@@ -897,7 +897,7 @@ TEST(PlaylistTest, HoldsTheNextAnimationStillDuringItsTransition) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 1000u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(1, 0), 0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(1, 0), 0u);
 }
 
 /*!
@@ -917,7 +917,7 @@ TEST(PlaylistTest, StepsTheNextAnimationOnceItsTransitionIsOver) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 1020u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(1, 0), 1u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(1, 0), 1u);
 }
 
 /*!
@@ -939,11 +939,11 @@ TEST(PlaylistTest, StartsTheNextRunOfAnEntryWithoutItsTransition) {
   ASSERT_EQ(UpdateShown(playlist, cube, 1010u), utl::Status::Ok());
   ASSERT_EQ(UpdateShown(playlist, cube, 1020u), utl::Status::Ok());
   ASSERT_EQ(UpdateShown(playlist, cube, 1030u), utl::Status::Ok());
-  ASSERT_EQ(cube.frame.GetVoxelsXFast(2, 0), 2u);
+  ASSERT_EQ(cube.frame.GetVoxelsX(2, 0), 2u);
 
   EXPECT_EQ(UpdateShown(playlist, cube, 1040u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(2, 0), 0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(2, 0), 0u);
 }
 
 /*!
@@ -959,7 +959,7 @@ TEST(PlaylistTest, DrawsNoTransitionWhileTheFrameDrawnBeforeWaits) {
 
   EXPECT_EQ(playlist.Update(cube, 2100u), Error::kWrongState);
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x0Fu);
 }
 
 /*!
@@ -973,7 +973,7 @@ TEST(PlaylistTest, CutsIntoAnEntryOfATransitionUnlessTurnedOn) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 2000u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0xF0u);
 }
 
 /*!
@@ -989,7 +989,7 @@ TEST(PlaylistTest, PlaysTheTransitionsFromTheNextEntryOnOnceTurnedOn) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 3000u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Fu);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x0Fu);
 }
 
 /*!
@@ -1006,7 +1006,7 @@ TEST(PlaylistTest, StepsTheEntryItPlaysOnOnceTransitionsAreTurnedOn) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 30u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(1, 0), 3u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(1, 0), 3u);
 }
 
 /*!
@@ -1026,7 +1026,7 @@ TEST(PlaylistTest, StartsNoTransitionIntoAnEntryItCannotPlay) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 2010u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xF0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0xF0u);
 }
 
 /*!
@@ -1043,7 +1043,7 @@ TEST(PlaylistTest, CatchesUpOnATransitionAfterARefusedFrame) {
 
   EXPECT_EQ(UpdateShown(playlist, cube, 2200u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x0Cu);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x0Cu);
 }
 
 }  // namespace

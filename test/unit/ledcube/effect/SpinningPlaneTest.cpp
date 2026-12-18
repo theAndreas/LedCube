@@ -32,9 +32,9 @@ TEST(SpinningPlaneTest, StartsAsTheRowsAtYFour) {
 
   plane.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 0), 0xFFu);
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 7), 0xFFu);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(4, 0), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsX(4, 7), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsX(3, 0), 0x00u);
 }
 
 /*!
@@ -47,7 +47,7 @@ TEST(SpinningPlaneTest, DarkensWhatItFindsFirst) {
 
   plane.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x00u);
 }
 
 /*!
@@ -61,9 +61,9 @@ TEST(SpinningPlaneTest, TurnsAnEighthIn8Steps) {
 
   plane.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelFast(1, 1, 3), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(6, 6, 3), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(6, 1, 3), 0u);
+  EXPECT_EQ(frame.GetVoxel(1, 1, 3), 1u);
+  EXPECT_EQ(frame.GetVoxel(6, 6, 3), 1u);
+  EXPECT_EQ(frame.GetVoxel(6, 1, 3), 0u);
 }
 
 /*!
@@ -77,7 +77,7 @@ TEST(SpinningPlaneTest, TurnsAQuarterIn16Steps) {
 
   plane.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsYFast(4, 5), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsY(4, 5), 0xFFu);
 }
 
 /*!

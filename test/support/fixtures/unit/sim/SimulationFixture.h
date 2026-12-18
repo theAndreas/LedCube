@@ -38,8 +38,8 @@ class SimulationTest : public ::testing::Test {
   // does: on the top layer, which a refresh shows last.
   static void DrawAVoxel(CubeSimulation& simulation) {
     // Refused while the frame drawn before waits; it is the same frame.
-    Discard(simulation.cube().Draw(
-        [](Frame& frame) { frame.SetVoxelFast(1, 2, 7); }));
+    Discard(
+        simulation.cube().Draw([](Frame& frame) { frame.SetVoxel(1, 2, 7); }));
     // Cannot fail: the cube runs.
     Discard(simulation.cube().SetNextFrameReady());
   }

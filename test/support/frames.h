@@ -20,7 +20,7 @@ inline uint16_t CountLit(Frame const& frame) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
       for (uint8_t x{0u}; x < kLedsPerSide; x++) {
-        lit = static_cast<uint16_t>(lit + frame.GetVoxelFast(x, y, z));
+        lit = static_cast<uint16_t>(lit + frame.GetVoxel(x, y, z));
       }
     }
   }
@@ -33,7 +33,7 @@ inline uint8_t GlyphColumnAt(Frame const& frame, uint8_t x, uint8_t y) {
   uint8_t column{0u};
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     uint8_t const position{static_cast<uint8_t>(kLastCoordinate - z)};
-    bool const lit{frame.GetVoxelFast(x, y, z) != 0u};
+    bool const lit{frame.GetVoxel(x, y, z) != 0u};
     column = utl::Bit<uint8_t>::WriteBit(column, position, lit);
   }
   return column;
@@ -45,7 +45,7 @@ inline uint16_t CountDiffering(Frame const& a, Frame const& b) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
       for (uint8_t x{0u}; x < kLedsPerSide; x++) {
-        bool const differs{a.GetVoxelFast(x, y, z) != b.GetVoxelFast(x, y, z)};
+        bool const differs{a.GetVoxel(x, y, z) != b.GetVoxel(x, y, z)};
         differing = static_cast<uint16_t>(differing + (differs ? 1u : 0u));
       }
     }
@@ -58,7 +58,7 @@ inline uint8_t LitLayers(Frame const& frame) {
   uint8_t layers{0u};
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-      if (frame.GetVoxelsXFast(y, z) != 0u) {
+      if (frame.GetVoxelsX(y, z) != 0u) {
         layers = utl::Bit<uint8_t>::SetBit(layers, z);
       }
     }
@@ -88,7 +88,7 @@ inline uint8_t CountColumnsLighting(Frame const& frame, uint8_t least,
     for (uint8_t x{0u}; x < kLedsPerSide; x++) {
       uint8_t lit{0u};
       for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-        lit = static_cast<uint8_t>(lit + frame.GetVoxelFast(x, y, z));
+        lit = static_cast<uint8_t>(lit + frame.GetVoxel(x, y, z));
       }
       bool const within{(lit >= least) && (lit <= most)};
       columns = static_cast<uint8_t>(columns + (within ? 1u : 0u));

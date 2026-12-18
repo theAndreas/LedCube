@@ -76,10 +76,11 @@ constexpr bool IsInside(Plane plane) {
  * writes several voxels along an axis takes them as such a byte, the voxel at
  * 0 in bit 0, set where lit.
  *
- * A function that takes coordinates checks them; its twin ending in `Fast`
- * does not, for a loop whose bounds keep it within the cube. A checked call
- * that draws beyond the cube leaves the frame as it was, so a sketch may drop
- * its Status, as Utl lets it.
+ * A function that takes coordinates and ends in `At` checks them; its twin
+ * without does not, for a loop whose bounds keep it within the cube, as
+ * `at()` and `operator[]` of `std::array`. A checked call that draws beyond
+ * the cube leaves the frame as it was, so a sketch may drop its Status, as Utl
+ * lets it.
  */
 class Frame {
  public:
@@ -91,7 +92,7 @@ class Frame {
    * \param[in] z Z-axis coordinate.
    * \return Ok, or Error::kOutOfRange if a coordinate lies beyond the cube.
    */
-  utl::Status SetVoxel(uint8_t x, uint8_t y, uint8_t z);
+  utl::Status SetVoxelAt(uint8_t x, uint8_t y, uint8_t z);
   /*!
    * \brief Darkens the voxel at `x`, `y` and `z`.
    *
@@ -100,7 +101,7 @@ class Frame {
    * \param[in] z Z-axis coordinate.
    * \return Ok, or Error::kOutOfRange if a coordinate lies beyond the cube.
    */
-  utl::Status ClearVoxel(uint8_t x, uint8_t y, uint8_t z);
+  utl::Status ClearVoxelAt(uint8_t x, uint8_t y, uint8_t z);
   /*!
    * \brief Lights or darkens the voxel at `x`, `y` and `z`.
    *
@@ -110,7 +111,7 @@ class Frame {
    * \param[in] value True to light it, false to darken it.
    * \return Ok, or Error::kOutOfRange if a coordinate lies beyond the cube.
    */
-  utl::Status WriteVoxel(uint8_t x, uint8_t y, uint8_t z, bool value);
+  utl::Status WriteVoxelAt(uint8_t x, uint8_t y, uint8_t z, bool value);
   /*!
    * \brief Reads whether the voxel at `x`, `y` and `z` is lit.
    *
@@ -120,7 +121,7 @@ class Frame {
    * \return True if it is lit, false if not, or Error::kOutOfRange if a
    *         coordinate lies beyond the cube.
    */
-  utl::Result<bool> GetVoxel(uint8_t x, uint8_t y, uint8_t z) const;
+  utl::Result<bool> GetVoxelAt(uint8_t x, uint8_t y, uint8_t z) const;
 
   /*!
    * \brief Lights the voxel at `x`, `y` and `z`, unchecked.
@@ -131,16 +132,16 @@ class Frame {
    * \pre Each coordinate is below kLedsPerSide; beyond, it reads or writes
    *      outside the frame, which is undefined.
    */
-  void SetVoxelFast(uint8_t x, uint8_t y, uint8_t z);
+  void SetVoxel(uint8_t x, uint8_t y, uint8_t z);
   /*!
    * \brief Darkens the voxel at `x`, `y` and `z`, unchecked.
    *
    * \param[in] x X-axis coordinate.
    * \param[in] y Y-axis coordinate.
    * \param[in] z Z-axis coordinate.
-   * \pre As SetVoxelFast().
+   * \pre As SetVoxel().
    */
-  void ClearVoxelFast(uint8_t x, uint8_t y, uint8_t z);
+  void ClearVoxel(uint8_t x, uint8_t y, uint8_t z);
   /*!
    * \brief Lights or darkens the voxel at `x`, `y` and `z`, unchecked.
    *
@@ -148,9 +149,9 @@ class Frame {
    * \param[in] y Y-axis coordinate.
    * \param[in] z Z-axis coordinate.
    * \param[in] value True to light it, false to darken it.
-   * \pre As SetVoxelFast().
+   * \pre As SetVoxel().
    */
-  void WriteVoxelFast(uint8_t x, uint8_t y, uint8_t z, bool value);
+  void WriteVoxel(uint8_t x, uint8_t y, uint8_t z, bool value);
   /*!
    * \brief Returns whether the voxel at `x`, `y` and `z` is lit, unchecked.
    *
@@ -158,9 +159,9 @@ class Frame {
    * \param[in] y Y-axis coordinate.
    * \param[in] z Z-axis coordinate.
    * \return 1 if it is lit, 0 if not.
-   * \pre As SetVoxelFast().
+   * \pre As SetVoxel().
    */
-  uint8_t GetVoxelFast(uint8_t x, uint8_t y, uint8_t z) const;
+  uint8_t GetVoxel(uint8_t x, uint8_t y, uint8_t z) const;
 
   /*!
    * \brief Reads the voxels along x at `y` and `z`.
@@ -170,7 +171,7 @@ class Frame {
    * \return The voxels, a bit each, or Error::kOutOfRange if a coordinate lies
    *         beyond the cube.
    */
-  utl::Result<uint8_t> GetVoxelsX(uint8_t y, uint8_t z) const;
+  utl::Result<uint8_t> GetVoxelsXAt(uint8_t y, uint8_t z) const;
   /*!
    * \brief Writes the voxels along x at `y` and `z`.
    *
@@ -179,7 +180,7 @@ class Frame {
    * \param[in] value The voxels, a bit each, set to light it.
    * \return Ok, or Error::kOutOfRange if a coordinate lies beyond the cube.
    */
-  utl::Status SetVoxelsX(uint8_t y, uint8_t z, uint8_t value);
+  utl::Status SetVoxelsXAt(uint8_t y, uint8_t z, uint8_t value);
   /*!
    * \brief Reads the voxels along y at `x` and `z`.
    *
@@ -188,7 +189,7 @@ class Frame {
    * \return The voxels, a bit each, or Error::kOutOfRange if a coordinate lies
    *         beyond the cube.
    */
-  utl::Result<uint8_t> GetVoxelsY(uint8_t x, uint8_t z) const;
+  utl::Result<uint8_t> GetVoxelsYAt(uint8_t x, uint8_t z) const;
   /*!
    * \brief Writes the voxels along y at `x` and `z`.
    *
@@ -197,7 +198,7 @@ class Frame {
    * \param[in] value The voxels, a bit each, set to light it.
    * \return Ok, or Error::kOutOfRange if a coordinate lies beyond the cube.
    */
-  utl::Status SetVoxelsY(uint8_t x, uint8_t z, uint8_t value);
+  utl::Status SetVoxelsYAt(uint8_t x, uint8_t z, uint8_t value);
   /*!
    * \brief Reads the voxels along z at `x` and `y`.
    *
@@ -206,7 +207,7 @@ class Frame {
    * \return The voxels, a bit each, or Error::kOutOfRange if a coordinate lies
    *         beyond the cube.
    */
-  utl::Result<uint8_t> GetVoxelsZ(uint8_t x, uint8_t y) const;
+  utl::Result<uint8_t> GetVoxelsZAt(uint8_t x, uint8_t y) const;
   /*!
    * \brief Writes the voxels along z at `x` and `y`.
    *
@@ -215,7 +216,7 @@ class Frame {
    * \param[in] value The voxels, a bit each, set to light it.
    * \return Ok, or Error::kOutOfRange if a coordinate lies beyond the cube.
    */
-  utl::Status SetVoxelsZ(uint8_t x, uint8_t y, uint8_t value);
+  utl::Status SetVoxelsZAt(uint8_t x, uint8_t y, uint8_t value);
 
   /*!
    * \brief Returns the voxels along x at `y` and `z`, unchecked.
@@ -223,54 +224,54 @@ class Frame {
    * \param[in] y Y-axis coordinate.
    * \param[in] z Z-axis coordinate.
    * \return The voxels, a bit each, set where lit.
-   * \pre As SetVoxelFast().
+   * \pre As SetVoxel().
    */
-  uint8_t GetVoxelsXFast(uint8_t y, uint8_t z) const;
+  uint8_t GetVoxelsX(uint8_t y, uint8_t z) const;
   /*!
    * \brief Writes the voxels along x at `y` and `z`, unchecked.
    *
    * \param[in] y Y-axis coordinate.
    * \param[in] z Z-axis coordinate.
    * \param[in] value The voxels, a bit each, set to light it.
-   * \pre As SetVoxelFast().
+   * \pre As SetVoxel().
    */
-  void SetVoxelsXFast(uint8_t y, uint8_t z, uint8_t value);
+  void SetVoxelsX(uint8_t y, uint8_t z, uint8_t value);
   /*!
    * \brief Returns the voxels along y at `x` and `z`, unchecked.
    *
    * \param[in] x X-axis coordinate.
    * \param[in] z Z-axis coordinate.
    * \return The voxels, a bit each, set where lit.
-   * \pre As SetVoxelFast().
+   * \pre As SetVoxel().
    */
-  uint8_t GetVoxelsYFast(uint8_t x, uint8_t z) const;
+  uint8_t GetVoxelsY(uint8_t x, uint8_t z) const;
   /*!
    * \brief Writes the voxels along y at `x` and `z`, unchecked.
    *
    * \param[in] x X-axis coordinate.
    * \param[in] z Z-axis coordinate.
    * \param[in] value The voxels, a bit each, set to light it.
-   * \pre As SetVoxelFast().
+   * \pre As SetVoxel().
    */
-  void SetVoxelsYFast(uint8_t x, uint8_t z, uint8_t value);
+  void SetVoxelsY(uint8_t x, uint8_t z, uint8_t value);
   /*!
    * \brief Returns the voxels along z at `x` and `y`, unchecked.
    *
    * \param[in] x X-axis coordinate.
    * \param[in] y Y-axis coordinate.
    * \return The voxels, a bit each, set where lit.
-   * \pre As SetVoxelFast().
+   * \pre As SetVoxel().
    */
-  uint8_t GetVoxelsZFast(uint8_t x, uint8_t y) const;
+  uint8_t GetVoxelsZ(uint8_t x, uint8_t y) const;
   /*!
    * \brief Writes the voxels along z at `x` and `y`, unchecked.
    *
    * \param[in] x X-axis coordinate.
    * \param[in] y Y-axis coordinate.
    * \param[in] value The voxels, a bit each, set to light it.
-   * \pre As SetVoxelFast().
+   * \pre As SetVoxel().
    */
-  void SetVoxelsZFast(uint8_t x, uint8_t y, uint8_t value);
+  void SetVoxelsZ(uint8_t x, uint8_t y, uint8_t value);
 
   /*! \brief Darkens every voxel. */
   void ClearVoxels();

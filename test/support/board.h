@@ -133,8 +133,8 @@ class CleanBoard : public ::testing::Test {
       for (uint8_t z{0u}; z < kLedsPerSide; z++) {
         for (uint8_t y{0u}; y < kLedsPerSide; y++) {
           uint8_t const row{utl::Bit<uint8_t>::Combine(
-              seen.GetVoxelsXFast(y, z), refresh.GetVoxelsXFast(y, z))};
-          seen.SetVoxelsXFast(y, z, row);
+              seen.GetVoxelsX(y, z), refresh.GetVoxelsX(y, z))};
+          seen.SetVoxelsX(y, z, row);
         }
       }
     }

@@ -33,8 +33,8 @@ TEST_F(RainTest, ShowsNoDropAtFirst) {
 
   rain.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(1, 7), 0x00u);
-  EXPECT_EQ(frame.GetVoxelsZFast(0, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsZ(1, 7), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsZ(0, 0), 0x00u);
 }
 
 /*!
@@ -48,7 +48,7 @@ TEST_F(RainTest, LetsTheFirstDropInAtTheTop) {
 
   rain.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(1, 7), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(1, 7), 0x80u);
 }
 
 /*!
@@ -61,7 +61,7 @@ TEST_F(RainTest, LetsADropFallALayerAStep) {
 
   rain.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(1, 7), 0x40u);
+  EXPECT_EQ(frame.GetVoxelsZ(1, 7), 0x40u);
 }
 
 /*!
@@ -75,9 +75,9 @@ TEST_F(RainTest, LetsADropReachTheBottom) {
 
   rain.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(1, 7), 0x01u);
-  EXPECT_EQ(frame.GetVoxelsZFast(0, 3), 0x04u);
-  EXPECT_EQ(frame.GetVoxelsZFast(7, 7), 0x40u);
+  EXPECT_EQ(frame.GetVoxelsZ(1, 7), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsZ(0, 3), 0x04u);
+  EXPECT_EQ(frame.GetVoxelsZ(7, 7), 0x40u);
 }
 
 /*!
@@ -91,7 +91,7 @@ TEST_F(RainTest, TakesADropAwayAfterTheBottom) {
 
   rain.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(1, 7), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsZ(1, 7), 0x00u);
 }
 
 /*!
@@ -105,7 +105,7 @@ TEST_F(RainTest, LetsTheDropComeInAgain) {
 
   rain.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(4, 3), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(4, 3), 0x80u);
 }
 
 /*!

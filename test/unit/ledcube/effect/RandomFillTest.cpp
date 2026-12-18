@@ -49,9 +49,9 @@ TEST_F(RandomFillTest, LightsEightVoxelsAStepInTheirOrder) {
   fill.Draw(frame);
 
   EXPECT_EQ(CountLit(frame), 8u);
-  EXPECT_EQ(frame.GetVoxelFast(2, 1, 2), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(5, 0, 1), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(3, 7, 4), 1u);
+  EXPECT_EQ(frame.GetVoxel(2, 1, 2), 1u);
+  EXPECT_EQ(frame.GetVoxel(5, 0, 1), 1u);
+  EXPECT_EQ(frame.GetVoxel(3, 7, 4), 1u);
 }
 
 /*!
@@ -66,7 +66,7 @@ TEST_F(RandomFillTest, LightsTheVoxelZeroLast) {
   fill.Draw(frame);
 
   EXPECT_EQ(CountLit(frame), 504u);
-  EXPECT_EQ(frame.GetVoxelFast(0, 0, 0), 0u);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 0), 0u);
 }
 
 /*!
@@ -94,9 +94,9 @@ TEST_F(RandomFillTest, DarkensEightVoxelsAStepInAnotherOrder) {
   fill.Draw(frame);
 
   EXPECT_EQ(CountLit(frame), 504u);
-  EXPECT_EQ(frame.GetVoxelFast(1, 2, 2), 0u);
-  EXPECT_EQ(frame.GetVoxelFast(1, 1, 3), 0u);
-  EXPECT_EQ(frame.GetVoxelFast(2, 1, 2), 1u);
+  EXPECT_EQ(frame.GetVoxel(1, 2, 2), 0u);
+  EXPECT_EQ(frame.GetVoxel(1, 1, 3), 0u);
+  EXPECT_EQ(frame.GetVoxel(2, 1, 2), 1u);
 }
 
 /*!

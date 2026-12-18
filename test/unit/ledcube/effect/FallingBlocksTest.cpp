@@ -33,8 +33,8 @@ TEST_F(FallingBlocksTest, StartsDark) {
 
   blocks.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 7), 0x00u);
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 7), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x00u);
 }
 
 /*!
@@ -48,10 +48,10 @@ TEST_F(FallingBlocksTest, LetsTheFirstBlockAppearAtTheTop) {
 
   blocks.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 7), 0x0Cu);
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 7), 0x0Cu);
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 7), 0x3Cu);
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 6), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 7), 0x0Cu);
+  EXPECT_EQ(frame.GetVoxelsX(1, 7), 0x0Cu);
+  EXPECT_EQ(frame.GetVoxelsX(2, 7), 0x3Cu);
+  EXPECT_EQ(frame.GetVoxelsX(0, 6), 0x00u);
 }
 
 /*!
@@ -64,8 +64,8 @@ TEST_F(FallingBlocksTest, LetsABlockFallALayerAStep) {
 
   blocks.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 6), 0x0Cu);
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 7), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 6), 0x0Cu);
+  EXPECT_EQ(frame.GetVoxelsX(0, 7), 0x00u);
 }
 
 /*!
@@ -78,9 +78,9 @@ TEST_F(FallingBlocksTest, LetsABlockLandOnTheFloor) {
 
   blocks.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x0Cu);
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 0), 0x3Cu);
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 1), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x0Cu);
+  EXPECT_EQ(frame.GetVoxelsX(2, 0), 0x3Cu);
+  EXPECT_EQ(frame.GetVoxelsX(0, 1), 0x00u);
 }
 
 /*!
@@ -94,8 +94,8 @@ TEST_F(FallingBlocksTest, KeepsALandedBlockAndLetsTheNextAppear) {
 
   blocks.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x0Cu);
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 7), 0x0Fu);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x0Cu);
+  EXPECT_EQ(frame.GetVoxelsX(4, 7), 0x0Fu);
 }
 
 /*!
@@ -109,9 +109,9 @@ TEST_F(FallingBlocksTest, LetsTheNextBlockLandBesideIt) {
 
   blocks.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 0), 0x0Fu);
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 1), 0x00u);
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x0Cu);
+  EXPECT_EQ(frame.GetVoxelsX(4, 0), 0x0Fu);
+  EXPECT_EQ(frame.GetVoxelsX(4, 1), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x0Cu);
 }
 
 /*!
@@ -126,10 +126,10 @@ TEST_F(FallingBlocksTest, LetsABlockFallWhereItMayNowAndThen) {
 
   blocks.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 1), 0x30u);
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 1), 0xF0u);
+  EXPECT_EQ(frame.GetVoxelsX(2, 1), 0x30u);
+  EXPECT_EQ(frame.GetVoxelsX(4, 1), 0xF0u);
   // The gap beneath the cell (3, 2).
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 0), 0x3Fu);
+  EXPECT_EQ(frame.GetVoxelsX(4, 0), 0x3Fu);
 }
 
 /*!
@@ -143,7 +143,7 @@ TEST_F(FallingBlocksTest, ShowsTheLayerBeforeItFills) {
 
   blocks.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 2), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsX(0, 2), 0xFFu);
 }
 
 /*!
@@ -157,8 +157,8 @@ TEST_F(FallingBlocksTest, DarkensAFullLayerFirst) {
 
   blocks.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 2), 0x00u);
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 1), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsX(0, 2), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 1), 0xFFu);
 }
 
 /*!
@@ -172,7 +172,7 @@ TEST_F(FallingBlocksTest, LightsAFullLayerAgain) {
 
   blocks.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 2), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsX(0, 2), 0xFFu);
 }
 
 /*!
@@ -186,7 +186,7 @@ TEST_F(FallingBlocksTest, DarkensAFullLayerOnceMore) {
 
   blocks.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 2), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 2), 0x00u);
 }
 
 /*!
@@ -200,9 +200,9 @@ TEST_F(FallingBlocksTest, TakesAFullLayerAway) {
 
   blocks.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 2), 0x00u);
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 1), 0xFFu);
-  EXPECT_EQ(frame.GetVoxelsXFast(6, 1), 0x3Fu);
+  EXPECT_EQ(frame.GetVoxelsX(0, 2), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 1), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsX(6, 1), 0x3Fu);
 }
 
 /*!
@@ -216,8 +216,8 @@ TEST_F(FallingBlocksTest, LetsTheNextBlockAppearOnceTheLayerIsGone) {
 
   blocks.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(6, 7), 0xC0u);
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 7), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(6, 7), 0xC0u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 7), 0x00u);
 }
 
 /*!
@@ -235,11 +235,11 @@ TEST_F(FallingBlocksTest, LetsTheLayersAboveDropIntoTheFloor) {
 
   blocks.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xF0u);
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 0), 0xF0u);
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 0), 0x00u);
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 1), 0x00u);
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 1), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0xF0u);
+  EXPECT_EQ(frame.GetVoxelsX(2, 0), 0xF0u);
+  EXPECT_EQ(frame.GetVoxelsX(4, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 1), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(2, 1), 0x00u);
 }
 
 /*!
@@ -257,11 +257,11 @@ TEST_F(FallingBlocksTest, TakesAFullTopLayerAway) {
 
   blocks.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 7), 0x0Cu);
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 7), 0x00u);
-  EXPECT_EQ(frame.GetVoxelsXFast(6, 7), 0x00u);
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 6), 0x03u);
-  EXPECT_EQ(frame.GetVoxelsXFast(6, 6), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsX(0, 7), 0x0Cu);
+  EXPECT_EQ(frame.GetVoxelsX(2, 7), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(6, 7), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 6), 0x03u);
+  EXPECT_EQ(frame.GetVoxelsX(6, 6), 0xFFu);
 }
 
 /*!
@@ -279,10 +279,10 @@ TEST_F(FallingBlocksTest, LetsABlockInBesideTheStackInTheTopLayer) {
 
   blocks.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 7), 0x00u);
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 7), 0x0Fu);
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 7), 0x0Cu);
-  EXPECT_EQ(frame.GetVoxelsXFast(6, 7), 0x0Fu);
+  EXPECT_EQ(frame.GetVoxelsX(0, 7), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(2, 7), 0x0Fu);
+  EXPECT_EQ(frame.GetVoxelsX(4, 7), 0x0Cu);
+  EXPECT_EQ(frame.GetVoxelsX(6, 7), 0x0Fu);
 }
 
 /*!

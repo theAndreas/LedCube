@@ -25,8 +25,8 @@ TEST(PictureTest, StartsDark) {
   Picture const picture{};
 
   EXPECT_EQ(picture.GetVoxel(0u, 0u, 0u), 0u);
-  EXPECT_EQ(picture.GetBitPlane(0u).GetVoxelsXFast(0u, 0u), 0u);
-  EXPECT_EQ(picture.GetBitPlane(3u).GetVoxelsXFast(7u, 7u), 0u);
+  EXPECT_EQ(picture.GetBitPlane(0u).GetVoxelsX(0u, 0u), 0u);
+  EXPECT_EQ(picture.GetBitPlane(3u).GetVoxelsX(7u, 7u), 0u);
 }
 
 /*!
@@ -38,10 +38,10 @@ TEST(PictureTest, SpreadsTheCodeOfAVoxelOverTheBitPlanes) {
 
   EXPECT_EQ(picture.SetVoxelAt(3u, 1u, 2u, Pen{7u}), utl::Status::Ok());
 
-  EXPECT_EQ(picture.GetBitPlane(0u).GetVoxelsXFast(1u, 2u), 0x08u);
-  EXPECT_EQ(picture.GetBitPlane(1u).GetVoxelsXFast(1u, 2u), 0x00u);
-  EXPECT_EQ(picture.GetBitPlane(2u).GetVoxelsXFast(1u, 2u), 0x00u);
-  EXPECT_EQ(picture.GetBitPlane(3u).GetVoxelsXFast(1u, 2u), 0x08u);
+  EXPECT_EQ(picture.GetBitPlane(0u).GetVoxelsX(1u, 2u), 0x08u);
+  EXPECT_EQ(picture.GetBitPlane(1u).GetVoxelsX(1u, 2u), 0x00u);
+  EXPECT_EQ(picture.GetBitPlane(2u).GetVoxelsX(1u, 2u), 0x00u);
+  EXPECT_EQ(picture.GetBitPlane(3u).GetVoxelsX(1u, 2u), 0x08u);
 }
 
 /*!
@@ -71,8 +71,8 @@ TEST(PictureTest, SetsAVoxelDarkerThanItWas) {
   picture.SetVoxel(0u, 0u, 0u, Pen{1u});
 
   EXPECT_EQ(picture.GetVoxel(0u, 0u, 0u), 1u);
-  EXPECT_EQ(picture.GetBitPlane(0u).GetVoxelsXFast(0u, 0u), 0x01u);
-  EXPECT_EQ(picture.GetBitPlane(3u).GetVoxelsXFast(0u, 0u), 0x00u);
+  EXPECT_EQ(picture.GetBitPlane(0u).GetVoxelsX(0u, 0u), 0x01u);
+  EXPECT_EQ(picture.GetBitPlane(3u).GetVoxelsX(0u, 0u), 0x00u);
 }
 
 /*!
@@ -109,13 +109,12 @@ TEST(PictureTest, LeavesTheOtherVoxelsOfTheRow) {
 TEST(PictureTest, DrawsAtThePensLevel) {
   Picture picture{};
 
-  picture.Draw(Pen{3u},
-               [](Frame& frame) { frame.SetVoxelsXFast(0u, 0u, 0xFFu); });
+  picture.Draw(Pen{3u}, [](Frame& frame) { frame.SetVoxelsX(0u, 0u, 0xFFu); });
 
   EXPECT_EQ(picture.GetVoxel(0u, 0u, 0u), 3u);
   EXPECT_EQ(picture.GetVoxel(7u, 0u, 0u), 3u);
-  EXPECT_EQ(picture.GetBitPlane(1u).GetVoxelsXFast(0u, 0u), 0xFFu);
-  EXPECT_EQ(picture.GetBitPlane(2u).GetVoxelsXFast(0u, 0u), 0x00u);
+  EXPECT_EQ(picture.GetBitPlane(1u).GetVoxelsX(0u, 0u), 0xFFu);
+  EXPECT_EQ(picture.GetBitPlane(2u).GetVoxelsX(0u, 0u), 0x00u);
 }
 
 /*!
@@ -124,7 +123,7 @@ TEST(PictureTest, DrawsAtThePensLevel) {
 TEST(PictureTest, DrawsTheLastRowOfTheTopLayer) {
   Picture picture{};
 
-  picture.Draw(Pen{5u}, [](Frame& frame) { frame.SetVoxelFast(7u, 7u, 7u); });
+  picture.Draw(Pen{5u}, [](Frame& frame) { frame.SetVoxel(7u, 7u, 7u); });
 
   EXPECT_EQ(picture.GetVoxel(7u, 7u, 7u), 5u);
 }
@@ -137,8 +136,7 @@ TEST(PictureTest, DrawsOverABrighterVoxel) {
   Picture picture{};
   picture.SetVoxel(2u, 0u, 0u, Pen{kMaxLevel});
 
-  picture.Draw(Pen{3u},
-               [](Frame& frame) { frame.SetVoxelsXFast(0u, 0u, 0x0Fu); });
+  picture.Draw(Pen{3u}, [](Frame& frame) { frame.SetVoxelsX(0u, 0u, 0x0Fu); });
 
   EXPECT_EQ(picture.GetVoxel(2u, 0u, 0u), 3u);
 }
@@ -155,8 +153,7 @@ TEST(PictureTest, LeavesWhatItDoesNotDraw) {
   picture.SetVoxel(6u, 0u, 0u, Pen{kMaxLevel});
   picture.SetVoxel(0u, 5u, 7u, Pen{4u});
 
-  picture.Draw(Pen{3u},
-               [](Frame& frame) { frame.SetVoxelsXFast(0u, 0u, 0x0Fu); });
+  picture.Draw(Pen{3u}, [](Frame& frame) { frame.SetVoxelsX(0u, 0u, 0x0Fu); });
 
   EXPECT_EQ(picture.GetVoxel(6u, 0u, 0u), kMaxLevel);
   EXPECT_EQ(picture.GetVoxel(0u, 5u, 7u), 4u);
@@ -170,7 +167,7 @@ TEST(PictureTest, ErasesWhatItDrawsAtLevelZero) {
   Picture picture{};
   picture.SetVoxel(1u, 2u, 3u, Pen{kMaxLevel});
 
-  picture.Draw(Pen{0u}, [](Frame& frame) { frame.SetVoxelFast(1u, 2u, 3u); });
+  picture.Draw(Pen{0u}, [](Frame& frame) { frame.SetVoxel(1u, 2u, 3u); });
 
   EXPECT_EQ(picture.GetVoxel(1u, 2u, 3u), 0u);
 }
@@ -199,7 +196,7 @@ TEST(PictureTest, RefusesAVoxelBeyondTheCube) {
 
   EXPECT_EQ(picture.SetVoxelAt(8u, 0u, 0u, Pen{kMaxLevel}), Error::kOutOfRange);
 
-  EXPECT_EQ(picture.GetBitPlane(0u).GetVoxelsXFast(0u, 0u), 0u);
+  EXPECT_EQ(picture.GetBitPlane(0u).GetVoxelsX(0u, 0u), 0u);
 }
 
 /*!

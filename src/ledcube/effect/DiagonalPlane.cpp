@@ -25,8 +25,8 @@ void DiagonalPlane::Draw(Frame& frame) const {
       auto const z{static_cast<int_fast8_t>(sum - x - y)};
       bool const within{(z >= 0) && (z <= kLastCoordinate)};
       if (within) {
-        frame.SetVoxelFast(static_cast<uint8_t>(x), static_cast<uint8_t>(y),
-                           static_cast<uint8_t>(z));
+        frame.SetVoxel(static_cast<uint8_t>(x), static_cast<uint8_t>(y),
+                       static_cast<uint8_t>(z));
       }
     }
   }

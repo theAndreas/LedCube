@@ -95,11 +95,11 @@ void TurnCircle(Frame& frame, Circle circle, bool clockwise) {
 void ShiftForward(Frame& frame, bool rotate) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-      uint8_t const row{frame.GetVoxelsXFast(y, z)};
-      frame.SetVoxelsXFast(y, z, utl::Bit<uint8_t>::ShiftDown(row, 1u));
+      uint8_t const row{frame.GetVoxelsX(y, z)};
+      frame.SetVoxelsX(y, z, utl::Bit<uint8_t>::ShiftDown(row, 1u));
       if (rotate) {
-        frame.WriteVoxelFast(kLastCoordinate, y, z,
-                             utl::Bit<uint8_t>::ReadBit(row, 0u));
+        frame.WriteVoxel(kLastCoordinate, y, z,
+                         utl::Bit<uint8_t>::ReadBit(row, 0u));
       }
     }
   }
@@ -108,11 +108,11 @@ void ShiftForward(Frame& frame, bool rotate) {
 void ShiftBackward(Frame& frame, bool rotate) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-      uint8_t const row{frame.GetVoxelsXFast(y, z)};
-      frame.SetVoxelsXFast(y, z, utl::Bit<uint8_t>::ShiftUp(row, 1u));
+      uint8_t const row{frame.GetVoxelsX(y, z)};
+      frame.SetVoxelsX(y, z, utl::Bit<uint8_t>::ShiftUp(row, 1u));
       if (rotate) {
-        frame.WriteVoxelFast(0u, y, z,
-                             utl::Bit<uint8_t>::ReadBit(row, kLastCoordinate));
+        frame.WriteVoxel(0u, y, z,
+                         utl::Bit<uint8_t>::ReadBit(row, kLastCoordinate));
       }
     }
   }
@@ -120,47 +120,43 @@ void ShiftBackward(Frame& frame, bool rotate) {
 
 void ShiftUpward(Frame& frame, bool rotate) {
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    uint8_t const top{frame.GetVoxelsXFast(y, kLastCoordinate)};
+    uint8_t const top{frame.GetVoxelsX(y, kLastCoordinate)};
     // From the top down, so that each layer is read before it is written.
     for (uint8_t z{kLastCoordinate}; z > 0u; z--) {
-      frame.SetVoxelsXFast(
-          y, z, frame.GetVoxelsXFast(y, static_cast<uint8_t>(z - 1u)));
+      frame.SetVoxelsX(y, z, frame.GetVoxelsX(y, static_cast<uint8_t>(z - 1u)));
     }
-    frame.SetVoxelsXFast(y, 0u, rotate ? top : uint8_t{0u});
+    frame.SetVoxelsX(y, 0u, rotate ? top : uint8_t{0u});
   }
 }
 
 void ShiftDownward(Frame& frame, bool rotate) {
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    uint8_t const bottom{frame.GetVoxelsXFast(y, 0u)};
+    uint8_t const bottom{frame.GetVoxelsX(y, 0u)};
     for (uint8_t z{0u}; z < kLastCoordinate; z++) {
-      frame.SetVoxelsXFast(
-          y, z, frame.GetVoxelsXFast(y, static_cast<uint8_t>(z + 1u)));
+      frame.SetVoxelsX(y, z, frame.GetVoxelsX(y, static_cast<uint8_t>(z + 1u)));
     }
-    frame.SetVoxelsXFast(y, kLastCoordinate, rotate ? bottom : uint8_t{0u});
+    frame.SetVoxelsX(y, kLastCoordinate, rotate ? bottom : uint8_t{0u});
   }
 }
 
 void ShiftLeft(Frame& frame, bool rotate) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    uint8_t const left{frame.GetVoxelsXFast(0u, z)};
+    uint8_t const left{frame.GetVoxelsX(0u, z)};
     for (uint8_t y{0u}; y < kLastCoordinate; y++) {
-      frame.SetVoxelsXFast(
-          y, z, frame.GetVoxelsXFast(static_cast<uint8_t>(y + 1u), z));
+      frame.SetVoxelsX(y, z, frame.GetVoxelsX(static_cast<uint8_t>(y + 1u), z));
     }
-    frame.SetVoxelsXFast(kLastCoordinate, z, rotate ? left : uint8_t{0u});
+    frame.SetVoxelsX(kLastCoordinate, z, rotate ? left : uint8_t{0u});
   }
 }
 
 void ShiftRight(Frame& frame, bool rotate) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    uint8_t const right{frame.GetVoxelsXFast(kLastCoordinate, z)};
+    uint8_t const right{frame.GetVoxelsX(kLastCoordinate, z)};
     // From y = 7 down, so that each row is read before it is written.
     for (uint8_t y{kLastCoordinate}; y > 0u; y--) {
-      frame.SetVoxelsXFast(
-          y, z, frame.GetVoxelsXFast(static_cast<uint8_t>(y - 1u), z));
+      frame.SetVoxelsX(y, z, frame.GetVoxelsX(static_cast<uint8_t>(y - 1u), z));
     }
-    frame.SetVoxelsXFast(0u, z, rotate ? right : uint8_t{0u});
+    frame.SetVoxelsX(0u, z, rotate ? right : uint8_t{0u});
   }
 }
 

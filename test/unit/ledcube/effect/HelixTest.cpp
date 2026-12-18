@@ -32,7 +32,7 @@ TEST(HelixTest, StartsWithTheStrandsOppositeAtTheBottom) {
 
   helix.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 0), 0x81u);
+  EXPECT_EQ(frame.GetVoxelsX(4, 0), 0x81u);
 }
 
 /*!
@@ -44,7 +44,7 @@ TEST(HelixTest, TwistsAQuarterTurnEachTwoLayers) {
 
   helix.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsYFast(4, 2), 0x81u);
+  EXPECT_EQ(frame.GetVoxelsY(4, 2), 0x81u);
 }
 
 /*!
@@ -58,8 +58,8 @@ TEST(HelixTest, LightsTwoVoxelsALayer) {
 
   helix.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 4), 0x81u);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 4), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(4, 4), 0x81u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 4), 0x00u);
 }
 
 /*!
@@ -72,7 +72,7 @@ TEST(HelixTest, TurnsAQuarterIn16Steps) {
 
   helix.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsYFast(4, 0), 0x81u);
+  EXPECT_EQ(frame.GetVoxelsY(4, 0), 0x81u);
 }
 
 /*!
@@ -103,9 +103,9 @@ TEST(HelixTest, TwistsAnEighthOfATurnALayerCounterclockwise) {
 
   helix.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelFast(6, 6, 1), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(1, 1, 1), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(6, 1, 1), 0u);
+  EXPECT_EQ(frame.GetVoxel(6, 6, 1), 1u);
+  EXPECT_EQ(frame.GetVoxel(1, 1, 1), 1u);
+  EXPECT_EQ(frame.GetVoxel(6, 1, 1), 0u);
 }
 
 /*!
@@ -119,9 +119,9 @@ TEST(HelixTest, TurnsAnEighthCounterclockwiseIn8Steps) {
 
   helix.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelFast(6, 6, 0), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(1, 1, 0), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(6, 1, 0), 0u);
+  EXPECT_EQ(frame.GetVoxel(6, 6, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(1, 1, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(6, 1, 0), 0u);
 }
 
 }  // namespace

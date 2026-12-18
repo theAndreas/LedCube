@@ -40,7 +40,7 @@ uint8_t ToCoordinateOnACircle(int8_t wave, uint8_t diameter) {
 void LightOnTheFunnel(Frame& frame, uint8_t angle, uint8_t z) {
   uint8_t const x{ToCoordinateOnACircle(Cosine(angle), z)};
   uint8_t const y{ToCoordinateOnACircle(Sine(angle), z)};
-  frame.SetVoxelFast(x, y, z);
+  frame.SetVoxel(x, y, z);
 }
 
 }  // namespace

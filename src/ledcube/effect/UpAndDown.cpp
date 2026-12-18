@@ -56,7 +56,7 @@ void UpAndDown::Draw(Frame& frame) const {
   for (uint_fast8_t y{0u}; y < kLedsPerSide; y++) {
     for (uint_fast8_t x{0u}; x < kLedsPerSide; x++) {
       Voxel const column{static_cast<uint8_t>(x), static_cast<uint8_t>(y), 0u};
-      frame.SetVoxelFast(column.x, column.y, LayerOf(column));
+      frame.SetVoxel(column.x, column.y, LayerOf(column));
     }
   }
 }

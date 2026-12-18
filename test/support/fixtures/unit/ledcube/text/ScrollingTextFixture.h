@@ -24,7 +24,7 @@ using Face = utl::array<uint8_t, kLedsPerSide>;
 inline Face ReadFace(Frame const& frame) {
   Face face{};
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    face[y] = frame.GetVoxelsZFast(0u, y);
+    face[y] = frame.GetVoxelsZ(0u, y);
   }
   return face;
 }
@@ -34,7 +34,7 @@ inline bool IsDarkBehindTheFace(Frame const& frame) {
   bool dark{true};
   for (uint8_t x{1u}; x < kLedsPerSide; x++) {
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-      dark = dark && (frame.GetVoxelsZFast(x, y) == 0u);
+      dark = dark && (frame.GetVoxelsZ(x, y) == 0u);
     }
   }
   return dark;

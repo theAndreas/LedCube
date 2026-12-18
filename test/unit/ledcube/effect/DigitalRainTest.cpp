@@ -33,7 +33,7 @@ TEST_F(DigitalRainTest, ShowsNoStreakAtFirst) {
 
   rain.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(1, 7), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsZ(1, 7), 0x00u);
 }
 
 /*!
@@ -47,7 +47,7 @@ TEST_F(DigitalRainTest, DrawsATailOfTwoAboveEachHead) {
 
   rain.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(1, 7), 0xE0u);
+  EXPECT_EQ(frame.GetVoxelsZ(1, 7), 0xE0u);
 }
 
 /*!
@@ -61,7 +61,7 @@ TEST_F(DigitalRainTest, CutsTheTailAtTheTop) {
 
   rain.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(0, 3), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(0, 3), 0x80u);
 }
 
 /*!
@@ -75,7 +75,7 @@ TEST_F(DigitalRainTest, DrawsTheTailAboveTheHeadAtTheBottom) {
 
   rain.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(1, 7), 0x07u);
+  EXPECT_EQ(frame.GetVoxelsZ(1, 7), 0x07u);
 }
 
 /*!

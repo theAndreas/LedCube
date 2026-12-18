@@ -83,8 +83,8 @@ void DrawLayer(Frame& frame, Layer layer) {
         Cells::ReadBitGroup(layer.cells, kRowCells, position))};
     uint8_t const voxels{voxels_of_row[cells_of_row]};
     auto const y{static_cast<uint8_t>(row * 2u)};
-    frame.SetVoxelsXFast(y, layer.z, voxels);
-    frame.SetVoxelsXFast(static_cast<uint8_t>(y + 1u), layer.z, voxels);
+    frame.SetVoxelsX(y, layer.z, voxels);
+    frame.SetVoxelsX(static_cast<uint8_t>(y + 1u), layer.z, voxels);
   }
 }
 

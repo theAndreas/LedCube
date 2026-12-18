@@ -32,7 +32,7 @@ TEST(CosineSurfaceTest, LightsTheTopOfTheColumnAtTheCorner) {
 
   surface.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(0, 0), 0x80u);
+  EXPECT_EQ(frame.GetVoxelsZ(0, 0), 0x80u);
 }
 
 /*!
@@ -45,7 +45,7 @@ TEST(CosineSurfaceTest, LightsTheBottomHalfAWaveAway) {
 
   surface.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(4, 4), 0x01u);
+  EXPECT_EQ(frame.GetVoxelsZ(4, 4), 0x01u);
 }
 
 /*!
@@ -58,7 +58,7 @@ TEST(CosineSurfaceTest, LightsAColumnAtTheSumOfItsCosines) {
 
   surface.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2, 0), 0x20u);
+  EXPECT_EQ(frame.GetVoxelsZ(2, 0), 0x20u);
 }
 
 /*!
@@ -72,7 +72,7 @@ TEST(CosineSurfaceTest, LightsOneVoxelAColumnOnWhatItDarkened) {
 
   surface.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(1, 6), 0x20u);
+  EXPECT_EQ(frame.GetVoxelsZ(1, 6), 0x20u);
 }
 
 /*!
@@ -87,7 +87,7 @@ TEST(CosineSurfaceTest, MovesTheWaveOnAQuarterTurnIn16Steps) {
 
   surface.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(2, 0), 0x04u);
+  EXPECT_EQ(frame.GetVoxelsZ(2, 0), 0x04u);
 }
 
 /*!
@@ -101,7 +101,7 @@ TEST(CosineSurfaceTest, RoundsTheMiddleUp) {
 
   surface.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsZFast(0, 0), 0x10u);
+  EXPECT_EQ(frame.GetVoxelsZ(0, 0), 0x10u);
 }
 
 /*!

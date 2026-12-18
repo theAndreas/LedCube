@@ -50,7 +50,7 @@ TEST_F(GrowingBoxTest, StartsAsTheVoxelInACornerOfChance) {
   box.Draw(frame);
 
   EXPECT_EQ(CountLit(frame), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(7, 0, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(7, 0, 0), 1u);
 }
 
 /*!
@@ -69,9 +69,9 @@ TEST_F(GrowingBoxTest, GrowsByAVoxelAStep) {
   box.Draw(frame);
 
   EXPECT_EQ(CountLit(frame), 20u);
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xE0u);
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 1), 0xA0u);
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 1), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0xE0u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 1), 0xA0u);
+  EXPECT_EQ(frame.GetVoxelsX(1, 1), 0x00u);
 }
 
 /*!
@@ -85,8 +85,8 @@ TEST_F(GrowingBoxTest, GrowsToTheEdgesOfTheCube) {
   box.Draw(frame);
 
   EXPECT_EQ(CountLit(frame), 80u);
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFFu);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x81u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsX(3, 0), 0x81u);
 }
 
 /*!
@@ -103,8 +103,8 @@ TEST_F(GrowingBoxTest, ShrinksIntoTheSecondCorner) {
 
   box.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0x7Fu);
-  EXPECT_EQ(frame.GetVoxelFast(7, 0, 0), 0u);
+  EXPECT_EQ(frame.GetVoxelsX(7, 7), 0x7Fu);
+  EXPECT_EQ(frame.GetVoxel(7, 0, 0), 0u);
 }
 
 /*!
@@ -125,7 +125,7 @@ TEST_F(GrowingBoxTest, IsDoneAsTheVoxelInTheSecondCorner) {
 
   EXPECT_TRUE(box.IsDone());
   EXPECT_EQ(CountLit(frame), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(0, 7, 7), 1u);
+  EXPECT_EQ(frame.GetVoxel(0, 7, 7), 1u);
 }
 
 /*!
@@ -149,7 +149,7 @@ TEST_F(GrowingBoxTest, StaysAtItsEnd) {
 
   EXPECT_TRUE(box.IsDone());
   EXPECT_EQ(CountLit(frame), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(0, 7, 7), 1u);
+  EXPECT_EQ(frame.GetVoxel(0, 7, 7), 1u);
 }
 
 /*!
@@ -166,8 +166,7 @@ TEST_P(GrowingBoxCornerTest, GrowsFromTheCornerOfItsSeed) {
   box.Draw(frame);
 
   EXPECT_EQ(CountLit(frame), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(sample.from.x, sample.from.y, sample.from.z),
-            1u);
+  EXPECT_EQ(frame.GetVoxel(sample.from.x, sample.from.y, sample.from.z), 1u);
 }
 
 /*!
@@ -184,8 +183,7 @@ TEST_P(GrowingBoxCornerTest, ShrinksIntoAnotherCorner) {
   box.Draw(frame);
 
   EXPECT_EQ(CountLit(frame), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(sample.into.x, sample.into.y, sample.into.z),
-            1u);
+  EXPECT_EQ(frame.GetVoxel(sample.into.x, sample.into.y, sample.into.z), 1u);
 }
 
 INSTANTIATE_TEST_SUITE_P(

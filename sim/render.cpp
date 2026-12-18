@@ -64,9 +64,8 @@ std::string RenderLayers(Frame const& frame) {
   for (uint8_t line{0u}; line < kLedsPerSide; line++) {
     uint8_t const x{FromTheTop(line)};
     text += Line([&frame, x](uint8_t z) {
-      return Row([&frame, x, z](uint8_t y) {
-        return frame.GetVoxelFast(x, y, z) != 0u;
-      });
+      return Row(
+          [&frame, x, z](uint8_t y) { return frame.GetVoxel(x, y, z) != 0u; });
     });
   }
   return text;
@@ -76,8 +75,8 @@ std::string RenderFront(Frame const& frame) {
   std::string text{kFrontName};
   for (uint8_t line{0u}; line < kLedsPerSide; line++) {
     uint8_t const z{FromTheTop(line)};
-    text += Row(
-        [&frame, z](uint8_t y) { return frame.GetVoxelsXFast(y, z) != 0u; });
+    text +=
+        Row([&frame, z](uint8_t y) { return frame.GetVoxelsX(y, z) != 0u; });
     text += '\n';
   }
   return text;

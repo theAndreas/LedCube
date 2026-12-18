@@ -39,7 +39,7 @@ TEST_F(BouncingBoxTest, StartsInTheCornerAtZero) {
   box.Draw(frame);
 
   EXPECT_EQ(CountLit(frame), 20u);
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x07u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x07u);
 }
 
 /*!
@@ -57,9 +57,9 @@ TEST_F(BouncingBoxTest, MovesAtASpeedOfItsOwnAlongEachAxis) {
 
   box.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelFast(5, 3, 4), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(7, 5, 6), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(4, 3, 4), 0u);
+  EXPECT_EQ(frame.GetVoxel(5, 3, 4), 1u);
+  EXPECT_EQ(frame.GetVoxel(7, 5, 6), 1u);
+  EXPECT_EQ(frame.GetVoxel(4, 3, 4), 0u);
 }
 
 /*!
@@ -74,7 +74,7 @@ TEST_F(BouncingBoxTest, BouncesOffAFaceOfTheCube) {
 
   box.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 5), 0x70u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 5), 0x70u);
 }
 
 /*!
@@ -89,7 +89,7 @@ TEST_F(BouncingBoxTest, ComesBackToTheFaceAtZero) {
 
   box.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(5, 3), 0x07u);
+  EXPECT_EQ(frame.GetVoxelsX(5, 3), 0x07u);
 }
 
 /*!
@@ -104,7 +104,7 @@ TEST_F(BouncingBoxTest, BouncesOffTheFaceAtZero) {
 
   box.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(5, 2), 0x0Eu);
+  EXPECT_EQ(frame.GetVoxelsX(5, 2), 0x0Eu);
 }
 
 /*!
@@ -162,7 +162,7 @@ TEST_P(BouncingBoxSpeedTest, GivesEachAxisASpeedOfChance) {
 
   box.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(sample.y, sample.z), sample.row);
+  EXPECT_EQ(frame.GetVoxelsX(sample.y, sample.z), sample.row);
 }
 
 INSTANTIATE_TEST_SUITE_P(

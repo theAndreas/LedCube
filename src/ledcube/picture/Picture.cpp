@@ -28,7 +28,7 @@ void Picture::SetVoxel(uint8_t x, uint8_t y, uint8_t z, Pen pen) {
   for (uint_fast8_t bit{0u}; bit < kBitPlanes; bit++) {
     bool const lit{
         utl::Bit<uint8_t>::ReadBit(pen.code(), static_cast<uint8_t>(bit))};
-    planes_[bit].WriteVoxelFast(x, y, z, lit);
+    planes_[bit].WriteVoxel(x, y, z, lit);
   }
 }
 
@@ -43,7 +43,7 @@ utl::Result<uint8_t> Picture::GetVoxelAt(uint8_t x, uint8_t y,
 uint8_t Picture::GetVoxel(uint8_t x, uint8_t y, uint8_t z) const {
   uint_fast8_t code{0u};
   for (uint_fast8_t bit{0u}; bit < kBitPlanes; bit++) {
-    bool const lit{planes_[bit].GetVoxelFast(x, y, z) != 0u};
+    bool const lit{planes_[bit].GetVoxel(x, y, z) != 0u};
     code =
         utl::Bit<uint_fast8_t>::WriteBit(code, static_cast<uint8_t>(bit), lit);
   }
@@ -67,15 +67,15 @@ void Picture::Lay(Frame const& drawn, Pen pen) {
 // Sets the voxels of the row at `y` and `z` that `drawn` lights to the code of
 // `pen`, a row of each plane at a time.
 void Picture::LayRow(Frame const& drawn_frame, uint8_t y, uint8_t z, Pen pen) {
-  uint8_t const drawn{drawn_frame.GetVoxelsXFast(y, z)};
+  uint8_t const drawn{drawn_frame.GetVoxelsX(y, z)};
   for (uint_fast8_t bit{0u}; bit < kBitPlanes; bit++) {
-    uint8_t const row{planes_[bit].GetVoxelsXFast(y, z)};
+    uint8_t const row{planes_[bit].GetVoxelsX(y, z)};
     uint8_t const kept{
         utl::Bit<uint8_t>::ReadBitGroup(row, utl::Bit<uint8_t>::Invert(drawn))};
     bool const lit{
         utl::Bit<uint8_t>::ReadBit(pen.code(), static_cast<uint8_t>(bit))};
     uint8_t const laid{lit ? utl::Bit<uint8_t>::Combine(kept, drawn) : kept};
-    planes_[bit].SetVoxelsXFast(y, z, laid);
+    planes_[bit].SetVoxelsX(y, z, laid);
   }
 }
 

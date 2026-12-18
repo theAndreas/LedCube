@@ -19,7 +19,7 @@ constexpr uint8_t kAnglePerLayer{32u};
 // Lights the voxel of layer `z` on the circle about the axis at `angle`.
 void LightOnTheCircle(Frame& frame, uint8_t angle, uint8_t z) {
   Voxel const voxel{internal::OnTheCircle(angle, z)};
-  frame.SetVoxelFast(voxel.x, voxel.y, voxel.z);
+  frame.SetVoxel(voxel.x, voxel.y, voxel.z);
 }
 
 }  // namespace

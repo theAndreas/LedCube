@@ -43,8 +43,8 @@ TEST_F(DropsTest, VisitsEachAtItsColumnAndHeight) {
 
   Frame const frame{DrawnFrom(drops)};
 
-  EXPECT_EQ(frame.GetVoxelFast(1, 7, 5), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(0, 3, 7), 1u);
+  EXPECT_EQ(frame.GetVoxel(1, 7, 5), 1u);
+  EXPECT_EQ(frame.GetVoxel(0, 3, 7), 1u);
 }
 
 /*!
@@ -56,8 +56,8 @@ TEST_F(DropsTest, LetsEachFallALayerAStep) {
 
   Frame const frame{DrawnFrom(drops)};
 
-  EXPECT_EQ(frame.GetVoxelFast(1, 7, 4), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(0, 3, 6), 1u);
+  EXPECT_EQ(frame.GetVoxel(1, 7, 4), 1u);
+  EXPECT_EQ(frame.GetVoxel(0, 3, 6), 1u);
 }
 
 }  // namespace

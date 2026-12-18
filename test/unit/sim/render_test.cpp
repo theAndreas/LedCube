@@ -49,9 +49,9 @@ TEST(RenderTest, ShowsADarkCubeAsEightLayersSideBySide) {
  */
 TEST(RenderTest, ShowsALayerFromAboveWithTheFrontAtTheBottom) {
   Frame frame{};
-  frame.SetVoxelFast(0, 0, 0);
-  frame.SetVoxelFast(7, 7, 7);
-  frame.SetVoxelFast(2, 5, 3);
+  frame.SetVoxel(0, 0, 0);
+  frame.SetVoxel(7, 7, 7);
+  frame.SetVoxel(2, 5, 3);
 
   std::string const text{RenderLayers(frame)};
 
@@ -83,8 +83,8 @@ TEST(RenderTest, ShowsALayerFromAboveWithTheFrontAtTheBottom) {
  */
 TEST(RenderTest, ShowsTheFrontWithTheTopLayerAtTheTop) {
   Frame frame{};
-  frame.SetVoxelFast(0, 0, 0);
-  frame.SetVoxelFast(5, 7, 7);
+  frame.SetVoxel(0, 0, 0);
+  frame.SetVoxel(5, 7, 7);
 
   std::string const text{RenderFront(frame)};
 
@@ -106,7 +106,7 @@ TEST(RenderTest, ShowsTheFrontWithTheTopLayerAtTheTop) {
  */
 TEST(RenderTest, ShowsAVoxelAtTheFrontWhereverItLiesBehindIt) {
   Frame frame{};
-  frame.SetVoxelFast(6, 3, 4);
+  frame.SetVoxel(6, 3, 4);
 
   std::string const text{RenderFront(frame)};
 

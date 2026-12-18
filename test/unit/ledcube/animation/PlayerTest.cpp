@@ -40,7 +40,7 @@ TEST(PlayerTest, DrawsTheAnimationItStarted) {
 
   EXPECT_EQ(player.Update(cube, 100u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x81u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x81u);
   EXPECT_EQ(cube.frames_marked, 1u);
 }
 
@@ -55,7 +55,7 @@ TEST(PlayerTest, MakesNoStepOnTheFirstUpdate) {
 
   EXPECT_EQ(player.Update(cube, 1000u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0u);
 }
 
 /*!
@@ -70,7 +70,7 @@ TEST(PlayerTest, HoldsAStepUntilItsTimeHasPassed) {
 
   EXPECT_EQ(UpdateShown(player, cube, 1009u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0u);
 }
 
 /*!
@@ -85,7 +85,7 @@ TEST(PlayerTest, StepsOnceItsTimeHasPassed) {
 
   EXPECT_EQ(UpdateShown(player, cube, 1010u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 1u);
 }
 
 /*!
@@ -100,7 +100,7 @@ TEST(PlayerTest, MakesOneStepAnUpdateHoweverLateItComes) {
 
   EXPECT_EQ(UpdateShown(player, cube, 1035u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 1u);
 }
 
 /*!
@@ -119,7 +119,7 @@ TEST(PlayerTest, CountsTheNextStepFromAnUpdateMoreThanAStepLate) {
 
   EXPECT_EQ(UpdateShown(player, cube, 1044u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 1u);
 }
 
 /*!
@@ -138,7 +138,7 @@ TEST(PlayerTest, CountsTheNextStepFromAnUpdateAtWhichTwoAreDue) {
 
   EXPECT_EQ(UpdateShown(player, cube, 1029u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 1u);
 }
 
 /*!
@@ -156,7 +156,7 @@ TEST(PlayerTest, KeepsTheTimeOfTheStepsAfterAnUpdateLessThanAStepLate) {
 
   EXPECT_EQ(UpdateShown(player, cube, 1020u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 2u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 2u);
 }
 
 /*!
@@ -171,7 +171,7 @@ TEST(PlayerTest, CountsTheTimeAcrossTheOverflowOfTheClock) {
 
   EXPECT_EQ(UpdateShown(player, cube, 0x00000004u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 1u);
 }
 
 /*!
@@ -190,7 +190,7 @@ TEST(PlayerTest, StepsAtEachUpdateWithoutATimeToAStep) {
 
   EXPECT_EQ(UpdateShown(player, cube, 100u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 2u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 2u);
 }
 
 /*!
@@ -208,7 +208,7 @@ TEST(PlayerTest, MakesNoStepOnceTheAnimationIsDone) {
 
   EXPECT_EQ(UpdateShown(player, cube, 40u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 3u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 3u);
 }
 
 /*!
@@ -269,7 +269,7 @@ TEST(PlayerTest, StartsTheTimeAgainOnAStart) {
 
   EXPECT_EQ(UpdateShown(player, cube, 1059u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0u);
 }
 
 /*!
@@ -286,7 +286,7 @@ TEST(PlayerTest, MakesTheAnimationAnewOnAStart) {
 
   EXPECT_EQ(UpdateShown(player, cube, 115u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0u);
 }
 
 /*!
@@ -302,7 +302,7 @@ TEST(PlayerTest, SwitchesToTheAnimationStartedNext) {
 
   EXPECT_EQ(UpdateShown(player, cube, 1010u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xFFu);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0xFFu);
 }
 
 /*!
@@ -333,7 +333,7 @@ TEST(PlayerTest, DrawsAgainOnAStartAfterAStop) {
 
   EXPECT_EQ(UpdateShown(player, cube, 110u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0x18u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x18u);
 }
 
 /*!
@@ -362,7 +362,7 @@ TEST(PlayerTest, ReportsAFrameThatWaitsToBeShown) {
 
   EXPECT_EQ(player.Update(cube, 100u), Error::kWrongState);
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0u);
   EXPECT_EQ(cube.frames_marked, 0u);
 }
 
@@ -382,7 +382,7 @@ TEST(PlayerTest, StepsWhileAFrameWaitsToBeShown) {
 
   EXPECT_EQ(UpdateShown(player, cube, 115u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 1u);
 }
 
 /*!
@@ -409,7 +409,7 @@ TEST(PlayerTest, StartsTheAnimationAtAnIndex) {
   EXPECT_EQ(player.StartAt(1u), utl::Status::Ok());
 
   ASSERT_EQ(player.Update(cube, 100u), utl::Status::Ok());
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xFFu);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0xFFu);
 }
 
 /*!
@@ -424,7 +424,7 @@ TEST(PlayerTest, StartsTheFirstAnimationAtIndexZero) {
 
   EXPECT_EQ(player.Update(cube, 1010u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 1u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 1u);
 }
 
 /*!
@@ -443,7 +443,7 @@ TEST(PlayerTest, MakesTheAnimationAnewAtAnIndex) {
 
   EXPECT_EQ(player.Update(cube, 115u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0u);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0u);
 }
 
 /*!
@@ -463,7 +463,7 @@ TEST(PlayerTest, RefusesAnIndexBeyondItsAnimations) {
   EXPECT_EQ(player.StartAt(2u), Error::kOutOfRange);
 
   ASSERT_EQ(player.Update(cube, 110u), utl::Status::Ok());
-  EXPECT_EQ(cube.frame.GetVoxelsXFast(0, 0), 0xFFu);
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0xFFu);
 }
 
 /*!
@@ -497,7 +497,7 @@ TEST(DrawAnimationTest, DrawsNothingForNoAnimation) {
 
   internal::DrawAnimation{frame}(utl::monostate{});
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0xFFu);
 }
 
 /*!
@@ -515,7 +515,7 @@ TEST(PlayerTest, DrawsTheAnimationOnAFrameWithoutAStep) {
   player.Draw(frame);
   player.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 1u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 1u);
 }
 
 }  // namespace

@@ -41,17 +41,16 @@ ledcube::LedCube<kDataPin, kClockPin, kStoragePin> cube;
 void SetChar(ledcube::Frame& frame, uint8_t code) {
   for (uint8_t row{0}; row < 8; row++) {
     uint8_t const z{static_cast<uint8_t>(7 - row)};
-    frame.SetVoxelsYFast(0, z,
-                         pgm_read_byte_near(&ledcube::kFontPc8x8[code][row]));
+    frame.SetVoxelsY(0, z, pgm_read_byte_near(&ledcube::kFontPc8x8[code][row]));
   }
 }
 
 // Three rows, and the glyph of the code 3.
 void DrawTheFirstFrame(ledcube::Frame& frame) {
   // None of these can fail: the rows lie within the cube.
-  frame.SetVoxelsX(1, 1, B01111110);
-  frame.SetVoxelsX(2, 7, B00111100);
-  frame.SetVoxelsX(3, 5, B00011000);
+  frame.SetVoxelsXAt(1, 1, B01111110);
+  frame.SetVoxelsXAt(2, 7, B00111100);
+  frame.SetVoxelsXAt(3, 5, B00011000);
   SetChar(frame, 3);
 }
 

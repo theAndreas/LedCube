@@ -11,9 +11,8 @@ void Rain::Step() { drops_.Step(); }
 
 void Rain::Draw(Frame& frame) const {
   frame.ClearVoxels();
-  drops_.ForEachInCube([&frame](Voxel const& drop) {
-    frame.SetVoxelFast(drop.x, drop.y, drop.z);
-  });
+  drops_.ForEachInCube(
+      [&frame](Voxel const& drop) { frame.SetVoxel(drop.x, drop.y, drop.z); });
 }
 
 }  // namespace ledcube

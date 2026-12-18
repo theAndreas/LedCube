@@ -32,9 +32,9 @@ TEST(SplashTest, StartsAsADropAtTheTop) {
 
   splash.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 7), 0x18u);
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 7), 0x18u);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 6), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 7), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(4, 7), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 6), 0x00u);
 }
 
 /*!
@@ -47,7 +47,7 @@ TEST(SplashTest, DarkensWhatItFindsFirst) {
 
   splash.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x00u);
 }
 
 /*!
@@ -60,8 +60,8 @@ TEST(SplashTest, FallsALayerAStep) {
 
   splash.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 4), 0x18u);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 5), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 4), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 5), 0x00u);
 }
 
 /*!
@@ -75,7 +75,7 @@ TEST(SplashTest, ReachesTheBottomAfter7Steps) {
 
   splash.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 0), 0x18u);
 }
 
 /*!
@@ -89,8 +89,8 @@ TEST(SplashTest, SplashesARingAtTheBottom) {
 
   splash.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 0), 0x3Cu);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x24u);
+  EXPECT_EQ(frame.GetVoxelsX(2, 0), 0x3Cu);
+  EXPECT_EQ(frame.GetVoxelsX(3, 0), 0x24u);
 }
 
 /*!
@@ -104,8 +104,8 @@ TEST(SplashTest, SpreadsTheRingOut) {
 
   splash.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x7Eu);
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0xC3u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x7Eu);
+  EXPECT_EQ(frame.GetVoxelsX(1, 0), 0xC3u);
 }
 
 /*!
@@ -132,8 +132,8 @@ TEST(SplashTest, IsDoneAndDarkOnceTheRingIsGone) {
   splash.Draw(frame);
 
   EXPECT_TRUE(splash.IsDone());
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00u);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 0), 0x00u);
 }
 
 /*!

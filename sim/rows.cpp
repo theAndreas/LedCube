@@ -15,7 +15,7 @@ Rows ToRows(Frame const& frame) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {
       size_t const index{(static_cast<size_t>(z) * kLedsPerSide) + y};
-      rows[index] = frame.GetVoxelsXFast(y, z);
+      rows[index] = frame.GetVoxelsX(y, z);
     }
   }
   return rows;

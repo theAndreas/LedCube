@@ -30,12 +30,12 @@ TEST(TransformTest, RefusesACircleBeyondTheCube) {
  */
 TEST(TransformTest, ShiftsTheLastRowDownward) {
   Frame frame;
-  frame.SetVoxelsXFast(7, 1, 0x08);
+  frame.SetVoxelsX(7, 1, 0x08);
 
   ShiftDownward(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0x08);
-  EXPECT_EQ(frame.GetVoxelsXFast(7, 1), 0x00);
+  EXPECT_EQ(frame.GetVoxelsX(7, 0), 0x08);
+  EXPECT_EQ(frame.GetVoxelsX(7, 1), 0x00);
 }
 
 /*!
@@ -44,11 +44,11 @@ TEST(TransformTest, ShiftsTheLastRowDownward) {
  */
 TEST(TransformTest, ShiftsAVoxelForward) {
   Frame frame;
-  frame.SetVoxelsXFast(1, 0, 0x08);
+  frame.SetVoxelsX(1, 0, 0x08);
 
   ShiftForward(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x04);
+  EXPECT_EQ(frame.GetVoxelsX(1, 0), 0x04);
 }
 
 /*!
@@ -56,11 +56,11 @@ TEST(TransformTest, ShiftsAVoxelForward) {
  */
 TEST(TransformTest, DropsTheFrontVoxelShiftingForward) {
   Frame frame;
-  frame.SetVoxelsXFast(1, 0, 0x01);
+  frame.SetVoxelsX(1, 0, 0x01);
 
   ShiftForward(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x00);
+  EXPECT_EQ(frame.GetVoxelsX(1, 0), 0x00);
 }
 
 /*!
@@ -68,11 +68,11 @@ TEST(TransformTest, DropsTheFrontVoxelShiftingForward) {
  */
 TEST(TransformTest, TurnsTheFrontVoxelToTheBackShiftingForward) {
   Frame frame;
-  frame.SetVoxelsXFast(1, 0, 0x01);
+  frame.SetVoxelsX(1, 0, 0x01);
 
   ShiftForward(frame, true);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x80);
+  EXPECT_EQ(frame.GetVoxelsX(1, 0), 0x80);
 }
 
 /*!
@@ -81,11 +81,11 @@ TEST(TransformTest, TurnsTheFrontVoxelToTheBackShiftingForward) {
  */
 TEST(TransformTest, ShiftsAVoxelBackward) {
   Frame frame;
-  frame.SetVoxelsXFast(1, 0, 0x08);
+  frame.SetVoxelsX(1, 0, 0x08);
 
   ShiftBackward(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x10);
+  EXPECT_EQ(frame.GetVoxelsX(1, 0), 0x10);
 }
 
 /*!
@@ -93,11 +93,11 @@ TEST(TransformTest, ShiftsAVoxelBackward) {
  */
 TEST(TransformTest, DropsTheBackVoxelShiftingBackward) {
   Frame frame;
-  frame.SetVoxelsXFast(1, 0, 0x80);
+  frame.SetVoxelsX(1, 0, 0x80);
 
   ShiftBackward(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x00);
+  EXPECT_EQ(frame.GetVoxelsX(1, 0), 0x00);
 }
 
 /*!
@@ -105,11 +105,11 @@ TEST(TransformTest, DropsTheBackVoxelShiftingBackward) {
  */
 TEST(TransformTest, TurnsTheBackVoxelToTheFrontShiftingBackward) {
   Frame frame;
-  frame.SetVoxelsXFast(1, 0, 0x80);
+  frame.SetVoxelsX(1, 0, 0x80);
 
   ShiftBackward(frame, true);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x01);
+  EXPECT_EQ(frame.GetVoxelsX(1, 0), 0x01);
 }
 
 /*!
@@ -117,13 +117,13 @@ TEST(TransformTest, TurnsTheBackVoxelToTheFrontShiftingBackward) {
  */
 TEST(TransformTest, ShiftsARowUpward) {
   Frame frame;
-  frame.SetVoxelsXFast(1, 0, 0x08);
+  frame.SetVoxelsX(1, 0, 0x08);
 
   ShiftUpward(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 1), 0x08);
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x00);
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 2), 0x00);
+  EXPECT_EQ(frame.GetVoxelsX(1, 1), 0x08);
+  EXPECT_EQ(frame.GetVoxelsX(1, 0), 0x00);
+  EXPECT_EQ(frame.GetVoxelsX(1, 2), 0x00);
 }
 
 /*!
@@ -132,13 +132,13 @@ TEST(TransformTest, ShiftsARowUpward) {
  */
 TEST(TransformTest, AddsTwoShiftsUp) {
   Frame frame;
-  frame.SetVoxelsXFast(1, 0, 0x08);
+  frame.SetVoxelsX(1, 0, 0x08);
 
   ShiftUpward(frame);
   ShiftUpward(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 2), 0x08);
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 1), 0x00);
+  EXPECT_EQ(frame.GetVoxelsX(1, 2), 0x08);
+  EXPECT_EQ(frame.GetVoxelsX(1, 1), 0x00);
 }
 
 /*!
@@ -146,12 +146,12 @@ TEST(TransformTest, AddsTwoShiftsUp) {
  */
 TEST(TransformTest, DropsTheTopRowShiftingUpward) {
   Frame frame;
-  frame.SetVoxelsXFast(1, 7, 0x08);
+  frame.SetVoxelsX(1, 7, 0x08);
 
   ShiftUpward(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x00);
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 7), 0x00);
+  EXPECT_EQ(frame.GetVoxelsX(1, 0), 0x00);
+  EXPECT_EQ(frame.GetVoxelsX(1, 7), 0x00);
 }
 
 /*!
@@ -159,11 +159,11 @@ TEST(TransformTest, DropsTheTopRowShiftingUpward) {
  */
 TEST(TransformTest, TurnsTheTopRowToTheBottomShiftingUpward) {
   Frame frame;
-  frame.SetVoxelsXFast(1, 7, 0x08);
+  frame.SetVoxelsX(1, 7, 0x08);
 
   ShiftUpward(frame, true);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x08);
+  EXPECT_EQ(frame.GetVoxelsX(1, 0), 0x08);
 }
 
 /*!
@@ -171,12 +171,12 @@ TEST(TransformTest, TurnsTheTopRowToTheBottomShiftingUpward) {
  */
 TEST(TransformTest, ShiftsARowDownward) {
   Frame frame;
-  frame.SetVoxelsXFast(1, 1, 0x08);
+  frame.SetVoxelsX(1, 1, 0x08);
 
   ShiftDownward(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x08);
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 1), 0x00);
+  EXPECT_EQ(frame.GetVoxelsX(1, 0), 0x08);
+  EXPECT_EQ(frame.GetVoxelsX(1, 1), 0x00);
 }
 
 /*!
@@ -184,12 +184,12 @@ TEST(TransformTest, ShiftsARowDownward) {
  */
 TEST(TransformTest, DropsTheBottomRowShiftingDownward) {
   Frame frame;
-  frame.SetVoxelsXFast(1, 0, 0x08);
+  frame.SetVoxelsX(1, 0, 0x08);
 
   ShiftDownward(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 0), 0x00);
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 7), 0x00);
+  EXPECT_EQ(frame.GetVoxelsX(1, 0), 0x00);
+  EXPECT_EQ(frame.GetVoxelsX(1, 7), 0x00);
 }
 
 /*!
@@ -197,11 +197,11 @@ TEST(TransformTest, DropsTheBottomRowShiftingDownward) {
  */
 TEST(TransformTest, TurnsTheBottomRowToTheTopShiftingDownward) {
   Frame frame;
-  frame.SetVoxelsXFast(1, 0, 0x08);
+  frame.SetVoxelsX(1, 0, 0x08);
 
   ShiftDownward(frame, true);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 7), 0x08);
+  EXPECT_EQ(frame.GetVoxelsX(1, 7), 0x08);
 }
 
 /*!
@@ -209,12 +209,12 @@ TEST(TransformTest, TurnsTheBottomRowToTheTopShiftingDownward) {
  */
 TEST(TransformTest, ShiftsARowLeft) {
   Frame frame;
-  frame.SetVoxelsXFast(3, 0, 0x08);
+  frame.SetVoxelsX(3, 0, 0x08);
 
   ShiftLeft(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 0), 0x08);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x00);
+  EXPECT_EQ(frame.GetVoxelsX(2, 0), 0x08);
+  EXPECT_EQ(frame.GetVoxelsX(3, 0), 0x00);
 }
 
 /*!
@@ -222,12 +222,12 @@ TEST(TransformTest, ShiftsARowLeft) {
  */
 TEST(TransformTest, DropsTheLeftRowShiftingLeft) {
   Frame frame;
-  frame.SetVoxelsXFast(0, 0, 0x08);
+  frame.SetVoxelsX(0, 0, 0x08);
 
   ShiftLeft(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00);
-  EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0x00);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x00);
+  EXPECT_EQ(frame.GetVoxelsX(7, 0), 0x00);
 }
 
 /*!
@@ -235,11 +235,11 @@ TEST(TransformTest, DropsTheLeftRowShiftingLeft) {
  */
 TEST(TransformTest, TurnsTheLeftRowToTheRightShiftingLeft) {
   Frame frame;
-  frame.SetVoxelsXFast(0, 0, 0x08);
+  frame.SetVoxelsX(0, 0, 0x08);
 
   ShiftLeft(frame, true);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0x08);
+  EXPECT_EQ(frame.GetVoxelsX(7, 0), 0x08);
 }
 
 /*!
@@ -247,13 +247,13 @@ TEST(TransformTest, TurnsTheLeftRowToTheRightShiftingLeft) {
  */
 TEST(TransformTest, ShiftsARowRight) {
   Frame frame;
-  frame.SetVoxelsXFast(3, 0, 0x08);
+  frame.SetVoxelsX(3, 0, 0x08);
 
   ShiftRight(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 0), 0x08);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x00);
-  EXPECT_EQ(frame.GetVoxelsXFast(5, 0), 0x00);
+  EXPECT_EQ(frame.GetVoxelsX(4, 0), 0x08);
+  EXPECT_EQ(frame.GetVoxelsX(3, 0), 0x00);
+  EXPECT_EQ(frame.GetVoxelsX(5, 0), 0x00);
 }
 
 /*!
@@ -261,12 +261,12 @@ TEST(TransformTest, ShiftsARowRight) {
  */
 TEST(TransformTest, DropsTheRightRowShiftingRight) {
   Frame frame;
-  frame.SetVoxelsXFast(7, 0, 0x08);
+  frame.SetVoxelsX(7, 0, 0x08);
 
   ShiftRight(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x00);
-  EXPECT_EQ(frame.GetVoxelsXFast(7, 0), 0x00);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x00);
+  EXPECT_EQ(frame.GetVoxelsX(7, 0), 0x00);
 }
 
 /*!
@@ -274,11 +274,11 @@ TEST(TransformTest, DropsTheRightRowShiftingRight) {
  */
 TEST(TransformTest, TurnsTheRightRowToTheLeftShiftingRight) {
   Frame frame;
-  frame.SetVoxelsXFast(7, 0, 0x08);
+  frame.SetVoxelsX(7, 0, 0x08);
 
   ShiftRight(frame, true);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0x08);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0x08);
 }
 
 /*!
@@ -297,13 +297,13 @@ TEST(TransformTest, RefusesTheCircleZero) {
  */
 TEST(TransformTest, TurnsTheOuterCircleClockwiseAboutZ) {
   Frame frame;
-  frame.SetVoxelFast(0, 3, 0);
+  frame.SetVoxel(0, 3, 0);
 
   EXPECT_EQ(ShiftCircle(frame, Axis::kZ, RotationDirection::kClockwise, 1),
             utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(0, 2, 0), 1);
-  EXPECT_EQ(frame.GetVoxelFast(0, 3, 0), 0);
+  EXPECT_EQ(frame.GetVoxel(0, 2, 0), 1);
+  EXPECT_EQ(frame.GetVoxel(0, 3, 0), 0);
 }
 
 /*!
@@ -312,16 +312,16 @@ TEST(TransformTest, TurnsTheOuterCircleClockwiseAboutZ) {
  */
 TEST(TransformTest, AddsTwoTurnsOfACircleUp) {
   Frame frame;
-  frame.SetVoxelFast(0, 3, 0);
+  frame.SetVoxel(0, 3, 0);
 
   EXPECT_EQ(ShiftCircle(frame, Axis::kZ, RotationDirection::kClockwise, 1),
             utl::Status::Ok());
   EXPECT_EQ(ShiftCircle(frame, Axis::kZ, RotationDirection::kClockwise, 1),
             utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(0, 1, 0), 1);
-  EXPECT_EQ(frame.GetVoxelFast(0, 2, 0), 0);
-  EXPECT_EQ(frame.GetVoxelFast(0, 3, 0), 0);
+  EXPECT_EQ(frame.GetVoxel(0, 1, 0), 1);
+  EXPECT_EQ(frame.GetVoxel(0, 2, 0), 0);
+  EXPECT_EQ(frame.GetVoxel(0, 3, 0), 0);
 }
 
 /*!
@@ -330,13 +330,13 @@ TEST(TransformTest, AddsTwoTurnsOfACircleUp) {
  */
 TEST(TransformTest, TurnsACornerClockwiseAboutZ) {
   Frame frame;
-  frame.SetVoxelFast(0, 0, 0);
+  frame.SetVoxel(0, 0, 0);
 
   EXPECT_EQ(ShiftCircle(frame, Axis::kZ, RotationDirection::kClockwise, 1),
             utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(1, 0, 0), 1);
-  EXPECT_EQ(frame.GetVoxelFast(0, 0, 0), 0);
+  EXPECT_EQ(frame.GetVoxel(1, 0, 0), 1);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 0), 0);
 }
 
 /*!
@@ -345,14 +345,14 @@ TEST(TransformTest, TurnsACornerClockwiseAboutZ) {
  */
 TEST(TransformTest, TurnsTheOuterCircleCounterclockwiseAboutZ) {
   Frame frame;
-  frame.SetVoxelFast(3, 0, 0);
+  frame.SetVoxel(3, 0, 0);
 
   EXPECT_EQ(
       ShiftCircle(frame, Axis::kZ, RotationDirection::kCounterclockwise, 1),
       utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(2, 0, 0), 1);
-  EXPECT_EQ(frame.GetVoxelFast(3, 0, 0), 0);
+  EXPECT_EQ(frame.GetVoxel(2, 0, 0), 1);
+  EXPECT_EQ(frame.GetVoxel(3, 0, 0), 0);
 }
 
 /*!
@@ -361,14 +361,14 @@ TEST(TransformTest, TurnsTheOuterCircleCounterclockwiseAboutZ) {
  */
 TEST(TransformTest, TurnsACornerCounterclockwiseAboutZ) {
   Frame frame;
-  frame.SetVoxelFast(0, 0, 0);
+  frame.SetVoxel(0, 0, 0);
 
   EXPECT_EQ(
       ShiftCircle(frame, Axis::kZ, RotationDirection::kCounterclockwise, 1),
       utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(0, 1, 0), 1);
-  EXPECT_EQ(frame.GetVoxelFast(0, 0, 0), 0);
+  EXPECT_EQ(frame.GetVoxel(0, 1, 0), 1);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 0), 0);
 }
 
 /*!
@@ -377,13 +377,13 @@ TEST(TransformTest, TurnsACornerCounterclockwiseAboutZ) {
  */
 TEST(TransformTest, TurnsTheInnerCircleAboutZ) {
   Frame frame;
-  frame.SetVoxelFast(3, 4, 0);
+  frame.SetVoxel(3, 4, 0);
 
   EXPECT_EQ(ShiftCircle(frame, Axis::kZ, RotationDirection::kClockwise, 4),
             utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(3, 3, 0), 1);
-  EXPECT_EQ(frame.GetVoxelFast(3, 4, 0), 0);
+  EXPECT_EQ(frame.GetVoxel(3, 3, 0), 1);
+  EXPECT_EQ(frame.GetVoxel(3, 4, 0), 0);
 }
 
 /*!
@@ -392,12 +392,12 @@ TEST(TransformTest, TurnsTheInnerCircleAboutZ) {
  */
 TEST(TransformTest, TurnsTheCircleOfEveryLayerAboutZ) {
   Frame frame;
-  frame.SetVoxelFast(0, 3, 7);
+  frame.SetVoxel(0, 3, 7);
 
   EXPECT_EQ(ShiftCircle(frame, Axis::kZ, RotationDirection::kClockwise, 1),
             utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(0, 2, 7), 1);
+  EXPECT_EQ(frame.GetVoxel(0, 2, 7), 1);
 }
 
 /*!
@@ -406,13 +406,13 @@ TEST(TransformTest, TurnsTheCircleOfEveryLayerAboutZ) {
  */
 TEST(TransformTest, TurnsTheOuterCircleClockwiseAboutX) {
   Frame frame;
-  frame.SetVoxelFast(0, 0, 3);
+  frame.SetVoxel(0, 0, 3);
 
   EXPECT_EQ(ShiftCircle(frame, Axis::kX, RotationDirection::kClockwise, 1),
             utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(0, 0, 2), 1);
-  EXPECT_EQ(frame.GetVoxelFast(0, 0, 3), 0);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 2), 1);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 3), 0);
 }
 
 /*!
@@ -421,13 +421,13 @@ TEST(TransformTest, TurnsTheOuterCircleClockwiseAboutX) {
  */
 TEST(TransformTest, TurnsACornerClockwiseAboutX) {
   Frame frame;
-  frame.SetVoxelFast(0, 0, 0);
+  frame.SetVoxel(0, 0, 0);
 
   EXPECT_EQ(ShiftCircle(frame, Axis::kX, RotationDirection::kClockwise, 1),
             utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(0, 1, 0), 1);
-  EXPECT_EQ(frame.GetVoxelFast(0, 0, 0), 0);
+  EXPECT_EQ(frame.GetVoxel(0, 1, 0), 1);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 0), 0);
 }
 
 /*!
@@ -436,14 +436,14 @@ TEST(TransformTest, TurnsACornerClockwiseAboutX) {
  */
 TEST(TransformTest, TurnsTheOuterCircleCounterclockwiseAboutX) {
   Frame frame;
-  frame.SetVoxelFast(0, 3, 0);
+  frame.SetVoxel(0, 3, 0);
 
   EXPECT_EQ(
       ShiftCircle(frame, Axis::kX, RotationDirection::kCounterclockwise, 1),
       utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(0, 2, 0), 1);
-  EXPECT_EQ(frame.GetVoxelFast(0, 3, 0), 0);
+  EXPECT_EQ(frame.GetVoxel(0, 2, 0), 1);
+  EXPECT_EQ(frame.GetVoxel(0, 3, 0), 0);
 }
 
 /*!
@@ -452,13 +452,13 @@ TEST(TransformTest, TurnsTheOuterCircleCounterclockwiseAboutX) {
  */
 TEST(TransformTest, TurnsTheCircleOfEveryPlaneAboutX) {
   Frame frame;
-  frame.SetVoxelFast(7, 0, 3);
+  frame.SetVoxel(7, 0, 3);
 
   EXPECT_EQ(ShiftCircle(frame, Axis::kX, RotationDirection::kClockwise, 1),
             utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(7, 0, 2), 1);
-  EXPECT_EQ(frame.GetVoxelFast(7, 0, 3), 0);
+  EXPECT_EQ(frame.GetVoxel(7, 0, 2), 1);
+  EXPECT_EQ(frame.GetVoxel(7, 0, 3), 0);
 }
 
 /*!
@@ -467,13 +467,13 @@ TEST(TransformTest, TurnsTheCircleOfEveryPlaneAboutX) {
  */
 TEST(TransformTest, TurnsTheOuterCircleClockwiseAboutY) {
   Frame frame;
-  frame.SetVoxelFast(3, 0, 0);
+  frame.SetVoxel(3, 0, 0);
 
   EXPECT_EQ(ShiftCircle(frame, Axis::kY, RotationDirection::kClockwise, 1),
             utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(2, 0, 0), 1);
-  EXPECT_EQ(frame.GetVoxelFast(3, 0, 0), 0);
+  EXPECT_EQ(frame.GetVoxel(2, 0, 0), 1);
+  EXPECT_EQ(frame.GetVoxel(3, 0, 0), 0);
 }
 
 /*!
@@ -482,13 +482,13 @@ TEST(TransformTest, TurnsTheOuterCircleClockwiseAboutY) {
  */
 TEST(TransformTest, TurnsACornerClockwiseAboutY) {
   Frame frame;
-  frame.SetVoxelFast(0, 0, 0);
+  frame.SetVoxel(0, 0, 0);
 
   EXPECT_EQ(ShiftCircle(frame, Axis::kY, RotationDirection::kClockwise, 1),
             utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(0, 0, 1), 1);
-  EXPECT_EQ(frame.GetVoxelFast(0, 0, 0), 0);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 1), 1);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 0), 0);
 }
 
 /*!
@@ -497,14 +497,14 @@ TEST(TransformTest, TurnsACornerClockwiseAboutY) {
  */
 TEST(TransformTest, TurnsTheOuterCircleCounterclockwiseAboutY) {
   Frame frame;
-  frame.SetVoxelFast(0, 0, 3);
+  frame.SetVoxel(0, 0, 3);
 
   EXPECT_EQ(
       ShiftCircle(frame, Axis::kY, RotationDirection::kCounterclockwise, 1),
       utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(0, 0, 2), 1);
-  EXPECT_EQ(frame.GetVoxelFast(0, 0, 3), 0);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 2), 1);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 3), 0);
 }
 
 /*!
@@ -513,13 +513,13 @@ TEST(TransformTest, TurnsTheOuterCircleCounterclockwiseAboutY) {
  */
 TEST(TransformTest, TurnsTheCircleOfEveryPlaneAboutY) {
   Frame frame;
-  frame.SetVoxelFast(3, 7, 0);
+  frame.SetVoxel(3, 7, 0);
 
   EXPECT_EQ(ShiftCircle(frame, Axis::kY, RotationDirection::kClockwise, 1),
             utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(2, 7, 0), 1);
-  EXPECT_EQ(frame.GetVoxelFast(3, 7, 0), 0);
+  EXPECT_EQ(frame.GetVoxel(2, 7, 0), 1);
+  EXPECT_EQ(frame.GetVoxel(3, 7, 0), 0);
 }
 
 /*!
@@ -553,13 +553,13 @@ TEST(TransformTest, RefusesADirectionItDoesNotName) {
  */
 TEST(TransformTest, RotatesAboutZClockwise) {
   Frame frame;
-  frame.SetVoxelFast(0, 3, 4);
+  frame.SetVoxel(0, 3, 4);
 
   EXPECT_EQ(Rotate(frame, Axis::kZ, RotationDirection::kClockwise),
             utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(4, 0, 4), 1);
-  EXPECT_EQ(frame.GetVoxelFast(0, 3, 4), 0);
+  EXPECT_EQ(frame.GetVoxel(4, 0, 4), 1);
+  EXPECT_EQ(frame.GetVoxel(0, 3, 4), 0);
 }
 
 /*!
@@ -568,13 +568,13 @@ TEST(TransformTest, RotatesAboutZClockwise) {
  */
 TEST(TransformTest, RotatesAboutZCounterclockwise) {
   Frame frame;
-  frame.SetVoxelFast(0, 3, 4);
+  frame.SetVoxel(0, 3, 4);
 
   EXPECT_EQ(Rotate(frame, Axis::kZ, RotationDirection::kCounterclockwise),
             utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(3, 7, 4), 1);
-  EXPECT_EQ(frame.GetVoxelFast(0, 3, 4), 0);
+  EXPECT_EQ(frame.GetVoxel(3, 7, 4), 1);
+  EXPECT_EQ(frame.GetVoxel(0, 3, 4), 0);
 }
 
 /*!
@@ -583,13 +583,13 @@ TEST(TransformTest, RotatesAboutZCounterclockwise) {
  */
 TEST(TransformTest, RotatesAboutXClockwise) {
   Frame frame;
-  frame.SetVoxelFast(5, 0, 3);
+  frame.SetVoxel(5, 0, 3);
 
   EXPECT_EQ(Rotate(frame, Axis::kX, RotationDirection::kClockwise),
             utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(5, 4, 0), 1);
-  EXPECT_EQ(frame.GetVoxelFast(5, 0, 3), 0);
+  EXPECT_EQ(frame.GetVoxel(5, 4, 0), 1);
+  EXPECT_EQ(frame.GetVoxel(5, 0, 3), 0);
 }
 
 /*!
@@ -598,13 +598,13 @@ TEST(TransformTest, RotatesAboutXClockwise) {
  */
 TEST(TransformTest, RotatesAboutYClockwise) {
   Frame frame;
-  frame.SetVoxelFast(3, 6, 0);
+  frame.SetVoxel(3, 6, 0);
 
   EXPECT_EQ(Rotate(frame, Axis::kY, RotationDirection::kClockwise),
             utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(0, 6, 4), 1);
-  EXPECT_EQ(frame.GetVoxelFast(3, 6, 0), 0);
+  EXPECT_EQ(frame.GetVoxel(0, 6, 4), 1);
+  EXPECT_EQ(frame.GetVoxel(3, 6, 0), 0);
 }
 
 /*!
@@ -618,8 +618,8 @@ TEST(TransformTest, KeepsEveryVoxelLitWhenItRotates) {
   EXPECT_EQ(Rotate(frame, Axis::kY, RotationDirection::kClockwise),
             utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFF);
-  EXPECT_EQ(frame.GetVoxelsXFast(7, 7), 0xFF);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0xFF);
+  EXPECT_EQ(frame.GetVoxelsX(7, 7), 0xFF);
 }
 
 /*!
@@ -630,8 +630,8 @@ TEST(TransformTest, KeepsEveryVoxelLitWhenItRotates) {
  */
 TEST(TransformTest, GivesTheFrameBackAfterFourQuarterTurns) {
   Frame frame;
-  frame.SetVoxelsXFast(1, 2, 0x35);
-  frame.SetVoxelsXFast(6, 7, 0x81);
+  frame.SetVoxelsX(1, 2, 0x35);
+  frame.SetVoxelsX(6, 7, 0x81);
   ASSERT_EQ(Rotate(frame, Axis::kX, RotationDirection::kClockwise),
             utl::Status::Ok());
   ASSERT_EQ(Rotate(frame, Axis::kX, RotationDirection::kClockwise),
@@ -642,8 +642,8 @@ TEST(TransformTest, GivesTheFrameBackAfterFourQuarterTurns) {
   EXPECT_EQ(Rotate(frame, Axis::kX, RotationDirection::kClockwise),
             utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 2), 0x35);
-  EXPECT_EQ(frame.GetVoxelsXFast(6, 7), 0x81);
+  EXPECT_EQ(frame.GetVoxelsX(1, 2), 0x35);
+  EXPECT_EQ(frame.GetVoxelsX(6, 7), 0x81);
 }
 
 /*!
@@ -652,14 +652,14 @@ TEST(TransformTest, GivesTheFrameBackAfterFourQuarterTurns) {
  */
 TEST(TransformTest, RefusesToRotateAboutAnAxisItDoesNotName) {
   Frame frame;
-  frame.SetVoxelFast(0, 3, 4);
+  frame.SetVoxel(0, 3, 4);
   // A value no enumerator names, which Rotate() refuses (coding-style.md T-15).
   Axis const unnamed{static_cast<Axis>(3)};
 
   EXPECT_EQ(Rotate(frame, unnamed, RotationDirection::kClockwise),
             Error::kOutOfRange);
 
-  EXPECT_EQ(frame.GetVoxelFast(0, 3, 4), 1);
+  EXPECT_EQ(frame.GetVoxel(0, 3, 4), 1);
 }
 
 /*!
@@ -668,13 +668,13 @@ TEST(TransformTest, RefusesToRotateAboutAnAxisItDoesNotName) {
  */
 TEST(TransformTest, RefusesToRotateInADirectionItDoesNotName) {
   Frame frame;
-  frame.SetVoxelFast(0, 3, 4);
+  frame.SetVoxel(0, 3, 4);
   // A value no enumerator names, which Rotate() refuses (coding-style.md T-15).
   RotationDirection const unnamed{static_cast<RotationDirection>(2)};
 
   EXPECT_EQ(Rotate(frame, Axis::kZ, unnamed), Error::kOutOfRange);
 
-  EXPECT_EQ(frame.GetVoxelFast(0, 3, 4), 1);
+  EXPECT_EQ(frame.GetVoxel(0, 3, 4), 1);
 }
 
 /*!
@@ -682,12 +682,12 @@ TEST(TransformTest, RefusesToRotateInADirectionItDoesNotName) {
  */
 TEST(TransformTest, MirrorsAcrossX) {
   Frame frame;
-  frame.SetVoxelFast(1, 2, 3);
+  frame.SetVoxel(1, 2, 3);
 
   EXPECT_EQ(Mirror(frame, Axis::kX), utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(6, 2, 3), 1);
-  EXPECT_EQ(frame.GetVoxelFast(1, 2, 3), 0);
+  EXPECT_EQ(frame.GetVoxel(6, 2, 3), 1);
+  EXPECT_EQ(frame.GetVoxel(1, 2, 3), 0);
 }
 
 /*!
@@ -695,12 +695,12 @@ TEST(TransformTest, MirrorsAcrossX) {
  */
 TEST(TransformTest, MirrorsAcrossY) {
   Frame frame;
-  frame.SetVoxelFast(1, 2, 3);
+  frame.SetVoxel(1, 2, 3);
 
   EXPECT_EQ(Mirror(frame, Axis::kY), utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(1, 5, 3), 1);
-  EXPECT_EQ(frame.GetVoxelFast(1, 2, 3), 0);
+  EXPECT_EQ(frame.GetVoxel(1, 5, 3), 1);
+  EXPECT_EQ(frame.GetVoxel(1, 2, 3), 0);
 }
 
 /*!
@@ -708,12 +708,12 @@ TEST(TransformTest, MirrorsAcrossY) {
  */
 TEST(TransformTest, MirrorsAcrossZ) {
   Frame frame;
-  frame.SetVoxelFast(1, 2, 3);
+  frame.SetVoxel(1, 2, 3);
 
   EXPECT_EQ(Mirror(frame, Axis::kZ), utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(1, 2, 4), 1);
-  EXPECT_EQ(frame.GetVoxelFast(1, 2, 3), 0);
+  EXPECT_EQ(frame.GetVoxel(1, 2, 4), 1);
+  EXPECT_EQ(frame.GetVoxel(1, 2, 3), 0);
 }
 
 /*!
@@ -722,12 +722,12 @@ TEST(TransformTest, MirrorsAcrossZ) {
  */
 TEST(TransformTest, MirrorsTheVoxelsAtTheFarEdgeAsWell) {
   Frame frame;
-  frame.SetVoxelFast(7, 0, 0);
+  frame.SetVoxel(7, 0, 0);
 
   EXPECT_EQ(Mirror(frame, Axis::kX), utl::Status::Ok());
 
-  EXPECT_EQ(frame.GetVoxelFast(0, 0, 0), 1);
-  EXPECT_EQ(frame.GetVoxelFast(7, 0, 0), 0);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 0), 1);
+  EXPECT_EQ(frame.GetVoxel(7, 0, 0), 0);
 }
 
 /*!
@@ -736,13 +736,13 @@ TEST(TransformTest, MirrorsTheVoxelsAtTheFarEdgeAsWell) {
  */
 TEST(TransformTest, RefusesToMirrorAcrossAnAxisItDoesNotName) {
   Frame frame;
-  frame.SetVoxelFast(1, 2, 3);
+  frame.SetVoxel(1, 2, 3);
   // A value no enumerator names, which Mirror() refuses (coding-style.md T-15).
   Axis const unnamed{static_cast<Axis>(3)};
 
   EXPECT_EQ(Mirror(frame, unnamed), Error::kOutOfRange);
 
-  EXPECT_EQ(frame.GetVoxelFast(1, 2, 3), 1);
+  EXPECT_EQ(frame.GetVoxel(1, 2, 3), 1);
 }
 
 }  // namespace

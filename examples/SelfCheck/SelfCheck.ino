@@ -107,7 +107,7 @@ void RunToTheNextFrame() {
 template <uint8_t Voxels>
 struct RowAtZ6 {
   void Step() {}
-  void Draw(ledcube::Frame& frame) const { frame.SetVoxelsXFast(0, 6, Voxels); }
+  void Draw(ledcube::Frame& frame) const { frame.SetVoxelsX(0, 6, Voxels); }
   static bool IsDone() { return false; }
   static uint16_t GetMillisecondsPerStep() { return 10u; }
 };
@@ -134,9 +134,7 @@ class HalfRow {
  public:
   explicit HalfRow(uint8_t voxels) : voxels_{voxels} {}
   void Step() {}
-  void Draw(ledcube::Frame& frame) const {
-    frame.SetVoxelsXFast(0, 7, voxels_);
-  }
+  void Draw(ledcube::Frame& frame) const { frame.SetVoxelsX(0, 7, voxels_); }
   static bool IsDone() { return false; }
   static uint16_t GetMillisecondsPerStep() { return 10u; }
 
@@ -149,7 +147,7 @@ class HalfRow {
 uint8_t NextRowAtZ6() {
   uint8_t row{0u};
   ledcube::Discard(cube.Draw(
-      [&row](ledcube::Frame& frame) { row = frame.GetVoxelsXFast(0, 6); }));
+      [&row](ledcube::Frame& frame) { row = frame.GetVoxelsX(0, 6); }));
   return row;
 }
 
@@ -239,7 +237,7 @@ void setup() {
   }
   ledcube::Frame face{};
   text.Draw(face);
-  Check(face.GetVoxelsZFast(0u, 6u) == 0xA0u,
+  Check(face.GetVoxelsZ(0u, 6u) == 0xA0u,
         F("ScrollingText reads its text from flash"));
   uint8_t const volatile seven_eighths{224};
   Check(ledcube::Sine(seven_eighths) == -90,
@@ -269,17 +267,17 @@ void setup() {
   // marks one ready, and shows it, and the voxels lie within the cube.
   uint8_t const volatile x{3};
   ledcube::Discard(
-      cube.Draw([&x](ledcube::Frame& frame) { frame.SetVoxel(x, 1, 0); }));
+      cube.Draw([&x](ledcube::Frame& frame) { frame.SetVoxelAt(x, 1, 0); }));
   ShowNextFrame();
   bool lit{false};
   ledcube::Discard(cube.Draw([&x, &lit](ledcube::Frame& frame) {
-    lit = frame.GetVoxel(x, 1, 0).ValueOr(false);
+    lit = frame.GetVoxelAt(x, 1, 0).ValueOr(false);
   }));
   Check(lit, F("LedCube shows the voxel it is given"));
 
   // Cannot fail: no frame waits to be shown.
   ledcube::Discard(
-      cube.Draw([](ledcube::Frame& frame) { frame.SetVoxelFast(0, 0, 3); }));
+      cube.Draw([](ledcube::Frame& frame) { frame.SetVoxel(0, 0, 3); }));
   ShowNextFrame();
   // Neither can fail: ShowNextFrame() above showed the frame it marked ready,
   // and the axis, the direction and the circle are named.
@@ -291,8 +289,7 @@ void setup() {
   bool moved{false};
   // Cannot fail: ShowNextFrame() above showed the frame it marked ready.
   ledcube::Discard(cube.Draw([&moved](ledcube::Frame& frame) {
-    moved = (frame.GetVoxelFast(0, 0, 2) == 1u) &&
-            (frame.GetVoxelFast(0, 0, 3) == 0u);
+    moved = (frame.GetVoxel(0, 0, 2) == 1u) && (frame.GetVoxel(0, 0, 3) == 0u);
   }));
   Check(moved, F("ShiftCircle turns a circle about X"));
 
@@ -305,7 +302,7 @@ void setup() {
   ShowNextFrame();
   bool played{false};
   ledcube::Discard(cube.Draw([&played](ledcube::Frame& frame) {
-    played = frame.GetVoxelsXFast(0, 7) == 0x0Fu;
+    played = frame.GetVoxelsX(0, 7) == 0x0Fu;
   }));
   Check(played, F("Player draws the animation it started"));
 
@@ -318,8 +315,8 @@ void setup() {
   }
   ledcube::Frame waved;
   wave.Draw(waved);
-  bool const crest{waved.GetVoxelsZFast(3, 3) == 0x80u};
-  bool const trough{waved.GetVoxelsZFast(5, 1) == 0x01u};
+  bool const crest{waved.GetVoxelsZ(3, 3) == 0x80u};
+  bool const trough{waved.GetVoxelsZ(5, 1) == 0x01u};
   Check(crest && trough, F("SineWave reads its distances from flash"));
 
   // Two pictures on, the strong beat: a radius of 7 half voxels, which the
@@ -331,7 +328,7 @@ void setup() {
   }
   ledcube::Frame beating;
   heart.Draw(beating);
-  Check(beating.GetVoxelsXFast(2, 2) == 0x66u,
+  Check(beating.GetVoxelsX(2, 2) == 0x66u,
         F("Heartbeat reads its radii from flash"));
 
   // None can fail: the entries name the two animations, and ShowNextFrame()

@@ -33,9 +33,9 @@ TEST(TornadoTest, StandsOnAPointInTheMiddleOfTheBottom) {
 
   tornado.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 0), 0x10u);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 0), 0x00u);
-  EXPECT_EQ(frame.GetVoxelsXFast(5, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(4, 0), 0x10u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(5, 0), 0x00u);
 }
 
 /*!
@@ -48,8 +48,8 @@ TEST(TornadoTest, WidensToARadiusOfHalfTheLayer) {
 
   tornado.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 4), 0x44u);
-  EXPECT_EQ(frame.GetVoxelsYFast(4, 4), 0x44u);
+  EXPECT_EQ(frame.GetVoxelsX(4, 4), 0x44u);
+  EXPECT_EQ(frame.GetVoxelsY(4, 4), 0x44u);
 }
 
 /*!
@@ -77,8 +77,8 @@ TEST(TornadoTest, TwistsASixteenthOfATurnALayerCounterclockwise) {
 
   tornado.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelFast(3, 6, 5), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(4, 6, 5), 0u);
+  EXPECT_EQ(frame.GetVoxel(3, 6, 5), 1u);
+  EXPECT_EQ(frame.GetVoxel(4, 6, 5), 0u);
 }
 
 /*!
@@ -93,8 +93,8 @@ TEST(TornadoTest, TurnsASixteenthIn2StepsAndReachesTheFacesAtTheTop) {
 
   tornado.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(4, 7), 0x81u);
-  EXPECT_EQ(frame.GetVoxelsYFast(4, 7), 0x81u);
+  EXPECT_EQ(frame.GetVoxelsX(4, 7), 0x81u);
+  EXPECT_EQ(frame.GetVoxelsY(4, 7), 0x81u);
 }
 
 /*!
@@ -106,13 +106,13 @@ TEST(TornadoTest, TurnsCounterclockwise) {
   Tornado tornado;
   Frame frame;
   tornado.Draw(frame);
-  ASSERT_EQ(frame.GetVoxelFast(7, 2, 7), 1u);
+  ASSERT_EQ(frame.GetVoxel(7, 2, 7), 1u);
 
   tornado.Step();
   tornado.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelFast(7, 3, 7), 1u);
-  EXPECT_EQ(frame.GetVoxelFast(6, 2, 7), 0u);
+  EXPECT_EQ(frame.GetVoxel(7, 3, 7), 1u);
+  EXPECT_EQ(frame.GetVoxel(6, 2, 7), 0u);
 }
 
 /*!

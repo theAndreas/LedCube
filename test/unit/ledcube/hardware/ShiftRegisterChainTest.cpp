@@ -112,9 +112,9 @@ TEST_F(ShiftRegisterChainTest, ShowsNothingWhileItShiftsALayer) {
 TEST_F(ShiftRegisterChainTest, ShowsTheBitOfTheLayerThenItsRows) {
   Chain::Begin();
   Frame frame;
-  frame.SetVoxelsXFast(0, 5, 0x03);
-  frame.SetVoxelsXFast(7, 5, 0x80);
-  frame.SetVoxelsXFast(3, 4, 0xFF);
+  frame.SetVoxelsX(0, 5, 0x03);
+  frame.SetVoxelsX(7, 5, 0x80);
+  frame.SetVoxelsX(3, 4, 0xFF);
   ForgetWrites();
   Chain::ShiftLayer(frame, 5);
 
@@ -190,8 +190,8 @@ TEST_F(ShiftRegisterChainTest, MakesTheSpiTheMasterOfItsBusOnBegin) {
 TEST_F(ShiftRegisterChainTest, SendsTheLayerThenTheZerosToDarkenOverTheBus) {
   Chain::Begin();
   Frame frame;
-  frame.SetVoxelsXFast(0, 5, 0x03);
-  frame.SetVoxelsXFast(7, 5, 0x80);
+  frame.SetVoxelsX(0, 5, 0x03);
+  frame.SetVoxelsX(7, 5, 0x80);
   mock_spi.sent.clear();
 
   Chain::ShiftLayer(frame, 5);

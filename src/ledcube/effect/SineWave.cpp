@@ -61,7 +61,7 @@ void SineWave::Draw(Frame& frame) const {
       uint8_t const distance{
           pgm_read_byte(&kDistances[StepsOut(y)][StepsOut(x)])};
       uint8_t const angle{static_cast<uint8_t>(phase_ - distance)};
-      frame.SetVoxelFast(x, y, Height(angle));
+      frame.SetVoxel(x, y, Height(angle));
     }
   }
 }

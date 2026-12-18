@@ -57,11 +57,11 @@ void Equalizer::Draw(Frame& frame) const {
     // for a height of 8.
     auto const above{utl::Bit<uint16_t>::ToMask(heights_[bar])};
     auto const column{static_cast<uint8_t>(above - 1u)};
-    frame.SetVoxelsZFast(x, y, column);
-    frame.SetVoxelsZFast(static_cast<uint8_t>(x + 1u), y, column);
-    frame.SetVoxelsZFast(x, static_cast<uint8_t>(y + 1u), column);
-    frame.SetVoxelsZFast(static_cast<uint8_t>(x + 1u),
-                         static_cast<uint8_t>(y + 1u), column);
+    frame.SetVoxelsZ(x, y, column);
+    frame.SetVoxelsZ(static_cast<uint8_t>(x + 1u), y, column);
+    frame.SetVoxelsZ(x, static_cast<uint8_t>(y + 1u), column);
+    frame.SetVoxelsZ(static_cast<uint8_t>(x + 1u), static_cast<uint8_t>(y + 1u),
+                     column);
   }
 }
 

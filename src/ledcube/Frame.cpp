@@ -13,108 +13,106 @@
 
 namespace ledcube {
 
-utl::Status Frame::SetVoxel(uint8_t x, uint8_t y, uint8_t z) {
+utl::Status Frame::SetVoxelAt(uint8_t x, uint8_t y, uint8_t z) {
   utl::Status const status{RangeStatus(IsInside(x, y, z))};
   if (status.IsOk()) {
-    SetVoxelFast(x, y, z);
+    SetVoxel(x, y, z);
   }
   return status;
 }
 
-utl::Status Frame::ClearVoxel(uint8_t x, uint8_t y, uint8_t z) {
+utl::Status Frame::ClearVoxelAt(uint8_t x, uint8_t y, uint8_t z) {
   utl::Status const status{RangeStatus(IsInside(x, y, z))};
   if (status.IsOk()) {
-    ClearVoxelFast(x, y, z);
+    ClearVoxel(x, y, z);
   }
   return status;
 }
 
-utl::Status Frame::WriteVoxel(uint8_t x, uint8_t y, uint8_t z, bool value) {
+utl::Status Frame::WriteVoxelAt(uint8_t x, uint8_t y, uint8_t z, bool value) {
   utl::Status const status{RangeStatus(IsInside(x, y, z))};
   if (status.IsOk()) {
-    WriteVoxelFast(x, y, z, value);
+    WriteVoxel(x, y, z, value);
   }
   return status;
 }
 
-utl::Result<bool> Frame::GetVoxel(uint8_t x, uint8_t y, uint8_t z) const {
+utl::Result<bool> Frame::GetVoxelAt(uint8_t x, uint8_t y, uint8_t z) const {
   if (!IsInside(x, y, z)) {
     return Error::kOutOfRange;
   }
-  return GetVoxelFast(x, y, z) != 0u;
+  return GetVoxel(x, y, z) != 0u;
 }
 
-void Frame::SetVoxelFast(uint8_t x, uint8_t y, uint8_t z) {
+void Frame::SetVoxel(uint8_t x, uint8_t y, uint8_t z) {
   voxels_[y][z] = utl::Bit<uint8_t>::SetBit(voxels_[y][z], x);
 }
 
-void Frame::ClearVoxelFast(uint8_t x, uint8_t y, uint8_t z) {
+void Frame::ClearVoxel(uint8_t x, uint8_t y, uint8_t z) {
   voxels_[y][z] = utl::Bit<uint8_t>::ClearBit(voxels_[y][z], x);
 }
 
-void Frame::WriteVoxelFast(uint8_t x, uint8_t y, uint8_t z, bool value) {
+void Frame::WriteVoxel(uint8_t x, uint8_t y, uint8_t z, bool value) {
   voxels_[y][z] = utl::Bit<uint8_t>::WriteBit(voxels_[y][z], x, value);
 }
 
-uint8_t Frame::GetVoxelFast(uint8_t x, uint8_t y, uint8_t z) const {
+uint8_t Frame::GetVoxel(uint8_t x, uint8_t y, uint8_t z) const {
   return utl::Bit<uint8_t>::ReadBit(voxels_[y][z], x) ? uint8_t{1u}
                                                       : uint8_t{0u};
 }
 
-utl::Result<uint8_t> Frame::GetVoxelsX(uint8_t y, uint8_t z) const {
+utl::Result<uint8_t> Frame::GetVoxelsXAt(uint8_t y, uint8_t z) const {
   if (!IsInside(y, z)) {
     return Error::kOutOfRange;
   }
-  return GetVoxelsXFast(y, z);
+  return GetVoxelsX(y, z);
 }
 
-utl::Status Frame::SetVoxelsX(uint8_t y, uint8_t z, uint8_t value) {
+utl::Status Frame::SetVoxelsXAt(uint8_t y, uint8_t z, uint8_t value) {
   utl::Status const status{RangeStatus(IsInside(y, z))};
   if (status.IsOk()) {
-    SetVoxelsXFast(y, z, value);
+    SetVoxelsX(y, z, value);
   }
   return status;
 }
 
-utl::Result<uint8_t> Frame::GetVoxelsY(uint8_t x, uint8_t z) const {
+utl::Result<uint8_t> Frame::GetVoxelsYAt(uint8_t x, uint8_t z) const {
   if (!IsInside(x, z)) {
     return Error::kOutOfRange;
   }
-  return GetVoxelsYFast(x, z);
+  return GetVoxelsY(x, z);
 }
 
-utl::Status Frame::SetVoxelsY(uint8_t x, uint8_t z, uint8_t value) {
+utl::Status Frame::SetVoxelsYAt(uint8_t x, uint8_t z, uint8_t value) {
   utl::Status const status{RangeStatus(IsInside(x, z))};
   if (status.IsOk()) {
-    SetVoxelsYFast(x, z, value);
+    SetVoxelsY(x, z, value);
   }
   return status;
 }
 
-utl::Result<uint8_t> Frame::GetVoxelsZ(uint8_t x, uint8_t y) const {
+utl::Result<uint8_t> Frame::GetVoxelsZAt(uint8_t x, uint8_t y) const {
   if (!IsInside(x, y)) {
     return Error::kOutOfRange;
   }
-  return GetVoxelsZFast(x, y);
+  return GetVoxelsZ(x, y);
 }
 
-utl::Status Frame::SetVoxelsZ(uint8_t x, uint8_t y, uint8_t value) {
+utl::Status Frame::SetVoxelsZAt(uint8_t x, uint8_t y, uint8_t value) {
   utl::Status const status{RangeStatus(IsInside(x, y))};
   if (status.IsOk()) {
-    SetVoxelsZFast(x, y, value);
+    SetVoxelsZ(x, y, value);
   }
   return status;
 }
 
-uint8_t Frame::GetVoxelsXFast(uint8_t y, uint8_t z) const {
-  return voxels_[y][z];
-}
+uint8_t Frame::GetVoxelsX(uint8_t y, uint8_t z) const { return voxels_[y][z]; }
 
-void Frame::SetVoxelsXFast(uint8_t y, uint8_t z, uint8_t value) {
+void Frame::SetVoxelsX(uint8_t y, uint8_t z, uint8_t value) {
   voxels_[y][z] = value;
 }
 
-uint8_t Frame::GetVoxelsYFast(uint8_t x, uint8_t z) const {
+uint8_t Frame::GetVoxelsY(uint8_t x, uint8_t z) const {
   uint8_t value{0u};
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
     value = utl::Bit<uint8_t>::WriteBit(
@@ -123,13 +121,13 @@ uint8_t Frame::GetVoxelsYFast(uint8_t x, uint8_t z) const {
   return value;
 }
 
-void Frame::SetVoxelsYFast(uint8_t x, uint8_t z, uint8_t value) {
+void Frame::SetVoxelsY(uint8_t x, uint8_t z, uint8_t value) {
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    WriteVoxelFast(x, y, z, utl::Bit<uint8_t>::ReadBit(value, y));
+    WriteVoxel(x, y, z, utl::Bit<uint8_t>::ReadBit(value, y));
   }
 }
 
-uint8_t Frame::GetVoxelsZFast(uint8_t x, uint8_t y) const {
+uint8_t Frame::GetVoxelsZ(uint8_t x, uint8_t y) const {
   uint8_t value{0u};
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
     value = utl::Bit<uint8_t>::WriteBit(
@@ -138,9 +136,9 @@ uint8_t Frame::GetVoxelsZFast(uint8_t x, uint8_t y) const {
   return value;
 }
 
-void Frame::SetVoxelsZFast(uint8_t x, uint8_t y, uint8_t value) {
+void Frame::SetVoxelsZ(uint8_t x, uint8_t y, uint8_t value) {
   for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    WriteVoxelFast(x, y, z, utl::Bit<uint8_t>::ReadBit(value, z));
+    WriteVoxel(x, y, z, utl::Bit<uint8_t>::ReadBit(value, z));
   }
 }
 

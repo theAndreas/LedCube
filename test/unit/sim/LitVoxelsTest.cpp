@@ -20,8 +20,8 @@ TEST(LitVoxelsTest, ShowsNothingBeforeALatch) {
 
   Frame const seen{lit.Look()};
 
-  EXPECT_EQ(seen.GetVoxelsXFast(0, 0), 0x00);
-  EXPECT_EQ(seen.GetVoxelsXFast(7, 7), 0x00);
+  EXPECT_EQ(seen.GetVoxelsX(0, 0), 0x00);
+  EXPECT_EQ(seen.GetVoxelsX(7, 7), 0x00);
 }
 
 /*!
@@ -34,10 +34,10 @@ TEST(LitVoxelsTest, LightsTheRowsOfTheLayerLatched) {
   lit.Latch(Bytes{0x20, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80});
 
   Frame const seen{lit.Look()};
-  EXPECT_EQ(seen.GetVoxelsXFast(0, 5), 0x03);
-  EXPECT_EQ(seen.GetVoxelsXFast(7, 5), 0x80);
-  EXPECT_EQ(seen.GetVoxelsXFast(0, 4), 0x00);
-  EXPECT_EQ(seen.GetVoxelsXFast(0, 6), 0x00);
+  EXPECT_EQ(seen.GetVoxelsX(0, 5), 0x03);
+  EXPECT_EQ(seen.GetVoxelsX(7, 5), 0x80);
+  EXPECT_EQ(seen.GetVoxelsX(0, 4), 0x00);
+  EXPECT_EQ(seen.GetVoxelsX(0, 6), 0x00);
 }
 
 /*!
@@ -50,9 +50,9 @@ TEST(LitVoxelsTest, LightsEveryLayerTheLayerByteNames) {
   lit.Latch(Bytes{0x81, 0x00, 0x00, 0x00, 0x18, 0x00, 0x00, 0x00, 0x00});
 
   Frame const seen{lit.Look()};
-  EXPECT_EQ(seen.GetVoxelsXFast(3, 0), 0x18);
-  EXPECT_EQ(seen.GetVoxelsXFast(3, 7), 0x18);
-  EXPECT_EQ(seen.GetVoxelsXFast(3, 1), 0x00);
+  EXPECT_EQ(seen.GetVoxelsX(3, 0), 0x18);
+  EXPECT_EQ(seen.GetVoxelsX(3, 7), 0x18);
+  EXPECT_EQ(seen.GetVoxelsX(3, 1), 0x00);
 }
 
 /*!
@@ -65,7 +65,7 @@ TEST(LitVoxelsTest, ShowsTheLastLatchOfALayer) {
 
   lit.Latch(Bytes{0x04, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00});
 
-  EXPECT_EQ(lit.Look().GetVoxelsXFast(0, 2), 0x01);
+  EXPECT_EQ(lit.Look().GetVoxelsX(0, 2), 0x01);
 }
 
 /*!
@@ -78,7 +78,7 @@ TEST(LitVoxelsTest, KeepsALayerLitThroughALatchOfNoLayer) {
 
   lit.Latch(Bytes{0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00});
 
-  EXPECT_EQ(lit.Look().GetVoxelsXFast(1, 1), 0x42);
+  EXPECT_EQ(lit.Look().GetVoxelsX(1, 1), 0x42);
 }
 
 /*!
@@ -93,8 +93,8 @@ TEST(LitVoxelsTest, DarkensALayerNotLatchedSinceTheLastLook) {
 
   Frame const second{lit.Look()};
 
-  EXPECT_EQ(first.GetVoxelsXFast(7, 3), 0xF0);
-  EXPECT_EQ(second.GetVoxelsXFast(7, 3), 0x00);
+  EXPECT_EQ(first.GetVoxelsX(7, 3), 0xF0);
+  EXPECT_EQ(second.GetVoxelsX(7, 3), 0x00);
 }
 
 /*!
@@ -108,8 +108,8 @@ TEST(LitVoxelsTest, KeepsTheLayerTheChainStillHoldsLit) {
 
   Frame const second{lit.Look()};
 
-  EXPECT_EQ(first.GetVoxelsXFast(7, 4), 0x0F);
-  EXPECT_EQ(second.GetVoxelsXFast(7, 4), 0x0F);
+  EXPECT_EQ(first.GetVoxelsX(7, 4), 0x0F);
+  EXPECT_EQ(second.GetVoxelsX(7, 4), 0x0F);
 }
 
 /*!
@@ -124,8 +124,8 @@ TEST(LitVoxelsTest, DarkensALayerOnceTheChainHoldsNoLayer) {
 
   Frame const second{lit.Look()};
 
-  EXPECT_EQ(first.GetVoxelsXFast(7, 4), 0x0F);
-  EXPECT_EQ(second.GetVoxelsXFast(7, 4), 0x00);
+  EXPECT_EQ(first.GetVoxelsX(7, 4), 0x0F);
+  EXPECT_EQ(second.GetVoxelsX(7, 4), 0x00);
 }
 
 /*!
@@ -136,7 +136,7 @@ TEST(LitVoxelsTest, IgnoresALatchShorterThanTheChain) {
 
   lit.Latch(Bytes{0x01, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF});
 
-  EXPECT_EQ(lit.Look().GetVoxelsXFast(0, 0), 0x00);
+  EXPECT_EQ(lit.Look().GetVoxelsX(0, 0), 0x00);
 }
 
 /*!
@@ -151,8 +151,8 @@ TEST(LitVoxelsTest, KeepsWhatTheChainHoldsThroughALatchOfAnotherLength) {
 
   Frame const second{lit.Look()};
 
-  EXPECT_EQ(first.GetVoxelsXFast(7, 4), 0x0F);
-  EXPECT_EQ(second.GetVoxelsXFast(7, 4), 0x0F);
+  EXPECT_EQ(first.GetVoxelsX(7, 4), 0x0F);
+  EXPECT_EQ(second.GetVoxelsX(7, 4), 0x0F);
 }
 
 /*!
@@ -163,7 +163,7 @@ TEST(LitVoxelsTest, IgnoresALatchLongerThanTheChain) {
 
   lit.Latch(Bytes{0x01, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF});
 
-  EXPECT_EQ(lit.Look().GetVoxelsXFast(0, 0), 0x00);
+  EXPECT_EQ(lit.Look().GetVoxelsX(0, 0), 0x00);
 }
 
 }  // namespace

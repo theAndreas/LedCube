@@ -35,7 +35,7 @@ TEST(NestedCubesTest, StartsAsTheInnermostCube) {
   cubes.Draw(frame);
 
   EXPECT_EQ(CountLit(frame), 8u);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(3, 3), 0x18u);
 }
 
 /*!
@@ -49,10 +49,10 @@ TEST(NestedCubesTest, LightsAllFourAtStep3) {
 
   cubes.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFFu);
-  EXPECT_EQ(frame.GetVoxelsXFast(1, 1), 0x7Eu);
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 2), 0x3Cu);
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x18u);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsX(1, 1), 0x7Eu);
+  EXPECT_EQ(frame.GetVoxelsX(2, 2), 0x3Cu);
+  EXPECT_EQ(frame.GetVoxelsX(3, 3), 0x18u);
 }
 
 /*!
@@ -66,8 +66,8 @@ TEST(NestedCubesTest, PutsOutTheInnermostFirst) {
 
   cubes.Draw(frame);
 
-  EXPECT_EQ(frame.GetVoxelsXFast(3, 3), 0x00u);
-  EXPECT_EQ(frame.GetVoxelsXFast(2, 2), 0x3Cu);
+  EXPECT_EQ(frame.GetVoxelsX(3, 3), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsX(2, 2), 0x3Cu);
 }
 
 /*!
@@ -82,7 +82,7 @@ TEST(NestedCubesTest, LightsTheOutermostLast) {
   cubes.Draw(frame);
 
   EXPECT_EQ(CountLit(frame), 80u);
-  EXPECT_EQ(frame.GetVoxelsXFast(0, 0), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0xFFu);
 }
 
 /*!

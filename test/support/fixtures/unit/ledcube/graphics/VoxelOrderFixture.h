@@ -17,7 +17,7 @@ namespace ledcube::internal {
 inline void LightNext(VoxelOrder& order, Frame& frame, uint16_t count) {
   for (uint16_t i{0u}; i < count; i++) {
     Voxel const voxel{order.Next()};
-    frame.SetVoxelFast(voxel.x, voxel.y, voxel.z);
+    frame.SetVoxel(voxel.x, voxel.y, voxel.z);
   }
 }
 
