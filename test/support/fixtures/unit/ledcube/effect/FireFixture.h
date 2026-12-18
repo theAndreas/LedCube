@@ -19,8 +19,8 @@
 
 namespace ledcube {
 
-inline void StepBy(Fire& fire, uint8_t steps) {
-  for (uint8_t i{0u}; i < steps; i++) {
+inline void StepBy(Fire& fire, uint16_t steps) {
+  for (uint16_t i{0u}; i < steps; i++) {
     fire.Step();
   }
 }

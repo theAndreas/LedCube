@@ -144,6 +144,32 @@ TEST_F(FireTest, LetsASparkThatWentOutComeInAgain) {
 }
 
 /*!
+ * Test that a spark at the top layer is out at the next step, though the
+ * chance would keep it, and so free to come in again at the step after.
+ *
+ * - At step 703 of seed 1 the spark at x 7 and y 2 is at layer 7.
+ * - At step 704 its chance would let it rise, but it is out above the top.
+ * - At step 705 it comes in again at layer 1, by chance above the same column.
+ */
+TEST_F(FireTest, PutsASparkOutAboveTheTopAtOnce) {
+  Fire fire;
+  StepBy(fire, 703u);
+  Frame at_the_top;
+  fire.Draw(at_the_top);
+  fire.Step();
+  Frame above_the_top;
+  fire.Draw(above_the_top);
+
+  fire.Step();
+  Frame in_again;
+  fire.Draw(in_again);
+
+  EXPECT_EQ(SparksAt(at_the_top, 7u, 2u), 0x80u);
+  EXPECT_EQ(SparksAt(above_the_top, 7u, 2u), 0x00u);
+  EXPECT_EQ(SparksAt(in_again, 7u, 2u), 0x02u);
+}
+
+/*!
  * Test that of seed 1, over 2000 steps, each layer shows fewer sparks than the
  * one below it: a spark goes out the sooner the higher it gets, and few reach
  * the top.
