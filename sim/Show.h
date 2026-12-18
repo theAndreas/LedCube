@@ -10,6 +10,7 @@
 
 #include "ledcube/animation/Playlist.h"
 #include "ledcube/attributes.h"
+#include "ledcube/effect/BitPatterns.h"
 #include "ledcube/effect/BouncingBall.h"
 #include "ledcube/effect/BouncingBox.h"
 #include "ledcube/effect/BouncingPlane.h"
@@ -58,7 +59,7 @@ class Show {
            CosineSurface, SpinningPlane, Helix, PendulumWave, BouncingBall,
            Heartbeat, Rain, RandomFill, Lightning, Splash, DigitalRain,
            UpAndDown, Hourglass, Equalizer, FallingBlocks, GrowingBox,
-           BouncingBox, DiagonalPlane, NestedCubes, Tornado, Fire>
+           BouncingBox, DiagonalPlane, NestedCubes, Tornado, Fire, BitPatterns>
       playlist_;
 };
 
