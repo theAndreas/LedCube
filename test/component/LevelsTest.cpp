@@ -72,6 +72,23 @@ TEST_F(LevelsTest, PlaysAnAnimationOfOneBitAtTheFullLevel) {
 }
 
 /*!
+ * Test that a Player plays an animation that draws at levels on the cube by
+ * its Draw() of a picture, at its level.
+ */
+TEST_F(LevelsTest, PlaysAnAnimationOfLevelsAtItsLevels) {
+  LevelsCube cube;
+  StartLevels(cube);
+  Player<Glow, Origin> player{};
+  player.Start<Glow>();
+
+  EXPECT_EQ(player.Update(cube, 0u), utl::Status::Ok());
+  RunUntilShown(cube);
+
+  EXPECT_EQ(LevelOfNext(cube, 0u, 0u, 0u), Glow::kLevel);
+  EXPECT_EQ(LevelOfNext(cube, 1u, 0u, 0u), 0u);
+}
+
+/*!
  * Test that at level 0 no latch lights a voxel, over two refreshes.
  */
 TEST_F(LevelsTest, ShowsNothingAtLevel0) {

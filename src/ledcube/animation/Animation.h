@@ -33,6 +33,19 @@
  * may be `static`, for an animation that is never done or whose steps all
  * take the same time.
  *
+ * An animation that draws at levels has a fifth function, with which a Player
+ * draws it where the cube shows a Picture, as with Atmega328pTimer1Bam:
+ *
+ * \code{.cpp}
+ *   // Draws the drops at a level each, on the picture to show next.
+ *   void Draw(ledcube::Picture& picture) const;
+ * \endcode
+ *
+ * The picture starts as a copy of the one shown, as the frame does. Where the
+ * cube shows a Frame, the Player draws it by Draw() of a frame; one without a
+ * Draw() of a picture is laid at the full level where the cube shows a
+ * Picture.
+ *
  * An animation of more than one phase is a state machine: its phases in an
  * `enum class`, Step() going to the function of the phase it is in, and each
  * change of phase a function with a name, as BouncingPlane does.
@@ -44,6 +57,7 @@
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/traits.h"
+#include "ledcube/picture/Picture.h"
 
 namespace ledcube {
 
@@ -81,6 +95,30 @@ class IsAnimation {
   static constexpr bool Check(uint8_t /*preferred*/) {
     return IsSame<IsDoneResult, bool>::kValue &&
            IsSame<StepTimeResult, uint16_t>::kValue;
+  }
+  template <typename Candidate>
+  static constexpr bool Check(uint16_t /*otherwise*/) {
+    return false;
+  }
+
+ public:
+  static constexpr bool kValue{Check<Type>(uint8_t{0u})};
+};
+
+// Whether Type has Draw(Picture&) const, with which a Player draws it at
+// levels; the first Check() is taken only where it has.
+template <typename Type>
+class HasPictureDraw {
+ private:
+  template <typename Candidate>
+  using PictureDrawMember = void (Candidate::*)(Picture&) const;
+
+  template <
+      typename Candidate,
+      typename PictureDrawSignature =
+          decltype(static_cast<PictureDrawMember<Candidate>>(&Candidate::Draw))>
+  static constexpr bool Check(uint8_t /*preferred*/) {
+    return true;
   }
   template <typename Candidate>
   static constexpr bool Check(uint16_t /*otherwise*/) {

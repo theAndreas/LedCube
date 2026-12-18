@@ -51,6 +51,29 @@ class Origin {
   uint8_t row_{0x01u};
 };
 
+// An animation that draws at levels: on a picture the voxel at the origin at
+// level 4, on a frame the voxel at x 1 instead; never done.
+class Glow {
+ public:
+  static constexpr uint8_t kLevel{4u};
+
+  void Step() {}
+  void Draw(Frame& frame) const {
+    frame.ClearVoxels();
+    frame.SetVoxel(static_cast<uint8_t>(x_ + 1u), 0u, 0u);
+  }
+  void Draw(Picture& picture) const {
+    picture.ClearVoxels();
+    picture.SetVoxel(x_, 0u, 0u, Pen{kLevel});
+  }
+  [[nodiscard]] static bool IsDone() { return false; }
+  [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return 10u; }
+
+ private:
+  // The x of the voxel it draws on a picture: the origin.
+  uint8_t x_{0u};
+};
+
 // The sketch of examples/Levels: a layer at the full level that rises a step
 // each 120 ms, with a trail below it at levels 6, 3 and 1.
 class TrailSketch {

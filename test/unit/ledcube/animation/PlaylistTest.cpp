@@ -14,6 +14,7 @@
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Transition.h"
+#include "ledcube/picture/Picture.h"
 #include "test/support/fakes/CubeFake.h"
 #include "test/support/fixtures/unit/ledcube/animation/PlaylistFixture.h"
 
@@ -30,6 +31,20 @@ TEST(PlaylistTest, PlaysTheFirstEntryAtTheStart) {
   EXPECT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x0Fu);
+}
+
+/*!
+ * Test that on a cube that shows pictures the playlist plays an animation
+ * that draws at levels at its levels, through its Player.
+ */
+TEST(PlaylistTest, PlaysAnAnimationOfLevelsAtItsLevels) {
+  LevelsPlaylist playlist{utl::flash_span<PlaylistEntry>{kGlimmerThenLow}};
+  PictureCubeFake cube;
+
+  EXPECT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxel(0, 0, 0), kGlimmer);
+  EXPECT_EQ(cube.frame.GetVoxel(1, 0, 0), 0u);
 }
 
 /*!

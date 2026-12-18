@@ -21,6 +21,7 @@
 #include "ledcube/animation/Animation.h"
 #include "ledcube/animation/traits.h"
 #include "ledcube/attributes.h"
+#include "ledcube/picture/Picture.h"
 
 namespace ledcube {
 
@@ -92,6 +93,52 @@ struct DrawAnimation {
   }
 };
 
+/*
+ * Draws `animation` on `picture`: by its Draw() of a picture where it has one,
+ * else by its Draw() of a frame, laid at the full level.
+ */
+template <typename Animation, bool = HasPictureDraw<Animation>::kValue>
+struct PictureDrawOf {
+  static void Draw(Animation const& animation, Picture& picture) {
+    animation.Draw(picture);
+  }
+};
+
+template <typename Animation>
+struct PictureDrawOf<Animation, false> {
+  static void Draw(Animation const& animation, Picture& picture) {
+    DrawOneBit(picture, [&animation](Frame& frame) { animation.Draw(frame); });
+  }
+};
+
+// Draws the animation a variant holds on `picture`; nothing where it holds
+// none.
+struct DrawAnimationOnPicture {
+  utl::reference_wrapper<Picture> picture;
+
+  void operator()(utl::monostate const& /*none*/) const {}
+  template <typename Animation>
+  void operator()(Animation const& animation) const {
+    PictureDrawOf<Animation>::Draw(animation, picture.get());
+  }
+};
+
+/*
+ * What a Player gives the cube to draw with: the animation a variant holds,
+ * on the image the cube lends, a frame or a picture.
+ */
+template <typename Variant>
+struct DrawPlayed {
+  utl::reference_wrapper<Variant const> animation;
+
+  void operator()(Frame& frame) const {
+    animation.get().visit(DrawAnimation{frame});
+  }
+  void operator()(Picture& picture) const {
+    animation.get().visit(DrawAnimationOnPicture{picture});
+  }
+};
+
 }  // namespace internal
 /*! \endcond */
 
@@ -102,7 +149,9 @@ struct DrawAnimation {
  * It holds the animation it plays in place, so that on the AVR it takes the
  * RAM of the largest of `Animations` and 6 bytes more; not the sum of them
  * all, and no heap. An animation is a type of its own, as Animation.h says, so
- * that a call of it is no virtual one.
+ * that a call of it is no virtual one. On a cube that shows a Picture, as with
+ * Atmega328pTimer1Bam, an animation that has a Draw() of a picture draws at its
+ * levels, and one that has not is laid at the full level.
  *
  * \code{.cpp}
  * ledcube::Player<Rain, Wave> player;
@@ -223,9 +272,8 @@ class Player {
       last_step_ = now;
       timed_ = true;
     }
-    Player const& player{*this};
     utl::Status const drawn{
-        cube.Draw([&player](Frame& frame) { player.Draw(frame); })};
+        cube.Draw(internal::DrawPlayed<Variant>{animation_})};
     if (!drawn.IsOk()) {
       return drawn;
     }

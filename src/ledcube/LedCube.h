@@ -12,7 +12,6 @@
 
 #include <Utl.h>
 #include <stdint.h>
-#include <utl/bit.h>
 #include <utl/status.h>
 
 #include "ledcube/Error.h"
@@ -21,9 +20,7 @@
 #include "ledcube/attributes.h"
 #include "ledcube/hardware/ShiftRegisterChain.h"  // IWYU pragma: export
 #include "ledcube/hardware/brightness.h"          // IWYU pragma: export
-#include "ledcube/picture/Pen.h"
 #include "ledcube/picture/Picture.h"
-#include "ledcube/picture/level.h"
 
 namespace ledcube {
 
@@ -133,22 +130,12 @@ class LedCube {
     return drawing(image);
   }
 
-  /*
-   * A drawing of one bit on a picture: it is given the voxels lit at any
-   * level, and what it leaves lit is laid at the full level, the rest dark, as
-   * a Player lays an animation of one bit.
-   */
+  // A drawing of one bit on a picture, laid at the full level.
   template <typename Drawing>
   static void DrawOn(Picture& picture, Drawing const& drawing,
                      internal::OneBit /*fallback*/) {
-    Frame lit{};
-    ReadLitVoxels(picture, lit);
-    drawing(lit);
-    picture.ClearVoxels();
-    picture.Draw(Pen{kMaxLevel}, [&lit](Frame& drawn) { drawn = lit; });
+    internal::DrawOneBit(picture, drawing);
   }
-
-  static void ReadLitVoxels(Picture const& picture, Frame& lit);
 
  public:
   /*!
@@ -460,24 +447,6 @@ void LedCube<DataPin, ClockPin, StoragePin, Timer>::HandBackNextImage() {
   // Swapped and copied before the flag hands the next frame back.
   __atomic_signal_fence(__ATOMIC_RELEASE);
   next_frame_ready_ = false;
-}
-
-// Reads the voxels of `picture` lit at any level into `lit`.
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin, typename Timer>
-void LedCube<DataPin, ClockPin, StoragePin, Timer>::ReadLitVoxels(
-    Picture const& picture, Frame& lit) {
-  for (uint_fast8_t z{0u}; z < kLedsPerSide; z++) {
-    for (uint_fast8_t y{0u}; y < kLedsPerSide; y++) {
-      uint8_t row{0u};
-      for (uint_fast8_t bit{0u}; bit < kBitPlanes; bit++) {
-        Frame const& plane{picture.GetBitPlane(static_cast<uint8_t>(bit))};
-        row = utl::Bit<uint8_t>::Combine(
-            row,
-            plane.GetVoxelsX(static_cast<uint8_t>(y), static_cast<uint8_t>(z)));
-      }
-      lit.SetVoxelsX(static_cast<uint8_t>(y), static_cast<uint8_t>(z), row);
-    }
-  }
 }
 
 /*!
