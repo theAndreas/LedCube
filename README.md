@@ -330,6 +330,7 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::DiagonalPlane` | a plane across the diagonal, x + y + z the same, that moves from a corner to the opposite one and back | 2.1 s |
 | `ledcube::NestedCubes` | the edges of four cubes one in another, lit from the inside out, a step behind each other, and put out again | 0.56 s |
 | `ledcube::Tornado` | a funnel of four strands, a point at the bottom and the cube's width at the top, that twists upward and turns about the axis | never |
+| `ledcube::Fire` | embers that flicker on the bottom, and six sparks that rise from them and go out the sooner the higher they get | never |
 
 The effects of chance draw from one generator, which a sketch seeds once in `setup()`, as from
 the noise of a pin that is not connected: `ledcube::SeedEffects(analogRead(A0))`. Without it they
