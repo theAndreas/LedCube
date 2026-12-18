@@ -181,9 +181,9 @@ class LedCube {
    *
    * With Atmega328pTimer1Bam or Atmega328pTimer1OeBam the cube shows a
    * Picture, and `drawing` takes a `Picture&` to draw at a level per voxel, or
-   * a `Frame&` as above, as a Player draws: then it is given the voxels lit at
-   * any level, and what it leaves lit is shown at the full level, the rest
-   * dark. That takes 128 bytes of the stack while it runs.
+   * a `Frame&` as above: then it is given the voxels lit at any level, and what
+   * it leaves lit is shown at the full level, the rest dark. That takes 128
+   * bytes of the stack while it runs.
    *
    * \code{.cpp}
    * utl::Status const drawn{cube.Draw([](ledcube::Picture& picture) {

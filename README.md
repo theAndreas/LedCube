@@ -150,7 +150,9 @@ void setup() {
 
 A drawing on a `ledcube::Frame` works as before, as an animation that a `ledcube::Player` plays: it
 is given the voxels lit at any level, and what it leaves lit is shown at the full level, the rest
-dark. That takes 128 bytes of the stack while it draws. The four planes take some 30% of the CPU
+dark. That takes 128 bytes of the stack while it draws. An animation that also has
+`Draw(ledcube::Picture&) const` draws at its levels instead, as `ledcube::Fire` and
+`ledcube::DigitalRain` do. The four planes take some 30% of the CPU
 bit-banged, measured in simavr, and an estimated 11% through the hardware SPI, against 9% and 3% of a
 cube of frames. `SetBrightness()` dims the whole on top, but each plane's share of a layer must hold
 the interrupt that shifts in the next, so it takes no level below 13 bit-banged, and none below 10
@@ -367,7 +369,7 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::RandomFill` | voxels lit at random until the cube is full, then darkened at random | 3.8 s |
 | `ledcube::Lightning` | a zigzag bolt from the top to the bottom that flashes twice and goes out | 0.5 s |
 | `ledcube::Splash` | a drop that falls down the axis and splashes a ring across the bottom | 0.66 s |
-| `ledcube::DigitalRain` | the drops of the rain with a tail of two voxels, as in "The Matrix" | never |
+| `ledcube::DigitalRain` | the drops of the rain with a tail of two voxels, as in "The Matrix"; with levels a tail of four that fades | never |
 | `ledcube::UpAndDown` | the voxels of the top layer dropping one by one to the bottom and rising again, in orders of chance | 8.65 s |
 | `ledcube::Hourglass` | sand that trickles from the top half through the middle and piles up in the bottom half, then the hourglass turns over | 6.6 s |
 | `ledcube::Equalizer` | sixteen bars that jump to heights of chance and spring back, as those of a spectrum | never |
@@ -377,7 +379,7 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::DiagonalPlane` | a plane across the diagonal, x + y + z the same, that moves from a corner to the opposite one and back | 2.1 s |
 | `ledcube::NestedCubes` | the edges of four cubes one in another, lit from the inside out, a step behind each other, and put out again | 0.56 s |
 | `ledcube::Tornado` | a funnel of four strands, a point at the bottom and the cube's width at the top, that twists upward and turns about the axis | never |
-| `ledcube::Fire` | embers that flicker on the bottom, and six sparks that rise from them and go out the sooner the higher they get | never |
+| `ledcube::Fire` | embers that flicker on the bottom, and six sparks that rise from them and go out the sooner the higher they get; with levels each ember glows at a level of chance and a spark dims as it rises | never |
 
 The effects of chance draw from one generator, which a sketch seeds once in `setup()`, as from
 the noise of a pin that is not connected: `ledcube::SeedEffects(analogRead(A0))`. Without it they
@@ -518,7 +520,7 @@ What the examples take on the Uno:
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
 | Demo | 3634 | 3598 | 143 | 143 |
-| Effects | 12012 | 12012 | 223 | 223 |
+| Effects | 12450 | 12390 | 247 | 247 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | Levels | 2040 | 1980 | 544 | 544 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
