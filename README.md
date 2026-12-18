@@ -329,6 +329,7 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::BouncingBox` | the edges of a small box that flies through the cube at a speed of its own along each axis and bounces off the faces | 5 s |
 | `ledcube::DiagonalPlane` | a plane across the diagonal, x + y + z the same, that moves from a corner to the opposite one and back | 2.1 s |
 | `ledcube::NestedCubes` | the edges of four cubes one in another, lit from the inside out, a step behind each other, and put out again | 0.56 s |
+| `ledcube::Tornado` | a funnel of four strands, a point at the bottom and the cube's width at the top, that twists upward and turns about the axis | never |
 
 The effects of chance draw from one generator, which a sketch seeds once in `setup()`, as from
 the noise of a pin that is not connected: `ledcube::SeedEffects(analogRead(A0))`. Without it they
@@ -469,7 +470,7 @@ What the examples take on the Uno:
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
 | Demo | 3564 | 3528 | 143 | 143 |
-| Effects | 11472 | 11554 | 223 | 223 |
+| Effects | 11658 | 11698 | 223 | 223 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
 | SelfCheck | 13412 | 11832 | 468 | 465 |

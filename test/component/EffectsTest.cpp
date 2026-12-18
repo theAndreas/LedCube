@@ -131,7 +131,7 @@ TEST_F(PlayingEffectsTest, ShowsTheSameOfASeedAndOtherOfAnother) {
  */
 TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
   // The table of examples/Effects.
-  static constexpr utl::array<PlaylistEntry, 23> kEffectsShow PROGMEM{
+  static constexpr utl::array<PlaylistEntry, 24> kEffectsShow PROGMEM{
       {{0u, 10u, 0u, Transition::kDissolve, 10u},
        {1u, 0u, 2u, Transition::kWipeDown, 5u},
        {2u, 0u, 4u, Transition::kDissolve, 5u},
@@ -154,7 +154,8 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
        {19u, 0u, 3u, Transition::kCut, 0u},
        {20u, 0u, 1u, Transition::kDissolve, 5u},
        {21u, 0u, 2u, Transition::kWipeAlongX, 5u},
-       {22u, 0u, 4u, Transition::kDissolve, 5u}}};
+       {22u, 0u, 4u, Transition::kDissolve, 5u},
+       {23u, 8u, 0u, Transition::kWipeUp, 5u}}};
   Board board;
   Start(board);
   EffectsShow show{utl::flash_span<PlaylistEntry>{kEffectsShow}};
