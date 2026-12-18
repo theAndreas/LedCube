@@ -16,6 +16,7 @@
 #include <util/atomic.h>
 #include <util/delay_basic.h>
 
+#include "ledcube/Frame.h"
 #include "ledcube/hardware/OutputPin.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/hardware/layer_clock.h"
@@ -67,6 +68,8 @@ class Atmega328pTimer1Oe {
   static constexpr bool kDims{true};
   /*! \brief The full brightness, the greatest level it takes. */
   static constexpr uint8_t kMaxBrightness{kMaxFineBrightness};
+  /*! \copydoc Atmega328pTimer1::Image */
+  using Image = Frame;
 
   /*!
    * \brief Turns the outputs of the layers on, at OE, and starts the timer, its

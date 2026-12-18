@@ -112,6 +112,13 @@ class ShiftRegisterChain {
     ShiftZeros();
   }
 
+  // Latches what ShiftLayer() shifted in, and leaves it in the shift
+  // registers, for a ShiftLayer() of what comes next.
+  static void Latch() {
+    StorageOutput::Write(HIGH);
+    StorageOutput::Write(LOW);
+  }
+
  private:
   using StorageOutput = OutputPin<StoragePin>;
 
@@ -154,11 +161,6 @@ class ShiftRegisterChain {
     ClockOutput::Write(LOW);
   }
 #endif
-
-  static void Latch() {
-    StorageOutput::Write(HIGH);
-    StorageOutput::Write(LOW);
-  }
 };
 
 }  // namespace internal

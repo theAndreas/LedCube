@@ -11,6 +11,7 @@
 
 #include <stdint.h>
 
+#include "ledcube/Frame.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/hardware/layer_clock.h"
 
@@ -47,6 +48,8 @@ class Atmega328pTimer1 {
   static constexpr bool kDims{true};
   /*! \brief The full brightness, the greatest level it takes. */
   static constexpr uint8_t kMaxBrightness{ledcube::kMaxBrightness};
+  /*! \brief What the cube shows through it: a frame of one bit per voxel. */
+  using Image = Frame;
 
   /*!
    * \brief Starts the timer and its interrupt of compare match A.

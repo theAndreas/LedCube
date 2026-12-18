@@ -31,6 +31,7 @@
 #if !LEDCUBE_USE_SPI
 #include <avr/sfr_defs.h>
 #include <util/atomic.h>
+#include <utl/min_max.h>
 #endif
 
 namespace {
@@ -62,6 +63,17 @@ constexpr uint8_t kOutputEnablePin{9};
 constexpr uint8_t kOutputEnableBit{PB1};
 using OeTimer = ledcube::Atmega328pTimer1Oe<kOutputEnablePin>;
 ledcube::LedCube<kDataPin, kClockPin, kStoragePin, OeTimer> oe_cube;
+
+// The same chain showing pictures by BAM.
+using BamTimer = ledcube::Atmega328pTimer1Bam;
+ledcube::LedCube<kDataPin, kClockPin, kStoragePin, BamTimer> bam_cube;
+// The least level it takes above 0: the zeros after plane 0 take longer
+// bit-banged than by the SPI.
+#if LEDCUBE_USE_SPI
+constexpr uint8_t kLeastBamLevel{10u};
+#else
+constexpr uint8_t kLeastBamLevel{13u};
+#endif
 
 // The interrupts of Timer1 since the check that counts them set it to 0.
 uint8_t volatile interrupts_counted{0};
@@ -180,6 +192,106 @@ uint16_t CyclesOfUpdateByOe(uint8_t level) {
     cycles = TCNT1;
   }
   return cycles;
+}
+
+/*
+ * The cycles of `call`, counted by Timer1 with the interrupts off; the
+ * interrupts of Timer1 off after it, which the cube of pictures turns on, as
+ * the sketch's call those of the other cube.
+ */
+template <typename Call>
+uint16_t CyclesOf(Call const& call) {
+  uint16_t cycles{0};
+  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+    TCNT1 = 0u;
+    call();
+    cycles = TCNT1;
+    TIMSK1 = 0u;
+  }
+  return cycles;
+}
+
+// Runs a layer of the cube of pictures, as its two interrupts would.
+void RunBamLayer() {
+  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+    bam_cube.Update();
+    while (BamTimer::LayerWaiting()) {
+      bam_cube.Light();
+    }
+    TIMSK1 = 0u;
+  }
+}
+
+// Lights the row at y `z` of each layer `z` at the levels z to z + 7, along x.
+void DrawLevels(ledcube::Picture& picture) {
+  for (uint8_t z{0}; z < ledcube::kLayers; z++) {
+    for (uint8_t column{0}; column < ledcube::kLedsPerSide; column++) {
+      uint8_t const level{static_cast<uint8_t>(column + z)};
+      picture.SetVoxel(column, z, z, ledcube::Pen{level});
+    }
+  }
+}
+
+// The most cycles the interrupts of the cube of pictures take: of Update(), of
+// a Light() that shifts a plane and of one that shifts the zeros.
+struct BamCycles {
+  uint16_t update;
+  uint16_t plane;
+  uint16_t zeros;
+};
+
+// The most cycles of the layers left up to the end of the refresh.
+BamCycles MostCyclesUpToTheEndOfTheRefresh() {
+  BamCycles most{0u, 0u, 0u};
+  while (bam_cube.current_layer() < ledcube::kLayers) {
+    most.update = utl::Max(most.update, CyclesOf([] { bam_cube.Update(); }));
+    // Planes 3 to 1, then plane 0, which shifts the zeros.
+    for (uint8_t plane{1u}; plane < ledcube::kBitPlanes; plane++) {
+      most.plane = utl::Max(most.plane, CyclesOf([] { bam_cube.Light(); }));
+    }
+    most.zeros = utl::Max(most.zeros, CyclesOf([] { bam_cube.Light(); }));
+  }
+  return most;
+}
+
+/*
+ * Checks that the interrupts of the cube of pictures take no more cycles than
+ * Atmega328pTimer1Bam makes its slices for, at a picture of 11 levels, and
+ * the Light() that copies the next.
+ */
+void CheckBamCycles() {
+  TCCR1A = 0u;
+  TCCR1B = kCountEachCycle;
+  // Cannot fail: the cube is ready after Begin(), and shows nothing yet.
+  ledcube::Discard(bam_cube.Start());
+  ledcube::Discard(
+      bam_cube.Draw([](ledcube::Picture& picture) { DrawLevels(picture); }));
+  ledcube::Discard(bam_cube.SetNextFrameReady());
+  while (bam_cube.next_frame_ready()) {
+    RunBamLayer();
+  }
+  // The same once more, so that the Update() at the end of the refresh swaps
+  // and the first Light() after it copies.
+  ledcube::Discard(bam_cube.SetNextFrameReady());
+  while (bam_cube.current_layer() < ledcube::kLayers) {
+    RunBamLayer();
+  }
+  uint16_t const swapping{CyclesOf([] { bam_cube.Update(); })};
+  uint16_t const copying{CyclesOf([] { bam_cube.Light(); })};
+  uint16_t const plane_2{CyclesOf([] { bam_cube.Light(); })};
+  uint16_t const plane_1{CyclesOf([] { bam_cube.Light(); })};
+  uint16_t const zeros{CyclesOf([] { bam_cube.Light(); })};
+  BamCycles const most{MostCyclesUpToTheEndOfTheRefresh()};
+  uint16_t const longest_plane{
+      utl::Max(utl::Max(plane_2, plane_1), most.plane)};
+  Check(utl::Max(swapping, most.update) <= BamTimer::kUpdateCycles,
+        F("Update shifts plane 3 within the cycles of Atmega328pTimer1Bam"));
+  Check(longest_plane <= BamTimer::kPlaneCycles,
+        F("Light shifts a plane within the cycles of Atmega328pTimer1Bam"));
+  Check(copying <= (BamTimer::kPlaneCycles + BamTimer::kCopyCycles),
+        F("Light of plane 3 copies within the cycles of Atmega328pTimer1Bam"));
+  Check(utl::Max(zeros, most.zeros) <= BamTimer::kZerosCycles,
+        F("Light shifts the zeros within the cycles of Atmega328pTimer1Bam"));
 }
 
 // The cycles of one Update(), counted by Timer1 with the interrupts off.
@@ -443,6 +555,23 @@ void setup() {
   uint16_t const shortest{CyclesOfUpdateByOe(1u)};
   Check((longest - shortest) == 753u,
         F("A pulse at OE takes 753 cycles more at level 58 than at 1"));
+#endif
+
+  // The cube of pictures takes the chain and Timer1 over, without its
+  // interrupts. Its bound in an int of 16 bits, from the table in flash.
+  bam_cube.Begin();
+  // The level of the timers before, which share it, is none of its own.
+  BamTimer::SetBrightness(BamTimer::kMaxBrightness);
+  BamTimer::Begin();
+  TIMSK1 = 0u;
+  uint8_t const volatile least{kLeastBamLevel};
+  bool const takes_least{BamTimer::TakesLevel(least)};
+  bool const refuses_below{
+      !BamTimer::TakesLevel(static_cast<uint8_t>(least - 1u))};
+  Check(takes_least && refuses_below,
+        F("Atmega328pTimer1Bam takes the levels down to its bound"));
+#if !LEDCUBE_USE_SPI
+  CheckBamCycles();
 #endif
 
   Serial.print(F("failed: "));

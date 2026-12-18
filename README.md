@@ -118,6 +118,45 @@ dark. Until `Timer::Begin()` the pull-up of the adapter keeps the cube dark. Wit
 hardware SPI, which makes that pin an output, call `digitalWrite(10, HIGH)` before `cube.Begin()`;
 otherwise the cube shows what its 74HC595 held at power-on for a few microseconds.
 
+### Levels per voxel
+
+A cube given `ledcube::Atmega328pTimer1Bam` lights each voxel at a level of its own, 11 of them from
+0, dark, to `ledcube::kMaxLevel`, 10, each visibly brighter than the one below. It holds two
+`ledcube::Picture` of 256 bytes in place of the two frames, and `Draw()` lends the sketch the next
+picture; a `ledcube::Pen` sets a voxel at its level, and `Picture::Draw()` lays a shape, an effect or
+a text drawn on a frame at a pen's level. Timer1's second interrupt shows the four bit planes of each
+layer in turn, by bit angle modulation, and the sketch calls `Light()` from it at every level:
+
+```cpp
+using Timer = ledcube::Atmega328pTimer1Bam;
+ledcube::LedCube<11, 13, 10, Timer> cube;
+
+ISR(TIMER1_COMPA_vect) { cube.Update(); }
+ISR(TIMER1_COMPB_vect) { cube.Light(); }
+
+void setup() {
+  cube.Begin();
+  ledcube::Discard(cube.Start());  // cannot fail after Begin()
+  Timer::Begin();
+  ledcube::Discard(cube.Draw([](ledcube::Picture& picture) {
+    picture.SetVoxel(3, 4, 7, ledcube::Pen{2});  // a dim glow
+    picture.Draw(ledcube::Pen{ledcube::kMaxLevel}, [](ledcube::Frame& frame) {
+      frame.SetVoxelsX(0, 7, 0xFF);  // a row at the top, at the full
+    });
+  }));
+  ledcube::Discard(cube.SetNextFrameReady());  // cannot fail: it runs
+}
+```
+
+A drawing on a `ledcube::Frame` works as before, as an animation that a `ledcube::Player` plays: it
+is given the voxels lit at any level, and what it leaves lit is shown at the full level, the rest
+dark. That takes 128 bytes of the stack while it draws. The four planes take some 30% of the CPU
+bit-banged, measured in simavr, and an estimated 11% through the hardware SPI, against 9% and 3% of a
+cube of frames. `SetBrightness()` dims the whole on top, but each plane's share of a layer must hold
+the interrupt that shifts in the next, so it takes no level below 13 bit-banged, and none below 10
+through the hardware SPI, and returns `ledcube::Error::kOutOfRange` there; 0 darkens the cube. The
+example `Levels` sends a layer up through the cube with a trail that fades below it.
+
 ### Two frames
 
 The cube holds two frames of 64 bytes each: the one it shows and the next one, which the sketch
@@ -468,14 +507,15 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | Flash, spi | RAM, default | RAM, spi |
 |---|---|---|---|---|
-| Brightness | 1392 | 1350 | 152 | 152 |
+| Brightness | 1388 | 1352 | 152 | 152 |
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
-| Demo | 3564 | 3528 | 143 | 143 |
-| Effects | 12040 | 12066 | 223 | 223 |
+| Demo | 3634 | 3598 | 143 | 143 |
+| Effects | 12012 | 12012 | 223 | 223 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
+| Levels | 2040 | 1976 | 544 | 544 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
-| SelfCheck | 13518 | 11988 | 468 | 465 |
+| SelfCheck | 15092 | 12374 | 992 | 988 |
 | SineWave | 1376 | 1340 | 150 | 150 |
 <!-- /sizes -->
 

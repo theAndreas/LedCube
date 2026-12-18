@@ -16,4 +16,5 @@ pass Playlist reads its entries from flash
 pass Playlist counts an entry of 70 s in 32 bits
 pass Playlist reads an entry's transition from flash
 pass OE is an output at low after Begin
+pass Atmega328pTimer1Bam takes the levels down to its bound
 failed: 0

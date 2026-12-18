@@ -5,6 +5,7 @@
 
 #include <stddef.h>
 
+#include <functional>
 #include <string>
 
 #include "util/delay_basic.h"
@@ -18,6 +19,14 @@ void digitalWrite(uint8_t pin, uint8_t val) {
   bool const mode_set{mock_pins.modes.count(pin) != 0u};
   uint8_t const mode{mode_set ? mock_pins.modes[pin] : uint8_t{INPUT}};
   mock_pins.writes.push_back(PinWrite{pin, val, mode});
+  bool const due{mock_pins.interrupt &&
+                 (mock_pins.writes.size() == mock_pins.interrupt_after)};
+  if (due) {
+    // Taken out first, so that it comes once, though it writes pins itself.
+    std::function<void()> const interrupt{mock_pins.interrupt};
+    mock_pins.interrupt = nullptr;
+    interrupt();
+  }
 }
 
 void _delay_loop_1(uint8_t count) {
