@@ -21,6 +21,7 @@
 #include "ledcube/effect/Equalizer.h"
 #include "ledcube/effect/FallingBlocks.h"
 #include "ledcube/effect/Fire.h"
+#include "ledcube/effect/Fountain.h"
 #include "ledcube/effect/GrowingBox.h"
 #include "ledcube/effect/Heartbeat.h"
 #include "ledcube/effect/Helix.h"
@@ -43,13 +44,12 @@
 namespace ledcube {
 
 // The effects of the README's "Effects", SineWave and those of its table.
-using Effects =
-    ::testing::Types<SineWave, CosineSurface, BouncingPlane, PulsingCube,
-                     PulsingSphere, SpinningPlane, Helix, PendulumWave,
-                     BouncingBall, Heartbeat, Rain, RandomFill, Lightning,
-                     Splash, DigitalRain, UpAndDown, Hourglass, Equalizer,
-                     FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane,
-                     NestedCubes, Tornado, Fire, BitPatterns, TurningWireframe>;
+using Effects = ::testing::Types<
+    SineWave, CosineSurface, BouncingPlane, PulsingCube, PulsingSphere,
+    SpinningPlane, Helix, PendulumWave, BouncingBall, Heartbeat, Rain,
+    RandomFill, Lightning, Splash, DigitalRain, UpAndDown, Hourglass, Equalizer,
+    FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane, NestedCubes, Tornado,
+    Fire, BitPatterns, TurningWireframe, Fountain>;
 
 // An effect, and the milliseconds after which the README's table says it is
 // done.
@@ -72,9 +72,9 @@ using FiniteEffects =
                      Finite<TurningWireframe, 20480u>>;
 
 // The effects the table says are never done.
-using EndlessEffects =
-    ::testing::Types<SineWave, CosineSurface, SpinningPlane, Helix, Rain,
-                     DigitalRain, Equalizer, FallingBlocks, Tornado, Fire>;
+using EndlessEffects = ::testing::Types<SineWave, CosineSurface, SpinningPlane,
+                                        Helix, Rain, DigitalRain, Equalizer,
+                                        FallingBlocks, Tornado, Fire, Fountain>;
 
 // The playlist of examples/Effects, its effects in its order.
 using EffectsShow =
@@ -82,7 +82,8 @@ using EffectsShow =
              SpinningPlane, Helix, PendulumWave, BouncingBall, Heartbeat, Rain,
              RandomFill, Lightning, Splash, DigitalRain, UpAndDown, Hourglass,
              Equalizer, FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane,
-             NestedCubes, Tornado, Fire, BitPatterns, TurningWireframe>;
+             NestedCubes, Tornado, Fire, BitPatterns, TurningWireframe,
+             Fountain>;
 
 template <typename Effect>
 class EffectsTest : public CleanBoard {};
