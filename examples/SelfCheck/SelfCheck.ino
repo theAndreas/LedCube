@@ -244,6 +244,9 @@ void setup() {
   uint8_t const volatile seven_eighths{224};
   Check(ledcube::Sine(seven_eighths) == -90,
         F("Sine reads its table from flash"));
+  uint8_t const volatile pen_level{7u};
+  Check(ledcube::Pen{pen_level}.code() == 9u,
+        F("Pen reads the code of its level from flash"));
 
   cube.Begin();
   Check(utl::Bit<uint8_t>::ReadBitGroup(DDRB, kChainPins) == kChainPins,

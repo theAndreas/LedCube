@@ -474,7 +474,7 @@ What the examples take on the Uno:
 | Effects | 12040 | 12066 | 223 | 223 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
-| SelfCheck | 13412 | 11832 | 468 | 465 |
+| SelfCheck | 13518 | 11988 | 468 | 465 |
 | SineWave | 1376 | 1340 | 150 | 150 |
 <!-- /sizes -->
 
