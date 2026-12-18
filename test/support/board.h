@@ -19,6 +19,7 @@
 #include "ledcube/attributes.h"
 #include "ledcube/effect/random.h"
 #include "ledcube/hardware/Atmega328pTimer1.h"
+#include "ledcube/hardware/Atmega328pTimer1Bam.h"
 #include "ledcube/hardware/Atmega328pTimer1Oe.h"
 #include "ledcube/hardware/brightness.h"
 #include "sim/Simulation.h"
@@ -51,6 +52,8 @@ class CleanBoard : public ::testing::Test {
     using Oe = Atmega328pTimer1Oe<kOutputEnablePin>;
     Oe::SetBrightness(Oe::kMaxBrightness);
     Oe::SetLayerWaiting(false);
+    Atmega328pTimer1Bam::SetBrightness(Atmega328pTimer1Bam::kMaxBrightness);
+    Atmega328pTimer1Bam::SetLayerWaiting(false);
     TCCR1A = 0u;
     TCCR1B = 0u;
     TIMSK1 = 0u;

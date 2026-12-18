@@ -14,7 +14,12 @@
 #include "Arduino.h"
 #include "avr/io.h"
 #include "ledcube/Error.h"
+#include "ledcube/Frame.h"
+#include "ledcube/hardware/Atmega328pTimer1Bam.h"
 #include "ledcube/hardware/brightness.h"
+#include "ledcube/picture/Pen.h"
+#include "ledcube/picture/Picture.h"
+#include "ledcube/picture/level.h"
 #include "test/support/fixtures/unit/ledcube/LedCubeFixture.h"
 
 namespace ledcube {
@@ -830,6 +835,198 @@ TEST_F(LedCubeTest, LeavesNoLayerWaitingOnBeginAgain) {
   cube.Light();
 
   EXPECT_TRUE(LatchedFrom(before).empty());
+}
+
+/*!
+ * Test that a cube given Atmega328pTimer1Bam lends its next picture to a
+ * drawing on a Picture, and shows what it draws at its level.
+ */
+TEST_F(LedCubeTest, DrawsAtALevelOnThePictureOfACubeWithBam) {
+  PictureCube cube;
+  Start(cube);
+
+  Show(cube, [](Picture& picture) { picture.SetVoxel(4u, 5u, 6u, Pen{3u}); });
+
+  EXPECT_EQ(LevelOfNext(cube, 4u, 5u, 6u), 3u);
+}
+
+/*!
+ * Test that a cube of pictures, as one of frames, does not call a drawing
+ * while the picture drawn before waits to be shown.
+ */
+TEST_F(LedCubeTest, RefusesToDrawAPictureWhileOneWaits) {
+  PictureCube cube;
+  Start(cube);
+  ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
+  bool called{false};
+
+  utl::Status const drawn{
+      cube.Draw([&called](Picture& /*picture*/) { called = true; })};
+
+  EXPECT_EQ(drawn, Error::kWrongState);
+  EXPECT_FALSE(called);
+}
+
+/*!
+ * Test that a cube of pictures does not call a drawing of one bit either while
+ * the picture drawn before waits to be shown.
+ */
+TEST_F(LedCubeTest, RefusesADrawingOfOneBitWhileAPictureWaits) {
+  PictureCube cube;
+  Start(cube);
+  ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
+  bool called{false};
+
+  utl::Status const drawn{
+      cube.Draw([&called](Frame& /*frame*/) { called = true; })};
+
+  EXPECT_EQ(drawn, Error::kWrongState);
+  EXPECT_FALSE(called);
+}
+
+/*!
+ * Test that a drawing of one bit on a cube of pictures is given the voxels
+ * lit at any level, so that one that draws only what moves draws on what the
+ * cube shows.
+ */
+TEST_F(LedCubeTest, GivesADrawingOfOneBitTheVoxelsLitAtAnyLevel) {
+  PictureCube cube;
+  Start(cube);
+  Show(cube, [](Picture& picture) {
+    picture.SetVoxel(1u, 1u, 1u, Pen{1u});
+    picture.SetVoxel(7u, 7u, 7u, Pen{kMaxLevel});
+  });
+  Frame seen{};
+
+  utl::Status const drawn{
+      cube.Draw([&seen](Frame const& frame) { seen = frame; })};
+
+  EXPECT_EQ(drawn, utl::Status::Ok());
+  EXPECT_EQ(seen.GetVoxel(1u, 1u, 1u), 1u);
+  EXPECT_EQ(seen.GetVoxel(7u, 7u, 7u), 1u);
+  EXPECT_EQ(seen.GetVoxel(2u, 1u, 1u), 0u);
+}
+
+/*!
+ * Test that what a drawing of one bit leaves lit goes to the full level, and
+ * what it clears goes dark, whatever their levels were.
+ */
+TEST_F(LedCubeTest, LaysADrawingOfOneBitAtTheFullLevel) {
+  PictureCube cube;
+  Start(cube);
+  Show(cube, [](Picture& picture) {
+    picture.SetVoxel(1u, 2u, 3u, Pen{2u});
+    picture.SetVoxel(5u, 6u, 7u, Pen{3u});
+  });
+
+  Show(cube, [](Frame& frame) { frame.ClearVoxel(5u, 6u, 7u); });
+
+  EXPECT_EQ(LevelOfNext(cube, 1u, 2u, 3u), kMaxLevel);
+  EXPECT_EQ(LevelOfNext(cube, 5u, 6u, 7u), 0u);
+}
+
+/*!
+ * Test that the Update() that swaps the pictures leaves the next one to the
+ * interrupt of plane 3 to copy: it is handed back to the sketch only then, a
+ * copy of the one shown.
+ */
+TEST_F(LedCubeTest, HandsTheNextPictureBackOncePlane3HasCopiedIt) {
+  PictureCube cube;
+  Start(cube);
+  ASSERT_EQ(cube.Draw([](Picture& picture) {
+    picture.SetVoxel(0u, 0u, 0u, Pen{6u});
+  }),
+            utl::Status::Ok());
+  ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
+  RunToTheEndOfTheRefresh(cube);
+
+  cube.Update();
+  bool const ready_after_the_swap{cube.next_frame_ready()};
+  cube.Light();
+
+  EXPECT_TRUE(ready_after_the_swap);
+  EXPECT_FALSE(cube.next_frame_ready());
+  EXPECT_EQ(LevelOfNext(cube, 0u, 0u, 0u), 6u);
+}
+
+/*!
+ * Test that where no interrupt of compare match B comes after the swap, as at
+ * level 0, the next Update() copies the picture and hands it back.
+ */
+TEST_F(LedCubeTest, CopiesThePictureInTheNextUpdateWhereNoPlaneCame) {
+  PictureCube cube;
+  Start(cube);
+  ASSERT_EQ(cube.SetBrightness(0u), utl::Status::Ok());
+  ASSERT_EQ(cube.Draw([](Picture& picture) {
+    picture.SetVoxel(0u, 0u, 0u, Pen{6u});
+  }),
+            utl::Status::Ok());
+  ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
+  RunToTheEndOfTheRefresh(cube);
+
+  cube.Update();
+  bool const ready_after_the_swap{cube.next_frame_ready()};
+  cube.Update();
+
+  EXPECT_TRUE(ready_after_the_swap);
+  EXPECT_FALSE(cube.next_frame_ready());
+  EXPECT_EQ(LevelOfNext(cube, 0u, 0u, 0u), 6u);
+}
+
+/*!
+ * Test that a layer whose planes the change of the level cut off, plane 2
+ * still waiting in the shift registers, is darkened by zeros at the next
+ * Update(), not by a latch of that plane.
+ */
+TEST_F(LedCubeTest, DarkensALayerTheLevelCutOffByZeros) {
+  PictureCube cube;
+  Start(cube);
+  Show(cube, [](Frame& frame) { frame.SetVoxels(); });
+  cube.Update();
+  cube.Light();
+  ASSERT_EQ(cube.SetBrightness(14u), utl::Status::Ok());
+  size_t const before{Latched().size()};
+
+  cube.Update();
+
+  std::vector<Bytes> const latched{LatchedFrom(before)};
+  ASSERT_FALSE(latched.empty());
+  EXPECT_EQ(latched.front(), Bytes(kShiftRegisters, 0u));
+}
+
+/*!
+ * Test that a Light() that cuts into the zeros Stop() clears the chain with
+ * shifts no plane among them, as what it left in the chain would stay lit until
+ * Start().
+ */
+TEST_F(LedCubeTest, DarkensACubeWithBamThoughLightCutsIntoStop) {
+  PictureCube cube;
+  Start(cube);
+  Show(cube, [](Frame& frame) { frame.SetVoxels(); });
+  cube.Update();
+  size_t const before{Latched().size()};
+  mock_pins.interrupt = [&cube] { cube.Light(); };
+  mock_pins.interrupt_after = mock_pins.writes.size() + 1u;
+
+  ASSERT_EQ(cube.Stop(), utl::Status::Ok());
+
+  std::vector<Bytes> const latched{LatchedFrom(before)};
+  ASSERT_FALSE(latched.empty());
+  EXPECT_EQ(latched.back(), Bytes(kShiftRegisters, 0u));
+}
+
+/*!
+ * Test that SetBrightness() of a cube with Atmega328pTimer1Bam refuses a level
+ * below the least its timer takes, and leaves the brightness as it was.
+ */
+TEST_F(LedCubeTest, RefusesALevelBelowTheLeastOfItsTimer) {
+  PictureCube cube;
+  Start(cube);
+
+  utl::Status const set{cube.SetBrightness(1u)};
+
+  EXPECT_EQ(set, Error::kOutOfRange);
+  EXPECT_EQ(Atmega328pTimer1Bam::Brightness(), kMaxBrightness);
 }
 
 }  // namespace

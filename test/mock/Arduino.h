@@ -19,6 +19,7 @@
 #include <stdint.h>
 #include <string.h>  // The core includes it, for memset() and memcpy()
 
+#include <functional>
 #include <map>
 #include <string>
 #include <vector>
@@ -71,6 +72,10 @@ struct MockPins {
   std::map<uint8_t, uint8_t> modes;  // The mode pinMode() set last, by pin
   std::vector<PinWrite> writes;      // Each digitalWrite(), in order
   std::vector<PinDelay> delays;      // Each _delay_loop_1(), in order
+  // An interrupt that comes once, right after the write that makes
+  // `interrupt_after` writes; none while empty.
+  std::function<void()> interrupt;
+  size_t interrupt_after{0u};
 };
 
 // A global, as test/.clang-tidy allows.
