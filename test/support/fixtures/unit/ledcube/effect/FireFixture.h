@@ -6,8 +6,10 @@
 #ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_EFFECT_FIREFIXTURE_H_
 #define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_EFFECT_FIREFIXTURE_H_
 
+#include <Utl.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
+#include <utl/bit.h>
 
 #include <vector>
 
@@ -27,7 +29,8 @@ inline void StepBy(Fire& fire, uint8_t steps) {
 // layer, a bit each: the sparks in it.
 inline uint8_t SparksAt(Frame const& frame, uint8_t x, uint8_t y) {
   constexpr uint8_t kAboveTheBottom{0xFEu};
-  return static_cast<uint8_t>(frame.GetVoxelsZFast(x, y) & kAboveTheBottom);
+  return utl::Bit<uint8_t>::ReadBitGroup(frame.GetVoxelsZFast(x, y),
+                                         kAboveTheBottom);
 }
 
 // The voxels lit in layer `z` of `frame`.
