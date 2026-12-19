@@ -171,7 +171,7 @@ TEST_F(PlayingEffectsTest, SlidesTheCubesWithinTheTimeTheReadmeGives) {
  */
 TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
   // The table of examples/Effects.
-  static constexpr utl::array<PlaylistEntry, 34> kEffectsShow PROGMEM{
+  static constexpr utl::array<PlaylistEntry, 35> kEffectsShow PROGMEM{
       {{0u, 10u, 0u, Transition::kDissolve, 10u},
        {1u, 0u, 2u, Transition::kWipeDown, 5u},
        {2u, 0u, 4u, Transition::kDissolve, 5u},
@@ -205,7 +205,8 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
        {30u, 0u, 1u, Transition::kDissolve, 5u},
        {31u, 10u, 0u, Transition::kWipeUp, 5u},
        {32u, 10u, 0u, Transition::kDissolve, 5u},
-       {33u, 10u, 0u, Transition::kWipeAlongY, 5u}}};
+       {33u, 10u, 0u, Transition::kWipeAlongY, 5u},
+       {34u, 10u, 0u, Transition::kWipeAlongX, 5u}}};
   Board board;
   Start(board);
   EffectsShow show{utl::flash_span<PlaylistEntry>{kEffectsShow}};
