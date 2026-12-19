@@ -41,6 +41,7 @@
 #include "ledcube/effect/Heartbeat.h"         // IWYU pragma: export
 #include "ledcube/effect/Helix.h"             // IWYU pragma: export
 #include "ledcube/effect/Hourglass.h"         // IWYU pragma: export
+#include "ledcube/effect/LifeHistory.h"       // IWYU pragma: export
 #include "ledcube/effect/Lightning.h"         // IWYU pragma: export
 #include "ledcube/effect/NestedCubes.h"       // IWYU pragma: export
 #include "ledcube/effect/PendulumWave.h"      // IWYU pragma: export
