@@ -386,6 +386,7 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::SettlingSnow` | sixteen flakes that drift down in a wind that turns now and then and pile up where they land, nothing falling through, until the cube is full; then the snow sinks away a layer each 320 ms | by chance, 22 to 30 s, mostly 23 to 27 s |
 | `ledcube::Bubbles` | four small cubes of 2 x 2 x 2 voxels that come up through the bottom at places of chance, rise and wobble aside on the way, each coming up anew once it has risen out | never |
 | `ledcube::SlidingCubes` | 24 small cubes of 2 x 2 x 2 voxels on a grid of 4 x 4 x 4 cells, of which one at a time slides a way of chance until it meets a wall or another cube, 200 slides | by chance, some 25 to 33 s, mostly 27 to 30 s |
+| `ledcube::LifeHistory` | Conway's Game of Life on the 8 x 8 cells of the bottom layer, whose edges wrap around, a generation each 150 ms, the generations before it rising a layer a step, so that the height shows the time; it starts anew with cells of chance where life dies out or stands still | never |
 
 The effects of chance draw from one generator, which a sketch seeds once in `setup()`, as from
 the noise of a pin that is not connected: `ledcube::SeedEffects(analogRead(A0))`. Without it they
@@ -526,7 +527,7 @@ What the examples take on the Uno:
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
 | Demo | 3634 | 3598 | 143 | 143 |
-| Effects | 16710 | 16544 | 265 | 265 |
+| Effects | 17696 | 17576 | 265 | 265 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | Levels | 2040 | 1980 | 544 | 544 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |

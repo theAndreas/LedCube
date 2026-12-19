@@ -27,6 +27,7 @@
 #include "ledcube/effect/Heartbeat.h"
 #include "ledcube/effect/Helix.h"
 #include "ledcube/effect/Hourglass.h"
+#include "ledcube/effect/LifeHistory.h"
 #include "ledcube/effect/Lightning.h"
 #include "ledcube/effect/NestedCubes.h"
 #include "ledcube/effect/PendulumWave.h"
@@ -47,14 +48,13 @@
 namespace ledcube {
 
 // The effects of the README's "Effects", SineWave and those of its table.
-using Effects =
-    ::testing::Types<SineWave, CosineSurface, BouncingPlane, PulsingCube,
-                     PulsingSphere, SpinningPlane, Helix, PendulumWave,
-                     BouncingBall, Heartbeat, Rain, RandomFill, Lightning,
-                     Splash, DigitalRain, UpAndDown, Hourglass, Equalizer,
-                     FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane,
-                     NestedCubes, Tornado, Fire, BitPatterns, TurningWireframe,
-                     Fountain, SettlingSnow, Bubbles, SlidingCubes>;
+using Effects = ::testing::Types<
+    SineWave, CosineSurface, BouncingPlane, PulsingCube, PulsingSphere,
+    SpinningPlane, Helix, PendulumWave, BouncingBall, Heartbeat, Rain,
+    RandomFill, Lightning, Splash, DigitalRain, UpAndDown, Hourglass, Equalizer,
+    FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane, NestedCubes, Tornado,
+    Fire, BitPatterns, TurningWireframe, Fountain, SettlingSnow, Bubbles,
+    SlidingCubes, LifeHistory>;
 
 // An effect, and the milliseconds after which the README's table says it is
 // done.
@@ -80,7 +80,7 @@ using FiniteEffects =
 using EndlessEffects =
     ::testing::Types<SineWave, CosineSurface, SpinningPlane, Helix, Rain,
                      DigitalRain, Equalizer, FallingBlocks, Tornado, Fire,
-                     Fountain, Bubbles>;
+                     Fountain, Bubbles, LifeHistory>;
 
 // The playlist of examples/Effects, its effects in its order.
 using EffectsShow =
@@ -89,7 +89,7 @@ using EffectsShow =
              RandomFill, Lightning, Splash, DigitalRain, UpAndDown, Hourglass,
              Equalizer, FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane,
              NestedCubes, Tornado, Fire, BitPatterns, TurningWireframe,
-             Fountain, SettlingSnow, Bubbles, SlidingCubes>;
+             Fountain, SettlingSnow, Bubbles, SlidingCubes, LifeHistory>;
 
 template <typename Effect>
 class EffectsTest : public CleanBoard {};
