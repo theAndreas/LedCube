@@ -39,6 +39,7 @@
 #include "ledcube/effect/SlidingCubes.h"
 #include "ledcube/effect/SpinningPlane.h"
 #include "ledcube/effect/Splash.h"
+#include "ledcube/effect/Swarm.h"
 #include "ledcube/effect/Tornado.h"
 #include "ledcube/effect/TurningSlices.h"
 #include "ledcube/effect/TurningWireframe.h"
@@ -68,7 +69,7 @@ class Show {
            UpAndDown, Hourglass, Equalizer, FallingBlocks, GrowingBox,
            BouncingBox, DiagonalPlane, NestedCubes, Tornado, Fire, BitPatterns,
            TurningWireframe, Fountain, SettlingSnow, Bubbles, SlidingCubes,
-           LifeHistory, TurningSlices>
+           LifeHistory, TurningSlices, Swarm>
       playlist_;
 };
 
