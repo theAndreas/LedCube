@@ -58,10 +58,13 @@ static_assert((Settings::kTailSteps >= 0) &&
                     Settings::kTopSpeed)),
               "the tail of a boid within an int16_t");
 
+// The top speed either way, as the type Clamp() takes it.
+constexpr int_fast16_t kFastest{Settings::kTopSpeed};
+constexpr int_fast16_t kFastestBack{-Settings::kTopSpeed};
+
 // `value` within the top speed either way.
 constexpr int_fast16_t AtMostTheTopSpeed(int_fast16_t value) {
-  return internal::Clamp<int_fast16_t>(value, -Settings::kTopSpeed,
-                                       Settings::kTopSpeed);
+  return internal::Clamp<int_fast16_t>(value, kFastestBack, kFastest);
 }
 
 // The push back from a wall of a boid at `part` along an axis.
