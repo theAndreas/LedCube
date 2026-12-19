@@ -29,6 +29,7 @@
 #include "ledcube/effect/BouncingBall.h"      // IWYU pragma: export
 #include "ledcube/effect/BouncingBox.h"       // IWYU pragma: export
 #include "ledcube/effect/BouncingPlane.h"     // IWYU pragma: export
+#include "ledcube/effect/Bubbles.h"           // IWYU pragma: export
 #include "ledcube/effect/CosineSurface.h"     // IWYU pragma: export
 #include "ledcube/effect/DiagonalPlane.h"     // IWYU pragma: export
 #include "ledcube/effect/DigitalRain.h"       // IWYU pragma: export
