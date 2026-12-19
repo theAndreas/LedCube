@@ -36,6 +36,7 @@
 #include "ledcube/effect/RandomFill.h"
 #include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SineWave.h"
+#include "ledcube/effect/SlidingCubes.h"
 #include "ledcube/effect/SpinningPlane.h"
 #include "ledcube/effect/Splash.h"
 #include "ledcube/effect/Tornado.h"
@@ -46,12 +47,14 @@
 namespace ledcube {
 
 // The effects of the README's "Effects", SineWave and those of its table.
-using Effects = ::testing::Types<
-    SineWave, CosineSurface, BouncingPlane, PulsingCube, PulsingSphere,
-    SpinningPlane, Helix, PendulumWave, BouncingBall, Heartbeat, Rain,
-    RandomFill, Lightning, Splash, DigitalRain, UpAndDown, Hourglass, Equalizer,
-    FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane, NestedCubes, Tornado,
-    Fire, BitPatterns, TurningWireframe, Fountain, SettlingSnow, Bubbles>;
+using Effects =
+    ::testing::Types<SineWave, CosineSurface, BouncingPlane, PulsingCube,
+                     PulsingSphere, SpinningPlane, Helix, PendulumWave,
+                     BouncingBall, Heartbeat, Rain, RandomFill, Lightning,
+                     Splash, DigitalRain, UpAndDown, Hourglass, Equalizer,
+                     FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane,
+                     NestedCubes, Tornado, Fire, BitPatterns, TurningWireframe,
+                     Fountain, SettlingSnow, Bubbles, SlidingCubes>;
 
 // An effect, and the milliseconds after which the README's table says it is
 // done.
@@ -86,7 +89,7 @@ using EffectsShow =
              RandomFill, Lightning, Splash, DigitalRain, UpAndDown, Hourglass,
              Equalizer, FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane,
              NestedCubes, Tornado, Fire, BitPatterns, TurningWireframe,
-             Fountain, SettlingSnow, Bubbles>;
+             Fountain, SettlingSnow, Bubbles, SlidingCubes>;
 
 template <typename Effect>
 class EffectsTest : public CleanBoard {};
