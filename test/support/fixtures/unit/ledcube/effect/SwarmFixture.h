@@ -16,6 +16,7 @@
 #include "ledcube/Frame.h"
 #include "ledcube/effect/Swarm.h"
 #include "ledcube/effect/random.h"
+#include "ledcube/math/Xorshift32.h"
 #include "test/support/frames.h"
 
 namespace ledcube {
@@ -26,6 +27,9 @@ inline internal::Boids BoidsAllAt(internal::Boid boid) {
   boids.fill(boid);
   return boids;
 }
+
+// The number a copy of `generator` draws next, leaving `generator` as it is.
+inline uint32_t NextOf(Xorshift32 generator) { return generator(); }
 
 inline void StepBy(Swarm& swarm, uint16_t steps) {
   for (uint16_t i{0u}; i < steps; i++) {

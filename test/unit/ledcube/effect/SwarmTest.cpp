@@ -8,6 +8,8 @@
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Animation.h"
+#include "ledcube/effect/random.h"
+#include "ledcube/math/Xorshift32.h"
 #include "test/support/fixtures/unit/ledcube/effect/SwarmFixture.h"
 #include "test/support/frames.h"
 
@@ -412,6 +414,34 @@ TEST_F(SwarmTest, FliesThroughTheCube) {
   EXPECT_EQ(shown.reached.x, 0xFFu);
   EXPECT_EQ(shown.reached.y, 0xFFu);
   EXPECT_EQ(shown.reached.z, 0xFFu);
+}
+
+/*!
+ * Test that the goal moves every 64 steps, 3.2 s, the first time and the next:
+ * after the first step, which starts the swarm, each 63 steps draw no chance,
+ * and the 64th after them draws the goal's.
+ *
+ * - Steps 2 to 64 draw nothing, step 65 the first new goal.
+ * - Steps 66 to 128 draw nothing, step 129 the second.
+ */
+TEST_F(SwarmTest, MovesTheGoalEvery64Steps) {
+  Swarm swarm;
+  swarm.Step();
+  Xorshift32 const at_start{internal::EffectRandom()};
+
+  StepBy(swarm, 63u);
+  Xorshift32 const before_the_first{internal::EffectRandom()};
+  swarm.Step();
+  Xorshift32 const after_the_first{internal::EffectRandom()};
+  StepBy(swarm, 63u);
+  Xorshift32 const before_the_second{internal::EffectRandom()};
+  swarm.Step();
+  Xorshift32 const after_the_second{internal::EffectRandom()};
+
+  EXPECT_EQ(NextOf(before_the_first), NextOf(at_start));
+  EXPECT_NE(NextOf(after_the_first), NextOf(at_start));
+  EXPECT_EQ(NextOf(before_the_second), NextOf(after_the_first));
+  EXPECT_NE(NextOf(after_the_second), NextOf(after_the_first));
 }
 
 /*!
