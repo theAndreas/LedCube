@@ -548,6 +548,134 @@ TEST(TransformTest, RefusesADirectionItDoesNotName) {
 }
 
 /*!
+ * Test that the outer circle of the layer at z 0, the first, turns, the voxel
+ * on its edge at x 0 moving from y 3 to 2, as in a turn of every layer.
+ */
+TEST(TransformTest, TurnsTheCircleOfOnePlane) {
+  Frame frame;
+  frame.SetVoxel(0, 3, 0);
+
+  EXPECT_EQ(
+      ShiftCircle(frame, Plane{Axis::kZ, 0}, RotationDirection::kClockwise, 1),
+      utl::Status::Ok());
+
+  EXPECT_EQ(frame.GetVoxel(0, 2, 0), 1);
+  EXPECT_EQ(frame.GetVoxel(0, 3, 0), 0);
+}
+
+/*!
+ * Test that the voxels of the layers beside the one turned, at z 3 and 5, stay
+ * where they are.
+ */
+TEST(TransformTest, TurnsTheCircleOfThePlaneAlone) {
+  Frame frame;
+  frame.SetVoxel(0, 3, 3);
+  frame.SetVoxel(0, 3, 5);
+
+  EXPECT_EQ(
+      ShiftCircle(frame, Plane{Axis::kZ, 4}, RotationDirection::kClockwise, 1),
+      utl::Status::Ok());
+
+  EXPECT_EQ(frame.GetVoxel(0, 3, 3), 1);
+  EXPECT_EQ(frame.GetVoxel(0, 3, 5), 1);
+}
+
+/*!
+ * Test that the innermost circle of the plane at x 7, the last, turns the
+ * other way: the voxel at y 3 and z 4 moves to y 4.
+ */
+TEST(TransformTest, TurnsTheInnerCircleOfTheLastPlaneCounterclockwise) {
+  Frame frame;
+  frame.SetVoxel(7, 3, 4);
+
+  EXPECT_EQ(ShiftCircle(frame, Plane{Axis::kX, 7},
+                        RotationDirection::kCounterclockwise, 4),
+            utl::Status::Ok());
+
+  EXPECT_EQ(frame.GetVoxel(7, 4, 4), 1);
+  EXPECT_EQ(frame.GetVoxel(7, 3, 4), 0);
+}
+
+/*!
+ * Test that the plane at y 8, the first beyond the cube, is refused and the
+ * frame is left as it was.
+ */
+TEST(TransformTest, RefusesToTurnTheCircleOfAPlaneBeyondTheCube) {
+  Frame frame;
+  frame.SetVoxel(0, 7, 3);
+
+  EXPECT_EQ(
+      ShiftCircle(frame, Plane{Axis::kY, 8}, RotationDirection::kClockwise, 1),
+      Error::kOutOfRange);
+
+  EXPECT_EQ(frame.GetVoxel(0, 7, 3), 1);
+}
+
+/*!
+ * Test that a plane across the axis 3, the first value after kZ, is refused
+ * and the frame is left as it was.
+ */
+TEST(TransformTest, RefusesToTurnTheCircleOfAPlaneAcrossNoAxis) {
+  Frame frame;
+  frame.SetVoxel(0, 3, 0);
+  // A value no enumerator names, which ShiftCircle() refuses (coding-style.md
+  // T-15).
+  Axis const unnamed{static_cast<Axis>(3)};
+
+  EXPECT_EQ(
+      ShiftCircle(frame, Plane{unnamed, 0}, RotationDirection::kClockwise, 1),
+      Error::kOutOfRange);
+
+  EXPECT_EQ(frame.GetVoxel(0, 3, 0), 1);
+}
+
+/*!
+ * Test that the direction 2, the first value after kCounterclockwise, is
+ * refused for the circle of a plane and the frame is left as it was.
+ */
+TEST(TransformTest, RefusesToTurnTheCircleOfAPlaneInNoDirection) {
+  Frame frame;
+  frame.SetVoxel(0, 3, 0);
+  // As the axis above (coding-style.md T-15).
+  RotationDirection const unnamed{static_cast<RotationDirection>(2)};
+
+  EXPECT_EQ(ShiftCircle(frame, Plane{Axis::kZ, 0}, unnamed, 1),
+            Error::kOutOfRange);
+
+  EXPECT_EQ(frame.GetVoxel(0, 3, 0), 1);
+}
+
+/*!
+ * Test that the circle 0, the first before the outermost, 1, is refused for the
+ * circle of a plane and the frame is left as it was.
+ */
+TEST(TransformTest, RefusesTheCircleBeforeTheOuterOfAPlane) {
+  Frame frame;
+  frame.SetVoxel(0, 3, 0);
+
+  EXPECT_EQ(
+      ShiftCircle(frame, Plane{Axis::kZ, 0}, RotationDirection::kClockwise, 0),
+      Error::kOutOfRange);
+
+  EXPECT_EQ(frame.GetVoxel(0, 3, 0), 1);
+}
+
+/*!
+ * Test that the circle 5, the first after the innermost, 4, is refused for the
+ * circle of a plane and the frame is left as it was.
+ */
+TEST(TransformTest, RefusesTheCircleBeyondTheInnerOfAPlane) {
+  Frame frame;
+  frame.SetVoxel(3, 3, 0);
+
+  EXPECT_EQ(
+      ShiftCircle(frame, Plane{Axis::kZ, 0}, RotationDirection::kClockwise, 5),
+      Error::kOutOfRange);
+
+  EXPECT_EQ(frame.GetVoxel(3, 3, 0), 1);
+}
+
+/*!
  * Test that a quarter turn takes a voxel on the edge at x 0 to the edge at y 0,
  * from y 3 to x 4.
  */
@@ -673,6 +801,143 @@ TEST(TransformTest, RefusesToRotateInADirectionItDoesNotName) {
   RotationDirection const unnamed{static_cast<RotationDirection>(2)};
 
   EXPECT_EQ(Rotate(frame, Axis::kZ, unnamed), Error::kOutOfRange);
+
+  EXPECT_EQ(frame.GetVoxel(0, 3, 4), 1);
+}
+
+/*!
+ * Test that a quarter turn of the layer at z 4 takes a voxel on its edge at x 0
+ * to the edge at y 0, from y 3 to x 4, as a turn of the whole frame.
+ */
+TEST(TransformTest, RotatesAPlane) {
+  Frame frame;
+  frame.SetVoxel(0, 3, 4);
+
+  EXPECT_EQ(Rotate(frame, Plane{Axis::kZ, 4}, RotationDirection::kClockwise),
+            utl::Status::Ok());
+
+  EXPECT_EQ(frame.GetVoxel(4, 0, 4), 1);
+  EXPECT_EQ(frame.GetVoxel(0, 3, 4), 0);
+}
+
+/*!
+ * Test that the voxels of the layers beside the one turned, at z 3 and 5, stay
+ * where they are.
+ */
+TEST(TransformTest, RotatesThePlaneAlone) {
+  Frame frame;
+  frame.SetVoxel(0, 3, 3);
+  frame.SetVoxel(0, 3, 5);
+
+  EXPECT_EQ(Rotate(frame, Plane{Axis::kZ, 4}, RotationDirection::kClockwise),
+            utl::Status::Ok());
+
+  EXPECT_EQ(frame.GetVoxel(0, 3, 3), 1);
+  EXPECT_EQ(frame.GetVoxel(0, 3, 5), 1);
+}
+
+/*!
+ * Test that a quarter turn the other way of the plane at y 7, the last, takes
+ * a voxel of its innermost circle at x 3 and z 3 to x 4.
+ */
+TEST(TransformTest, RotatesTheInnerVoxelsOfTheLastPlaneCounterclockwise) {
+  Frame frame;
+  frame.SetVoxel(3, 7, 3);
+
+  EXPECT_EQ(
+      Rotate(frame, Plane{Axis::kY, 7}, RotationDirection::kCounterclockwise),
+      utl::Status::Ok());
+
+  EXPECT_EQ(frame.GetVoxel(4, 7, 3), 1);
+  EXPECT_EQ(frame.GetVoxel(3, 7, 3), 0);
+}
+
+/*!
+ * Test that a quarter turn of a plane leaves the whole cube lit whole, as it
+ * moves every voxel of the plane to another and loses none.
+ */
+TEST(TransformTest, KeepsEveryVoxelLitWhenAPlaneRotates) {
+  Frame frame;
+  frame.SetVoxels();
+
+  EXPECT_EQ(Rotate(frame, Plane{Axis::kX, 2}, RotationDirection::kClockwise),
+            utl::Status::Ok());
+
+  EXPECT_EQ(frame.GetVoxelsX(0, 0), 0xFF);
+  EXPECT_EQ(frame.GetVoxelsX(3, 3), 0xFF);
+  EXPECT_EQ(frame.GetVoxelsX(4, 3), 0xFF);
+  EXPECT_EQ(frame.GetVoxelsX(3, 4), 0xFF);
+  EXPECT_EQ(frame.GetVoxelsX(4, 4), 0xFF);
+  EXPECT_EQ(frame.GetVoxelsX(7, 7), 0xFF);
+}
+
+/*!
+ * Test that four quarter turns of the plane at x 0, the first, give its voxels
+ * back where they were.
+ *
+ * - The first three quarter turns move them on.
+ * - The fourth brings each back where it was.
+ */
+TEST(TransformTest, GivesThePlaneBackAfterFourQuarterTurns) {
+  Frame frame;
+  frame.SetVoxelsX(1, 2, 0x01);
+  frame.SetVoxelsX(6, 7, 0x01);
+  Plane const plane{Axis::kX, 0};
+  ASSERT_EQ(Rotate(frame, plane, RotationDirection::kClockwise),
+            utl::Status::Ok());
+  ASSERT_EQ(Rotate(frame, plane, RotationDirection::kClockwise),
+            utl::Status::Ok());
+  ASSERT_EQ(Rotate(frame, plane, RotationDirection::kClockwise),
+            utl::Status::Ok());
+
+  EXPECT_EQ(Rotate(frame, plane, RotationDirection::kClockwise),
+            utl::Status::Ok());
+
+  EXPECT_EQ(frame.GetVoxelsX(1, 2), 0x01);
+  EXPECT_EQ(frame.GetVoxelsX(6, 7), 0x01);
+}
+
+/*!
+ * Test that the plane at z 8, the first beyond the cube, is refused and the
+ * frame is left as it was.
+ */
+TEST(TransformTest, RefusesToRotateAPlaneBeyondTheCube) {
+  Frame frame;
+  frame.SetVoxel(0, 3, 7);
+
+  EXPECT_EQ(Rotate(frame, Plane{Axis::kZ, 8}, RotationDirection::kClockwise),
+            Error::kOutOfRange);
+
+  EXPECT_EQ(frame.GetVoxel(0, 3, 7), 1);
+}
+
+/*!
+ * Test that a plane across the axis 3, the first value after kZ, is refused
+ * and the frame is left as it was.
+ */
+TEST(TransformTest, RefusesToRotateAPlaneAcrossNoAxis) {
+  Frame frame;
+  frame.SetVoxel(0, 3, 0);
+  // A value no enumerator names, which Rotate() refuses (coding-style.md T-15).
+  Axis const unnamed{static_cast<Axis>(3)};
+
+  EXPECT_EQ(Rotate(frame, Plane{unnamed, 0}, RotationDirection::kClockwise),
+            Error::kOutOfRange);
+
+  EXPECT_EQ(frame.GetVoxel(0, 3, 0), 1);
+}
+
+/*!
+ * Test that the direction 2, the first value after kCounterclockwise, is
+ * refused and the plane is left as it was.
+ */
+TEST(TransformTest, RefusesToRotateAPlaneInNoDirection) {
+  Frame frame;
+  frame.SetVoxel(0, 3, 4);
+  // A value no enumerator names, which Rotate() refuses (coding-style.md T-15).
+  RotationDirection const unnamed{static_cast<RotationDirection>(2)};
+
+  EXPECT_EQ(Rotate(frame, Plane{Axis::kZ, 4}, unnamed), Error::kOutOfRange);
 
   EXPECT_EQ(frame.GetVoxel(0, 3, 4), 1);
 }
