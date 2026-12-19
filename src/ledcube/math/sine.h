@@ -87,7 +87,8 @@ constexpr int_fast16_t ScaledToRound(int8_t wave, uint8_t diameter) {
  * uint8_t const y{ledcube::ToCoordinateOnACircle(ledcube::Sine(angle), 3u)};
  * \endcode
  *
- * \pre `diameter` is at most 7; beyond, the coordinate lies beyond the cube.
+ * \pre `diameter` is at most 7, the cube's width less one; beyond, the result
+ *      is undefined.
  * \param[in] wave The value, -127 to 127; -128, which no Sine() gives, still
  *                 within the cube.
  * \param[in] diameter The diameter of the circle, in voxels.
