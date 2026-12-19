@@ -30,7 +30,7 @@ struct AnalogClockSettings {
   static constexpr uint16_t kMillisecondsShown{10000u};
   // The diameter of the circle the hour hand ends on, in voxels; the minute
   // hand ends on the cube's edge, a diameter of 7.
-  static constexpr uint8_t kHourHandDiameter{3u};
+  static constexpr uint8_t kHourHandDiameter{5u};
   static_assert(kHourHandDiameter < kLastCoordinate,
                 "an hour hand shorter than the minute hand");
 };
@@ -57,9 +57,10 @@ uint8_t MinuteAngleOf(TimeOfDay time);
  * The dial stands upright on the front face, x = 0, read from the front as a
  * clock on a wall: 12 at the top, 3 at the right. A voxel at the edge marks
  * each of 12, 3, 6 and 9. Both hands start at the middle of the face, the
- * minute hand reaches the edge, the hour hand a voxel and a half from the
- * middle. As the face has no middle voxel, a hand passes half a voxel beside
- * it, as the plane of SpinningPlane does.
+ * minute hand reaches the edge, the hour hand two voxels and a half from the
+ * middle, long enough to point to each of the 12 hours apart; where it points
+ * to a mark, it reaches the voxel beside it. As the face has no middle voxel,
+ * a hand passes half a voxel beside it, as the plane of SpinningPlane does.
  *
  * The clock does not count the time on: it shows the time it is made with,
  * as CirclingTime does. Where the time comes from is the sketch's; it starts

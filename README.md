@@ -404,10 +404,10 @@ An effect that is done ends its playlist entry, or starts anew for the entry's n
 
 `ledcube::AnalogClock` shows a time of day as an analog clock, upright on the front face, read
 from the front: 12 at the top, a mark at 12, 3, 6 and 9, the minute hand to the edge and the hour
-hand a voxel and a half from the middle. It shows the time it is made with, a `TimeOfDay` as
-`CirclingTime` takes it, for 10 s and is then done; a time beyond the day shows the marks alone.
-As it needs a time, it is not among the effects of a playlist: the sketch starts it anew with the
-time of then.
+hand two voxels and a half from the middle, so that it points to each of the 12 hours apart. It
+shows the time it is made with, a `TimeOfDay` as `CirclingTime` takes it, for 10 s and is then
+done; a time beyond the day shows the marks alone. As it needs a time, it is not among the effects
+of a playlist: the sketch starts it anew with the time of then.
 `examples/AnalogClock` keeps a clock by `millis()` from a time set in the sketch:
 
 ```cpp

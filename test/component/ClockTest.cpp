@@ -47,7 +47,7 @@ TEST_F(ClockTest, ShowsTheTimeOfThenOnceStartedAnewAsTheExampleDoes) {
   EXPECT_EQ(at_first, twelve);
   EXPECT_EQ(before_10_seconds, twelve);
   EXPECT_EQ(after_10_seconds,
-            (FacePicture{{"....#...", "........", "....#...", "#...####",
+            (FacePicture{{"....#...", "....#...", "....#...", "#...####",
                           "........", "........", "........", "....#..."}}));
 }
 

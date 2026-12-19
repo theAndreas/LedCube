@@ -36,6 +36,12 @@ constexpr uint8_t kFront{0u};
 constexpr uint8_t kHandStartDiameter{1u};
 constexpr uint8_t kMinuteHandDiameter{kLastCoordinate};
 
+// The shortest hour hand that points to each of the 12 hours apart: one on a
+// circle of 3 or 4 voxels meets too few of them, and tells only 8 or 11.
+constexpr uint8_t kHourHandApart{5u};
+static_assert(Settings::kHourHandDiameter >= kHourHandApart,
+              "an hour hand that points to each of the 12 hours apart");
+
 bool IsWithinTheDay(TimeOfDay time) {
   return (time.hours < kHoursPerDay) && (time.minutes < kMinutesPerHour);
 }

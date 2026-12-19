@@ -44,8 +44,8 @@ TEST(AnalogClockTest, ShowsTheTimeFor10Seconds) {
 
 /*!
  * Test that at 3:00 the minute hand points up to the mark of 12 and the hour
- * hand, two voxels long, to the right, on the front face, with the marks of
- * 3, 6 and 9 at the edge.
+ * hand, three voxels long, to the right, up to the mark of 3, on the front
+ * face, with the marks of 6 and 9 at the edge.
  */
 TEST(AnalogClockTest, ShowsThreeOClockOnTheFrontFace) {
   AnalogClock const clock{TimeOfDay{3u, 0u}};
@@ -53,7 +53,21 @@ TEST(AnalogClockTest, ShowsThreeOClockOnTheFrontFace) {
   FacePicture const face{FaceDrawnBy(clock)};
 
   EXPECT_EQ(face,
-            (FacePicture{{"....#...", "....#...", "....#...", "#...##.#",
+            (FacePicture{{"....#...", "....#...", "....#...", "#...####",
+                          "........", "........", "........", "....#..."}}));
+}
+
+/*!
+ * Test that at 2:00 the hour hand points up to the right, between the
+ * minute hand and the mark of 3, not as at 3:00.
+ */
+TEST(AnalogClockTest, ShowsTwoOClockApartFromThree) {
+  AnalogClock const clock{TimeOfDay{2u, 0u}};
+
+  FacePicture const face{FaceDrawnBy(clock)};
+
+  EXPECT_EQ(face,
+            (FacePicture{{"....#...", "....#...", "....###.", "#...#..#",
                           "........", "........", "........", "....#..."}}));
 }
 
@@ -68,12 +82,12 @@ TEST(AnalogClockTest, ShowsSixOClockAsALineDownTheMiddle) {
 
   EXPECT_EQ(face,
             (FacePicture{{"....#...", "....#...", "....#...", "#...#..#",
-                          "....#...", "....#...", "........", "....#..."}}));
+                          "....#...", "....#...", "....#...", "....#..."}}));
 }
 
 /*!
  * Test that at 10:10 the minute hand points up to the right towards 2 and
- * the hour hand to the left, just below 10.
+ * the hour hand up to the left, towards 10, not along the row of 9.
  */
 TEST(AnalogClockTest, ShowsTenPastTen) {
   AnalogClock const clock{TimeOfDay{10u, 10u}};
@@ -81,7 +95,7 @@ TEST(AnalogClockTest, ShowsTenPastTen) {
   FacePicture const face{FaceDrawnBy(clock)};
 
   EXPECT_EQ(face,
-            (FacePicture{{"....#...", "........", "......##", "#.####.#",
+            (FacePicture{{"....#...", "........", ".#....##", "#.####.#",
                           "........", "........", "........", "....#..."}}));
 }
 
@@ -107,7 +121,7 @@ TEST(AnalogClockTest, DarkensWhatItFindsFirst) {
 
   clock.Draw(frame);
 
-  EXPECT_EQ(CountLit(frame), 8u);
+  EXPECT_EQ(CountLit(frame), 9u);
 }
 
 /*!
