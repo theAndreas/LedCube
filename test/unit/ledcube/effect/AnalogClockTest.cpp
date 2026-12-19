@@ -43,47 +43,61 @@ TEST(AnalogClockTest, ShowsTheTimeFor10Seconds) {
 }
 
 /*!
- * Test that at 3:00 the minute hand points up to the mark of 12 and the hour
- * hand, three voxels long, to the right, up to the mark of 3, on the front
- * face, with the marks of 6 and 9 at the edge.
+ * Test that on each of the 12 hours the hour hand points to it, apart from
+ * every other hour, from the middle voxel on its side; the minute hand points
+ * up to the mark of 12 and hides the hour hand at 0:00. At 3, 6 and 9 the
+ * hour hand reaches the voxel beside the mark.
  */
-TEST(AnalogClockTest, ShowsThreeOClockOnTheFrontFace) {
-  AnalogClock const clock{TimeOfDay{3u, 0u}};
+TEST_P(AnalogClockHourTest, ShowsEachHourApart) {
+  HourCase const& sample{GetParam()};
+  AnalogClock const clock{TimeOfDay{sample.hours, 0u}};
 
   FacePicture const face{FaceDrawnBy(clock)};
 
-  EXPECT_EQ(face,
-            (FacePicture{{"....#...", "....#...", "....#...", "#...####",
-                          "........", "........", "........", "....#..."}}));
+  EXPECT_EQ(face, sample.expected);
 }
 
-/*!
- * Test that at 2:00 the hour hand points up to the right, between the
- * minute hand and the mark of 3, not as at 3:00.
- */
-TEST(AnalogClockTest, ShowsTwoOClockApartFromThree) {
-  AnalogClock const clock{TimeOfDay{2u, 0u}};
-
-  FacePicture const face{FaceDrawnBy(clock)};
-
-  EXPECT_EQ(face,
-            (FacePicture{{"....#...", "....#...", "....###.", "#...#..#",
-                          "........", "........", "........", "....#..."}}));
-}
-
-/*!
- * Test that at 6:00 the hour hand points down, below the minute hand that
- * points up.
- */
-TEST(AnalogClockTest, ShowsSixOClockAsALineDownTheMiddle) {
-  AnalogClock const clock{TimeOfDay{6u, 0u}};
-
-  FacePicture const face{FaceDrawnBy(clock)};
-
-  EXPECT_EQ(face,
-            (FacePicture{{"....#...", "....#...", "....#...", "#...#..#",
-                          "....#...", "....#...", "....#...", "....#..."}}));
-}
+INSTANTIATE_TEST_SUITE_P(
+    Hours, AnalogClockHourTest,
+    ::testing::Values(
+        HourCase{"Zero", 0u,
+                 FacePicture{{"....#...", "....#...", "....#...", "#...#..#",
+                              "........", "........", "........", "....#..."}}},
+        HourCase{"One", 1u,
+                 FacePicture{{"....#...", "....##..", "....##..", "#...#..#",
+                              "........", "........", "........", "....#..."}}},
+        HourCase{"Two", 2u,
+                 FacePicture{{"....#...", "....#...", "....###.", "#...#..#",
+                              "........", "........", "........", "....#..."}}},
+        HourCase{"Three", 3u,
+                 FacePicture{{"....#...", "....#...", "....#...", "#...####",
+                              "........", "........", "........", "....#..."}}},
+        HourCase{"Four", 4u,
+                 FacePicture{{"....#...", "....#...", "....#...", "#...#..#",
+                              "....#...", ".....##.", "........", "....#..."}}},
+        HourCase{"Five", 5u,
+                 FacePicture{{"....#...", "....#...", "....#...", "#...#..#",
+                              "....#...", ".....#..", ".....#..", "....#..."}}},
+        HourCase{"Six", 6u,
+                 FacePicture{{"....#...", "....#...", "....#...", "#...#..#",
+                              "....#...", "....#...", "....#...", "....#..."}}},
+        HourCase{"Seven", 7u,
+                 FacePicture{{"....#...", "....#...", "....#...", "#...#..#",
+                              "...#....", "...#....", "..#.....", "....#..."}}},
+        HourCase{"Eight", 8u,
+                 FacePicture{{"....#...", "....#...", "....#...", "#...#..#",
+                              "..##....", ".#......", "........", "....#..."}}},
+        HourCase{"Nine", 9u,
+                 FacePicture{{"....#...", "....#...", "....#...", "#####..#",
+                              "........", "........", "........", "....#..."}}},
+        HourCase{"Ten", 10u,
+                 FacePicture{{"....#...", "....#...", ".#..#...", "#.###..#",
+                              "........", "........", "........", "....#..."}}},
+        HourCase{
+            "Eleven", 11u,
+            FacePicture{{"....#...", "..#.#...", "...##...", "#..##..#",
+                         "........", "........", "........", "....#..."}}}),
+    NameOfHour);
 
 /*!
  * Test that at 10:10 the minute hand points up to the right towards 2 and
@@ -139,26 +153,6 @@ TEST(AnalogClockTest, IsDoneAfterItsStepAndShowsTheTimeStill) {
 }
 
 /*!
- * Test that a time beyond the day, by its hours or its minutes, shows the
- * four marks alone, without hands.
- */
-TEST_P(AnalogClockBeyondTheDayTest, ShowsTheMarksAlone) {
-  AnalogClock const clock{GetParam().time};
-
-  FacePicture const face{FaceDrawnBy(clock)};
-
-  EXPECT_EQ(face,
-            (FacePicture{{"....#...", "........", "........", "#......#",
-                          "........", "........", "........", "....#..."}}));
-}
-
-INSTANTIATE_TEST_SUITE_P(
-    Times, AnalogClockBeyondTheDayTest,
-    ::testing::Values(BeyondTheDayCase{"Hour24", TimeOfDay{24u, 0u}},
-                      BeyondTheDayCase{"Minute60", TimeOfDay{12u, 60u}}),
-    NameOfBeyondTheDay);
-
-/*!
  * Test that the hour hand turns once in 12 hours, clockwise from 12, moved on
  * by the minutes, and an hour of the afternoon as the same of the morning.
  */
@@ -200,6 +194,26 @@ INSTANTIATE_TEST_SUITE_P(
                                       192u},
                       AngleOfTimeCase{"TheLast", TimeOfDay{7u, 59u}, 251u}),
     NameOfAngleOfTime);
+
+/*!
+ * Test that a time beyond the day, by its hours or its minutes, shows the
+ * four marks alone, without hands.
+ */
+TEST_P(AnalogClockBeyondTheDayTest, ShowsTheMarksAlone) {
+  AnalogClock const clock{GetParam().time};
+
+  FacePicture const face{FaceDrawnBy(clock)};
+
+  EXPECT_EQ(face,
+            (FacePicture{{"....#...", "........", "........", "#......#",
+                          "........", "........", "........", "....#..."}}));
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    Times, AnalogClockBeyondTheDayTest,
+    ::testing::Values(BeyondTheDayCase{"Hour24", TimeOfDay{24u, 0u}},
+                      BeyondTheDayCase{"Minute60", TimeOfDay{12u, 60u}}),
+    NameOfBeyondTheDay);
 
 }  // namespace
 }  // namespace ledcube

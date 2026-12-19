@@ -26,6 +26,23 @@ inline FacePicture FaceDrawnBy(AnalogClock const& clock) {
   return FrontFaceOf(frame);
 }
 
+// An hour on the hour and the face the clock shows then.
+struct HourCase {
+  char const* name;
+  uint8_t hours;
+  FacePicture expected;
+};
+
+inline void PrintTo(HourCase const& sample, std::ostream* out) {
+  *out << sample.name;
+}
+
+inline std::string NameOfHour(::testing::TestParamInfo<HourCase> const& info) {
+  return info.param.name;
+}
+
+class AnalogClockHourTest : public ::testing::TestWithParam<HourCase> {};
+
 // A time and the angle of a hand at it, in 256ths of a turn.
 struct AngleOfTimeCase {
   char const* name;
