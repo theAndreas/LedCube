@@ -10,11 +10,57 @@
 #ifndef LEDCUBE_SRC_LEDCUBE_EFFECT_BITPATTERNS_H_
 #define LEDCUBE_SRC_LEDCUBE_EFFECT_BITPATTERNS_H_
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/bit.h>
+#include <utl/limits.h>
 
 #include "ledcube/Frame.h"
 
 namespace ledcube {
+
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of BitPatterns: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct BitPatternsSettings {
+  static constexpr uint16_t kMillisecondsPerStep{50u};
+  // The steps each pattern is shown.
+  static constexpr uint8_t kStepsPerPattern{64u};
+  static_assert(kStepsPerPattern > 0u, "a step each pattern");
+  /*
+   * The bit of x ^ y ^ z plus the time that lights a band, 4 voxels wide; the
+   * sum is at most 7 plus the last step, so a higher bit is never set.
+   */
+  static constexpr uint8_t kBandBit{2u};
+  static constexpr uint16_t kMostBand{kLastCoordinate + kStepsPerPattern - 1u};
+  static_assert((kBandBit < utl::numeric_limits<uint8_t>::digits) &&
+                    (utl::Bit<uint16_t>::ToMask(kBandBit) <= kMostBand),
+                "a bit that the pattern sets");
+  /*
+   * The squares of the checkerboard are 1, 2 and 4 voxels wide, each for 8
+   * steps: bit k of x ^ y ^ z, at most 7, so k below 3.
+   */
+  static constexpr uint8_t kSquareSizes{3u};
+  static_assert(kSquareSizes > 0u, "a size of square at least");
+  static_assert((kSquareSizes <= utl::numeric_limits<uint8_t>::digits) &&
+                    (utl::Bit<uint8_t>::ToMask(kSquareSizes - 1u) <=
+                     kLastCoordinate),
+                "squares of a bit that x ^ y ^ z sets");
+  static constexpr uint8_t kStepsPerSquareSize{8u};
+  static_assert(kStepsPerSquareSize > 0u, "a step each size");
+  // A plane across the diagonal lights each sum that is a multiple of 4.
+  static constexpr uint8_t kPlaneSpacing{4u};
+  static_assert(kPlaneSpacing > 0u, "planes a sum apart at least");
+};
+
+}  // namespace internal
+/*! \endcond */
 
 /*!
  * \brief Four patterns in turn, each lighting a voxel where an expression of
@@ -46,13 +92,11 @@ class BitPatterns {
 
   /*! \brief Returns the time of a step, 50 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::BitPatternsSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{50u};
   static constexpr uint8_t kPatterns{4u};
-  static constexpr uint8_t kStepsPerPattern{64u};
 
   // The pattern it shows, kPatterns once done.
   uint8_t pattern_{0u};

@@ -16,6 +16,24 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of NestedCubes: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct NestedCubesSettings {
+  static constexpr uint16_t kMillisecondsPerStep{80u};
+  // The steps each cube is lit.
+  static constexpr uint8_t kStepsLit{4u};
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief The edges of four cubes about the center, of 2, 4, 6 and 8 voxels a
  *        side, each lit for 4 steps a step after the one inside it, as a pulse
@@ -42,15 +60,14 @@ class NestedCubes {
 
   /*! \brief Returns the time of a step, 80 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::NestedCubesSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{80u};
   static constexpr uint8_t kCubes{kLedsPerSide / 2u};
-  static constexpr uint8_t kStepsLit{4u};
   // The step at which the outermost cube goes out.
-  static constexpr uint8_t kLastStep{(kCubes - 1u) + kStepsLit};
+  static constexpr uint8_t kLastStep{(kCubes - 1u) +
+                                     internal::NestedCubesSettings::kStepsLit};
 
   uint8_t step_{0u};
 };

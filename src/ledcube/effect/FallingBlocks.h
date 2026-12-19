@@ -18,6 +18,28 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of FallingBlocks: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct FallingBlocksSettings {
+  static constexpr uint16_t kMillisecondsPerStep{60u};
+  // One block in eight falls where it may, the others as low as they can.
+  static constexpr uint32_t kAnywhereOdds{8u};
+  // A full layer flashes for 3 steps, dark while the steps left are odd.
+  static constexpr uint8_t kFlashSteps{3u};
+  static_assert(kFlashSteps > 0u,
+                "a full layer that flashes, so that it disappears");
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief Flat blocks that fall into the cube one after another and stack up; a
  *        layer, once full, flashes and disappears, and the layers above drop
@@ -55,12 +77,10 @@ class FallingBlocks {
 
   /*! \brief Returns the time of a step, 60 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::FallingBlocksSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{60u};
-
   // Puts the next block in the top layer, above the place it takes.
   void Appear();
   // Leaves the block where it landed; a layer it fills starts to flash.

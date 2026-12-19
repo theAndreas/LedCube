@@ -11,6 +11,8 @@
 namespace ledcube {
 namespace {
 
+using Settings = internal::NestedCubesSettings;
+
 // The lower of the two coordinates about the center, 3; the upper is 4.
 constexpr uint8_t kBelowCenter{(kLedsPerSide / 2u) - 1u};
 
@@ -22,11 +24,12 @@ void NestedCubes::Step() {
   }
 }
 
-// Cube `cube`, 0 the innermost, is lit from step `cube` for kStepsLit steps.
+// Cube `cube`, 0 the innermost, is lit from step `cube` for Settings::kStepsLit
+// steps.
 void NestedCubes::Draw(Frame& frame) const {
   frame.ClearVoxels();
   for (uint_fast8_t cube{0u}; cube < kCubes; cube++) {
-    bool const lit{(step_ >= cube) && (step_ < (cube + kStepsLit))};
+    bool const lit{(step_ >= cube) && (step_ < (cube + Settings::kStepsLit))};
     if (lit) {
       auto const low{static_cast<uint8_t>(kBelowCenter - cube)};
       auto const high{static_cast<uint8_t>(kBelowCenter + 1u + cube)};

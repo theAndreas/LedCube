@@ -9,13 +9,38 @@
 #ifndef LEDCUBE_SRC_LEDCUBE_EFFECT_DIGITALRAIN_H_
 #define LEDCUBE_SRC_LEDCUBE_EFFECT_DIGITALRAIN_H_
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/limits.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/effect/Drops.h"
 #include "ledcube/picture/Picture.h"
 
 namespace ledcube {
+
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of DigitalRain: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct DigitalRainSettings {
+  static constexpr uint16_t kMillisecondsPerStep{50u};
+  // The voxels of a streak on a frame: its head and the two of its tail above
+  // it.
+  static constexpr uint8_t kLength{3u};
+  static_assert(kLength > 0u, "a streak of its head at least");
+  static_assert((kLastCoordinate + kLength - 1u) <=
+                    utl::numeric_limits<uint8_t>::Max(),
+                "a tail whose layers a byte counts");
+};
+
+}  // namespace internal
+/*! \endcond */
 
 /*!
  * \brief Rain of streaks, as in the film "The Matrix": the drops of Rain, each
@@ -56,12 +81,10 @@ class DigitalRain {
 
   /*! \brief Returns the time of a step, 50 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::DigitalRainSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{50u};
-
   internal::Drops drops_{};
 };
 

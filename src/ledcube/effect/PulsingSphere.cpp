@@ -9,6 +9,11 @@
 #include "ledcube/graphics/draw.h"
 
 namespace ledcube {
+namespace {
+
+using Settings = internal::PulsingSphereSettings;
+
+}  // namespace
 
 void PulsingSphere::Step() {
   if (!done_) {
@@ -18,7 +23,8 @@ void PulsingSphere::Step() {
 
 void PulsingSphere::Draw(Frame& frame) const {
   frame.ClearVoxels();
-  auto const radius{static_cast<uint8_t>(kLeastRadius + bounce_.position())};
+  auto const radius{
+      static_cast<uint8_t>(Settings::kLeastRadius + bounce_.position())};
   // Cannot fail: the style is named.
   DrawSphere(frame, radius, SphereStyle::kShell);
 }

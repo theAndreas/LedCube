@@ -14,11 +14,11 @@
 namespace ledcube {
 namespace {
 
+using Settings = internal::SettlingSnowSettings;
+
 constexpr uint8_t kColumns{kLedsPerSide * kLedsPerSide};
 // The height of a flake just above the cube, which comes in at the next step.
 constexpr uint8_t kJustAbove{kLedsPerSide};
-// The steps a flake that comes anew waits above the cube, 0 to 3.
-constexpr uint32_t kWaits{4u};
 
 // A column's height in the low or the high half of its byte.
 constexpr uint8_t kBitsPerHeight{4u};
@@ -28,20 +28,11 @@ constexpr uint8_t kBothFull{utl::Bit<uint8_t>::Combine(
     utl::Bit<uint8_t>::ShiftUp(kLedsPerSide, kBitsPerHeight), kLedsPerSide)};
 constexpr uint8_t kBothEmpty{0u};
 
-/*
- * A wind turns to a direction of chance with a chance of 1 in 32 a step, one
- * time in four to the one it had, so that it blows some 43 steps, 3.4 s, one
- * way; it drifts a flake at half of its steps.
- */
-constexpr uint32_t kTurnsOneIn{32u};
+// The directions a wind blows.
 constexpr uint8_t kWinds{4u};
-constexpr uint32_t kDriftsOneIn{2u};
 
 // The highest a flake is, waiting above the cube.
-constexpr uint8_t kHighest{kJustAbove + kWaits - 1u};
-
-// The snow sinks a layer each 4 steps once the cube is full, 320 ms.
-constexpr uint8_t kStepsPerLayerSunk{4u};
+constexpr uint8_t kHighest{kJustAbove + Settings::kWaits - 1u};
 
 uint8_t ShiftOf(uint8_t column) {
   return static_cast<uint8_t>((column % 2u) * kBitsPerHeight);
@@ -129,8 +120,8 @@ bool SnowPile::IsEmpty() const {
 
 Flake Anew() {
   auto const column{static_cast<uint8_t>(EffectRandom().Below(kColumns))};
-  auto const height{
-      static_cast<uint8_t>(kJustAbove + EffectRandom().Below(kWaits))};
+  auto const height{static_cast<uint8_t>(
+      kJustAbove + EffectRandom().Below(Settings::kWaits))};
   return Flake{column, height};
 }
 
@@ -160,7 +151,7 @@ Flake Fallen(Flake flake, Wind wind, bool drifts, SnowPile& pile) {
 
 Wind Turned(Wind wind) {
   Wind turned{wind};
-  if (IsChance(kTurnsOneIn)) {
+  if (IsChance(Settings::kTurnsOneIn)) {
     turned = static_cast<Wind>(EffectRandom().Below(kWinds));
   }
   return turned;
@@ -175,12 +166,12 @@ Wind Turned(Wind wind) {
 void LetFall(SnowFlakes& flakes, Wind wind, SnowPile& pile) {
   uint16_t fallen{0u};
   for (uint_fast8_t height{0u}; height <= kHighest; height++) {
-    for (uint_fast8_t index{0u}; index < kSnowFlakes; index++) {
+    for (uint_fast8_t index{0u}; index < Settings::kSnowFlakes; index++) {
       auto const position{static_cast<uint8_t>(index)};
       bool const due{(flakes[index].height == height) &&
                      !utl::Bit<uint16_t>::ReadBit(fallen, position)};
       if (due) {
-        bool const drifts{IsChance(kDriftsOneIn)};
+        bool const drifts{IsChance(Settings::kDriftsOneIn)};
         flakes[index] = Fallen(flakes[index], wind, drifts, pile);
         fallen = utl::Bit<uint16_t>::SetBit(fallen, position);
       }
@@ -212,7 +203,7 @@ void SettlingSnow::Snow() {
 void SettlingSnow::Melt() {
   if (!pile_.IsEmpty()) {
     melting_++;
-    if ((melting_ % kStepsPerLayerSunk) == 0u) {
+    if ((melting_ % Settings::kStepsPerLayerSunk) == 0u) {
       pile_.Sink();
     }
   }

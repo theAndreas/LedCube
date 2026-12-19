@@ -15,6 +15,25 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of PendulumWave: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct PendulumWaveSettings {
+  static constexpr uint16_t kMillisecondsPerStep{40u};
+  // The swings of the slowest pendulum in a round; each next one swings once
+  // more.
+  static constexpr uint8_t kSlowestSwings{8u};
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief Eight pendulums side by side, each swinging at a pace of its own, so
  *        that waves and patterns form among them and fall apart.
@@ -43,12 +62,10 @@ class PendulumWave {
 
   /*! \brief Returns the time of a step, 40 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::PendulumWaveSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{40u};
-
   // The steps of the round so far, 0 to 255.
   uint8_t step_{0u};
   bool done_{false};

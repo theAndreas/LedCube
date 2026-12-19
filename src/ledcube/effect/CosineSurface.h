@@ -15,6 +15,26 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of CosineSurface: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct CosineSurfaceSettings {
+  static constexpr uint16_t kMillisecondsPerStep{20u};
+  // The angle the wave moves on a step, in 256ths of a turn.
+  static constexpr uint8_t kPhasePerStep{4u};
+  // A wave across the cube: 8 voxels, a turn of 256.
+  static constexpr uint8_t kAnglePerVoxel{32u};
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief A surface of one voxel in each column, at the height of cos(x + phase)
  *        + cos(y + phase), a wave across the cube along each axis, which moves
@@ -42,12 +62,10 @@ class CosineSurface {
 
   /*! \brief Returns the time of a step, 20 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::CosineSurfaceSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{20u};
-
   // The angle at the corner of x 0 and y 0, in 256ths of a turn.
   uint8_t phase_{0u};
 };

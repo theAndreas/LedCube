@@ -16,6 +16,22 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of Rain: a value is changed here, and the class's block and
+ * the README with it. A static_assert checks the bound of each value that has
+ * one, beside it, or in the source file where the bound needs the constants of
+ * that file.
+ */
+struct RainSettings {
+  static constexpr uint16_t kMillisecondsPerStep{60u};
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief Twelve drops that fall through the cube, a voxel each, a layer a step,
  *        and come in again at the top of another column once they reached the
@@ -45,12 +61,10 @@ class Rain {
 
   /*! \brief Returns the time of a step, 60 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::RainSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{60u};
-
   internal::Drops drops_{};
 };
 

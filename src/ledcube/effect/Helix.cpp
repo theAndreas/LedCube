@@ -12,9 +12,7 @@
 namespace ledcube {
 namespace {
 
-constexpr uint8_t kAnglePerStep{4u};
-// A turn over the cube's 8 layers.
-constexpr uint8_t kAnglePerLayer{32u};
+using Settings = internal::HelixSettings;
 
 // Lights the voxel of layer `z` on the circle about the axis at `angle`.
 void LightOnTheCircle(Frame& frame, uint8_t angle, uint8_t z) {
@@ -24,13 +22,16 @@ void LightOnTheCircle(Frame& frame, uint8_t angle, uint8_t z) {
 
 }  // namespace
 
-void Helix::Step() { phase_ = static_cast<uint8_t>(phase_ + kAnglePerStep); }
+void Helix::Step() {
+  phase_ = static_cast<uint8_t>(phase_ + Settings::kAnglePerStep);
+}
 
 void Helix::Draw(Frame& frame) const {
   frame.ClearVoxels();
   for (uint_fast8_t z{0u}; z < kLedsPerSide; z++) {
     auto const layer{static_cast<uint8_t>(z)};
-    auto const angle{static_cast<uint8_t>(phase_ + (layer * kAnglePerLayer))};
+    auto const angle{
+        static_cast<uint8_t>(phase_ + (layer * Settings::kAnglePerLayer))};
     LightOnTheCircle(frame, angle, layer);
     LightOnTheCircle(frame, static_cast<uint8_t>(angle + kHalfTurn), layer);
   }

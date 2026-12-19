@@ -17,6 +17,8 @@
 namespace ledcube {
 namespace {
 
+using Settings = internal::FallingBlocksSettings;
+
 using Cells = utl::Bit<uint16_t>;
 
 constexpr uint8_t kCellsPerSide{4u};
@@ -37,10 +39,6 @@ constexpr utl::array<uint16_t, kShapes> kShapeCells PROGMEM{
 constexpr utl::array<uint8_t, 16u> kVoxelsOfRow PROGMEM{
     {0x00u, 0x03u, 0x0Cu, 0x0Fu, 0x30u, 0x33u, 0x3Cu, 0x3Fu, 0xC0u, 0xC3u,
      0xCCu, 0xCFu, 0xF0u, 0xF3u, 0xFCu, 0xFFu}};
-// One block in eight falls where it may.
-constexpr uint32_t kAnywhereOdds{8u};
-// A full layer flashes for 3 steps, dark while the steps left are odd.
-constexpr uint8_t kFlashSteps{3u};
 
 bool Overlap(uint16_t one, uint16_t other) {
   return Cells::ReadBitGroup(one, other) != 0u;
@@ -128,7 +126,8 @@ void FallingBlocks::Draw(Frame& frame) const {
  * top layer, and a full top layer disappears, so the game never ends.
  */
 void FallingBlocks::Appear() {
-  bool const anywhere{internal::EffectRandom().Below(kAnywhereOdds) == 0u};
+  bool const anywhere{internal::EffectRandom().Below(Settings::kAnywhereOdds) ==
+                      0u};
   uint8_t const lowest{LowestLanding()};
   uint_fast16_t choices{0u};
   ForEachPlace([this, anywhere, lowest, &choices](uint16_t block) {
@@ -156,7 +155,7 @@ void FallingBlocks::Settle() {
   layers_[height_] = Cells::Combine(layers_[height_], block_);
   block_ = 0u;
   if (layers_[height_] == kFullLayer) {
-    flashing_ = kFlashSteps;
+    flashing_ = Settings::kFlashSteps;
     full_ = height_;
   } else {
     Appear();

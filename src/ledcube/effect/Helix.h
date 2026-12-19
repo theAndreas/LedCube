@@ -15,6 +15,26 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of Helix: a value is changed here, and the class's block
+ * and the README with it. A static_assert checks the bound of each value that
+ * has one, beside it, or in the source file where the bound needs the constants
+ * of that file.
+ */
+struct HelixSettings {
+  static constexpr uint16_t kMillisecondsPerStep{30u};
+  // The angle the helix turns on a step, in 256ths of a turn.
+  static constexpr uint8_t kAnglePerStep{4u};
+  // A turn over the cube's 8 layers.
+  static constexpr uint8_t kAnglePerLayer{32u};
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief A double helix about the cube's central axis: two strands opposite
  *        each other, which twist a quarter turn each two layers, a turn over
@@ -41,12 +61,10 @@ class Helix {
 
   /*! \brief Returns the time of a step, 30 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::HelixSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{30u};
-
   // The angle of the first strand in the bottom layer, in 256ths of a turn.
   uint8_t phase_{0u};
 };

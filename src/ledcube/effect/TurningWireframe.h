@@ -16,6 +16,26 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of TurningWireframe: a value is changed here, and the
+ * class's block and the README with it. A static_assert checks the bound of
+ * each value that has one, beside it, or in the source file where the bound
+ * needs the constants of that file.
+ */
+struct TurningWireframeSettings {
+  static constexpr uint16_t kMillisecondsPerStep{40u};
+  // The 256ths of a turn about x and about z of a step: 3 and 2 turns in a
+  // round of 256 steps, so that the body tumbles rather than spins.
+  static constexpr uint8_t kTiltPerStep{3u};
+  static constexpr uint8_t kTurnPerStep{2u};
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief The edges of a cube, then of an octahedron, each tumbling about its
  *        center for a round.
@@ -49,11 +69,10 @@ class TurningWireframe {
 
   /*! \brief Returns the time of a step, 40 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::TurningWireframeSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{40u};
   static constexpr uint8_t kBodies{2u};
 
   // The body it turns, the cube before the octahedron, kBodies once done.

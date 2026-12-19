@@ -16,6 +16,28 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of RandomFill: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct RandomFillSettings {
+  static constexpr uint16_t kMillisecondsPerStep{30u};
+  // The voxels lit, and then darkened, a step.
+  static constexpr uint16_t kPerStep{8u};
+  static_assert((kPerStep > 0u) &&
+                    (((kLedsPerSide * kLedsPerSide * kLedsPerSide) %
+                      kPerStep) == 0u),
+                "steps that reach every voxel and stop there");
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief Lights the voxels in an order of chance until the cube is full, then
  *        darkens them in another until it is dark.
@@ -46,12 +68,10 @@ class RandomFill {
 
   /*! \brief Returns the time of a step, 30 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::RandomFillSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{30u};
-
   enum class Phase : uint8_t { kFilling, kDarkening, kDone };
 
   void StepFilling();

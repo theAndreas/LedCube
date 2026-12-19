@@ -16,6 +16,32 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of BouncingBox: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct BouncingBoxSettings {
+  static constexpr uint16_t kMillisecondsPerStep{50u};
+  // The steps until done.
+  static constexpr uint8_t kSteps{100u};
+  // The box's side, in voxels.
+  static constexpr uint8_t kBoxSide{3u};
+  static_assert((kBoxSide > 0u) && (kBoxSide < kLedsPerSide),
+                "a box with room to move");
+  // The slowest of its speeds, in quarters of a voxel a step; the other two
+  // are one and two more.
+  static constexpr uint8_t kSlowest{2u};
+  static_assert(kSlowest > 0u, "a box that moves along each axis");
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief The edges of a box of 3 x 3 x 3 voxels that flies through the cube
  *        from the corner at 0, 0, 0 and bounces off each face it meets.
@@ -42,17 +68,16 @@ class BouncingBox {
   void Draw(Frame& frame) const;
 
   /*! \brief Returns whether it has flown its 100 steps. */
-  bool IsDone() const { return steps_ == kSteps; }
+  bool IsDone() const {
+    return steps_ == internal::BouncingBoxSettings::kSteps;
+  }
 
   /*! \brief Returns the time of a step, 50 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::BouncingBoxSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{50u};
-  static constexpr uint8_t kSteps{100u};
-
   /*
    * Along one axis: the box's lowest coordinate, in quarters of a voxel, and
    * the quarters it moves a step, below 0 toward 0. A speed of 0 is a box not

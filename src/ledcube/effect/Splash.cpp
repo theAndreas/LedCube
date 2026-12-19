@@ -11,15 +11,14 @@
 namespace ledcube {
 namespace {
 
+using Settings = internal::SplashSettings;
+
 // The steps of the fall, one a layer, and the step at which it is done.
 constexpr uint8_t kFalling{kLedsPerSide};
-constexpr uint8_t kDone{kFalling + 3u};
+constexpr uint8_t kDone{kFalling + Settings::kRings};
 // The drop's two voxels on each axis about the central axis.
 constexpr uint8_t kLow{3u};
 constexpr uint8_t kHigh{4u};
-// The first ring's radius, in half voxels, and how much each next one grows.
-constexpr uint8_t kFirstRadius{5u};
-constexpr uint8_t kRadiusPerStep{2u};
 
 }  // namespace
 
@@ -38,8 +37,8 @@ void Splash::Draw(Frame& frame) const {
             BoxStyle::kFilled);
   } else if (!IsDone()) {
     auto const spread{static_cast<uint8_t>(steps_ - kFalling)};
-    auto const radius{
-        static_cast<uint8_t>(kFirstRadius + (spread * kRadiusPerStep))};
+    auto const radius{static_cast<uint8_t>(
+        Settings::kFirstRadius + (spread * Settings::kRadiusPerStep))};
     // Cannot fail: the plane is the bottom layer, and the style is named.
     DrawCircle(frame, Plane{Axis::kZ, 0u}, radius, CircleStyle::kRing);
   } else {

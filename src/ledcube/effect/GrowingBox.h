@@ -16,6 +16,22 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of GrowingBox: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct GrowingBoxSettings {
+  static constexpr uint16_t kMillisecondsPerStep{100u};
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief The edges of a box that grows from a corner of the cube, a voxel a
  *        step, to the edges of the cube, and shrinks into another corner.
@@ -45,11 +61,10 @@ class GrowingBox {
 
   /*! \brief Returns the time of a step, 100 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::GrowingBoxSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{100u};
   // Steps 1 to 8 grow it from a voxel to the cube, 9 to 15 shrink it back.
   static constexpr uint8_t kLastStep{(2u * kLedsPerSide) - 1u};
 
