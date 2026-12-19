@@ -389,6 +389,7 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::SlidingCubes` | 24 small cubes of 2 x 2 x 2 voxels on a grid of 4 x 4 x 4 cells, of which one at a time slides a way of chance until it meets a wall or another cube, 200 slides | by chance, some 25 to 33 s, mostly 27 to 30 s |
 | `ledcube::LifeHistory` | Conway's Game of Life on the 8 x 8 cells of the bottom layer, whose edges wrap around, a generation each 150 ms, the generations before it rising a layer a step, so that the height shows the time; it starts anew with cells of chance where life dies out or stands still | never |
 | `ledcube::TurningSlices` | about a voxel in 4 lit by chance, of which a slice of 2 planes across an axis of chance turns a quarter in a direction of chance, step by step in 280 ms, the outer circle of each plane moving 7 voxels and the inner ones fewer, so that all arrive together; then a rest of 200 ms and the next slice, as the layers of a puzzle cube turn | never |
+| `ledcube::Swarm` | ten points that fly together as a flock of birds does, each turning toward the heading and the center of the swarm and away from one that comes too near, drawn through the cube by a goal that moves to a place of chance every 3.2 s; each with a tail a voxel behind it at its top speed | never |
 
 The effects of chance draw from one generator, which a sketch seeds once in `setup()`, as from
 the noise of a pin that is not connected: `ledcube::SeedEffects(analogRead(A0))`. Without it they
@@ -529,7 +530,7 @@ What the examples take on the Uno:
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
 | Demo | 3634 | 3598 | 143 | 143 |
-| Effects | 19196 | 19190 | 269 | 269 |
+| Effects | 20854 | 20846 | 269 | 269 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | Levels | 2040 | 1980 | 544 | 544 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
