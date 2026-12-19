@@ -106,11 +106,28 @@ utl::Status ShiftCircle(Frame& frame, Axis axis, RotationDirection direction,
                         uint8_t circle);
 
 /*!
+ * \brief Turns a circle of `plane` of `frame` by one voxel, as ShiftCircle() of
+ *        an axis turns it in every plane across the axis.
+ *
+ * A quarter turn of the plane takes 7 such steps of circle 1, 5 of circle 2, 3
+ * of circle 3 and 1 of circle 4.
+ *
+ * \param[in,out] frame The frame to turn the circle of.
+ * \param[in] plane The plane, which turns about the axis it lies across.
+ * \param[in] direction The direction, looking along the axis from its 0 on.
+ * \param[in] circle The circle, 1 to 4.
+ * \return Ok, or Error::kOutOfRange if the circle is none of 1 to 4, the plane
+ *         lies beyond the cube, or no enumerator names its axis or the
+ *         direction.
+ */
+utl::Status ShiftCircle(Frame& frame, Plane plane, RotationDirection direction,
+                        uint8_t circle);
+
+/*!
  * \brief Turns `frame` a quarter about `axis`.
  *
  * Each voxel moves on in the direction ShiftCircle() moves it, by an edge of
- * its circle: a quarter turn of every circle of every plane across `axis`. It
- * reads a copy of the frame, 64 bytes of the stack.
+ * its circle: a quarter turn of every circle of every plane across `axis`.
  *
  * \param[in,out] frame The frame to turn.
  * \param[in] axis The axis to turn about.
@@ -119,6 +136,18 @@ utl::Status ShiftCircle(Frame& frame, Axis axis, RotationDirection direction,
  *         direction.
  */
 utl::Status Rotate(Frame& frame, Axis axis, RotationDirection direction);
+
+/*!
+ * \brief Turns `plane` of `frame` a quarter, as Rotate() of an axis turns every
+ *        plane across the axis; the other planes stay as they are.
+ *
+ * \param[in,out] frame The frame to turn the plane of.
+ * \param[in] plane The plane, which turns about the axis it lies across.
+ * \param[in] direction The direction, looking along the axis from its 0 on.
+ * \return Ok, or Error::kOutOfRange if the plane lies beyond the cube, or no
+ *         enumerator names its axis or the direction.
+ */
+utl::Status Rotate(Frame& frame, Plane plane, RotationDirection direction);
 
 /*!
  * \brief Mirrors `frame` across `axis`: the voxel at 0 along it changes places

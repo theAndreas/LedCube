@@ -16,6 +16,8 @@ namespace ledcube {
 namespace {
 
 constexpr uint8_t kCircles{kLedsPerSide / 2u};
+// The quarter turns that bring a voxel back where it was.
+constexpr uint_fast8_t kQuartersRound{4u};
 using internal::IsLit;
 using internal::Light;
 using internal::PlaneVoxel;
@@ -25,6 +27,10 @@ using internal::ToCube;
 constexpr bool IsNamed(RotationDirection direction) {
   return (direction == RotationDirection::kClockwise) ||
          (direction == RotationDirection::kCounterclockwise);
+}
+
+constexpr bool IsCircle(uint8_t circle) {
+  return (circle > 0u) && (circle <= kCircles);
 }
 
 // The steps along an edge of the circle whose voxels start at `first`.
@@ -88,6 +94,27 @@ void TurnCircle(Frame& frame, Circle circle, bool clockwise) {
     target = source;
   }
   Light(frame, target, kept);
+}
+
+/*
+ * Turns `plane` of `frame` a quarter in place. A quarter turn moves each voxel
+ * of a corner of the plane, as wide as the plane has circles, through the three
+ * other corners and back: the state of each is carried on to the next.
+ */
+void TurnPlane(Frame& frame, Plane plane, bool clockwise) {
+  for (uint8_t u{0u}; u < kCircles; u++) {
+    for (uint8_t v{0u}; v < kCircles; v++) {
+      PlaneVoxel voxel{u, v};
+      bool carried{IsLit(frame, ToCube(plane.axis, voxel, plane.index))};
+      for (uint_fast8_t moved{0u}; moved < kQuartersRound; moved++) {
+        voxel = Turned(voxel, clockwise);
+        Point const target{ToCube(plane.axis, voxel, plane.index)};
+        bool const was_lit{IsLit(frame, target)};
+        Light(frame, target, carried);
+        carried = was_lit;
+      }
+    }
+  }
 }
 
 }  // namespace
@@ -163,8 +190,7 @@ void ShiftRight(Frame& frame, bool rotate) {
 utl::Status ShiftCircle(Frame& frame, Axis axis, RotationDirection direction,
                         uint8_t circle) {
   bool const named{internal::IsNamed(axis) && IsNamed(direction)};
-  bool const inside{(circle > 0u) && (circle <= kCircles)};
-  if (!named || !inside) {
+  if (!named || !IsCircle(circle)) {
     return Error::kOutOfRange;
   }
   uint8_t const first{static_cast<uint8_t>(circle - 1u)};
@@ -175,24 +201,36 @@ utl::Status ShiftCircle(Frame& frame, Axis axis, RotationDirection direction,
   return utl::Status::Ok();
 }
 
+utl::Status ShiftCircle(Frame& frame, Plane plane, RotationDirection direction,
+                        uint8_t circle) {
+  bool const named{internal::IsInside(plane) && IsNamed(direction)};
+  if (!named || !IsCircle(circle)) {
+    return Error::kOutOfRange;
+  }
+  uint8_t const first{static_cast<uint8_t>(circle - 1u)};
+  bool const clockwise{direction == RotationDirection::kClockwise};
+  TurnCircle(frame, Circle{plane.axis, first, plane.index}, clockwise);
+  return utl::Status::Ok();
+}
+
 utl::Status Rotate(Frame& frame, Axis axis, RotationDirection direction) {
   bool const named{internal::IsNamed(axis) && IsNamed(direction)};
   if (!named) {
     return Error::kOutOfRange;
   }
-  Frame const before{frame};
   bool const clockwise{direction == RotationDirection::kClockwise};
-  // A quarter turn moves every voxel to another, so that each is written once.
   for (uint8_t depth{0u}; depth < kLedsPerSide; depth++) {
-    for (uint8_t u{0u}; u < kLedsPerSide; u++) {
-      for (uint8_t v{0u}; v < kLedsPerSide; v++) {
-        PlaneVoxel const from{u, v};
-        Point const source{ToCube(axis, from, depth)};
-        Point const target{ToCube(axis, Turned(from, clockwise), depth)};
-        Light(frame, target, IsLit(before, source));
-      }
-    }
+    TurnPlane(frame, Plane{axis, depth}, clockwise);
   }
+  return utl::Status::Ok();
+}
+
+utl::Status Rotate(Frame& frame, Plane plane, RotationDirection direction) {
+  bool const named{internal::IsInside(plane) && IsNamed(direction)};
+  if (!named) {
+    return Error::kOutOfRange;
+  }
+  TurnPlane(frame, plane, direction == RotationDirection::kClockwise);
   return utl::Status::Ok();
 }
 

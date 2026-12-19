@@ -204,7 +204,8 @@ bool const on{lit.ValueOr(false)};
 
 The functions of `ledcube/graphics/transform.h` work on a frame: they shift its voxels by one along
 an axis, dropping those at the edge or turning them around to the other, turn the circles of its
-planes about an axis, turn the whole frame a quarter about an axis, and mirror it across one:
+planes about an axis, turn the whole frame a quarter about an axis, and mirror it across one. A
+circle and a quarter turn take a single plane as well, so that a slice of the cube turns alone:
 
 ```cpp
 utl::Status const drawn{cube.Draw([](ledcube::Frame& frame) {
