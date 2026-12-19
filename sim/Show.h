@@ -26,6 +26,7 @@
 #include "ledcube/effect/Heartbeat.h"
 #include "ledcube/effect/Helix.h"
 #include "ledcube/effect/Hourglass.h"
+#include "ledcube/effect/LifeHistory.h"
 #include "ledcube/effect/Lightning.h"
 #include "ledcube/effect/NestedCubes.h"
 #include "ledcube/effect/PendulumWave.h"
@@ -65,7 +66,8 @@ class Show {
            Heartbeat, Rain, RandomFill, Lightning, Splash, DigitalRain,
            UpAndDown, Hourglass, Equalizer, FallingBlocks, GrowingBox,
            BouncingBox, DiagonalPlane, NestedCubes, Tornado, Fire, BitPatterns,
-           TurningWireframe, Fountain, SettlingSnow, Bubbles, SlidingCubes>
+           TurningWireframe, Fountain, SettlingSnow, Bubbles, SlidingCubes,
+           LifeHistory>
       playlist_;
 };
 
