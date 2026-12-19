@@ -47,6 +47,7 @@
 #include "ledcube/effect/PulsingSphere.h"     // IWYU pragma: export
 #include "ledcube/effect/Rain.h"              // IWYU pragma: export
 #include "ledcube/effect/RandomFill.h"        // IWYU pragma: export
+#include "ledcube/effect/SettlingSnow.h"      // IWYU pragma: export
 #include "ledcube/effect/SineWave.h"          // IWYU pragma: export
 #include "ledcube/effect/SpinningPlane.h"     // IWYU pragma: export
 #include "ledcube/effect/Splash.h"            // IWYU pragma: export
