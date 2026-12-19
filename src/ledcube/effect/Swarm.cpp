@@ -90,6 +90,20 @@ bool AreNear(internal::SwarmPoint a, internal::SwarmPoint b) {
   return true;
 }
 
+// A part away from a boid at `distance` along an axis, or, at the same place,
+// toward 0 for the boid `first` of the two and toward 255 for the other.
+int_fast8_t PartAway(int_fast16_t distance, bool first) {
+  int_fast8_t part{0};
+  if (distance > 0) {
+    part = 1;
+  } else if (distance < 0) {
+    part = -1;
+  } else {
+    part = first ? -1 : 1;
+  }
+  return part;
+}
+
 // The voxel along an axis of `part`, kept within the cube.
 uint8_t VoxelOf(int_fast16_t part) {
   return static_cast<uint8_t>(
@@ -134,15 +148,18 @@ Flock FlockOf(Boids const& boids) {
   return flock;
 }
 
-SwarmSpeed AwayFrom(SwarmPoint position, Boids const& boids) {
+SwarmSpeed AwayFrom(uint8_t index, Boids const& boids) {
+  SwarmPoint const position{boids[index].position};
   SwarmSpeed away{{0, 0, 0}};
   for (uint_fast8_t axis{0u}; axis < kAxes; axis++) {
     int_fast16_t push{0};
-    for (Boid const& other : boids) {
-      if (AreNear(position, other.position)) {
+    for (uint_fast8_t other{0u}; other < Settings::kBoids; other++) {
+      SwarmPoint const there{boids[other].position};
+      if ((other != index) && AreNear(position, there)) {
         auto const distance{
-            static_cast<int_fast16_t>(position[axis] - other.position[axis])};
-        push += distance / Settings::kSeparation;
+            static_cast<int_fast16_t>(position[axis] - there[axis])};
+        push += (distance / Settings::kSeparation) +
+                PartAway(distance, index < other);
       }
     }
     away[axis] = static_cast<int8_t>(AtMostTheTopSpeed(push));
@@ -214,9 +231,11 @@ void Swarm::Step() {
   // Each boid is steered by the places and speeds of the step before: the
   // flock is taken first, and the steering leaves the places; then all move.
   internal::Flock const flock{internal::FlockOf(boids_)};
-  for (internal::Boid& boid : boids_) {
-    boid.speed = internal::Steered(boid, flock, goal_,
-                                   internal::AwayFrom(boid.position, boids_));
+  for (uint_fast8_t index{0u}; index < Settings::kBoids; index++) {
+    auto const nth{static_cast<uint8_t>(index)};
+    internal::Boid& boid{boids_[nth]};
+    boid.speed =
+        internal::Steered(boid, flock, goal_, internal::AwayFrom(nth, boids_));
   }
   for (internal::Boid& boid : boids_) {
     boid = internal::Moved(boid);

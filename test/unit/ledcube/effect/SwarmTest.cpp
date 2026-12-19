@@ -59,17 +59,48 @@ TEST(BoidTest, FlocksAtTheMeanPlaceAndSpeed) {
 
 /*!
  * Test that a boid less than a voxel away pushes another by half their
- * distance: one at 90, 110, 100 pushes one at 100, 100, 100 by 5, -5, 0.
+ * distance and a part more: one at 90, 110, 100 pushes the first, at 100, 100,
+ * 100, by 6, -6 and, as both are at 100 along z, by -1, the first toward 0.
  */
 TEST(BoidTest, IsPushedAwayByANeighbour) {
   internal::Boids boids{BoidsAllAt({{0u, 0u, 0u}, {0, 0, 0}})};
   boids[0] = {{100u, 100u, 100u}, {0, 0, 0}};
   boids[1] = {{90u, 110u, 100u}, {0, 0, 0}};
 
-  internal::SwarmSpeed const away{
-      internal::AwayFrom({{100u, 100u, 100u}}, boids)};
+  internal::SwarmSpeed const away{internal::AwayFrom(0u, boids)};
 
-  EXPECT_EQ(away, (internal::SwarmSpeed{{5, -5, 0}}));
+  EXPECT_EQ(away, (internal::SwarmSpeed{{6, -6, -1}}));
+}
+
+/*!
+ * Test that a boid a part away pushes another by a part, though half their
+ * distance is 0: one at 101, 99, 99 pushes one at 100, 100, 100 by -1, 1, 1.
+ */
+TEST(BoidTest, IsPushedAPartByOneAPartAway) {
+  internal::Boids boids{BoidsAllAt({{0u, 0u, 0u}, {0, 0, 0}})};
+  boids[0] = {{100u, 100u, 100u}, {0, 0, 0}};
+  boids[1] = {{101u, 99u, 99u}, {0, 0, 0}};
+
+  internal::SwarmSpeed const away{internal::AwayFrom(0u, boids)};
+
+  EXPECT_EQ(away, (internal::SwarmSpeed{{-1, 1, 1}}));
+}
+
+/*!
+ * Test that two boids at the same place push each other apart, rather than
+ * flying on as one: the one of the lower index toward 0 by a part along each
+ * axis, the other toward 255.
+ */
+TEST(BoidTest, PartsFromOneAtTheSamePlace) {
+  internal::Boids boids{BoidsAllAt({{0u, 0u, 0u}, {0, 0, 0}})};
+  boids[3] = {{100u, 100u, 100u}, {0, 0, 0}};
+  boids[6] = {{100u, 100u, 100u}, {0, 0, 0}};
+
+  internal::SwarmSpeed const lower{internal::AwayFrom(3u, boids)};
+  internal::SwarmSpeed const higher{internal::AwayFrom(6u, boids)};
+
+  EXPECT_EQ(lower, (internal::SwarmSpeed{{-1, -1, -1}}));
+  EXPECT_EQ(higher, (internal::SwarmSpeed{{1, 1, 1}}));
 }
 
 /*!
@@ -79,32 +110,21 @@ TEST(BoidTest, IsPushedAwayByANeighbour) {
  */
 TEST(BoidTest, IsNotPushedByOneAVoxelAway) {
   internal::Boids boids{BoidsAllAt({{0u, 0u, 0u}, {0, 0, 0}})};
-  boids[0] = {{100u, 100u, 132u}, {0, 0, 0}};
-  boids[1] = {{68u, 100u, 100u}, {0, 0, 0}};
+  boids[0] = {{100u, 100u, 100u}, {0, 0, 0}};
+  boids[1] = {{100u, 100u, 132u}, {0, 0, 0}};
+  boids[2] = {{68u, 100u, 100u}, {0, 0, 0}};
 
-  internal::SwarmSpeed const away{
-      internal::AwayFrom({{100u, 100u, 100u}}, boids)};
-
-  EXPECT_EQ(away, (internal::SwarmSpeed{{0, 0, 0}}));
-}
-
-/*!
- * Test that boids at the same place push each other nowhere, so that a boid
- * is not pushed by itself.
- */
-TEST(BoidTest, IsNotPushedByItself) {
-  internal::Boids const boids{BoidsAllAt({{100u, 100u, 100u}, {0, 0, 0}})};
-
-  internal::SwarmSpeed const away{
-      internal::AwayFrom({{100u, 100u, 100u}}, boids)};
+  internal::SwarmSpeed const away{internal::AwayFrom(0u, boids)};
 
   EXPECT_EQ(away, (internal::SwarmSpeed{{0, 0, 0}}));
 }
 
 /*!
  * Test that the push of several neighbours together is at most the top speed,
- * either way: two 31 parts below along x push by 15 each, 30 in all, and two
- * 31 above along y by -15 each, each sum cut to 8 and -8.
+ * either way: of the boid at index 4, two 31 parts below along x push by 16
+ * each and two 31 above along y by -16, and each of the four a part away along
+ * the axes where they are at its place, as they are of lower index; the sums
+ * of 34 and -30 cut to 8 and -8, that of 4 along z kept.
  */
 TEST(BoidTest, IsPushedAtMostAtTheTopSpeed) {
   internal::Boids boids{BoidsAllAt({{0u, 0u, 0u}, {0, 0, 0}})};
@@ -112,11 +132,11 @@ TEST(BoidTest, IsPushedAtMostAtTheTopSpeed) {
   boids[1] = {{69u, 100u, 100u}, {0, 0, 0}};
   boids[2] = {{100u, 131u, 100u}, {0, 0, 0}};
   boids[3] = {{100u, 131u, 100u}, {0, 0, 0}};
+  boids[4] = {{100u, 100u, 100u}, {0, 0, 0}};
 
-  internal::SwarmSpeed const away{
-      internal::AwayFrom({{100u, 100u, 100u}}, boids)};
+  internal::SwarmSpeed const away{internal::AwayFrom(4u, boids)};
 
-  EXPECT_EQ(away, (internal::SwarmSpeed{{8, -8, 0}}));
+  EXPECT_EQ(away, (internal::SwarmSpeed{{8, -8, 4}}));
 }
 
 /*!

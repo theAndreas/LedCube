@@ -64,7 +64,7 @@ struct SwarmSettings {
   static constexpr int16_t kGoalPull{16};
   static_assert(kGoalPull > 0, "a division by more than 0");
   // A boid less than a voxel away along each axis pushes another away by
-  // their distance divided by this.
+  // their distance divided by this, and a part more.
   static constexpr int16_t kSeparation{2};
   static_assert(kSeparation > 0, "a division by more than 0");
   // A boid in the outer voxel along an axis is pushed back from that wall by
@@ -94,12 +94,14 @@ SwarmPoint GoalOfChance();
 Flock FlockOf(Boids const& boids);
 
 /*
- * The speed with which `boids` push a boid at `position` away: each that is
- * less than a voxel from it along each axis by its distance divided by
- * SwarmSettings::kSeparation, all of them at most at the top speed. One at
- * the same place, as the boid itself, pushes it nowhere.
+ * The speed with which the others of `boids` push the boid at `index` away:
+ * each that is less than a voxel from it along each axis by its distance
+ * divided by SwarmSettings::kSeparation and a part more, so that two near ones
+ * always part; along an axis where both are at the same place, the boid of
+ * the lower index toward 0 and the other toward 255. All of them at most at
+ * the top speed. Pre: `index` is below SwarmSettings::kBoids.
  */
-SwarmSpeed AwayFrom(SwarmPoint position, Boids const& boids);
+SwarmSpeed AwayFrom(uint8_t index, Boids const& boids);
 
 /*
  * The speed of `boid` a step later: along each axis turned by at most
