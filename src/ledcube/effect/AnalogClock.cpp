@@ -15,16 +15,14 @@ namespace {
 
 using Settings = internal::AnalogClockSettings;
 
-constexpr uint8_t kHoursPerDay{24u};
 constexpr uint8_t kHoursOnTheDial{12u};
-constexpr uint8_t kMinutesPerHour{60u};
 // A turn, in 256ths, and the minutes the hour hand takes for it, 720: their
 // ratio 16 / 45 in its least terms, so that 719 * 16 stays within 16 bits.
 constexpr uint16_t kTurn{256u};
 constexpr uint16_t kHourHandParts{16u};
 constexpr uint16_t kHourHandMinutes{45u};
-static_assert((kTurn * kHourHandMinutes) ==
-                  (kHourHandParts * kHoursOnTheDial * kMinutesPerHour),
+static_assert((kTurn * kHourHandMinutes) == (kHourHandParts * kHoursOnTheDial *
+                                             internal::kMinutesPerHour),
               "the hour hand turns once in 12 hours");
 
 /*
@@ -41,10 +39,6 @@ constexpr uint8_t kMinuteHandDiameter{kLastCoordinate};
 constexpr uint8_t kHourHandApart{5u};
 static_assert(Settings::kHourHandDiameter >= kHourHandApart,
               "an hour hand that points to each of the 12 hours apart");
-
-bool IsWithinTheDay(TimeOfDay time) {
-  return (time.hours < kHoursPerDay) && (time.minutes < kMinutesPerHour);
-}
 
 /*
  * The voxel of the front face at `angle`, in 256ths of a turn clockwise from
@@ -77,15 +71,15 @@ namespace internal {
 
 uint8_t HourAngleOf(TimeOfDay time) {
   auto const hour{static_cast<uint8_t>(time.hours % kHoursOnTheDial)};
-  auto const minute_of_dial{
-      static_cast<uint_fast16_t>((hour * kMinutesPerHour) + time.minutes)};
+  auto const minute_of_dial{static_cast<uint_fast16_t>(
+      (hour * internal::kMinutesPerHour) + time.minutes)};
   return static_cast<uint8_t>((minute_of_dial * kHourHandParts) /
                               kHourHandMinutes);
 }
 
 uint8_t MinuteAngleOf(TimeOfDay time) {
   auto const minute{static_cast<uint_fast16_t>(time.minutes)};
-  return static_cast<uint8_t>((minute * kTurn) / kMinutesPerHour);
+  return static_cast<uint8_t>((minute * kTurn) / internal::kMinutesPerHour);
 }
 
 }  // namespace internal
@@ -97,7 +91,7 @@ void AnalogClock::Step() { done_ = true; }
 void AnalogClock::Draw(Frame& frame) const {
   frame.ClearVoxels();
   DrawMarks(frame);
-  if (IsWithinTheDay(time_)) {
+  if (internal::IsWithinTheDay(time_)) {
     DrawHand(frame, internal::HourAngleOf(time_), Settings::kHourHandDiameter);
     DrawHand(frame, internal::MinuteAngleOf(time_), kMinuteHandDiameter);
   }
