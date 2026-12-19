@@ -19,6 +19,7 @@
 #include "ledcube/effect/Rain.h"
 #include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SineWave.h"
+#include "ledcube/effect/SlidingCubes.h"
 #include "ledcube/effect/random.h"
 #include "test/support/board.h"
 #include "test/support/fixtures/component/EffectsFixture.h"
@@ -141,6 +142,25 @@ TEST_F(PlayingEffectsTest, SettlesTheSnowWithinTheTimeTheReadmeGives) {
 }
 
 /*!
+ * Test that the sliding cubes, whose end the README gives as one of chance,
+ * are done within it, at most 33 s, and not before 25 s: seeded with 1, they
+ * slide 200 times in time.
+ */
+TEST_F(PlayingEffectsTest, SlidesTheCubesWithinTheTimeTheReadmeGives) {
+  Board board;
+  Start(board);
+  Player<SlidingCubes> player;
+  player.Start<SlidingCubes>();
+
+  Play(board, player, 25000u);
+  bool const done_before{player.IsDone()};
+  Play(board, player, 8000u);
+
+  EXPECT_FALSE(done_before);
+  EXPECT_TRUE(player.IsDone());
+}
+
+/*!
  * Test that the playlist of examples/Effects, played from its loop(), plays
  * its effects in turn, each after its transition.
  *
@@ -151,7 +171,7 @@ TEST_F(PlayingEffectsTest, SettlesTheSnowWithinTheTimeTheReadmeGives) {
  */
 TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
   // The table of examples/Effects.
-  static constexpr utl::array<PlaylistEntry, 30> kEffectsShow PROGMEM{
+  static constexpr utl::array<PlaylistEntry, 31> kEffectsShow PROGMEM{
       {{0u, 10u, 0u, Transition::kDissolve, 10u},
        {1u, 0u, 2u, Transition::kWipeDown, 5u},
        {2u, 0u, 4u, Transition::kDissolve, 5u},
@@ -181,7 +201,8 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
        {26u, 0u, 1u, Transition::kWipeAlongX, 5u},
        {27u, 10u, 0u, Transition::kWipeUp, 5u},
        {28u, 0u, 1u, Transition::kWipeDown, 5u},
-       {29u, 10u, 0u, Transition::kDissolve, 5u}}};
+       {29u, 10u, 0u, Transition::kDissolve, 5u},
+       {30u, 0u, 1u, Transition::kDissolve, 5u}}};
   Board board;
   Start(board);
   EffectsShow show{utl::flash_span<PlaylistEntry>{kEffectsShow}};
