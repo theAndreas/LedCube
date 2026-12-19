@@ -49,6 +49,22 @@ inline std::string NameOfCoordinate(
 
 class ToCoordinateTest : public ::testing::TestWithParam<CoordinateCase> {};
 
+// A value of Sine() on a circle of a diameter, and its coordinate.
+struct CircleCase {
+  char const* name;
+  int8_t wave;
+  uint8_t diameter;
+  uint8_t expected;
+};
+
+inline std::string NameOfCircleCase(
+    ::testing::TestParamInfo<CircleCase> const& info) {
+  return info.param.name;
+}
+
+class ToCoordinateOnACircleTest : public ::testing::TestWithParam<CircleCase> {
+};
+
 }  // namespace ledcube
 
 #endif  // LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_MATH_SINE_FIXTURE_H_
