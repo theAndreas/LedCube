@@ -546,11 +546,12 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | Flash, spi | RAM, default | RAM, spi |
 |---|---|---|---|---|
+| AnalogClock | 2452 | 2416 | 160 | 160 |
 | Brightness | 1388 | 1352 | 152 | 152 |
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
 | Demo | 3634 | 3598 | 143 | 143 |
-| Effects | 20854 | 20846 | 269 | 269 |
+| Effects | 20860 | 20824 | 269 | 269 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | Levels | 2040 | 1980 | 544 | 544 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
