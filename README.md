@@ -384,6 +384,7 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::TurningWireframe` | the edges of a cube, then of an octahedron, each tumbling about its center for 10.24 s, twice about z and three times about x at once | 20.48 s |
 | `ledcube::Fountain` | eight drops that shoot up from the middle of the bottom in directions of chance, fly outward on parabolas and fall back, each shot up anew once it lands | never |
 | `ledcube::SettlingSnow` | sixteen flakes that drift down in a wind that turns now and then and pile up where they land, nothing falling through, until the cube is full; then the snow sinks away a layer each 320 ms | by chance, 22 to 30 s, mostly 23 to 27 s |
+| `ledcube::Bubbles` | four small cubes of 2 x 2 x 2 voxels that come up through the bottom at places of chance, rise and wobble aside on the way, each coming up anew once it has risen out | never |
 
 The effects of chance draw from one generator, which a sketch seeds once in `setup()`, as from
 the noise of a pin that is not connected: `ledcube::SeedEffects(analogRead(A0))`. Without it they
@@ -524,7 +525,7 @@ What the examples take on the Uno:
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
 | Demo | 3634 | 3598 | 143 | 143 |
-| Effects | 14926 | 14974 | 265 | 265 |
+| Effects | 15420 | 15384 | 265 | 265 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | Levels | 2040 | 1980 | 544 | 544 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |

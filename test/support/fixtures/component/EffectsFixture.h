@@ -15,6 +15,7 @@
 #include "ledcube/effect/BouncingBall.h"
 #include "ledcube/effect/BouncingBox.h"
 #include "ledcube/effect/BouncingPlane.h"
+#include "ledcube/effect/Bubbles.h"
 #include "ledcube/effect/CosineSurface.h"
 #include "ledcube/effect/DiagonalPlane.h"
 #include "ledcube/effect/DigitalRain.h"
@@ -50,7 +51,7 @@ using Effects = ::testing::Types<
     SpinningPlane, Helix, PendulumWave, BouncingBall, Heartbeat, Rain,
     RandomFill, Lightning, Splash, DigitalRain, UpAndDown, Hourglass, Equalizer,
     FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane, NestedCubes, Tornado,
-    Fire, BitPatterns, TurningWireframe, Fountain, SettlingSnow>;
+    Fire, BitPatterns, TurningWireframe, Fountain, SettlingSnow, Bubbles>;
 
 // An effect, and the milliseconds after which the README's table says it is
 // done.
@@ -73,9 +74,10 @@ using FiniteEffects =
                      Finite<TurningWireframe, 20480u>>;
 
 // The effects the table says are never done.
-using EndlessEffects = ::testing::Types<SineWave, CosineSurface, SpinningPlane,
-                                        Helix, Rain, DigitalRain, Equalizer,
-                                        FallingBlocks, Tornado, Fire, Fountain>;
+using EndlessEffects =
+    ::testing::Types<SineWave, CosineSurface, SpinningPlane, Helix, Rain,
+                     DigitalRain, Equalizer, FallingBlocks, Tornado, Fire,
+                     Fountain, Bubbles>;
 
 // The playlist of examples/Effects, its effects in its order.
 using EffectsShow =
@@ -84,7 +86,7 @@ using EffectsShow =
              RandomFill, Lightning, Splash, DigitalRain, UpAndDown, Hourglass,
              Equalizer, FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane,
              NestedCubes, Tornado, Fire, BitPatterns, TurningWireframe,
-             Fountain, SettlingSnow>;
+             Fountain, SettlingSnow, Bubbles>;
 
 template <typename Effect>
 class EffectsTest : public CleanBoard {};
