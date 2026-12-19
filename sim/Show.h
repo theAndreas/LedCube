@@ -20,6 +20,7 @@
 #include "ledcube/effect/Equalizer.h"
 #include "ledcube/effect/FallingBlocks.h"
 #include "ledcube/effect/Fire.h"
+#include "ledcube/effect/Fountain.h"
 #include "ledcube/effect/GrowingBox.h"
 #include "ledcube/effect/Heartbeat.h"
 #include "ledcube/effect/Helix.h"
@@ -61,7 +62,7 @@ class Show {
            Heartbeat, Rain, RandomFill, Lightning, Splash, DigitalRain,
            UpAndDown, Hourglass, Equalizer, FallingBlocks, GrowingBox,
            BouncingBox, DiagonalPlane, NestedCubes, Tornado, Fire, BitPatterns,
-           TurningWireframe>
+           TurningWireframe, Fountain>
       playlist_;
 };
 
