@@ -49,6 +49,18 @@ TEST(FountainDropTest, StartsOnItsSideOfTheMiddleOfTheBottom) {
 }
 
 /*!
+ * Test that a drop shot up just below an axis starts on its side of it: at
+ * angle 129 its sine is -3, which puts it 32 * 3 / 127 of a part below the
+ * x axis, so in row 3 of y, not 4.
+ */
+TEST(FountainDropTest, StartsBelowTheAxisWhenJustBelowIt) {
+  Voxel const just_below{internal::PositionOf(DropOf(129u, 24u, 1u, 0u))};
+
+  EXPECT_EQ(just_below.x, 3u);
+  EXPECT_EQ(just_below.y, 3u);
+}
+
+/*!
  * Test that the fastest drop rises to the top layer at the middle of its
  * flight, and the slowest to layer 4: 465 and 276 parts of 64.
  */

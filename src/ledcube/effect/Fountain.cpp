@@ -49,11 +49,20 @@ int_fast16_t HeightOf(internal::FountainDrop drop) {
  * the cosine of its angle as `wave`, or along y by the sine. The distance at
  * most 215, so the product at most 215 * 127, within an int of 16 bits, and
  * the coordinate 41 to 471 parts, within the cube.
+ *
+ * Reckoned in parts of 1/127 from the cube's edge, 5207 to 59817, within 16
+ * bits unsigned, so that one division rounds down rather than toward zero: a
+ * drop a fraction of a part below an axis lies in the voxel below it.
  */
 uint8_t CoordinateAlong(int8_t wave, int_fast16_t distance) {
-  auto const aside{
-      static_cast<int_fast16_t>((distance * wave) / internal::kWavePeak)};
-  return static_cast<uint8_t>((kMiddle + aside) / kPartsPerVoxel);
+  constexpr uint16_t kMiddleInWaveParts{kMiddle * internal::kWavePeak};
+  constexpr uint16_t kVoxelInWaveParts{kPartsPerVoxel * internal::kWavePeak};
+  auto const aside{static_cast<int_fast16_t>(distance * wave)};
+  // Unsigned, as the middle and an offset toward the far wall overflow an int
+  // of 16 bits; an offset toward the near wall wraps back into range.
+  uint16_t from_edge{kMiddleInWaveParts};
+  from_edge += static_cast<uint16_t>(aside);
+  return static_cast<uint8_t>(from_edge / kVoxelInWaveParts);
 }
 
 }  // namespace
