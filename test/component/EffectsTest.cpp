@@ -17,6 +17,7 @@
 #include "ledcube/attributes.h"
 #include "ledcube/effect/Lightning.h"
 #include "ledcube/effect/Rain.h"
+#include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SineWave.h"
 #include "ledcube/effect/random.h"
 #include "test/support/board.h"
@@ -121,6 +122,25 @@ TEST_F(PlayingEffectsTest, ShowsTheSameOfASeedAndOtherOfAnother) {
 }
 
 /*!
+ * Test that the settling snow, whose end the README gives as one of chance,
+ * is done within it, at most 30 s, and not before 22 s: seeded with 1, it
+ * fills the cube and sinks away in time.
+ */
+TEST_F(PlayingEffectsTest, SettlesTheSnowWithinTheTimeTheReadmeGives) {
+  Board board;
+  Start(board);
+  Player<SettlingSnow> player;
+  player.Start<SettlingSnow>();
+
+  Play(board, player, 22000u);
+  bool const done_before{player.IsDone()};
+  Play(board, player, 8000u);
+
+  EXPECT_FALSE(done_before);
+  EXPECT_TRUE(player.IsDone());
+}
+
+/*!
  * Test that the playlist of examples/Effects, played from its loop(), plays
  * its effects in turn, each after its transition.
  *
@@ -131,7 +151,7 @@ TEST_F(PlayingEffectsTest, ShowsTheSameOfASeedAndOtherOfAnother) {
  */
 TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
   // The table of examples/Effects.
-  static constexpr utl::array<PlaylistEntry, 28> kEffectsShow PROGMEM{
+  static constexpr utl::array<PlaylistEntry, 29> kEffectsShow PROGMEM{
       {{0u, 10u, 0u, Transition::kDissolve, 10u},
        {1u, 0u, 2u, Transition::kWipeDown, 5u},
        {2u, 0u, 4u, Transition::kDissolve, 5u},
@@ -159,7 +179,8 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
        {24u, 10u, 0u, Transition::kWipeDown, 5u},
        {25u, 0u, 1u, Transition::kDissolve, 5u},
        {26u, 0u, 1u, Transition::kWipeAlongX, 5u},
-       {27u, 10u, 0u, Transition::kWipeUp, 5u}}};
+       {27u, 10u, 0u, Transition::kWipeUp, 5u},
+       {28u, 0u, 1u, Transition::kWipeDown, 5u}}};
   Board board;
   Start(board);
   EffectsShow show{utl::flash_span<PlaylistEntry>{kEffectsShow}};

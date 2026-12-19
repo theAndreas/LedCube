@@ -33,6 +33,7 @@
 #include "ledcube/effect/PulsingSphere.h"
 #include "ledcube/effect/Rain.h"
 #include "ledcube/effect/RandomFill.h"
+#include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SineWave.h"
 #include "ledcube/effect/SpinningPlane.h"
 #include "ledcube/effect/Splash.h"
@@ -49,7 +50,7 @@ using Effects = ::testing::Types<
     SpinningPlane, Helix, PendulumWave, BouncingBall, Heartbeat, Rain,
     RandomFill, Lightning, Splash, DigitalRain, UpAndDown, Hourglass, Equalizer,
     FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane, NestedCubes, Tornado,
-    Fire, BitPatterns, TurningWireframe, Fountain>;
+    Fire, BitPatterns, TurningWireframe, Fountain, SettlingSnow>;
 
 // An effect, and the milliseconds after which the README's table says it is
 // done.
@@ -83,7 +84,7 @@ using EffectsShow =
              RandomFill, Lightning, Splash, DigitalRain, UpAndDown, Hourglass,
              Equalizer, FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane,
              NestedCubes, Tornado, Fire, BitPatterns, TurningWireframe,
-             Fountain>;
+             Fountain, SettlingSnow>;
 
 template <typename Effect>
 class EffectsTest : public CleanBoard {};
