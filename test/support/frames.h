@@ -102,10 +102,10 @@ inline uint8_t CountColumnsLighting(Frame const& frame, uint8_t least,
 
 // The front face as it is seen from the front: the top layer first, y = 0 at
 // the left of each, '#' for a voxel lit and '.' for one dark.
-using Face = std::array<std::string, kLedsPerSide>;
+using FacePicture = std::array<std::string, kLedsPerSide>;
 
-inline Face FrontFaceOf(Frame const& frame) {
-  Face face{};
+inline FacePicture FrontFaceOf(Frame const& frame) {
+  FacePicture face{};
   for (uint8_t row{0u}; row < kLedsPerSide; row++) {
     auto const z{static_cast<uint8_t>(kLastCoordinate - row)};
     for (uint8_t y{0u}; y < kLedsPerSide; y++) {

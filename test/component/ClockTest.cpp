@@ -33,20 +33,22 @@ TEST_F(ClockTest, ShowsTheTimeOfThenOnceStartedAnewAsTheExampleDoes) {
   auto const loop{StartingTheClockAnewOnceDone(board, player, time)};
 
   board.Run(5000u, loop);
-  Face const at_first{FrontFaceOf(SeenOverARefresh(board, loop))};
+  FacePicture const at_first{FrontFaceOf(SeenOverARefresh(board, loop))};
   time = TimeOfDay{12u, 15u};
   board.Run(4000u, loop);
-  Face const before_10_seconds{FrontFaceOf(SeenOverARefresh(board, loop))};
+  FacePicture const before_10_seconds{
+      FrontFaceOf(SeenOverARefresh(board, loop))};
   board.Run(2000u, loop);
-  Face const after_10_seconds{FrontFaceOf(SeenOverARefresh(board, loop))};
+  FacePicture const after_10_seconds{
+      FrontFaceOf(SeenOverARefresh(board, loop))};
 
-  Face const twelve{{"....#...", "....#...", "....#...", "#...#..#", "........",
-                     "........", "........", "....#..."}};
+  FacePicture const twelve{{"....#...", "....#...", "....#...", "#...#..#",
+                            "........", "........", "........", "....#..."}};
   EXPECT_EQ(at_first, twelve);
   EXPECT_EQ(before_10_seconds, twelve);
   EXPECT_EQ(after_10_seconds,
-            (Face{{"....#...", "........", "....#...", "#...####", "........",
-                   "........", "........", "....#..."}}));
+            (FacePicture{{"....#...", "........", "....#...", "#...####",
+                          "........", "........", "........", "....#..."}}));
 }
 
 }  // namespace

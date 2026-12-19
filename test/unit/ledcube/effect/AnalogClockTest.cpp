@@ -50,10 +50,11 @@ TEST(AnalogClockTest, ShowsTheTimeFor10Seconds) {
 TEST(AnalogClockTest, ShowsThreeOClockOnTheFrontFace) {
   AnalogClock const clock{TimeOfDay{3u, 0u}};
 
-  Face const face{FaceDrawnBy(clock)};
+  FacePicture const face{FaceDrawnBy(clock)};
 
-  EXPECT_EQ(face, (Face{{"....#...", "....#...", "....#...", "#...##.#",
-                         "........", "........", "........", "....#..."}}));
+  EXPECT_EQ(face,
+            (FacePicture{{"....#...", "....#...", "....#...", "#...##.#",
+                          "........", "........", "........", "....#..."}}));
 }
 
 /*!
@@ -63,10 +64,11 @@ TEST(AnalogClockTest, ShowsThreeOClockOnTheFrontFace) {
 TEST(AnalogClockTest, ShowsSixOClockAsALineDownTheMiddle) {
   AnalogClock const clock{TimeOfDay{6u, 0u}};
 
-  Face const face{FaceDrawnBy(clock)};
+  FacePicture const face{FaceDrawnBy(clock)};
 
-  EXPECT_EQ(face, (Face{{"....#...", "....#...", "....#...", "#...#..#",
-                         "....#...", "....#...", "........", "....#..."}}));
+  EXPECT_EQ(face,
+            (FacePicture{{"....#...", "....#...", "....#...", "#...#..#",
+                          "....#...", "....#...", "........", "....#..."}}));
 }
 
 /*!
@@ -76,10 +78,11 @@ TEST(AnalogClockTest, ShowsSixOClockAsALineDownTheMiddle) {
 TEST(AnalogClockTest, ShowsTenPastTen) {
   AnalogClock const clock{TimeOfDay{10u, 10u}};
 
-  Face const face{FaceDrawnBy(clock)};
+  FacePicture const face{FaceDrawnBy(clock)};
 
-  EXPECT_EQ(face, (Face{{"....#...", "........", "......##", "#.####.#",
-                         "........", "........", "........", "....#..."}}));
+  EXPECT_EQ(face,
+            (FacePicture{{"....#...", "........", "......##", "#.####.#",
+                          "........", "........", "........", "....#..."}}));
 }
 
 /*!
@@ -113,7 +116,7 @@ TEST(AnalogClockTest, DarkensWhatItFindsFirst) {
  */
 TEST(AnalogClockTest, IsDoneAfterItsStepAndShowsTheTimeStill) {
   AnalogClock clock{TimeOfDay{3u, 0u}};
-  Face const before{FaceDrawnBy(clock)};
+  FacePicture const before{FaceDrawnBy(clock)};
 
   clock.Step();
 
@@ -128,10 +131,11 @@ TEST(AnalogClockTest, IsDoneAfterItsStepAndShowsTheTimeStill) {
 TEST_P(AnalogClockBeyondTheDayTest, ShowsTheMarksAlone) {
   AnalogClock const clock{GetParam().time};
 
-  Face const face{FaceDrawnBy(clock)};
+  FacePicture const face{FaceDrawnBy(clock)};
 
-  EXPECT_EQ(face, (Face{{"....#...", "........", "........", "#......#",
-                         "........", "........", "........", "....#..."}}));
+  EXPECT_EQ(face,
+            (FacePicture{{"....#...", "........", "........", "#......#",
+                          "........", "........", "........", "....#..."}}));
 }
 
 INSTANTIATE_TEST_SUITE_P(

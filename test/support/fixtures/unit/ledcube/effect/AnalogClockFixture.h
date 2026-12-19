@@ -20,7 +20,7 @@
 namespace ledcube {
 
 // The face `clock` draws on a frame dark at first.
-inline Face FaceDrawnBy(AnalogClock const& clock) {
+inline FacePicture FaceDrawnBy(AnalogClock const& clock) {
   Frame frame;
   clock.Draw(frame);
   return FrontFaceOf(frame);
