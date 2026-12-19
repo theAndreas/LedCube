@@ -32,6 +32,7 @@
 #include "ledcube/effect/PulsingSphere.h"
 #include "ledcube/effect/Rain.h"
 #include "ledcube/effect/RandomFill.h"
+#include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SineWave.h"
 #include "ledcube/effect/SpinningPlane.h"
 #include "ledcube/effect/Splash.h"
@@ -62,7 +63,7 @@ class Show {
            Heartbeat, Rain, RandomFill, Lightning, Splash, DigitalRain,
            UpAndDown, Hourglass, Equalizer, FallingBlocks, GrowingBox,
            BouncingBox, DiagonalPlane, NestedCubes, Tornado, Fire, BitPatterns,
-           TurningWireframe, Fountain>
+           TurningWireframe, Fountain, SettlingSnow>
       playlist_;
 };
 
