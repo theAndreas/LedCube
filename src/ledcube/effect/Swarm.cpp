@@ -7,10 +7,10 @@
 #include <stdint.h>
 #include <utl/array.h>
 #include <utl/limits.h>
-#include <utl/min_max.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/effect/random.h"
+#include "ledcube/math/clamp.h"
 
 namespace ledcube {
 namespace {
@@ -58,14 +58,10 @@ static_assert((Settings::kTailSteps >= 0) &&
                     Settings::kTopSpeed)),
               "the tail of a boid within an int16_t");
 
-constexpr int_fast16_t Clamped(int_fast16_t value, int_fast16_t least,
-                               int_fast16_t most) {
-  return utl::Min(utl::Max(value, least), most);
-}
-
 // `value` within the top speed either way.
 constexpr int_fast16_t AtMostTheTopSpeed(int_fast16_t value) {
-  return Clamped(value, -Settings::kTopSpeed, Settings::kTopSpeed);
+  return internal::Clamp<int_fast16_t>(value, -Settings::kTopSpeed,
+                                       Settings::kTopSpeed);
 }
 
 // The push back from a wall of a boid at `part` along an axis.
@@ -96,8 +92,9 @@ bool AreNear(internal::SwarmPoint a, internal::SwarmPoint b) {
 
 // The voxel along an axis of `part`, kept within the cube.
 uint8_t VoxelOf(int_fast16_t part) {
-  return static_cast<uint8_t>(Clamped(part, kFirstPart, kLastPart) /
-                              kPartsPerVoxel);
+  return static_cast<uint8_t>(
+      internal::Clamp<int_fast16_t>(part, kFirstPart, kLastPart) /
+      kPartsPerVoxel);
 }
 
 }  // namespace
@@ -153,7 +150,8 @@ SwarmSpeed AwayFrom(SwarmPoint position, Boids const& boids) {
   return away;
 }
 
-SwarmSpeed Steered(Boid boid, Flock flock, SwarmPoint goal, SwarmSpeed away) {
+SwarmSpeed Steered(Boid const& boid, Flock const& flock, SwarmPoint goal,
+                   SwarmSpeed away) {
   SwarmSpeed speed{{0, 0, 0}};
   for (uint_fast8_t axis{0u}; axis < kAxes; axis++) {
     int_fast16_t const part{boid.position[axis]};
@@ -168,17 +166,18 @@ SwarmSpeed Steered(Boid boid, Flock flock, SwarmPoint goal, SwarmSpeed away) {
     auto const turn{static_cast<int_fast16_t>(AtMostTheTopSpeed(wanted) -
                                               boid.speed[axis])};
     speed[axis] = static_cast<int8_t>(
-        boid.speed[axis] + Clamped(turn, -Settings::kTurn, Settings::kTurn));
+        boid.speed[axis] +
+        Clamp<int_fast16_t>(turn, -Settings::kTurn, Settings::kTurn));
   }
   return speed;
 }
 
-Boid Moved(Boid boid) {
+Boid Moved(Boid const& boid) {
   Boid moved{boid};
   for (uint_fast8_t axis{0u}; axis < kAxes; axis++) {
     auto const part{
         static_cast<int_fast16_t>(boid.position[axis] + boid.speed[axis])};
-    int_fast16_t const kept{Clamped(part, kFirstPart, kLastPart)};
+    int_fast16_t const kept{Clamp<int_fast16_t>(part, kFirstPart, kLastPart)};
     moved.position[axis] = static_cast<uint8_t>(kept);
     if (kept != part) {
       moved.speed[axis] = 0;
@@ -187,7 +186,7 @@ Boid Moved(Boid boid) {
   return moved;
 }
 
-void DrawBoid(Boid boid, Frame& frame) {
+void DrawBoid(Boid const& boid, Frame& frame) {
   utl::array<uint8_t, kAxes> head{{0u, 0u, 0u}};
   utl::array<uint8_t, kAxes> tail{{0u, 0u, 0u}};
   for (uint_fast8_t axis{0u}; axis < kAxes; axis++) {

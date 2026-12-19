@@ -70,6 +70,7 @@ struct SwarmSettings {
   // A boid in the outer voxel along an axis is pushed back from that wall by
   // this much speed.
   static constexpr int8_t kWallPush{4};
+  static_assert(kWallPush > 0, "a push away from the wall");
   // The goal moves to a new place after so many steps, 3.2 s.
   static constexpr uint8_t kStepsPerGoal{64u};
   static_assert(kStepsPerGoal > 0u, "a goal held for a step at least");
@@ -106,15 +107,16 @@ SwarmSpeed AwayFrom(SwarmPoint position, Boids const& boids);
  * pull of its center and of `goal`, the push `away` and that of a wall it is
  * near, at most at the top speed.
  */
-SwarmSpeed Steered(Boid boid, Flock flock, SwarmPoint goal, SwarmSpeed away);
+SwarmSpeed Steered(Boid const& boid, Flock const& flock, SwarmPoint goal,
+                   SwarmSpeed away);
 
 // `boid` a step on at its speed, kept within the cube: along an axis where it
 // would leave the cube, it stops at the wall.
-Boid Moved(Boid boid);
+Boid Moved(Boid const& boid);
 
 // Draws `boid` on `frame`: its voxel, and its tail, the voxel where it was
 // SwarmSettings::kTailSteps steps before at its speed, kept within the cube.
-void DrawBoid(Boid boid, Frame& frame);
+void DrawBoid(Boid const& boid, Frame& frame);
 
 }  // namespace internal
 /*! \endcond */
@@ -139,9 +141,8 @@ class Swarm {
  public:
   /*!
    * \brief Steers each boid and moves it a step on, and moves the goal once its
-   *        time is up; at the first step, puts the boids at places of chance
-   *        first, so that an effect that holds them is made when compiling
-   *        (M-5).
+   *        time is up; the first step only starts the swarm, so that an effect
+   *        that holds it is made when compiling (M-5).
    */
   void Step();
 
