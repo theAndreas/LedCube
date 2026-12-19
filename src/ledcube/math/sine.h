@@ -4,7 +4,8 @@
 /*!
  * \file
  * \brief Sine() and Cosine() of an angle in 256ths of a turn, without `float`,
- *        and ToCoordinate(), which turns their value into a coordinate.
+ *        and ToCoordinate() and ToCoordinateOnACircle(), which turn their value
+ *        into a coordinate.
  *
  * An angle is a `uint8_t`: 64 is a quarter turn, 128 a half, and 256 wraps
  * around to 0 by itself, so that a sketch turns on by adding to it. In their
@@ -57,21 +58,46 @@ namespace internal {
 // The greatest value of Sine() and Cosine(), and the range of their values.
 constexpr int16_t kWavePeak{127};
 constexpr int16_t kWaveRange{2 * kWavePeak};
-
-// `wave` shifted to 0 to 254, or -1 for the -128 that no Sine() gives.
-constexpr int_fast16_t ToPositive(int8_t wave) { return wave + kWavePeak; }
+// The middle of the cube, 3.5, in 254ths of a voxel, as Sine() gives them.
+constexpr int16_t kMiddleInWaveParts{kWavePeak * kLastCoordinate};
 
 /*
- * `positive` scaled to 254ths of the last coordinate, half a step added, so
- * that the division by the range rounds: at most 254 * 7 + 127, 1905, within
- * an int of 16 bits (T-19).
+ * `wave` on a circle of `diameter` voxels, in 254ths of a voxel from the
+ * cube's edge, half a step added, so that the division by the range rounds:
+ * 120 to 889 + 889 + 127, 1905, within an int of 16 bits (T-19).
  */
-constexpr int_fast16_t ScaledToRound(int_fast16_t positive) {
-  return (positive * kLastCoordinate) + kWavePeak;
+constexpr int_fast16_t ScaledToRound(int8_t wave, uint8_t diameter) {
+  return static_cast<int_fast16_t>(kMiddleInWaveParts + (diameter * wave) +
+                                   kWavePeak);
 }
 
 }  // namespace internal
 /*! \endcond */
+
+/*!
+ * \brief Returns `wave`, a value of Sine() or Cosine(), as a coordinate on a
+ *        circle of `diameter` voxels about the middle of the cube, rounded.
+ *
+ * A diameter of 7 gives ToCoordinate(), across the whole cube; a smaller one
+ * keeps to the voxels about the middle, 3.5, as 3 gives 2 to 5 and 0 gives 4.
+ *
+ * \code{.cpp}
+ * // A voxel on a circle of 3 voxels about the central axis, at `angle`.
+ * uint8_t const x{ledcube::ToCoordinateOnACircle(ledcube::Cosine(angle), 3u)};
+ * uint8_t const y{ledcube::ToCoordinateOnACircle(ledcube::Sine(angle), 3u)};
+ * \endcode
+ *
+ * \pre `diameter` is at most 7, the cube's width less one; beyond, the result
+ *      is undefined.
+ * \param[in] wave The value, -127 to 127; -128, which no Sine() gives, still
+ *                 within the cube.
+ * \param[in] diameter The diameter of the circle, in voxels.
+ * \return 3.5 + (diameter / 2) * (wave / 127), rounded.
+ */
+constexpr uint8_t ToCoordinateOnACircle(int8_t wave, uint8_t diameter) {
+  return static_cast<uint8_t>(internal::ScaledToRound(wave, diameter) /
+                              internal::kWaveRange);
+}
 
 /*!
  * \brief Returns `wave`, a value of Sine() or Cosine(), as a coordinate of the
@@ -89,9 +115,7 @@ constexpr int_fast16_t ScaledToRound(int_fast16_t positive) {
  * \return (wave + 127) * 7 / 254, rounded.
  */
 constexpr uint8_t ToCoordinate(int8_t wave) {
-  return static_cast<uint8_t>(
-      internal::ScaledToRound(internal::ToPositive(wave)) /
-      internal::kWaveRange);
+  return ToCoordinateOnACircle(wave, kLastCoordinate);
 }
 
 }  // namespace ledcube

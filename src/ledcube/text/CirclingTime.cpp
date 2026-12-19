@@ -13,8 +13,6 @@
 namespace ledcube {
 namespace {
 
-constexpr uint8_t kHoursPerDay{24u};
-constexpr uint8_t kMinutesPerHour{60u};
 constexpr uint8_t kDecimalBase{10u};
 
 // The digit of `value`, 0 to 9. Utl's to_chars() writes a number without
@@ -27,10 +25,6 @@ char Tens(uint8_t value) {
 
 char Ones(uint8_t value) {
   return Digit(static_cast<uint8_t>(value % kDecimalBase));
-}
-
-bool IsWithinTheDay(TimeOfDay time) {
-  return (time.hours < kHoursPerDay) && (time.minutes < kMinutesPerHour);
 }
 
 }  // namespace
@@ -65,7 +59,7 @@ uint16_t CirclingTime::GetMillisecondsPerStep() const {
 
 CirclingTime::Text CirclingTime::Write(TimeOfDay time) {
   Text text{{'-', '-', ':', '-', '-'}};
-  if (IsWithinTheDay(time)) {
+  if (internal::IsWithinTheDay(time)) {
     text = Text{{Tens(time.hours), Ones(time.hours), ':', Tens(time.minutes),
                  Ones(time.minutes)}};
   }

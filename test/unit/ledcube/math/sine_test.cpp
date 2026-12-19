@@ -91,5 +91,41 @@ TEST(ToCoordinateTest, IsComputedWhenCompiling) {
   EXPECT_EQ(ToCoordinate(-127), 0u);
 }
 
+/*!
+ * Test that ToCoordinateOnACircle() scales the wave to a circle of the
+ * diameter about the middle, 3.5, rounded: a point for 0, the four voxels
+ * about the middle for 1, and the whole cube for 7, as ToCoordinate().
+ */
+TEST_P(ToCoordinateOnACircleTest, ScalesTheWaveToTheCircleRounded) {
+  CircleCase const& sample{GetParam()};
+
+  EXPECT_EQ(ToCoordinateOnACircle(sample.wave, sample.diameter),
+            sample.expected);
+}
+
+// (889 + diameter * wave + 127) / 254, rounded down.
+INSTANTIATE_TEST_SUITE_P(
+    Circles, ToCoordinateOnACircleTest,
+    ::testing::Values(CircleCase{"NoneAtTheLeast", -127, 0u, 4u},
+                      CircleCase{"NoneAtTheGreatest", 127, 0u, 4u},
+                      CircleCase{"OneAtTheLeast", -127, 1u, 3u},
+                      CircleCase{"OneAtZero", 0, 1u, 4u},
+                      CircleCase{"OneAtTheGreatest", 127, 1u, 4u},
+                      CircleCase{"ThreeAtTheLeast", -127, 3u, 2u},
+                      CircleCase{"ThreeAtTheGreatest", 127, 3u, 5u},
+                      CircleCase{"SevenAtTheLeast", -127, 7u, 0u},
+                      CircleCase{"SevenAtTheGreatest", 127, 7u, 7u},
+                      CircleCase{"SevenBeyondTheLeast", -128, 7u, 0u}),
+    NameOfCircleCase);
+
+/*!
+ * Test that ToCoordinateOnACircle() gives a coordinate where the compiler
+ * computes it.
+ */
+TEST(ToCoordinateOnACircleTest, IsComputedWhenCompiling) {
+  static_assert(ToCoordinateOnACircle(127, 3u) == 5u, "the circle's far edge");
+  EXPECT_EQ(ToCoordinateOnACircle(-127, 3u), 2u);
+}
+
 }  // namespace
 }  // namespace ledcube

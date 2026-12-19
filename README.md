@@ -396,10 +396,30 @@ the noise of a pin that is not connected: `ledcube::SeedEffects(analogRead(A0))`
 draw from a seed of 1, and show the same at each start.
 
 `ledcube::ToCoordinate()` turns a value of `Sine()` or `Cosine()` into a coordinate of the cube, as
-the effects place a voxel on a circle.
+the effects place a voxel on a circle; `ledcube::ToCoordinateOnACircle()` does so on a smaller
+circle about the middle, of a diameter of 0 to 7 voxels.
 
 An effect that is done ends its playlist entry, or starts anew for the entry's next run.
 `examples/Effects` plays them all in a playlist, each after a transition.
+
+`ledcube::AnalogClock` shows a time of day as an analog clock, upright on the front face, read
+from the front: 12 at the top, a mark at 12, 3, 6 and 9, the minute hand to the edge and the hour
+hand two voxels and a half from the middle, so that it points to each of the 12 hours apart. It
+shows the time it is made with, a `TimeOfDay` as `CirclingTime` takes it, for 10 s and is then
+done; a time beyond the day shows the marks alone. As it needs a time, it is not among the effects
+of a playlist: the sketch starts it anew with the time of then.
+`examples/AnalogClock` keeps a clock by `millis()` from a time set in the sketch:
+
+```cpp
+ledcube::Player<ledcube::AnalogClock> player;
+
+void loop() {
+  if (player.IsDone()) {  // at the start, and each 10 s
+    player.Start<ledcube::AnalogClock>(ledcube::TimeOfDay{hours, minutes});
+  }
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```
 
 ### Fonts
 
@@ -526,11 +546,12 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | Flash, spi | RAM, default | RAM, spi |
 |---|---|---|---|---|
+| AnalogClock | 2452 | 2416 | 160 | 160 |
 | Brightness | 1388 | 1352 | 152 | 152 |
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
 | Demo | 3634 | 3598 | 143 | 143 |
-| Effects | 20854 | 20846 | 269 | 269 |
+| Effects | 20860 | 20824 | 269 | 269 |
 | FlyingText | 2766 | 2730 | 166 | 166 |
 | Levels | 2040 | 1980 | 544 | 544 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |

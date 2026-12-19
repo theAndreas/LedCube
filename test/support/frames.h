@@ -2,13 +2,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Reads a frame for the tests that check what the cube shows: how much of it
-// is lit and where, where two frames differ, and what a text shows.
+// is lit and where, where two frames differ, and what a text and a face show.
 
 #ifndef LEDCUBE_TEST_SUPPORT_FRAMES_H_
 #define LEDCUBE_TEST_SUPPORT_FRAMES_H_
 
 #include <stdint.h>
 #include <utl/bit.h>
+
+#include <array>
+#include <string>
 
 #include "ledcube/Frame.h"
 
@@ -95,6 +98,21 @@ inline uint8_t CountColumnsLighting(Frame const& frame, uint8_t least,
     }
   }
   return columns;
+}
+
+// The front face as it is seen from the front: the top layer first, y = 0 at
+// the left of each, '#' for a voxel lit and '.' for one dark.
+using FacePicture = std::array<std::string, kLedsPerSide>;
+
+inline FacePicture FrontFaceOf(Frame const& frame) {
+  FacePicture face{};
+  for (uint8_t row{0u}; row < kLedsPerSide; row++) {
+    auto const z{static_cast<uint8_t>(kLastCoordinate - row)};
+    for (uint8_t y{0u}; y < kLedsPerSide; y++) {
+      face[row] += (frame.GetVoxel(0u, y, z) != 0u) ? '#' : '.';
+    }
+  }
+  return face;
 }
 
 }  // namespace ledcube

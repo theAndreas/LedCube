@@ -24,6 +24,24 @@ struct TimeOfDay {
   uint8_t minutes; /*!< The minutes, 0 to 59. */
 };
 
+/*! \cond */
+namespace internal {
+
+constexpr uint8_t kHoursPerDay{24u};
+constexpr uint8_t kMinutesPerHour{60u};
+
+/*
+ * Whether `time` lies within the day, its hours below 24 and its minutes
+ * below 60; one beyond, as a clock that is not set may give, is shown as no
+ * time.
+ */
+constexpr bool IsWithinTheDay(TimeOfDay time) {
+  return (time.hours < kHoursPerDay) && (time.minutes < kMinutesPerHour);
+}
+
+}  // namespace internal
+/*! \endcond */
+
 }  // namespace ledcube
 
 #endif  // LEDCUBE_SRC_LEDCUBE_TEXT_TIMEOFDAY_H_
