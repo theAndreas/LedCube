@@ -15,15 +15,15 @@
 namespace ledcube {
 namespace {
 
-// The steps all wait at either end.
-constexpr uint8_t kHold{11u};
+using Settings = internal::UpAndDownSettings;
+
 // The steps from the first column's start to the last one's arrival: it
 // starts 63 steps after the first and then moves 7 layers.
 constexpr uint8_t kMoving{(kLedsPerSide * kLedsPerSide) - 1u + kLastCoordinate};
 // The steps after which the drop starts, the rise starts and it is done.
-constexpr uint8_t kDropFrom{kHold};
-constexpr uint8_t kRiseFrom{kDropFrom + kMoving + kHold};
-constexpr uint8_t kDone{kRiseFrom + kMoving + kHold};
+constexpr uint8_t kDropFrom{Settings::kHold};
+constexpr uint8_t kRiseFrom{kDropFrom + kMoving + Settings::kHold};
+constexpr uint8_t kDone{kRiseFrom + kMoving + Settings::kHold};
 // The orders of the drop and of the rise, 16 bits each.
 constexpr uint8_t kBitsOfOrder{16u};
 

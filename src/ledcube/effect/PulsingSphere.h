@@ -17,6 +17,26 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of PulsingSphere: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct PulsingSphereSettings {
+  static constexpr uint16_t kMillisecondsPerStep{80u};
+  // The radius at its least, and the most it grows by, in half voxels.
+  static constexpr uint8_t kLeastRadius{3u};
+  static constexpr uint8_t kMostGrown{5u};
+  static_assert(kMostGrown > 0u, "a sphere that grows, so that it turns back");
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief The shell of a sphere about the center, whose radius grows half a
  *        voxel a step, from the eight voxels about the center until it touches
@@ -44,16 +64,11 @@ class PulsingSphere {
 
   /*! \brief Returns the time of a step, 80 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::PulsingSphereSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{80u};
-  // The radius, in half voxels.
-  static constexpr uint8_t kLeastRadius{3u};
-  static constexpr uint8_t kMostGrown{5u};
-
-  internal::BackAndForth bounce_{kMostGrown};
+  internal::BackAndForth bounce_{internal::PulsingSphereSettings::kMostGrown};
   bool done_{false};
 };
 

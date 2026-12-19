@@ -11,9 +11,8 @@
 namespace ledcube {
 namespace {
 
-// The swings of the slowest pendulum in a round; each next one swings once
-// more.
-constexpr uint8_t kSlowestSwings{8u};
+using Settings = internal::PendulumWaveSettings;
+
 // Every voxel of a column.
 constexpr uint8_t kWholeColumn{0xFFu};
 
@@ -30,7 +29,7 @@ void PendulumWave::Step() {
 void PendulumWave::Draw(Frame& frame) const {
   frame.ClearVoxels();
   for (uint_fast8_t x{0u}; x < kLedsPerSide; x++) {
-    auto const swings{static_cast<uint_fast8_t>(kSlowestSwings + x)};
+    auto const swings{static_cast<uint_fast8_t>(Settings::kSlowestSwings + x)};
     // In 256ths of a turn, a byte, so that the angle wraps at a turn.
     auto const angle{static_cast<uint8_t>(swings * step_)};
     // From Cosine(): let go together from y 7 at angle 0.

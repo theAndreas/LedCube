@@ -23,9 +23,7 @@ constexpr int_fast8_t kStepZ{kCellsPerLayer};
 constexpr uint8_t kVoxelsPerCell{2u};
 constexpr uint8_t kWays{6u};
 
-// The cubes on the grid, and the slides until done.
-constexpr uint8_t kCubes{24u};
-constexpr uint8_t kSlides{200u};
+using Settings = internal::SlidingCubesSettings;
 
 uint8_t XOf(uint8_t cell) { return static_cast<uint8_t>(cell % kCellsPerSide); }
 
@@ -192,14 +190,14 @@ Sliding SlidOn(Sliding sliding, CubeGrid& grid) {
 
 void SlidingCubes::Step() {
   if (!started_) {
-    grid_ = internal::GridOfChance(kCubes);
+    grid_ = internal::GridOfChance(Settings::kCubes);
     sliding_ = internal::SlideOfChance(grid_);
     started_ = true;
   } else if (!IsDone()) {
     sliding_ = internal::SlidOn(sliding_, grid_);
     if (sliding_.resting) {
       slides_++;
-      if (slides_ < kSlides) {
+      if (slides_ < Settings::kSlides) {
         sliding_ = internal::SlideOfChance(grid_);
       }
     }
@@ -222,6 +220,6 @@ void SlidingCubes::Draw(Frame& frame) const {
   }
 }
 
-bool SlidingCubes::IsDone() const { return slides_ >= kSlides; }
+bool SlidingCubes::IsDone() const { return slides_ >= Settings::kSlides; }
 
 }  // namespace ledcube

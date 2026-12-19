@@ -15,6 +15,22 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of Heartbeat: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct HeartbeatSettings {
+  static constexpr uint16_t kMillisecondsPerStep{40u};
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief The shell of a sphere about the center, as PulsingSphere's, that
  *        pulses in a double beat, "ba-dum", and rests.
@@ -41,12 +57,10 @@ class Heartbeat {
 
   /*! \brief Returns the time of a step, 40 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::HeartbeatSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{40u};
-
   // The picture of the beat it shows, 0 to 20.
   uint8_t picture_{0u};
 };

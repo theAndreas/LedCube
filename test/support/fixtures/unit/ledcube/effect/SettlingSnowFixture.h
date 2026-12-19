@@ -210,7 +210,8 @@ inline internal::SnowFlakes AllWaitingAbove() {
 // to 5, as far from the walls as each can drift.
 inline internal::SnowFlakes InTheOpen() {
   internal::SnowFlakes flakes{};
-  for (uint8_t index{0u}; index < internal::kSnowFlakes; index++) {
+  for (uint8_t index{0u}; index < internal::SettlingSnowSettings::kSnowFlakes;
+       index++) {
     auto const x{static_cast<uint8_t>(2u + (index % 4u))};
     auto const y{static_cast<uint8_t>(2u + (index / 4u))};
     flakes[index] = internal::Flake{ColumnOf(x, y), 7u};
@@ -232,7 +233,8 @@ inline Drifts DriftsFromTheOpen(internal::SnowFlakes const& after,
                                 uint8_t wind_step) {
   internal::SnowFlakes const before{InTheOpen()};
   Drifts drifts{0u, 0u, 0u};
-  for (uint8_t index{0u}; index < internal::kSnowFlakes; index++) {
+  for (uint8_t index{0u}; index < internal::SettlingSnowSettings::kSnowFlakes;
+       index++) {
     internal::Flake const from{before[index]};
     internal::Flake const to{after[index]};
     bool const a_layer_down{to.height == (from.height - 1u)};

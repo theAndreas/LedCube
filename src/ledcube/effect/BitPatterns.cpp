@@ -15,19 +15,12 @@
 namespace ledcube {
 namespace {
 
+using Settings = internal::BitPatternsSettings;
+
 using Bits = utl::Bit<uint8_t>;
 
 // Whether a pattern lights `voxel` after `time` steps.
 using Pattern = bool (*)(Voxel voxel, uint8_t time);
-
-// The bit of x ^ y ^ z plus the time that lights a band, 4 voxels wide.
-constexpr uint8_t kBandBit{2u};
-// The squares of the checkerboard are 1, 2 and 4 voxels wide, each for 8
-// steps.
-constexpr uint8_t kSquareSizes{3u};
-constexpr uint8_t kStepsPerSquareSize{8u};
-// A plane across the diagonal lights each sum that is a multiple of 4.
-constexpr uint8_t kPlaneSpacing{4u};
 
 uint8_t XorOf(Voxel voxel) {
   return Bits::ToggleBitGroup(Bits::ToggleBitGroup(voxel.x, voxel.y), voxel.z);
@@ -35,7 +28,7 @@ uint8_t XorOf(Voxel voxel) {
 
 bool XorBands(Voxel voxel, uint8_t time) {
   auto const band{static_cast<uint8_t>(XorOf(voxel) + time)};
-  return Bits::ReadBit(band, kBandBit);
+  return Bits::ReadBit(band, Settings::kBandBit);
 }
 
 // The voxels of which no two coordinates share a bit, the layer at z showing
@@ -51,14 +44,14 @@ bool SierpinskiTetrahedron(Voxel voxel, uint8_t time) {
 
 // Bit k of x ^ y ^ z is a checkerboard whose squares are 2^k voxels wide.
 bool Checkerboard(Voxel voxel, uint8_t time) {
-  auto const size_bit{
-      static_cast<uint8_t>((time / kStepsPerSquareSize) % kSquareSizes)};
+  auto const size_bit{static_cast<uint8_t>(
+      (time / Settings::kStepsPerSquareSize) % Settings::kSquareSizes)};
   return Bits::ReadBit(XorOf(voxel), size_bit);
 }
 
 bool DiagonalPlanes(Voxel voxel, uint8_t time) {
   auto const sum{static_cast<uint8_t>(voxel.x + voxel.y + voxel.z + time)};
-  return (sum % kPlaneSpacing) == 0u;
+  return (sum % Settings::kPlaneSpacing) == 0u;
 }
 
 // The patterns in the order they are shown.
@@ -72,7 +65,7 @@ void BitPatterns::Step() {
     return;
   }
   time_++;
-  if (time_ == kStepsPerPattern) {
+  if (time_ == Settings::kStepsPerPattern) {
     time_ = 0u;
     pattern_++;
   }

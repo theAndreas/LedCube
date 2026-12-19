@@ -12,8 +12,9 @@
 namespace ledcube {
 namespace {
 
+using Settings = internal::RandomFillSettings;
+
 constexpr uint16_t kVoxels{512u};
-constexpr uint16_t kPerStep{8u};
 // The states of the LFSR an order starts at, 1 to 511.
 constexpr uint32_t kStarts{kVoxels - 1u};
 
@@ -78,7 +79,7 @@ void RandomFill::StepDarkening() {
 
 // Counts 8 voxels more; returns whether that makes all of them.
 bool RandomFill::CountsAll() {
-  done_so_far_ += kPerStep;
+  done_so_far_ += Settings::kPerStep;
   return done_so_far_ == kVoxels;
 }
 

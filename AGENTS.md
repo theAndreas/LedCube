@@ -145,3 +145,9 @@ it, so that the note is given its id and reason or is taken out.
   `sim/web/` builds it for the browser, `make web`, through an emsdk of 1.8 GB that `make check`
   does not install: after a change of `sim/` or `src/`, run `make web-build`, whose smoke test in
   Node.js checks the WebAssembly; the workflow `web.yml` runs it for every pull request.
+- **An effect's settings**, what may be changed of it, as its counts, times, chances and speeds,
+  lie in a struct `internal::<Effect>Settings` before its class in its header, the time of a step
+  among them; a value that breaks the effect beyond a bound, as one that never ends, reads out of
+  range or overflows, has the bound checked by a `static_assert` beside it, or in the source file
+  where the bound needs the constants of that file (E-2). What follows from the cube's 8 x 8 x 8
+  voxels, and a table in flash, stays in the source file.

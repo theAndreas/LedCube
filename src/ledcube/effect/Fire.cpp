@@ -14,12 +14,12 @@
 namespace ledcube {
 namespace {
 
+using Settings = internal::FireSettings;
+
 constexpr uint8_t kBottom{0u};
 // The layer of a spark that is out: the embers' own, where no spark is drawn.
 constexpr uint8_t kOut{kBottom};
 constexpr uint8_t kFirstLayer{1u};
-// A spark that is out comes in again with a chance of 1 in 4 a step.
-constexpr uint32_t kChanceToComeIn{4u};
 
 // The bits of a level of an ember, in its half of a byte.
 constexpr uint8_t kBitsPerEmber{4u};
@@ -51,7 +51,9 @@ uint8_t CoordinateOfChance() {
   return static_cast<uint8_t>(internal::EffectRandom().Below(kLedsPerSide));
 }
 
-bool ComesIn() { return internal::EffectRandom().Below(kChanceToComeIn) == 0u; }
+bool ComesIn() {
+  return internal::EffectRandom().Below(Settings::kChanceToComeIn) == 0u;
+}
 
 // The layer of a spark a step after `layer`: out with a chance of `layer` in
 // 8, else a layer higher, and out above the top.

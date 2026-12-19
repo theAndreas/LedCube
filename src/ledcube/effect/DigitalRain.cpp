@@ -15,9 +15,7 @@
 namespace ledcube {
 namespace {
 
-// The voxels of a streak on a frame: its head and the two of its tail above
-// it.
-constexpr uint8_t kLength{3u};
+using Settings = internal::DigitalRainSettings;
 
 // The voxels of a streak on a picture, and their levels from its head up, in
 // flash (AVR-1).
@@ -39,7 +37,7 @@ void DigitalRain::Step() { drops_.Step(); }
 void DigitalRain::Draw(Frame& frame) const {
   frame.ClearVoxels();
   drops_.ForEachInCube([&frame](Voxel const& head) {
-    for (uint_fast8_t i{0u}; i < kLength; i++) {
+    for (uint_fast8_t i{0u}; i < Settings::kLength; i++) {
       auto const z{static_cast<uint8_t>(head.z + i)};
       if (z < kLedsPerSide) {
         frame.SetVoxel(head.x, head.y, z);

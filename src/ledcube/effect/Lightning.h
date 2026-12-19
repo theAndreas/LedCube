@@ -13,10 +13,41 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/limits.h>
 
 #include "ledcube/Frame.h"
 
 namespace ledcube {
+
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of Lightning: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct LightningSettings {
+  static constexpr uint16_t kMillisecondsPerStep{50u};
+  // The steps until done, and those after which the bolt is lit: 1, 2 and 4,
+  // a bit each.
+  static constexpr uint8_t kSteps{10u};
+  static_assert(kSteps < utl::numeric_limits<uint16_t>::digits,
+                "a bit of kLitSteps for each step, the last among them");
+  static constexpr uint16_t kLitSteps{0x16u};
+  // The first point among x and y 2 to 5; each next one up to 2 aside.
+  static constexpr uint32_t kStarts{4u};
+  static_assert(kStarts > 0u, "a first point of chance at least");
+  static constexpr uint8_t kFirstStart{2u};
+  static_assert((kFirstStart + kStarts) <= kLedsPerSide,
+                "a first point within the cube");
+  static constexpr uint32_t kTurns{5u};
+  static constexpr int_fast16_t kFarthestTurn{2};
+};
+
+}  // namespace internal
+/*! \endcond */
 
 /*!
  * \brief A bolt of lightning: a zigzag of four lines from the top layer to the
@@ -48,11 +79,10 @@ class Lightning {
 
   /*! \brief Returns the time of a step, 50 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::LightningSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{50u};
   // The bolt's ends and bends.
   static constexpr uint8_t kPoints{5u};
 

@@ -14,9 +14,11 @@
 namespace ledcube {
 namespace {
 
+using Settings = internal::HourglassSettings;
+
 constexpr uint8_t kGrains{120u};
-// The sand rests 10 steps, then turns a quarter in each of two.
-constexpr uint8_t kTurnFrom{kGrains + 10u};
+// Once the sand has rested, it turns a quarter in each of two steps.
+constexpr uint8_t kTurnFrom{kGrains + Settings::kRestSteps};
 constexpr uint8_t kDone{kTurnFrom + 2u};
 constexpr uint8_t kHalf{kLedsPerSide / 2u};
 // The lower of the two coordinates about the central axis, 3.

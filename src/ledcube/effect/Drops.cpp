@@ -41,7 +41,8 @@ void Drops::Step() {
 // A drop over a column of chance, waiting above the cube.
 Drops::Drop Drops::Anew() {
   auto const column{static_cast<uint8_t>(EffectRandom().Below(kColumns))};
-  auto const wait{static_cast<uint8_t>(EffectRandom().Below(kAbove))};
+  auto const wait{static_cast<uint8_t>(
+      EffectRandom().Below(internal::DropsSettings::kWaits))};
   return Drop{column, static_cast<uint8_t>(kAbove + wait)};
 }
 

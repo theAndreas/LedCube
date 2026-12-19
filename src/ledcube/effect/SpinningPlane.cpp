@@ -13,12 +13,12 @@
 namespace ledcube {
 namespace {
 
-constexpr uint8_t kAnglePerStep{4u};
+using Settings = internal::SpinningPlaneSettings;
 
 }  // namespace
 
 void SpinningPlane::Step() {
-  angle_ = static_cast<uint8_t>(angle_ + kAnglePerStep);
+  angle_ = static_cast<uint8_t>(angle_ + Settings::kAnglePerStep);
 }
 
 void SpinningPlane::Draw(Frame& frame) const {

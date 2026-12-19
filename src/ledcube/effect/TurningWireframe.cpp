@@ -16,6 +16,8 @@
 namespace ledcube {
 namespace {
 
+using Settings = internal::TurningWireframeSettings;
+
 // A corner of a body, from the center of the cube, 127 for 3.5 voxels, as
 // Sine() gives 127 for 1, so that ToCoordinate() places it.
 struct Corner {
@@ -115,11 +117,6 @@ constexpr utl::array<Body, 2u> kBodyTable PROGMEM{
         {3u, 4u},
         {3u, 5u}}}}}};
 
-// The 256ths of a turn about x and about z of a step: 3 and 2 turns in a
-// round of 256 steps, so that the body tumbles rather than spins.
-constexpr uint8_t kTiltPerStep{3u};
-constexpr uint8_t kTurnPerStep{2u};
-
 // Two coordinates of a corner, in the plane of a turn.
 struct InPlane {
   int8_t first;
@@ -145,8 +142,8 @@ InPlane Turn(InPlane point, uint8_t angle) {
 // `corner` after `steps`: tilted about x, from y toward z, then turned about
 // z, from x toward y.
 Corner Turned(Corner corner, uint8_t steps) {
-  auto const tilt{static_cast<uint8_t>(steps * kTiltPerStep)};
-  auto const turn{static_cast<uint8_t>(steps * kTurnPerStep)};
+  auto const tilt{static_cast<uint8_t>(steps * Settings::kTiltPerStep)};
+  auto const turn{static_cast<uint8_t>(steps * Settings::kTurnPerStep)};
   InPlane const tilted{Turn(InPlane{corner.y, corner.z}, tilt)};
   InPlane const turned{Turn(InPlane{corner.x, tilted.first}, turn)};
   return Corner{turned.first, turned.second, tilted.second};

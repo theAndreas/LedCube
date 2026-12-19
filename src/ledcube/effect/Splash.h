@@ -15,6 +15,27 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of Splash: a value is changed here, and the class's block
+ * and the README with it. A static_assert checks the bound of each value that
+ * has one, beside it, or in the source file where the bound needs the constants
+ * of that file.
+ */
+struct SplashSettings {
+  static constexpr uint16_t kMillisecondsPerStep{60u};
+  // The rings that spread once the drop has fallen, a step each.
+  static constexpr uint8_t kRings{3u};
+  // The first ring's radius, in half voxels, and how much each next one grows.
+  static constexpr uint8_t kFirstRadius{5u};
+  static constexpr uint8_t kRadiusPerStep{2u};
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief A drop, the 2 x 2 voxels about the central axis, that falls from the
  *        top layer to the bottom, and where it hits, a ring that spreads out
@@ -41,12 +62,10 @@ class Splash {
 
   /*! \brief Returns the time of a step, 60 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::SplashSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{60u};
-
   // The steps made: the drop falls through 0 to 7, the ring spreads at 8 to
   // 10, and at 11 it is done.
   uint8_t steps_{0u};

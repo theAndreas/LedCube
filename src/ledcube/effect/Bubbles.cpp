@@ -3,13 +3,17 @@
 
 #include "ledcube/effect/Bubbles.h"
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/limits.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/effect/random.h"
 
 namespace ledcube {
 namespace {
+
+using Settings = internal::BubblesSettings;
 
 // The places of a bubble's corner along x and y, 0 to 6, as the bubble is 2
 // voxels wide.
@@ -19,17 +23,18 @@ constexpr uint32_t kCorners{uint32_t{kPlaces} * kPlaces};
 
 /*
  * The layer a bubble waits at once anew, below the one where its upper half
- * shows, and the steps more it waits, 0 to 7, so that it shows 1 to 8 steps
- * later.
+ * shows; it waits up to kWaits - 1 steps more, at most so many that its layer
+ * stays within an int8_t.
  */
 constexpr int8_t kHidden{-2};
-constexpr uint32_t kWaits{8u};
+constexpr uint32_t kMostWaits{kHidden - utl::numeric_limits<int8_t>::Min() + 1};
+static_assert(Settings::kWaits <= kMostWaits,
+              "the layer a bubble waits at within an int8_t");
 
 // A bubble is out once its lower half has risen past the top layer.
 constexpr int8_t kOut{kLedsPerSide};
 
-// A bubble wobbles at one step in three, one of the four ways.
-constexpr uint32_t kWobblesOneIn{3u};
+// The four ways a bubble wobbles.
 constexpr uint32_t kWays{4u};
 
 uint8_t XOf(uint8_t corner) {
@@ -90,14 +95,14 @@ Bubble NewBubble() {
   auto const place{static_cast<uint8_t>(EffectRandom().Below(kCorners))};
   auto const x{static_cast<uint8_t>(place % kPlaces)};
   auto const y{static_cast<uint8_t>(place / kPlaces)};
-  auto const waits{static_cast<int8_t>(EffectRandom().Below(kWaits))};
+  auto const waits{static_cast<int8_t>(EffectRandom().Below(Settings::kWaits))};
   auto const corner{static_cast<uint8_t>(x + (kLedsPerSide * y))};
   return Bubble{corner, static_cast<int8_t>(kHidden - waits)};
 }
 
 Wobble WobbleOfChance() {
   Wobble wobble{Wobble::kNone};
-  if (EffectRandom().Below(kWobblesOneIn) == 0u) {
+  if (EffectRandom().Below(Settings::kWobblesOneIn) == 0u) {
     auto const way{static_cast<uint8_t>(EffectRandom().Below(kWays))};
     wobble = static_cast<Wobble>(way + 1u);
   }
