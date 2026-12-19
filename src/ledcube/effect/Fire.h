@@ -18,6 +18,25 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of Fire: a value is changed here, and the class's block and
+ * the README with it. A static_assert checks the bound of each value that has
+ * one, beside it, or in the source file where the bound needs the constants of
+ * that file.
+ */
+struct FireSettings {
+  static constexpr uint16_t kMillisecondsPerStep{80u};
+  static constexpr uint8_t kSparks{6u};
+  // A spark that is out comes in again with a chance of 1 in 4 a step.
+  static constexpr uint32_t kChanceToComeIn{4u};
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief A fire: embers on the bottom layer, each lit by chance anew at each
  *        step, and six sparks that rise from them, a layer a step, and go out
@@ -60,12 +79,10 @@ class Fire {
 
   /*! \brief Returns the time of a step, 80 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::FireSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{80u};
-  static constexpr uint8_t kSparks{6u};
   // Two embers to a byte, a level of 4 bits each.
   static constexpr uint8_t kEmbersPerByte{2u};
   static constexpr uint8_t kEmberBytesPerRow{kLedsPerSide / kEmbersPerByte};
@@ -77,7 +94,7 @@ class Fire {
   // along x, of each y, the ember of the even x in the low half of a byte.
   utl::array<uint8_t, kEmberBytesPerRow * kLedsPerSide> embers_{};
   // Each spark at its x, y and layer, 1 to 7; at layer 0 while it is out.
-  utl::array<Voxel, kSparks> sparks_{};
+  utl::array<Voxel, internal::FireSettings::kSparks> sparks_{};
 };
 
 }  // namespace ledcube

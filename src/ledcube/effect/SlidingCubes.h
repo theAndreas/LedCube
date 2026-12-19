@@ -29,6 +29,22 @@ constexpr uint8_t kGridCells{(kLedsPerSide / 2u) * (kLedsPerSide / 2u) *
                              (kLedsPerSide / 2u)};
 using CubeGrid = utl::bitset<kGridCells>;
 
+/*
+ * The configuration of SlidingCubes: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct SlidingCubesSettings {
+  static constexpr uint16_t kMillisecondsPerStep{40u};
+  // The cubes on the grid.
+  static constexpr uint8_t kCubes{24u};
+  static_assert((kCubes > 0u) && (kCubes < kGridCells),
+                "a cube to slide, and a free cell to slide to");
+  // The slides until done.
+  static constexpr uint8_t kSlides{200u};
+};
+
 // The way a cube slides.
 enum class Slide : uint8_t {
   kPlusX,
@@ -115,12 +131,10 @@ class SlidingCubes {
 
   /*! \brief Returns the time of a step, 40 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::SlidingCubesSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{40u};
-
   internal::CubeGrid grid_;
   internal::Sliding sliding_{0u, internal::Slide::kPlusX, 0u, false};
   // The slides done.

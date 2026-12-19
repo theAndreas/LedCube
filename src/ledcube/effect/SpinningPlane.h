@@ -15,6 +15,24 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of SpinningPlane: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct SpinningPlaneSettings {
+  static constexpr uint16_t kMillisecondsPerStep{30u};
+  // The angle the plane turns on a step, in 256ths of a turn.
+  static constexpr uint8_t kAnglePerStep{4u};
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief An upright plane through the cube's central axis, which turns about it
  *        as a windmill.
@@ -41,12 +59,10 @@ class SpinningPlane {
 
   /*! \brief Returns the time of a step, 30 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::SpinningPlaneSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{30u};
-
   // The angle of the plane, in 256ths of a turn: 0 along x.
   uint8_t angle_{0u};
 };

@@ -16,6 +16,24 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of UpAndDown: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct UpAndDownSettings {
+  static constexpr uint16_t kMillisecondsPerStep{50u};
+  // The steps all wait at either end.
+  static constexpr uint8_t kHold{11u};
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief A voxel in each of the 64 columns, all in the top layer at first,
  *        which drop one by one to the bottom, a layer a step, and once all have
@@ -52,12 +70,10 @@ class UpAndDown {
 
   /*! \brief Returns the time of a step, 50 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::UpAndDownSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{50u};
-
   // The layer of the voxel in the column at the x and y of `column`.
   uint8_t LayerOf(Voxel column) const;
 

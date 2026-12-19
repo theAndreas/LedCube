@@ -15,6 +15,33 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of Tornado: a value is changed here, and the class's block
+ * and the README with it. A static_assert checks the bound of each value that
+ * has one, beside it, or in the source file where the bound needs the constants
+ * of that file.
+ */
+struct TornadoSettings {
+  static constexpr uint16_t kMillisecondsPerStep{30u};
+  // The angle the funnel turns on a step, in 256ths of a turn.
+  static constexpr uint8_t kAnglePerStep{8u};
+  /*
+   * Half a turn over the cube's 8 layers. An eighth, a turn over them, would
+   * put each voxel halfway between two strands of the layer below, a lattice
+   * rather than a spiral.
+   */
+  static constexpr uint8_t kAnglePerLayer{16u};
+  // The strands, evenly apart about the funnel.
+  static constexpr uint8_t kStrands{4u};
+  static_assert(kStrands > 0u, "a strand at least");
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief A funnel about the cube's central axis, a voxel at the bottom and the
  *        cube's width at the top, of four strands that twist upward and turn
@@ -44,12 +71,10 @@ class Tornado {
 
   /*! \brief Returns the time of a step, 30 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::TornadoSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{30u};
-
   // The angle of the first strand in the bottom layer, in 256ths of a turn.
   uint8_t phase_{0u};
 };

@@ -15,6 +15,23 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of SineWave: a value is changed here, and the class's block
+ * and the README with it. A static_assert checks the bound of each value that
+ * has one, beside it, or in the source file where the bound needs the constants
+ * of that file.
+ */
+struct SineWaveSettings {
+  // 256 steps of the phase, a turn, each 1024 ms.
+  static constexpr uint16_t kMillisecondsPerStep{4u};
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief A sine wave that runs out from the cube's central axis, as a surface
  *        of one voxel in each column.
@@ -53,13 +70,10 @@ class SineWave {
 
   /*! \brief Returns the time of a step, 4 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::SineWaveSettings::kMillisecondsPerStep;
   }
 
  private:
-  // 256 steps of the phase, a turn, each 1024 ms.
-  static constexpr uint16_t kMillisecondsPerStep{4u};
-
   // The angle of the wave at the central axis, in 256ths of a turn.
   uint8_t phase_{0u};
 };

@@ -17,21 +17,16 @@
 namespace ledcube {
 namespace {
 
-constexpr uint8_t kSteps{10u};
-// The steps after which the bolt is lit: 1, 2 and 4, a bit each.
-constexpr uint16_t kLitSteps{0x16u};
+using Settings = internal::LightningSettings;
+
 // The layer of each point, from the top down.
 constexpr utl::array<uint8_t, 5u> kLayers PROGMEM{{7u, 5u, 3u, 1u, 0u}};
-// The first point among x and y 2 to 5; each next one up to 2 aside.
-constexpr uint32_t kStarts{4u};
-constexpr uint8_t kFirstStart{2u};
-constexpr uint32_t kTurns{5u};
-constexpr int_fast16_t kFarthestTurn{2};
 
 uint8_t TurnedFrom(uint8_t from) {
-  auto const turn{
-      static_cast<int_fast16_t>(internal::EffectRandom().Below(kTurns))};
-  auto const to{static_cast<int_fast16_t>(from + turn - kFarthestTurn)};
+  auto const turn{static_cast<int_fast16_t>(
+      internal::EffectRandom().Below(Settings::kTurns))};
+  auto const to{
+      static_cast<int_fast16_t>(from + turn - Settings::kFarthestTurn)};
   if (to < 0) {
     return 0u;
   }
@@ -54,7 +49,7 @@ void Lightning::Step() {
 
 void Lightning::Draw(Frame& frame) const {
   frame.ClearVoxels();
-  bool const lit{utl::Bit<uint16_t>::ReadBit(kLitSteps, steps_)};
+  bool const lit{utl::Bit<uint16_t>::ReadBit(Settings::kLitSteps, steps_)};
   if (!lit) {
     return;
   }
@@ -67,14 +62,16 @@ void Lightning::Draw(Frame& frame) const {
   }
 }
 
-bool Lightning::IsDone() const { return steps_ == kSteps; }
+bool Lightning::IsDone() const { return steps_ == Settings::kSteps; }
 
 void Lightning::Strike() {
   static_assert(kLayers.size() == kPoints, "a layer for each point");
-  xs_[0] = static_cast<uint8_t>(kFirstStart +
-                                internal::EffectRandom().Below(kStarts));
-  ys_[0] = static_cast<uint8_t>(kFirstStart +
-                                internal::EffectRandom().Below(kStarts));
+  xs_[0] =
+      static_cast<uint8_t>(Settings::kFirstStart +
+                           internal::EffectRandom().Below(Settings::kStarts));
+  ys_[0] =
+      static_cast<uint8_t>(Settings::kFirstStart +
+                           internal::EffectRandom().Below(Settings::kStarts));
   for (uint_fast8_t i{1u}; i < kPoints; i++) {
     xs_[i] = TurnedFrom(xs_[i - 1u]);
     ys_[i] = TurnedFrom(ys_[i - 1u]);

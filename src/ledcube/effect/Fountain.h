@@ -56,6 +56,33 @@ FountainDrop ShotUp();
 // `drop` a step later: a step older, or shot up anew once back on the bottom.
 FountainDrop Flown(FountainDrop drop);
 
+/*
+ * The configuration of Fountain: a value is changed here, and the class's block
+ * and the README with it. A static_assert checks the bound of each value that
+ * has one, beside it, or in the source file where the bound needs the constants
+ * of that file.
+ */
+struct FountainSettings {
+  static constexpr uint16_t kMillisecondsPerStep{20u};
+  static constexpr uint8_t kDrops{8u};
+  /*
+   * The speeds of chance a drop is shot up at, in parts of a voxel a step:
+   * upward 24 to 31, so that it rises 276 to 465 parts, to layer 4 to 7, as
+   * one of speed v rises v * (v - 1) / 2; outward 1 to 3, so that it lands at
+   * most 32 + 3 * 61 parts from the axis, 215 of the 256 to the wall.
+   */
+  static constexpr uint8_t kSlowestRise{24u};
+  static_assert(kSlowestRise > 0u,
+                "a rise above 0, as 0 marks a drop not yet shot up");
+  static constexpr uint32_t kRises{8u};
+  static_assert(kRises > 0u, "a rise of chance at least");
+  static constexpr uint8_t kNarrowestSpread{1u};
+  static constexpr uint32_t kSpreads{3u};
+  static_assert(kSpreads > 0u, "a spread of chance at least");
+  // The steps the drop before flies before the next is first shot up, 140 ms.
+  static constexpr uint8_t kStagger{7u};
+};
+
 }  // namespace internal
 /*! \endcond */
 
@@ -89,16 +116,14 @@ class Fountain {
 
   /*! \brief Returns the time of a step, 20 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::FountainSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{20u};
-  static constexpr uint8_t kDrops{8u};
-
   bool IsDueToStart(uint8_t index) const;
 
-  utl::array<internal::FountainDrop, kDrops> drops_{};
+  utl::array<internal::FountainDrop, internal::FountainSettings::kDrops>
+      drops_{};
 };
 
 }  // namespace ledcube

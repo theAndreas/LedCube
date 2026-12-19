@@ -16,6 +16,24 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of Hourglass: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct HourglassSettings {
+  static constexpr uint16_t kMillisecondsPerStep{50u};
+  // The steps the sand rests once all has fallen, before it turns.
+  static constexpr uint8_t kRestSteps{10u};
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief Sand of 120 grains, a voxel each, that trickles from the top half of
  *        the cube through its middle to the bottom half, a grain a step.
@@ -50,12 +68,10 @@ class Hourglass {
 
   /*! \brief Returns the time of a step, 50 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::HourglassSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{50u};
-
   // The steps made, 0 to 132.
   uint8_t steps_{0u};
 };

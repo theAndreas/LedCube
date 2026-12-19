@@ -12,11 +12,28 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/limits.h>
 
 #include "ledcube/Frame.h"
 
 namespace ledcube {
 namespace internal {
+
+/*
+ * The configuration of Drops: a value is changed here, and the class's block
+ * and the README with it. A static_assert checks the bound of each value that
+ * has one, beside it, or in the source file where the bound needs the constants
+ * of that file.
+ */
+struct DropsSettings {
+  // The drops falling at once.
+  static constexpr uint8_t kCount{12u};
+  // The steps a drop waits above the cube, 1 to 8.
+  static constexpr uint8_t kWaits{8u};
+  static_assert((kLedsPerSide + kWaits - 1u) <=
+                    utl::numeric_limits<uint8_t>::Max(),
+                "a height above the cube that a byte holds");
+};
 
 /*
  * Twelve drops that fall through the cube, each waiting 1 to 8 steps above a
@@ -46,14 +63,13 @@ class Drops {
   }
 
  private:
-  static constexpr uint8_t kCount{12u};
-  // The heights above the cube a drop waits at, 8 to 15.
+  // The height at which a drop waits above the cube, 8 and up.
   static constexpr uint8_t kAbove{kLedsPerSide};
 
   struct Drop {
     // x in its lowest 3 bits, y above them.
     uint8_t column;
-    // 0 to 7 in the cube, 8 to 15 waiting above it.
+    // 0 to 7 in the cube, 8 and up waiting above it.
     uint8_t height;
   };
 
@@ -61,7 +77,7 @@ class Drops {
   static uint8_t XOf(Drop drop);
   static uint8_t YOf(Drop drop);
 
-  utl::array<Drop, kCount> drops_{};
+  utl::array<Drop, internal::DropsSettings::kCount> drops_{};
   // Whether the first step has put the drops above their columns.
   bool started_{false};
 };

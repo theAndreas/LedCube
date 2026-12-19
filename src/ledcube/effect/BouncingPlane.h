@@ -16,6 +16,22 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of BouncingPlane: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct BouncingPlaneSettings {
+  static constexpr uint16_t kMillisecondsPerStep{60u};
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief A plane that moves through the cube and back, along z, then x, then y,
  *        a voxel a step.
@@ -44,12 +60,10 @@ class BouncingPlane {
 
   /*! \brief Returns the time of a step, 60 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::BouncingPlaneSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{60u};
-
   enum class Phase : uint8_t {
     kBouncing,  // Up along the axis and back
     kTurning,   // Back at 0, to the next axis at the next step

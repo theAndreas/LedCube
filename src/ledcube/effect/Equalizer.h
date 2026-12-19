@@ -17,6 +17,22 @@
 
 namespace ledcube {
 
+/*! \cond */
+namespace internal {
+
+/*
+ * The configuration of Equalizer: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct EqualizerSettings {
+  static constexpr uint16_t kMillisecondsPerStep{80u};
+};
+
+}  // namespace internal
+/*! \endcond */
+
 /*!
  * \brief Sixteen bars of 2 x 2 columns, in a square of 4 x 4, that rise from
  *        the bottom and spring back as the bars of a spectrum do.
@@ -47,11 +63,10 @@ class Equalizer {
 
   /*! \brief Returns the time of a step, 80 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::EqualizerSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{80u};
   static constexpr uint8_t kBars{16u};
 
   // The height of each bar, along x first, then y.

@@ -51,6 +51,22 @@ Bubble Risen(Bubble bubble, Wobble wobble);
 // Draws the voxels of `bubble` that lie within the cube on `frame`.
 void DrawBubble(Bubble bubble, Frame& frame);
 
+/*
+ * The configuration of Bubbles: a value is changed here, and the class's block
+ * and the README with it. A static_assert checks the bound of each value that
+ * has one, beside it, or in the source file where the bound needs the constants
+ * of that file.
+ */
+struct BubblesSettings {
+  static constexpr uint16_t kMillisecondsPerStep{100u};
+  static constexpr uint8_t kBubbles{4u};
+  // The steps more a bubble waits once anew, 0 to 7, so that it shows 1 to 8
+  // steps later.
+  static constexpr uint32_t kWaits{8u};
+  // A bubble wobbles at one step in three.
+  static constexpr uint32_t kWobblesOneIn{3u};
+};
+
 }  // namespace internal
 /*! \endcond */
 
@@ -86,14 +102,11 @@ class Bubbles {
 
   /*! \brief Returns the time of a step, 100 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::BubblesSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{100u};
-  static constexpr uint8_t kBubbles{4u};
-
-  utl::array<internal::Bubble, kBubbles> bubbles_{};
+  utl::array<internal::Bubble, internal::BubblesSettings::kBubbles> bubbles_{};
   // Whether the first step has put the bubbles below their places.
   bool started_{false};
 };

@@ -13,6 +13,7 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/limits.h>
 
 #include "ledcube/Frame.h"
 
@@ -76,8 +77,41 @@ Flake Fallen(Flake flake, Wind wind, bool drifts, SnowPile& pile);
 // 32, which may be the one it had.
 Wind Turned(Wind wind);
 
-constexpr uint8_t kSnowFlakes{16u};
-using SnowFlakes = utl::array<Flake, kSnowFlakes>;
+/*
+ * The configuration of SettlingSnow: a value is changed here, and the class's
+ * block and the README with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
+ */
+struct SettlingSnowSettings {
+  static constexpr uint16_t kMillisecondsPerStep{80u};
+  // The flakes, each marked in a mask of 16 bits once it has fallen in a step.
+  static constexpr uint8_t kSnowFlakes{16u};
+  static_assert(kSnowFlakes <= utl::numeric_limits<uint16_t>::digits,
+                "a bit of the mask for each flake");
+  // The steps a flake that comes anew waits above the cube, 0 to 3.
+  static constexpr uint32_t kWaits{4u};
+  static_assert(kWaits > 0u, "a flake that comes in, from just above the cube");
+  static_assert((kLedsPerSide + kWaits - 1u) <
+                    utl::numeric_limits<uint8_t>::Max(),
+                "a highest flake below the end of the byte that counts to it");
+  /*
+   * A wind turns to a direction of chance with a chance of 1 in 32 a step, one
+   * time in four to the one it had, so that it blows some 43 steps, 3.4 s, one
+   * way; it drifts a flake at half of its steps.
+   */
+  static constexpr uint32_t kTurnsOneIn{32u};
+  static constexpr uint32_t kDriftsOneIn{2u};
+  // The snow sinks a layer each 4 steps once the cube is full, 320 ms.
+  static constexpr uint8_t kStepsPerLayerSunk{4u};
+  static_assert((kStepsPerLayerSunk > 0u) &&
+                    ((kStepsPerLayerSunk * kLedsPerSide) <=
+                     utl::numeric_limits<uint8_t>::Max()),
+                "the steps of the melt within the byte that counts them");
+};
+
+using SnowFlakes =
+    utl::array<Flake, internal::SettlingSnowSettings::kSnowFlakes>;
 
 /*
  * Lets each of `flakes` fall by Fallen() on `pile`, all with the one `wind`,
@@ -124,11 +158,10 @@ class SettlingSnow {
 
   /*! \brief Returns the time of a step, 80 ms. */
   static constexpr uint16_t GetMillisecondsPerStep() {
-    return kMillisecondsPerStep;
+    return internal::SettlingSnowSettings::kMillisecondsPerStep;
   }
 
  private:
-  static constexpr uint16_t kMillisecondsPerStep{80u};
   void Snow();
   void Melt();
 
