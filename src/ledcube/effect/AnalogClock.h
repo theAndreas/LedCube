@@ -31,8 +31,6 @@ struct AnalogClockSettings {
   // The diameter of the circle the hour hand ends on, in voxels; the minute
   // hand ends on the cube's edge, a diameter of 7.
   static constexpr uint8_t kHourHandDiameter{5u};
-  static_assert(kHourHandDiameter < kLastCoordinate,
-                "an hour hand shorter than the minute hand");
 };
 
 /*

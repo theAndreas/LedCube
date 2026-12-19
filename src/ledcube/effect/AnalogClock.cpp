@@ -39,6 +39,12 @@ constexpr uint8_t kMinuteHandDiameter{kLastCoordinate};
 constexpr uint8_t kHourHandApart{5u};
 static_assert(Settings::kHourHandDiameter >= kHourHandApart,
               "an hour hand that points to each of the 12 hours apart");
+// The hour hand's farthest voxel, where it points to 3, short of the edge
+// that the minute hand reaches.
+static_assert(ToCoordinateOnACircle(internal::kWavePeak,
+                                    Settings::kHourHandDiameter) <
+                  kLastCoordinate,
+              "an hour hand shorter than the minute hand");
 
 /*
  * The voxel of the front face at `angle`, in 256ths of a turn clockwise from
