@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/motion.h"
 #include "ledcube/effect/random.h"
 #include "ledcube/graphics/draw.h"
 
@@ -14,11 +15,12 @@ namespace {
 
 using Settings = internal::BouncingBoxSettings;
 
-constexpr uint8_t kQuartersPerVoxel{4u};
+using internal::kQuartersPerVoxel;
+
 // From the box's lowest coordinate to its highest.
 constexpr uint8_t kBoxReach{Settings::kBoxSide - 1u};
 // The box's lowest coordinate at the face of 7, in quarters of a voxel.
-constexpr int16_t kMostQuarters{(kLedsPerSide - Settings::kBoxSide) *
+constexpr uint8_t kMostQuarters{(kLedsPerSide - Settings::kBoxSide) *
                                 kQuartersPerVoxel};
 // The three speeds, one for each axis.
 constexpr uint8_t kSpeeds{3u};
@@ -27,15 +29,8 @@ constexpr uint8_t kSpeeds{3u};
 constexpr uint8_t kSumOfSpeeds{(kSpeeds * Settings::kSlowest) +
                                ((kSpeeds * (kSpeeds - 1u)) / 2u)};
 // A box at most as fast as the way between the faces turns back within it.
-static_assert(static_cast<int16_t>(Settings::kSlowest + kSpeeds - 1u) <=
-                  kMostQuarters,
+static_assert((Settings::kSlowest + kSpeeds - 1u) <= kMostQuarters,
               "a box that turns back within the cube");
-
-// The box's lowest coordinate, rounded to the nearest voxel.
-uint8_t ToCoordinate(uint8_t quarters) {
-  return static_cast<uint8_t>((quarters + (kQuartersPerVoxel / 2u)) /
-                              kQuartersPerVoxel);
-}
 
 }  // namespace
 
@@ -48,33 +43,22 @@ void BouncingBox::Step() {
   if (steps_ == 0u) {
     StartMoving();
   }
-  Move(x_);
-  Move(y_);
-  Move(z_);
+  internal::MoveAndBounce(x_, kMostQuarters);
+  internal::MoveAndBounce(y_, kMostQuarters);
+  internal::MoveAndBounce(z_, kMostQuarters);
   steps_++;
 }
 
 void BouncingBox::Draw(Frame& frame) const {
   frame.ClearVoxels();
-  Voxel const low{ToCoordinate(x_.quarters), ToCoordinate(y_.quarters),
-                  ToCoordinate(z_.quarters)};
+  Voxel const low{internal::ToVoxel(x_.quarters),
+                  internal::ToVoxel(y_.quarters),
+                  internal::ToVoxel(z_.quarters)};
   Voxel const high{static_cast<uint8_t>(low.x + kBoxReach),
                    static_cast<uint8_t>(low.y + kBoxReach),
                    static_cast<uint8_t>(low.z + kBoxReach)};
   // Cannot fail: both corners lie within the cube, and the style is named.
   DrawBox(frame, low, high, BoxStyle::kEdges);
-}
-
-// A face passed is passed as far back: the box turns at it, as a ball
-// bounces off a wall.
-void BouncingBox::Move(Motion& motion) {
-  auto next{static_cast<int_fast16_t>(motion.quarters + motion.speed)};
-  if ((next < 0) || (next > kMostQuarters)) {
-    int_fast16_t const face{(next < 0) ? int_fast16_t{0} : kMostQuarters};
-    next = static_cast<int_fast16_t>((2 * face) - next);
-    motion.speed = static_cast<int8_t>(-motion.speed);
-  }
-  motion.quarters = static_cast<uint8_t>(next);
 }
 
 // The three speeds, 2, 3 and 4 quarters, each to an axis of chance.

@@ -13,6 +13,7 @@
 #include <stdint.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/motion.h"
 
 namespace ledcube {
 
@@ -78,22 +79,13 @@ class BouncingBox {
   }
 
  private:
-  /*
-   * Along one axis: the box's lowest coordinate, in quarters of a voxel, and
-   * the quarters it moves a step, below 0 toward 0. A speed of 0 is a box not
-   * yet started.
-   */
-  struct Motion {
-    uint8_t quarters{0u};
-    int8_t speed{0};
-  };
-
-  static void Move(Motion& motion);
   void StartMoving();
 
-  Motion x_{};
-  Motion y_{};
-  Motion z_{};
+  // Along each axis, the box's lowest coordinate; a speed of 0 is a box not
+  // yet started.
+  internal::Motion x_{};
+  internal::Motion y_{};
+  internal::Motion z_{};
   uint8_t steps_{0u};
 };
 

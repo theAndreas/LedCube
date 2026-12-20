@@ -47,6 +47,7 @@
 #include "ledcube/effect/Lightning.h"         // IWYU pragma: export
 #include "ledcube/effect/NestedCubes.h"       // IWYU pragma: export
 #include "ledcube/effect/PendulumWave.h"      // IWYU pragma: export
+#include "ledcube/effect/Pong.h"              // IWYU pragma: export
 #include "ledcube/effect/PulsingCube.h"       // IWYU pragma: export
 #include "ledcube/effect/PulsingSphere.h"     // IWYU pragma: export
 #include "ledcube/effect/Rain.h"              // IWYU pragma: export
