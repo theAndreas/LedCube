@@ -24,11 +24,11 @@ namespace internal {
  * The layer is latched with the outputs off, so that the columns are on, and
  * the zeros for the end of the pulse shifted in, before it starts. A latch of
  * the zeros ends it, not OE: at high, OE lets go of the gates of the layers,
- * which the resistors of the adapter take some 10 us to empty, measured on the
- * cube by its current; with OE still low the 74HC595 pulls them down. The
- * columns go dark with them, whose drivers took 63 mA with OE high alone. For
- * the same reason a pulse starts only from a dark layer: one lit before would
- * stay lit while OE is high.
+ * which their resistors of 10 kOhm took some 10 us to empty, measured on the
+ * cube by its current (roadmap.md D-10); with OE still low the 74HC595 pulls
+ * them down. The columns go dark with them, whose drivers took 63 mA with OE
+ * high alone. For the same reason a pulse starts only from a dark layer: one
+ * lit before would stay lit while OE is high.
  *
  * It waits in an interrupt, against H-1 and H-5, some tens of microseconds at
  * most: a pulse as short as that of the darkest level is over before another

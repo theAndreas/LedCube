@@ -38,7 +38,7 @@ namespace ledcube {
  *        pin at OE for every level of the brightness.
  *
  * As Atmega328pTimer1Bam, for a cube whose 74HC595 of the layers has its OE at
- * a pin of the board, as the adapter of docs/oe-rework.md brings it out; used
+ * a pin of the board, as the 2x board drawn in KiCad brings it out; used
  * as Atmega328pTimer1Bam, with both interrupts:
  *
  * \code{.cpp}

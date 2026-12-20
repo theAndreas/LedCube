@@ -97,8 +97,8 @@ a level below the full needs no second interrupt, and a cube without a timer tak
 code for the brightness; for one, `SetBrightness()` does not compile. The example `Brightness`
 fades the cube up and down.
 
-With OE of the layers' 74HC595 at a pin, as the adapter of [docs/oe-rework.md](docs/oe-rework.md)
-brings it out, `ledcube::Atmega328pTimer1Oe` dims without that bound, in 256 levels, up to
+With OE of the layers' 74HC595 at a pin, as the 2x board drawn in KiCad brings it out at pin 5 of
+SV5 (see [The boards](#the-boards)), `ledcube::Atmega328pTimer1Oe` dims without that bound, in 256 levels, up to
 `Timer::kMaxBrightness`, 255:
 
 ```cpp
@@ -114,7 +114,7 @@ Each 17th level is as bright as one of the 16: 136 is their 8. Level 1 lights a 
 measured in simavr, where the latches of zeros alone come to 38 µs. Up to level 58 `Update()` lights
 the layer by a pulse at OE and waits for its end, 48 µs at most; above, `Light()` lights it late, as
 before. The brightest levels, from about 250, light alike, as the time to shift a layer is always
-dark. Until `Timer::Begin()` the pull-up of the adapter keeps the cube dark. With OE at D10 and the
+dark. Until `Timer::Begin()` the pull-up at OE keeps the cube dark. With OE at D10 and the
 hardware SPI, which makes that pin an output, call `digitalWrite(10, HIGH)` before `cube.Begin()`;
 otherwise the cube shows what its 74HC595 held at power-on for a few microseconds.
 
@@ -534,11 +534,9 @@ from it to SER of the next board makes the chain. OE of every 74HC595 is tied to
 SRCLR to VCC on the boards as built, so the outputs are always on: the cube shows what the registers hold at power-on
 until `Begin()` clears them, and only a latch of zeros darkens a layer, so that it is lit at least as long as the
 zeros take to shift, the bound of the darkest levels under [Brightness](#brightness).
-[docs/oe-rework.md](docs/oe-rework.md) brings OE of one 74HC595 out to a pin, by an adapter in
-the socket of one 74HC595 of the 2x board, for the 256 levels of `ledcube::Atmega328pTimer1Oe`
-(roadmap.md D-10). The files of `595_2x2891` in KiCad
-have that on the board, for one made anew: OE of its third 74HC595 at pin 5 of SV5, with a pull-up,
-and a resistor at the gate of each MOSFET. Pins 1 to 4 stay as they were.
+The files of `595_2x2891` in KiCad bring OE out, for a board made anew, for the 256 levels of
+`ledcube::Atmega328pTimer1Oe` (roadmap.md D-10, D-11): OE of its third 74HC595 at pin 5 of SV5,
+with a pull-up, and a resistor at the gate of each MOSFET. Pins 1 to 4 stay as they were.
 
 ## Flash and RAM
 
