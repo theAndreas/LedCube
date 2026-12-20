@@ -534,9 +534,18 @@ from it to SER of the next board makes the chain. OE of every 74HC595 is tied to
 SRCLR to VCC on the boards as built, so the outputs are always on: the cube shows what the registers hold at power-on
 until `Begin()` clears them, and only a latch of zeros darkens a layer, so that it is lit at least as long as the
 zeros take to shift, the bound of the darkest levels under [Brightness](#brightness).
-The files of `595_2x2891` in KiCad bring OE out, for a board made anew, for the 256 levels of
-`ledcube::Atmega328pTimer1Oe` (roadmap.md D-10, D-11): OE of its third 74HC595 at pin 5 of SV5,
-with a pull-up, and a resistor at the gate of each MOSFET. Pins 1 to 4 stay as they were.
+The files of `595_2x2891` in KiCad bring OE of its third 74HC595 out at pin 5 of SV5, with a
+pull-up, and a resistor at the gate of each MOSFET, for the 256 levels of
+`ledcube::Atmega328pTimer1Oe` (roadmap.md D-10). Pins 1 to 4 stay as they were.
+
+**Not for building anew.** The files document this cube, they are no board to make: the 2x board
+as KiCad shows it has never been made, and the design is not one to choose today. Its UDN2981 lose
+1.5 to 2 V, so that an LED's current and brightness depend on the supply and on each part, and
+dimming takes OE, the resistors at the gates and a latch of zeros at the end of each pulse. A cube
+built anew is better served by shift registers whose outputs sink a constant current, as the
+TLC5916, the STP16CP05 or the MAX6968: one resistor sets the current, and OE takes a PWM. As they
+sink, the columns are the cathodes and the layers the anodes, switched by P-channel MOSFETs, so
+such a cube is wired otherwise than this one (roadmap.md D-11).
 
 ## Flash and RAM
 
