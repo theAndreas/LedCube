@@ -29,7 +29,7 @@ namespace ledcube {
  *        at OE of the layers' 74HC595 for a finer brightness.
  *
  * For a cube whose 74HC595 of the layers has its OE (pin 13) at a pin of the
- * board, with a pull-up, as the adapter of docs/oe-rework.md brings it out.
+ * board, with a pull-up, as the 2x board drawn in KiCad brings it out.
  * Used as Atmega328pTimer1, with both its interrupts:
  *
  * \code{.cpp}
