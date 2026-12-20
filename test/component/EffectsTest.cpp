@@ -17,6 +17,7 @@
 #include "ledcube/attributes.h"
 #include "ledcube/effect/Dice.h"
 #include "ledcube/effect/Lightning.h"
+#include "ledcube/effect/Pong.h"
 #include "ledcube/effect/Rain.h"
 #include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SineWave.h"
@@ -181,6 +182,25 @@ TEST_F(PlayingEffectsTest, ThrowsTheDieWithinTheTimeTheReadmeGives) {
 }
 
 /*!
+ * Test that a game of pong, whose end the README gives as one of chance, is
+ * done within the time it mostly takes, 8 to 53 s: seeded with 1, the third
+ * ball is missed in time.
+ */
+TEST_F(PlayingEffectsTest, PlaysPongWithinTheTimeTheReadmeGives) {
+  Board board;
+  Start(board);
+  Player<Pong> player;
+  player.Start<Pong>();
+
+  Play(board, player, 8000u);
+  bool const done_before{player.IsDone()};
+  Play(board, player, 45000u);
+
+  EXPECT_FALSE(done_before);
+  EXPECT_TRUE(player.IsDone());
+}
+
+/*!
  * Test that the playlist of examples/Effects, played from its loop(), plays
  * its effects in turn, each after its transition.
  *
@@ -191,7 +211,7 @@ TEST_F(PlayingEffectsTest, ThrowsTheDieWithinTheTimeTheReadmeGives) {
  */
 TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
   // The table of examples/Effects.
-  static constexpr utl::array<PlaylistEntry, 36> kEffectsShow PROGMEM{
+  static constexpr utl::array<PlaylistEntry, 37> kEffectsShow PROGMEM{
       {{0u, 10u, 0u, Transition::kDissolve, 10u},
        {1u, 0u, 2u, Transition::kWipeDown, 5u},
        {2u, 0u, 4u, Transition::kDissolve, 5u},
@@ -227,7 +247,8 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
        {32u, 10u, 0u, Transition::kDissolve, 5u},
        {33u, 10u, 0u, Transition::kWipeAlongY, 5u},
        {34u, 10u, 0u, Transition::kWipeAlongX, 5u},
-       {35u, 0u, 2u, Transition::kDissolve, 5u}}};
+       {35u, 0u, 2u, Transition::kDissolve, 5u},
+       {36u, 60u, 1u, Transition::kDissolve, 5u}}};
   Board board;
   Start(board);
   EffectsShow show{utl::flash_span<PlaylistEntry>{kEffectsShow}};

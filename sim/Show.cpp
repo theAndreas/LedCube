@@ -28,10 +28,11 @@ namespace {
  * tornado for 8 s, the fire for 10 s, the bit patterns once, the turning
  * wireframe once, the fountain for 10 s, the settling snow once, the bubbles
  * for 10 s, the sliding cubes once, the life for 10 s, the turning slices
- * for 10 s, the swarm for 10 s, the sound waves for 10 s and the die thrown
- * twice, each after a transition of its own, or a cut into what starts dark.
+ * for 10 s, the swarm for 10 s, the sound waves for 10 s, the die thrown
+ * twice and a game of pong of 60 s at most, each after a transition of its own,
+ * or a cut into what starts dark.
  */
-constexpr utl::array<PlaylistEntry, 37> kEntries PROGMEM{
+constexpr utl::array<PlaylistEntry, 38> kEntries PROGMEM{
     {{0u, 10u, 0u, Transition::kDissolve, 10u},
      {1u, 0u, 1u, Transition::kWipeDown, 8u},
      {2u, 0u, 2u, Transition::kDissolve, 5u},
@@ -68,7 +69,8 @@ constexpr utl::array<PlaylistEntry, 37> kEntries PROGMEM{
      {33u, 10u, 0u, Transition::kDissolve, 5u},
      {34u, 10u, 0u, Transition::kWipeAlongY, 5u},
      {35u, 10u, 0u, Transition::kWipeAlongX, 5u},
-     {36u, 0u, 2u, Transition::kDissolve, 5u}}};
+     {36u, 0u, 2u, Transition::kDissolve, 5u},
+     {37u, 60u, 1u, Transition::kDissolve, 5u}}};
 
 }  // namespace
 

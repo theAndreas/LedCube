@@ -31,6 +31,7 @@
 #include "ledcube/effect/Lightning.h"
 #include "ledcube/effect/NestedCubes.h"
 #include "ledcube/effect/PendulumWave.h"
+#include "ledcube/effect/Pong.h"
 #include "ledcube/effect/PulsingCube.h"
 #include "ledcube/effect/PulsingSphere.h"
 #include "ledcube/effect/Rain.h"
@@ -71,7 +72,7 @@ class Show {
            UpAndDown, Hourglass, Equalizer, FallingBlocks, GrowingBox,
            BouncingBox, DiagonalPlane, NestedCubes, Tornado, Fire, BitPatterns,
            TurningWireframe, Fountain, SettlingSnow, Bubbles, SlidingCubes,
-           LifeHistory, TurningSlices, Swarm, SoundWave, Dice>
+           LifeHistory, TurningSlices, Swarm, SoundWave, Dice, Pong>
       playlist_;
 };
 
