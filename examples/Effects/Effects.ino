@@ -36,11 +36,11 @@ namespace {
  * four times, the tornado for 8 s, the fire for 10 s, the bit patterns once,
  * the turning wireframe once, the fountain for 10 s, the settling snow once,
  * the bubbles for 10 s, the sliding cubes once, the life for 10 s, the
- * turning slices for 10 s, the swarm for 10 s and the sound waves for 10 s,
- * each after a dissolve or a wipe of half a second to a second, or a cut into
- * what starts dark.
+ * turning slices for 10 s, the swarm for 10 s, the sound waves for 10 s and
+ * the die thrown twice, each after a dissolve or a wipe of half a second to a
+ * second, or a cut into what starts dark.
  */
-constexpr utl::array<ledcube::PlaylistEntry, 35> kShow PROGMEM{
+constexpr utl::array<ledcube::PlaylistEntry, 36> kShow PROGMEM{
     {{0u, 10u, 0u, ledcube::Transition::kDissolve, 10u},
      {1u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},
      {2u, 0u, 4u, ledcube::Transition::kDissolve, 5u},
@@ -75,7 +75,8 @@ constexpr utl::array<ledcube::PlaylistEntry, 35> kShow PROGMEM{
      {31u, 10u, 0u, ledcube::Transition::kWipeUp, 5u},
      {32u, 10u, 0u, ledcube::Transition::kDissolve, 5u},
      {33u, 10u, 0u, ledcube::Transition::kWipeAlongY, 5u},
-     {34u, 10u, 0u, ledcube::Transition::kWipeAlongX, 5u}}};
+     {34u, 10u, 0u, ledcube::Transition::kWipeAlongX, 5u},
+     {35u, 0u, 2u, ledcube::Transition::kDissolve, 5u}}};
 
 ledcube::LedCube<kDataPin, kClockPin, kStoragePin> cube;
 ledcube::Playlist<
@@ -89,7 +90,7 @@ ledcube::Playlist<
     ledcube::NestedCubes, ledcube::Tornado, ledcube::Fire, ledcube::BitPatterns,
     ledcube::TurningWireframe, ledcube::Fountain, ledcube::SettlingSnow,
     ledcube::Bubbles, ledcube::SlidingCubes, ledcube::LifeHistory,
-    ledcube::TurningSlices, ledcube::Swarm, ledcube::SoundWave>
+    ledcube::TurningSlices, ledcube::Swarm, ledcube::SoundWave, ledcube::Dice>
     playlist{utl::flash_span<ledcube::PlaylistEntry>{kShow}};
 
 }  // namespace

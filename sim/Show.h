@@ -17,6 +17,7 @@
 #include "ledcube/effect/Bubbles.h"
 #include "ledcube/effect/CosineSurface.h"
 #include "ledcube/effect/DiagonalPlane.h"
+#include "ledcube/effect/Dice.h"
 #include "ledcube/effect/DigitalRain.h"
 #include "ledcube/effect/Equalizer.h"
 #include "ledcube/effect/FallingBlocks.h"
@@ -70,7 +71,7 @@ class Show {
            UpAndDown, Hourglass, Equalizer, FallingBlocks, GrowingBox,
            BouncingBox, DiagonalPlane, NestedCubes, Tornado, Fire, BitPatterns,
            TurningWireframe, Fountain, SettlingSnow, Bubbles, SlidingCubes,
-           LifeHistory, TurningSlices, Swarm, SoundWave>
+           LifeHistory, TurningSlices, Swarm, SoundWave, Dice>
       playlist_;
 };
 
