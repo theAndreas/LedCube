@@ -391,6 +391,7 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::TurningSlices` | about a voxel in 4 lit by chance, of which a slice of 2 planes across an axis of chance turns a quarter in a direction of chance, step by step in 280 ms, the outer circle of each plane moving 7 voxels and the inner ones fewer, so that all arrive together; then a rest of 200 ms and the next slice, as the layers of a puzzle cube turn | never |
 | `ledcube::Swarm` | ten points that fly together as a flock of birds does, each turning toward the heading and the center of the swarm and away from one that comes too near, drawn through the cube by a goal that moves to a place of chance every 3.2 s; each with a tail a voxel behind it at its top speed | never |
 | `ledcube::SoundWave` | a wall of 1 to 8 layers, a height of chance, that spreads from an upright edge of chance as a quarter circle to the opposite edge, a voxel wider each 60 ms, and the next wave at once | never |
+| `ledcube::Dice` | a die of the cube's size, its twelve edges and the pips of each face, that tumbles by quarter turns about x or y, 8 to 12 of them, ever slower, and rests 3 s with a number of chance on top | by chance, 5.25 to 7.55 s |
 
 The effects of chance draw from one generator, which a sketch seeds once in `setup()`, as from
 the noise of a pin that is not connected: `ledcube::SeedEffects(analogRead(A0))`. Without it they

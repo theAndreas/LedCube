@@ -33,6 +33,7 @@
 #include "ledcube/effect/Bubbles.h"           // IWYU pragma: export
 #include "ledcube/effect/CosineSurface.h"     // IWYU pragma: export
 #include "ledcube/effect/DiagonalPlane.h"     // IWYU pragma: export
+#include "ledcube/effect/Dice.h"              // IWYU pragma: export
 #include "ledcube/effect/DigitalRain.h"       // IWYU pragma: export
 #include "ledcube/effect/Equalizer.h"         // IWYU pragma: export
 #include "ledcube/effect/FallingBlocks.h"     // IWYU pragma: export
