@@ -26,9 +26,9 @@
 namespace ledcube {
 
 /*!
- * \brief A timer of AtmegaTimer, Timer1 on the Uno and the Nano, as the clock
- *        of LedCube::Update(), which shows a Picture at a level per voxel by
- *        bit angle modulation (BAM).
+ * \brief A timer of AtmegaTimer, Timer1 on the Uno and the Nano, Timer1 or
+ *        Timer3 to Timer5 on the Mega, as the clock of LedCube::Update(), which
+ *        shows a Picture at a level per voxel by bit angle modulation (BAM).
  *
  * Given to a LedCube as its timer, the cube holds two pictures in place of two
  * frames, 512 bytes, and lights each voxel at its level. Draw() lends the next
@@ -53,11 +53,12 @@ namespace ledcube {
  * starts once Update() has shifted in the first plane, so the full brightness
  * is a little darker than that of Timer.
  *
- * The timer is then the cube's, its interrupts AtmegaTimer's: the Servo
- * library, and `analogWrite()` on pins 9 and 10, which use Timer1 as well, no
- * longer work.
+ * The timer is then the cube's, its interrupts AtmegaTimer's: `analogWrite()`
+ * on its pins no longer works, 9 and 10 for Timer1 on the Uno, nor does the
+ * Servo library where it takes the timer: Timer1 on the Uno, and on the Mega
+ * Timer5, then Timer1, Timer3 and Timer4, twelve servos each.
  *
- * \tparam Number The number of the timer, 1.
+ * \tparam Number The number of the timer, 1, or 3 to 5 on the ATmega2560.
  */
 template <uint8_t Number>
 class BamTimer {
