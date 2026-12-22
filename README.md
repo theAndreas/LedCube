@@ -597,17 +597,18 @@ What the examples take on the Uno:
 | Example | Flash, default | Flash, spi | RAM, default | RAM, spi |
 |---|---|---|---|---|
 | AnalogClock | 2452 | 2416 | 160 | 160 |
+| ArrivingText | 3032 | 2996 | 167 | 167 |
 | Brightness | 1388 | 1352 | 152 | 152 |
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
 | Demo | 3634 | 3598 | 143 | 143 |
 | Effects | 23360 | 23324 | 273 | 273 |
-| FlyingText | 2766 | 2730 | 166 | 166 |
+| FlyingText | 2794 | 2758 | 166 | 166 |
 | Levels | 2040 | 1980 | 544 | 544 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
 | SelfCheck | 17500 | 12320 | 481 | 469 |
 | SineWave | 1376 | 1340 | 150 | 150 |
-| TurningCharacters | 3078 | 3042 | 172 | 172 |
+| TurningCharacters | 3082 | 3046 | 172 | 172 |
 <!-- /sizes -->
 
 ## Developing
