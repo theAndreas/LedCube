@@ -36,15 +36,6 @@ bool ReadNextGlyph(utl::string_view text, size_t* position,
   return ReadNext(text, position, glyph);
 }
 
-bool ReadGlyphOfNextCharacter(utl::flash_string_view text, size_t* position,
-                              SpriteGlyph* glyph) {
-  bool found{false};
-  while (!found && (*position < text.size())) {
-    found = ReadNextGlyph(text, position, glyph);
-  }
-  return found;
-}
-
 void DrawGlyphColumn(Frame& frame, ColumnAt at, uint8_t pixels) {
   for (uint8_t bit{0u}; bit < kLedsPerSide; bit++) {
     uint8_t const layer{static_cast<uint8_t>(kLastCoordinate - bit)};
