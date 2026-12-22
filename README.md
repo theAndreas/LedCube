@@ -393,6 +393,7 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::SoundWave` | a wall of 1 to 8 layers, a height of chance, that spreads from an upright edge of chance as a quarter circle to the opposite edge, a voxel wider each 60 ms, and the next wave at once | never |
 | `ledcube::Dice` | a die of the cube's size, its twelve edges and the pips of each face, that tumbles by quarter turns about x or y, 8 to 12 of them, ever slower, and rests 3 s with a number of chance on top | by chance, 5.25 to 7.55 s |
 | `ledcube::Pong` | a ball of a voxel between two paddles of 3 x 3 voxels on the left and the right face, which follow it once it comes near and now and then miss it; the face of a miss flashes twice and the ball is served anew, until three are missed | by chance, mostly 8 to 53 s, now and then longer |
+| `ledcube::SpinningSlab` | an upright slab about two voxels thick through the central axis, symmetric about it, reaching to the walls, that turns about it | never |
 
 The effects of chance draw from one generator, which a sketch seeds once in `setup()`, as from
 the noise of a pin that is not connected: `ledcube::SeedEffects(analogRead(A0))`. Without it they
