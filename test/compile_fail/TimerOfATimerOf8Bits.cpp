@@ -3,7 +3,7 @@
 //
 // Timer2, which counts in 8 bits, too few for the 20000 cycles of a layer.
 //
-// Expected: the timer is Timer1
+// Expected: the timer is one of 16 bits, Timer1, or Timer3 to Timer5
 
 #include "ledcube/LedCube.h"
 #include "ledcube/hardware/Timer.h"

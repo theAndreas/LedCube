@@ -55,8 +55,8 @@ constexpr uint16_t kTop{static_cast<uint16_t>(kCountsPerLayer - 1u)};
 template <uint8_t Number>
 struct CtcTimer {
   static_assert(Number == 1u,
-                "LedCube: the timer is Timer1, the one of 16 bits of the "
-                "ATmega328P");
+                "LedCube: the timer is one of 16 bits, Timer1, or Timer3 to "
+                "Timer5 on the ATmega2560");
 };
 
 template <>
@@ -64,6 +64,29 @@ struct CtcTimer<1u> {
   using Type = atmega_timer::Timer1Ctc;
   static Type& Get() { return atmega_timer::timer1_ctc; }
 };
+
+// AtmegaTimer declares these on the ATmega2560 alone.
+#ifdef __AVR_ATmega2560__
+template <>
+struct CtcTimer<3u> {
+  using Type = atmega_timer::Timer3Ctc;
+  static Type& Get() { return atmega_timer::timer3_ctc; }
+};
+
+template <>
+struct CtcTimer<4u> {
+  using Type = atmega_timer::Timer4Ctc;
+  static Type& Get() { return atmega_timer::timer4_ctc; }
+};
+
+// The 5 names Timer5, as the 1 above Timer1, and a sketch writes Timer<5>:
+// a constant kTimer5 would say no more (T-11).
+template <>
+struct CtcTimer<5u> {  // NOLINT(readability-magic-numbers)
+  using Type = atmega_timer::Timer5Ctc;
+  static Type& Get() { return atmega_timer::timer5_ctc; }
+};
+#endif
 
 /*
  * The clock of the layers on the timer `Number` of AtmegaTimer: its interrupt

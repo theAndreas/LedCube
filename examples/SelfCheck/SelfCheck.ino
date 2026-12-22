@@ -482,6 +482,31 @@ void CheckOeBam() {
 }
 #endif
 
+#if defined(__AVR_ATmega2560__) && !LEDCUBE_USE_SPI
+/*
+ * Checks that a cube on Timer`Number` of the ATmega2560, `ctc_timer` of
+ * AtmegaTimer, shows a layer 800 times a second: 80 interrupts at the top in
+ * 100 ms, one more or less, as for Timer1. A timer other than the cube's would
+ * count none. The timer is stopped after it.
+ */
+template <uint8_t Number, typename CtcTimer>
+void CheckLayersOn(CtcTimer& ctc_timer, __FlashStringHelper const* what) {
+  using MegaTimer = ledcube::Timer<Number>;
+  ledcube::LedCube<kDataPin, kClockPin, kStoragePin, MegaTimer> mega_cube;
+  mega_cube.Begin();
+  update = ctc_timer.GetCallback();
+  // Cannot fail: Begin() has begun the timer, and the callback is set.
+  atmega_timer::Discard(ctc_timer.AttachInterrupt(CountedUpdate));
+  // Cannot fail: the cube is ready after Begin(), and its timer stopped.
+  ledcube::Discard(mega_cube.Start());
+  interrupts_counted = 0u;
+  delay(100);
+  uint8_t const counted{interrupts_counted};
+  MegaTimer::Stop();
+  Check((counted >= 79u) && (counted <= 81u), what);
+}
+#endif
+
 }  // namespace
 
 void setup() {
@@ -730,6 +755,14 @@ void setup() {
   CheckBam();
 #if !LEDCUBE_USE_SPI
   CheckOeBam();
+#endif
+#if defined(__AVR_ATmega2560__) && !LEDCUBE_USE_SPI
+  CheckLayersOn<3u>(atmega_timer::timer3_ctc,
+                    F("Timer3 interrupts 800 times a second"));
+  CheckLayersOn<4u>(atmega_timer::timer4_ctc,
+                    F("Timer4 interrupts 800 times a second"));
+  CheckLayersOn<5u>(atmega_timer::timer5_ctc,
+                    F("Timer5 interrupts 800 times a second"));
 #endif
 
   Serial.print(F("failed: "));
