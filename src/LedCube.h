@@ -79,7 +79,8 @@
 #include "ledcube/text/ScrollingText.h"       // IWYU pragma: export
 #include "ledcube/text/TimeOfDay.h"           // IWYU pragma: export
 #include "ledcube/text/TurningCharacters.h"   // IWYU pragma: export
-#ifdef __AVR_ATmega328P__
+// The controllers whose timers AtmegaTimer drives: the Uno's and the Mega's.
+#if defined(__AVR_ATmega328P__) || defined(__AVR_ATmega2560__)
 #include "ledcube/hardware/BamTimer.h"    // IWYU pragma: export
 #include "ledcube/hardware/OeBamTimer.h"  // IWYU pragma: export
 #include "ledcube/hardware/OeTimer.h"     // IWYU pragma: export

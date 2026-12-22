@@ -4,7 +4,8 @@
 /*
  * Checks the library on the board, or in simavr through tools/self_check.sh,
  * where the board differs from the host: the tables read from flash, the port
- * registers of the ATmega328P, and the cube's arithmetic in an int of 16 bits.
+ * registers of the ATmega328P and the ATmega2560, and the cube's arithmetic in
+ * an int of 16 bits.
  * It prints one line per check and the number of checks that failed;
  * SelfCheck.expected is what a correct run prints.
  */
@@ -39,13 +40,21 @@
 
 namespace {
 
-// The pins of the chain, as the Demo's: bits 3, 5 and 2 of port B of an
-// ATmega328P, where its hardware SPI has MOSI, SCK and SS.
-constexpr uint8_t kDataPin{11};
-constexpr uint8_t kClockPin{13};
-constexpr uint8_t kStoragePin{10};
+// The pins of the chain, as the Demo's: those of the hardware SPI.
+constexpr uint8_t kDataPin{MOSI};
+constexpr uint8_t kClockPin{SCK};
+constexpr uint8_t kStoragePin{SS};
+#ifdef __AVR_ATmega2560__
+// MOSI, SCK and SS of the ATmega2560, D51, D52 and D53, are bits 2, 1 and 0 of
+// port B.
+constexpr uint8_t kChainPins{0x07u};
+constexpr uint8_t kClockPins{0x03u};
+#else
+// MOSI, SCK and SS of the ATmega328P, D11, D13 and D10, are bits 3, 5 and 2 of
+// port B.
 constexpr uint8_t kChainPins{0x2Cu};
 constexpr uint8_t kClockPins{0x24u};
+#endif
 
 #if !LEDCUBE_USE_SPI
 // Timer1 without a prescaler counts each cycle of the CPU, as AtmegaTimer
@@ -62,9 +71,15 @@ using Cube = ledcube::LedCube<kDataPin, kClockPin, kStoragePin, Timer>;
 
 Cube cube;
 
-// The same chain with OE at D9, bit 1 of port B, which a pulse dims by.
+// The same chain with OE at a pin of port B, which a pulse dims by: D12, bit 6,
+// on the ATmega2560, whose D9 lies in port H; D9, bit 1, on the ATmega328P.
+#ifdef __AVR_ATmega2560__
+constexpr uint8_t kOutputEnablePin{12};
+constexpr uint8_t kOutputEnableBit{PB6};
+#else
 constexpr uint8_t kOutputEnablePin{9};
 constexpr uint8_t kOutputEnableBit{PB1};
+#endif
 using OeTimer = ledcube::OeTimer<1, kOutputEnablePin>;
 ledcube::LedCube<kDataPin, kClockPin, kStoragePin, OeTimer> oe_cube;
 

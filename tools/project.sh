@@ -88,6 +88,16 @@
 #   }
 
 NAMESPACE="ledcube"
+# The Mega 2560 for the firmware of M10, which does not fit the Uno (roadmap.md U-6, W-1).
+TARGETS=(uno mega)
+target_settings() {
+  case "$1" in
+    mega)
+      FQBN="arduino:avr:mega"
+      SIMAVR_MCU="atmega2560"
+      ;;
+  esac
+}
 FQBN="arduino:avr:uno"
 ARDUINO_CORE=(arduino:avr@1.8.8)
 ARDUINO_BOARD_URLS=""
