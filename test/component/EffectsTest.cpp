@@ -211,7 +211,7 @@ TEST_F(PlayingEffectsTest, PlaysPongWithinTheTimeTheReadmeGives) {
  */
 TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
   // The table of examples/Effects.
-  static constexpr utl::array<PlaylistEntry, 37> kEffectsShow PROGMEM{
+  static constexpr utl::array<PlaylistEntry, 38> kEffectsShow PROGMEM{
       {{0u, 10u, 0u, Transition::kDissolve, 10u},
        {1u, 0u, 2u, Transition::kWipeDown, 5u},
        {2u, 0u, 4u, Transition::kDissolve, 5u},
@@ -248,7 +248,8 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
        {33u, 10u, 0u, Transition::kWipeAlongY, 5u},
        {34u, 10u, 0u, Transition::kWipeAlongX, 5u},
        {35u, 0u, 2u, Transition::kDissolve, 5u},
-       {36u, 60u, 1u, Transition::kDissolve, 5u}}};
+       {36u, 60u, 1u, Transition::kDissolve, 5u},
+       {37u, 8u, 0u, Transition::kDissolve, 5u}}};
   Board board;
   Start(board);
   EffectsShow show{utl::flash_span<PlaylistEntry>{kEffectsShow}};

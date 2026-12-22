@@ -42,6 +42,7 @@
 #include "ledcube/effect/SlidingCubes.h"
 #include "ledcube/effect/SoundWave.h"
 #include "ledcube/effect/SpinningPlane.h"
+#include "ledcube/effect/SpinningSlab.h"
 #include "ledcube/effect/Splash.h"
 #include "ledcube/effect/Swarm.h"
 #include "ledcube/effect/Tornado.h"
@@ -53,13 +54,15 @@
 namespace ledcube {
 
 // The effects of the README's "Effects", SineWave and those of its table.
-using Effects = ::testing::Types<
-    SineWave, CosineSurface, BouncingPlane, PulsingCube, PulsingSphere,
-    SpinningPlane, Helix, PendulumWave, BouncingBall, Heartbeat, Rain,
-    RandomFill, Lightning, Splash, DigitalRain, UpAndDown, Hourglass, Equalizer,
-    FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane, NestedCubes, Tornado,
-    Fire, BitPatterns, TurningWireframe, Fountain, SettlingSnow, Bubbles,
-    SlidingCubes, LifeHistory, TurningSlices, Swarm, SoundWave, Dice, Pong>;
+using Effects =
+    ::testing::Types<SineWave, CosineSurface, BouncingPlane, PulsingCube,
+                     PulsingSphere, SpinningPlane, Helix, PendulumWave,
+                     BouncingBall, Heartbeat, Rain, RandomFill, Lightning,
+                     Splash, DigitalRain, UpAndDown, Hourglass, Equalizer,
+                     FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane,
+                     NestedCubes, Tornado, Fire, BitPatterns, TurningWireframe,
+                     Fountain, SettlingSnow, Bubbles, SlidingCubes, LifeHistory,
+                     TurningSlices, Swarm, SoundWave, Dice, Pong, SpinningSlab>;
 
 // An effect, and the milliseconds after which the README's table says it is
 // done.
@@ -86,7 +89,7 @@ using EndlessEffects =
     ::testing::Types<SineWave, CosineSurface, SpinningPlane, Helix, Rain,
                      DigitalRain, Equalizer, FallingBlocks, Tornado, Fire,
                      Fountain, Bubbles, LifeHistory, TurningSlices, Swarm,
-                     SoundWave>;
+                     SoundWave, SpinningSlab>;
 
 // The playlist of examples/Effects, its effects in its order.
 using EffectsShow =
@@ -96,7 +99,7 @@ using EffectsShow =
              Equalizer, FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane,
              NestedCubes, Tornado, Fire, BitPatterns, TurningWireframe,
              Fountain, SettlingSnow, Bubbles, SlidingCubes, LifeHistory,
-             TurningSlices, Swarm, SoundWave, Dice, Pong>;
+             TurningSlices, Swarm, SoundWave, Dice, Pong, SpinningSlab>;
 
 template <typename Effect>
 class EffectsTest : public CleanBoard {};
