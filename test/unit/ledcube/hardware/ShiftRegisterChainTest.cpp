@@ -39,7 +39,7 @@ TEST_F(ShiftRegisterChainTest, TakesThePinsItIsGiven) {
 }
 
 /*!
- * Test that the chain leaves pin 9, which the example of Atmega328pTimer1Oe
+ * Test that the chain leaves pin 9, which the example of OeTimer
  * takes for OE.
  */
 TEST_F(ShiftRegisterChainTest, LeavesAnyOtherPin) {

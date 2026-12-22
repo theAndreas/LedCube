@@ -35,7 +35,7 @@ class Simulation {
  public:
   using Cube = LedCube<DataPin, ClockPin, StoragePin>;
 
-  // As Atmega328pTimer1 calls Update(), whose rate it keeps to itself: 100
+  // As ledcube::Timer calls Update(), whose rate it keeps to itself: 100
   // refreshes of 8 layers. Changed with it, or the simulation runs off.
   static constexpr uint32_t kUpdatesPerSecond{800u};
   // A refresh: the calls of Update() that show each layer once.
@@ -49,7 +49,7 @@ class Simulation {
    * Runs `milliseconds` of the cube's time: each millisecond it calls `loop`
    * once, as a sketch's loop(), with `uint32_t now` as millis() gives it,
    * from 0 at the first call and on from where the run before ended, and the
-   * cube's Update() as often as Atmega328pTimer1 calls it by then.
+   * cube's Update() as often as ledcube::Timer calls it by then.
    */
   template <typename Loop>
   void Run(uint32_t milliseconds, Loop const& loop) {

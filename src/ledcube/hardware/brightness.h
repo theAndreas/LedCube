@@ -15,20 +15,20 @@
 namespace ledcube {
 
 /*!
- * \brief The full brightness of a cube that dims through Atmega328pTimer1; 0 is
+ * \brief The full brightness of a cube that dims through ledcube::Timer; 0 is
  *        dark.
  *
  * 16 levels, so that a step looks as large as the one before it, as the
  * lightness of CIE 1931 has it: the middle level, 8, lights a layer a fifth of
  * its time, not half, which the eye would take for nearly the full. With
- * Atmega328pTimer1Oe the full is kMaxFineBrightness, and this level nearly
+ * OeTimer the full is kMaxFineBrightness, and this level nearly
  * dark; the timer's own `kMaxBrightness` is the full with either.
  */
 constexpr uint8_t kMaxBrightness{15u};
 
 /*!
- * \brief The full brightness of a cube that dims through OE, as with
- *        Atmega328pTimer1Oe; 0 is dark.
+ * \brief The full brightness of a cube that dims through OE, as with OeTimer; 0
+ *        is dark.
  *
  * 256 levels: level 17 times n is as bright as level n of kMaxBrightness.
  */

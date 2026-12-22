@@ -9,13 +9,17 @@ LedCube needs [Utl](https://github.com/theAndreas/Utl), a small standard library
 uses much of it: `Bit` for every bit it reads or writes, the voxels of a frame and the port
 registers among them, `array`, views of text and of tables in flash, `variant`, and a
 `reference_wrapper` made when compiling; avr-gcc in C++11 has none of these, and the ETL, which
-LedCube took before, lacks the last. Neither is in the Library Manager yet: clone both into the
-`libraries` folder of your sketchbook, LedCube at its release and Utl at the version that release
-is built against, or take the `.zip` of a release on GitHub and add it in the Arduino IDE by
-"Add .ZIP Library":
+LedCube took before, lacks the last. It needs [AtmegaTimer](https://github.com/theAndreas/AtmegaTimer)
+as well, which runs the timers of the ATmega328P and the ATmega2560 and owns their interrupts: the
+timer of a cube calls `Update()` and `Light()` through it, so that a sketch writes no interrupt, and
+one code of the timer serves the Uno and the Mega, whose Timer3 to Timer5 it has as well. None of
+them is in the Library Manager yet: clone all three into the `libraries` folder of your sketchbook,
+LedCube at its release and the others at the versions that release is built against, or take the
+`.zip` of a release on GitHub and add it in the Arduino IDE by "Add .ZIP Library":
 
 ```bash
 git clone --branch v0.13.3 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
+git clone --branch v0.3.0 https://github.com/theAndreas/AtmegaTimer ~/Arduino/libraries/AtmegaTimer
 git clone --branch v0.3.0 https://github.com/theAndreas/LedCube ~/Arduino/libraries/LedCube
 ```
 
@@ -27,31 +31,29 @@ calls the core's `digitalWrite()`, which is slower.
 
 ```cpp
 #include <LedCube.h>
-#include <avr/interrupt.h>
 
-// The pins at SER, SRCLK and RCLK of the chain of 74HC595.
-ledcube::LedCube<11, 13, 10> cube;
-
-// One layer per call, 800 times a second: 100 frames a second.
-ISR(TIMER1_COMPA_vect) { cube.Update(); }
+// The pins at SER, SRCLK and RCLK of the chain of 74HC595, and Timer1, which
+// shows a layer 800 times a second: 100 frames a second.
+ledcube::LedCube<11, 13, 10, ledcube::Timer<1>> cube;
 
 void setup() {
   cube.Begin();
-  // None of these can fail: the cube is ready after Begin() and running after
-  // Start(), no frame waits to be shown yet, and the voxel lies within it.
+  // None of these can fail: the cube is ready after Begin(), Timer1 not yet
+  // running, the cube running after Start(), no frame waits to be shown yet,
+  // and the voxel lies within it.
   ledcube::Discard(cube.Start());
   ledcube::Discard(cube.Draw([](ledcube::Frame& frame) { frame.SetVoxelAt(3, 4, 7); }));
   ledcube::Discard(cube.SetNextFrameReady());
-  ledcube::Atmega328pTimer1::Begin();
 }
 
 void loop() {}
 ```
 
-`ledcube::Atmega328pTimer1` starts Timer1 of the ATmega328P, as on the Uno and the Nano, so that
-its interrupt comes 800 times a second; the sketch calls `Update()` from it, which takes 100 to
-135 µs a call on the Uno. Timer1 is then taken: the Servo library, and `analogWrite()` on pins 9
-and 10, no longer work. On another board, a timer of its own calls `Update()` the same way.
+`ledcube::Timer<1>` takes Timer1 of the ATmega328P, as on the Uno and the Nano: `Begin()` sets it
+up, `Start()` starts it, so that its interrupt calls `Update()` 800 times a second, which takes 100
+to 135 µs a call on the Uno, and `Stop()` stops it. Timer1 is then taken: the Servo library, and
+`analogWrite()` on pins 9 and 10, no longer work. A cube without a timer, `ledcube::LedCube<11, 13,
+10>`, leaves the calls of `Update()` to the sketch, at a steady pace, as on another board.
 
 ### Hardware SPI
 
@@ -69,75 +71,66 @@ IDE passes no define to a library, so set the switch in `src/ledcube/config.h`; 
 
 ### Brightness
 
-A cube given a timer that dims, `ledcube::Atmega328pTimer1` on the Uno, takes 16 levels of
+A cube given a timer that dims, `ledcube::Timer<1>` on the Uno, takes 16 levels of
 brightness, from 0, dark, to `ledcube::kMaxBrightness`, 15, the full, which it starts at. Each level
 lights a layer for a share of its 1.25 ms, by the lightness of CIE 1931, so that each step looks as
 large as the one before: level 8 lights it a fifth of the time, level 1 for 9 µs. Below the full,
-Timer1's second interrupt lights each layer late, and the sketch calls `Light()` from it:
+Timer1's second interrupt calls `Light()`, which lights each layer late:
 
 ```cpp
-ledcube::LedCube<11, 13, 10, ledcube::Atmega328pTimer1> cube;
-
-ISR(TIMER1_COMPA_vect) { cube.Update(); }
-ISR(TIMER1_COMPB_vect) { cube.Light(); }
+ledcube::LedCube<11, 13, 10, ledcube::Timer<1>> cube;
 
 void setup() {
-  // Begin(), Start() and Atmega328pTimer1::Begin() as above, then:
-  ledcube::Discard(cube.SetBrightness(8));  // cannot fail: 8 is a level
+  // Begin() and Start() as above, then:
+  ledcube::Discard(cube.SetBrightness(8));  // cannot fail after Begin(): 8 is a level
 }
 ```
 
 `Update()` darkens the layer before, shifts the next one out, and leaves it to `Light()`, which
 latches it and shifts in the zeros for the next darkening. The board ties OE of its 74HC595 to
 ground, so only such a latch of zeros darkens a layer, and the next `Update()` waits for the zeros
-to be shifted: a layer is lit at least that long. Bit-banged, that is some 38 µs, measured by
+to be shifted: a layer is lit at least that long. Bit-banged, that is some 40 µs, measured by
 SelfCheck in simavr, so that levels 1 to 3 light alike; through the hardware SPI some 19 µs,
-estimated, so that levels 1 and 2 light alike. A sketch that never sets
-a level below the full needs no second interrupt, and a cube without a timer takes no RAM and no
-code for the brightness; for one, `SetBrightness()` does not compile. The example `Brightness`
-fades the cube up and down.
+estimated, so that levels 1 and 2 light alike. A sketch that never sets a level below the full has
+no second interrupt. Before `Begin()`, `SetBrightness()` returns `ledcube::Error::kWrongState`, and
+for a cube without a timer it does not compile. The example `Brightness` fades the cube up and
+down.
 
 With OE of the layers' 74HC595 at a pin, as the 2x board drawn in KiCad brings it out at pin 5 of
-SV5 (see [The boards](#the-boards)), `ledcube::Atmega328pTimer1Oe` dims without that bound, in 256 levels, up to
+SV5 (see [The boards](#the-boards)), `ledcube::OeTimer` dims without that bound, in 256 levels, up to
 `Timer::kMaxBrightness`, 255:
 
 ```cpp
-using Timer = ledcube::Atmega328pTimer1Oe<9>;  // OE at D9, or any other free pin
+using Timer = ledcube::OeTimer<1, 9>;  // Timer1, OE at D9 or any other free pin
 ledcube::LedCube<11, 13, 10, Timer> cube;
 
-// Both interrupts as above, and in setup(), after cube.Begin() and cube.Start():
-Timer::Begin();
+// In setup(), after cube.Begin() and cube.Start():
 ledcube::Discard(cube.SetBrightness(1));  // cannot fail: 1 is a level
 ```
 
 Each 17th level is as bright as one of the 16: 136 is their 8. Level 1 lights a layer 0.7 µs, as
-measured in simavr, where the latches of zeros alone come to 38 µs. Up to level 58 `Update()` lights
+measured in simavr, where the latches of zeros alone come to 40 µs. Up to level 58 `Update()` lights
 the layer by a pulse at OE and waits for its end, 48 µs at most; above, `Light()` lights it late, as
 before. The brightest levels, from about 250, light alike, as the time to shift a layer is always
-dark. Until `Timer::Begin()` the pull-up at OE keeps the cube dark. With OE at D10 and the
+dark. Until `cube.Begin()` the pull-up at OE keeps the cube dark. With OE at D10 and the
 hardware SPI, which makes that pin an output, call `digitalWrite(10, HIGH)` before `cube.Begin()`;
 otherwise the cube shows what its 74HC595 held at power-on for a few microseconds.
 
 ### Levels per voxel
 
-A cube given `ledcube::Atmega328pTimer1Bam` lights each voxel at a level of its own, 11 of them from
+A cube given `ledcube::BamTimer<1>` lights each voxel at a level of its own, 11 of them from
 0, dark, to `ledcube::kMaxLevel`, 10, each visibly brighter than the one below. It holds two
 `ledcube::Picture` of 256 bytes in place of the two frames, and `Draw()` lends the sketch the next
 picture; a `ledcube::Pen` sets a voxel at its level, and `Picture::Draw()` lays a shape, an effect or
 a text drawn on a frame at a pen's level. Timer1's second interrupt shows the four bit planes of each
-layer in turn, by bit angle modulation, and the sketch calls `Light()` from it at every level:
+layer in turn, by bit angle modulation, and calls `Light()` at every level:
 
 ```cpp
-using Timer = ledcube::Atmega328pTimer1Bam;
-ledcube::LedCube<11, 13, 10, Timer> cube;
-
-ISR(TIMER1_COMPA_vect) { cube.Update(); }
-ISR(TIMER1_COMPB_vect) { cube.Light(); }
+ledcube::LedCube<11, 13, 10, ledcube::BamTimer<1>> cube;
 
 void setup() {
   cube.Begin();
   ledcube::Discard(cube.Start());  // cannot fail after Begin()
-  Timer::Begin();
   ledcube::Discard(cube.Draw([](ledcube::Picture& picture) {
     picture.SetVoxel(3, 4, 7, ledcube::Pen{2});  // a dim glow
     picture.Draw(ledcube::Pen{ledcube::kMaxLevel}, [](ledcube::Frame& frame) {
@@ -159,11 +152,11 @@ the interrupt that shifts in the next, so it takes no level below 13 bit-banged,
 through the hardware SPI, and returns `ledcube::Error::kOutOfRange` there; 0 darkens the cube. The
 example `Levels` sends a layer up through the cube with a trail that fades below it.
 
-With OE at a pin, `ledcube::Atmega328pTimer1OeBam<9>` shows the levels per voxel just so and takes
-every brightness of the 256 of `ledcube::Atmega328pTimer1Oe`: a plane whose share of the layer is too
+With OE at a pin, `ledcube::OeBamTimer<1, 9>` shows the levels per voxel just so and takes
+every brightness of the 256 of `ledcube::OeTimer`: a plane whose share of the layer is too
 short for the interrupt after it is lit by a pulse at OE within its own interrupt, which waits for
 the pulse's end, some 52 µs at most. It takes 30% of the CPU at the full brightness, as
-`ledcube::Atmega328pTimer1Bam`, and up to 47% at the dark levels, where each pulse shifts the zeros
+`ledcube::BamTimer`, and up to 47% at the dark levels, where each pulse shifts the zeros
 as well, bit-banged and measured in simavr; through the hardware SPI an estimated 11 to 20%.
 
 ### Two frames
@@ -311,7 +304,7 @@ library, seeded by the sketch, as from the noise of a pin that is not connected:
 
 ```cpp
 void setup() {
-  // ... the cube and Timer1
+  // ... cube.Begin() and cube.Start()
   // Cannot fail: kShow has fewer than 33 entries.
   ledcube::Discard(playlist.Shuffle(static_cast<uint32_t>(analogRead(A0))));
 }
@@ -344,7 +337,7 @@ constexpr utl::array<ledcube::PlaylistEntry, 2> kShow PROGMEM{
      {1, 20, 0, ledcube::Transition::kWipeDown, 8}}};  // a curtain into the blinking
 
 void setup() {
-  // ... the cube and Timer1
+  // ... cube.Begin() and cube.Start()
   playlist.UseTransitions();
 }
 ```
@@ -578,7 +571,7 @@ until `Begin()` clears them, and only a latch of zeros darkens a layer, so that 
 zeros take to shift, the bound of the darkest levels under [Brightness](#brightness).
 The files of `595_2x2891` in KiCad bring OE of its third 74HC595 out at pin 5 of SV5, with a
 pull-up, and a resistor at the gate of each MOSFET, for the 256 levels of
-`ledcube::Atmega328pTimer1Oe` (roadmap.md D-10). Pins 1 to 4 stay as they were.
+`ledcube::OeTimer` (roadmap.md D-10). Pins 1 to 4 stay as they were.
 
 **Not for building anew.** The files document this cube, they are no board to make: the 2x board
 as KiCad shows it has never been made, and the design is not one to choose today. Its UDN2981 lose
@@ -596,19 +589,19 @@ What the examples take on the Uno:
 <!-- sizes -->
 | Example | Flash, default | Flash, spi | RAM, default | RAM, spi |
 |---|---|---|---|---|
-| AnalogClock | 2452 | 2416 | 160 | 160 |
-| ArrivingText | 3032 | 2996 | 167 | 167 |
-| Brightness | 1388 | 1352 | 152 | 152 |
-| CirclingText | 3370 | 3334 | 170 | 170 |
-| CirclingTime | 3688 | 3652 | 179 | 179 |
-| Demo | 3634 | 3598 | 143 | 143 |
-| Effects | 23360 | 23324 | 273 | 273 |
-| FlyingText | 2794 | 2758 | 166 | 166 |
-| Levels | 2040 | 1980 | 544 | 544 |
-| ScrollingText | 3432 | 3396 | 170 | 170 |
-| SelfCheck | 17500 | 12320 | 481 | 469 |
-| SineWave | 1376 | 1340 | 150 | 150 |
-| TurningCharacters | 3082 | 3046 | 172 | 172 |
+| AnalogClock | 3166 | 3128 | 172 | 172 |
+| ArrivingText | 3814 | 3776 | 179 | 179 |
+| Brightness | 2204 | 2166 | 172 | 172 |
+| CirclingText | 4150 | 4112 | 182 | 182 |
+| CirclingTime | 4404 | 4366 | 191 | 191 |
+| Demo | 4416 | 4378 | 155 | 155 |
+| Effects | 23982 | 23982 | 285 | 285 |
+| FlyingText | 3576 | 3538 | 178 | 178 |
+| Levels | 2792 | 2730 | 564 | 564 |
+| ScrollingText | 4212 | 4174 | 182 | 182 |
+| SelfCheck | 18636 | 13984 | 519 | 504 |
+| SineWave | 2158 | 2120 | 162 | 162 |
+| TurningCharacters | 3864 | 3826 | 184 | 184 |
 <!-- /sizes -->
 
 ## Developing

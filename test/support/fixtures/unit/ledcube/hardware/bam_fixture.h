@@ -6,7 +6,6 @@
 #ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_BAM_FIXTURE_H_
 #define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_BAM_FIXTURE_H_
 
-#include <avr/io.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
 
@@ -43,12 +42,22 @@ struct SliceRecordingChain {
   }
 };
 
+// A clock of the layers that keeps the count it is to light at.
+struct RecordingClock {
+  static uint16_t& Point() {
+    static uint16_t point{0u};
+    return point;
+  }
+  static void LightLate(uint16_t point) { Point() = point; }
+  static uint16_t LastLightPoint() { return Point(); }
+};
+
 class BamTest : public ::testing::Test {
  protected:
   void TearDown() override {
     ChainSteps().clear();
     LastShifted() = Shifted{nullptr, 0u};
-    OCR1B = 0u;
+    RecordingClock::Point() = 0u;
   }
 };
 

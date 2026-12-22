@@ -1,11 +1,11 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// What the tests of test/unit/ledcube/hardware/Atmega328pTimer1OeTest.cpp
+// What the tests of test/unit/ledcube/hardware/OeTimerTest.cpp
 // share.
 
-#ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_ATMEGA328PTIMER1OEFIXTURE_H_
-#define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_ATMEGA328PTIMER1OEFIXTURE_H_
+#ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_OETIMERFIXTURE_H_
+#define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_OETIMERFIXTURE_H_
 
 #include <Utl.h>
 #include <avr/io.h>
@@ -19,26 +19,27 @@
 #include "Arduino.h"
 #include "ledcube/Frame.h"
 #include "ledcube/LedCube.h"
-#include "ledcube/hardware/Atmega328pTimer1Oe.h"
+#include "ledcube/hardware/OeTimer.h"
 #include "sim/Hc595Chain.h"
+#include "test/support/timer1.h"
 
 namespace ledcube {
 
 // Every member, not only those a test calls: gcov counts a member of a
 // template only where it is instantiated (roadmap.md T-12).
-template class Atmega328pTimer1Oe<9>;
-template class LedCube<11, 13, 10, Atmega328pTimer1Oe<9>>;
+template class OeTimer<1, 9>;
+template class LedCube<11, 13, 10, OeTimer<1, 9>>;
 
 constexpr uint8_t kDataPin{11};
 constexpr uint8_t kClockPin{13};
 constexpr uint8_t kStoragePin{10};
 constexpr uint8_t kOutputEnablePin{9};
 
-using OeCube = LedCube<kDataPin, kClockPin, kStoragePin,
-                       Atmega328pTimer1Oe<kOutputEnablePin>>;
+using OeCube =
+    LedCube<kDataPin, kClockPin, kStoragePin, OeTimer<1, kOutputEnablePin>>;
 using Chain = sim::Hc595Chain<kDataPin, kClockPin, kStoragePin>;
 using sim::Bytes;
-using Timer = Atmega328pTimer1Oe<kOutputEnablePin>;
+using Timer = OeTimer<1, kOutputEnablePin>;
 
 // What the chain shows dark.
 inline Bytes Dark() {
@@ -60,29 +61,21 @@ struct Latch {
   }
 };
 
-class Atmega328pTimer1OeTest : public ::testing::Test {
+class OeTimerTest : public ::testing::Test {
  protected:
   void TearDown() override {
     mock_pins = MockPins{};
     ResetMockSpi();
-    Atmega328pTimer1Oe<kOutputEnablePin>::SetBrightness(
-        Atmega328pTimer1Oe<kOutputEnablePin>::kMaxBrightness);
-    Atmega328pTimer1Oe<kOutputEnablePin>::SetLayerWaiting(false);
-    TCCR1A = 0u;
-    TCCR1B = 0u;
-    TIMSK1 = 0u;
-    TIFR1 = 0u;
-    OCR1A = 0u;
-    OCR1B = 0u;
-    TCNT1 = 0u;
-    SREG = 0u;
+    OeTimer<1, kOutputEnablePin>::SetBrightness(
+        OeTimer<1, kOutputEnablePin>::kMaxBrightness);
+    OeTimer<1, kOutputEnablePin>::SetLayerWaiting(false);
+    ResetTimer1();
   }
 
   // Starts the cube at `level`, which it does not refuse, with every voxel of
   // its frame lit, up to its first layer.
   static void StartLitAt(OeCube& cube, uint8_t level) {
     cube.Begin();
-    Atmega328pTimer1Oe<kOutputEnablePin>::Begin();
     ASSERT_EQ(cube.Start(), utl::Status::Ok());
     ASSERT_EQ(cube.SetBrightness(level), utl::Status::Ok());
     ASSERT_EQ(cube.Draw([](Frame& frame) { frame.SetVoxels(); }),
@@ -141,10 +134,9 @@ struct PulseCase {
   uint8_t loops;
 };
 
-class Atmega328pTimer1OePulseTest
-    : public Atmega328pTimer1OeTest,
-      public ::testing::WithParamInterface<PulseCase> {};
+class OeTimerPulseTest : public OeTimerTest,
+                         public ::testing::WithParamInterface<PulseCase> {};
 
 }  // namespace ledcube
 
-#endif  // LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_ATMEGA328PTIMER1OEFIXTURE_H_
+#endif  // LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_OETIMERFIXTURE_H_

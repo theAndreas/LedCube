@@ -16,7 +16,6 @@
 #include <vector>
 
 #include "Arduino.h"
-#include "ledcube/hardware/Atmega328pTimer1.h"
 #include "test/support/fixtures/component/BrightnessFixture.h"
 
 namespace ledcube {
@@ -24,12 +23,12 @@ namespace {
 
 /*!
  * Test that a cube that dims, left at the brightness it starts at, shows a
- * layer at once in each interrupt of compare match A, without Light(), and
+ * layer at once in each interrupt at the top of the count, without Light(), and
  * leaves compare match B off.
  */
 TEST_F(BrightnessTest, ShowsEachLayerAtOnceAtTheFullItStartsAt) {
   DimmedCube cube;
-  StartAllLit<DimmedCube, Atmega328pTimer1>(cube);
+  StartAllLit(cube);
 
   RunLayers(cube, 1u);
 
@@ -41,12 +40,12 @@ TEST_F(BrightnessTest, ShowsEachLayerAtOnceAtTheFullItStartsAt) {
  * Test that at the README's level 8 of 16, as its sketch sets it, a layer
  * is lit by the second interrupt of the two.
  *
- * - The interrupt of compare match A darkens the cube and leaves the layer.
+ * - The interrupt at the top darkens the cube and leaves the layer.
  * - The interrupt of compare match B, which the timer switched on, lights it.
  */
 TEST_F(BrightnessTest, LightsEachLayerOnTheSecondInterruptBelowTheFull) {
   DimmedCube cube;
-  StartAllLit<DimmedCube, Atmega328pTimer1>(cube);
+  StartAllLit(cube);
   ASSERT_EQ(cube.SetBrightness(8u), utl::Status::Ok());
 
   cube.Update();
@@ -60,33 +59,33 @@ TEST_F(BrightnessTest, LightsEachLayerOnTheSecondInterruptBelowTheFull) {
 
 /*!
  * Test that the README's level 8 lights a layer a fifth of its 1.25 ms, as
- * it promises: of the 2500 counts of Timer1, those from compare match B to
- * compare match A are between 18% and 23% of them, as the lightness of CIE
- * 1931 gives 21.3%.
+ * it promises: of the 20000 counts of Timer1, those from compare match B to
+ * the top are between 18% and 23% of them, as the lightness of CIE 1931 gives
+ * 21.3%.
  */
 TEST_F(BrightnessTest, LightsALayerAFifthOfItsTimeAtLevel8) {
   DimmedCube cube;
-  StartAllLit<DimmedCube, Atmega328pTimer1>(cube);
+  StartAllLit(cube);
 
   ASSERT_EQ(cube.SetBrightness(8u), utl::Status::Ok());
 
-  EXPECT_EQ(OCR1A, 2499u);
-  EXPECT_GE(LitCounts(), 450u);
-  EXPECT_LE(LitCounts(), 575u);
+  EXPECT_EQ(ICR1, 19999u);
+  EXPECT_GE(LitCounts(), 3600u);
+  EXPECT_LE(LitCounts(), 4600u);
 }
 
 /*!
- * Test that the README's level 1 lights a layer for 9 us, 18 counts of
- * Timer1 at 2 MHz.
+ * Test that the README's level 1 lights a layer for 9 us, 147 counts of
+ * Timer1 at 16 MHz.
  */
 TEST_F(BrightnessTest, LightsALayerFor9MicrosecondsAtLevel1) {
   DimmedCube cube;
-  StartAllLit<DimmedCube, Atmega328pTimer1>(cube);
+  StartAllLit(cube);
 
   ASSERT_EQ(cube.SetBrightness(1u), utl::Status::Ok());
 
-  EXPECT_GE(LitCounts(), 16u);
-  EXPECT_LE(LitCounts(), 20u);
+  EXPECT_GE(LitCounts(), 128u);
+  EXPECT_LE(LitCounts(), 160u);
 }
 
 /*!
@@ -98,7 +97,7 @@ TEST_F(BrightnessTest, LightsALayerFor9MicrosecondsAtLevel1) {
  */
 TEST_P(BrightnessLevelTest, SetsFewerCountsLitThanTheLevelAbove) {
   DimmedCube cube;
-  StartAllLit<DimmedCube, Atmega328pTimer1>(cube);
+  StartAllLit(cube);
 
   utl::Status const set{cube.SetBrightness(GetParam())};
   uint16_t const lit{LitCounts()};
@@ -124,7 +123,7 @@ INSTANTIATE_TEST_SUITE_P(BelowTheFull, BrightnessLevelTest,
  */
 TEST_F(BrightnessTest, ShowsNothingAtLevel0) {
   DimmedCube cube;
-  StartAllLit<DimmedCube, Atmega328pTimer1>(cube);
+  StartAllLit(cube);
   ASSERT_EQ(cube.SetBrightness(0u), utl::Status::Ok());
   size_t const before{Latched().size()};
 
@@ -138,14 +137,14 @@ TEST_F(BrightnessTest, ShowsNothingAtLevel0) {
  * Test that examples/Brightness, its loop() each millisecond and the cube's
  * interrupts 800 times a second, fades the cube up to the full and down.
  *
- * - At 1.6 s it stands at 8, a layer lit 533 of its 2500 counts, and the
+ * - At 1.6 s it stands at 8, a layer lit 4270 of its 20000 counts, and the
  *   cube shows its layers.
  * - At 3 s at the full, 15, compare match B switched off.
  * - At 3.2 s at 14 again, compare match B on.
  */
 TEST_F(BrightnessTest, FadesTheCubeUpAndDownAsTheExampleDoes) {
   DimmedCube cube;
-  StartAllLit<DimmedCube, Atmega328pTimer1>(cube);
+  StartAllLit(cube);
   FadingSketch sketch;
   ASSERT_EQ(cube.SetBrightness(0u), utl::Status::Ok());
 
@@ -162,7 +161,7 @@ TEST_F(BrightnessTest, FadesTheCubeUpAndDownAsTheExampleDoes) {
   bool const late_at_3200{utl::Bit<uint8_t>::ReadBit(TIMSK1, OCIE1B)};
 
   EXPECT_EQ(level_at_1600, 8u);
-  EXPECT_EQ(lit_at_1600, 533u);
+  EXPECT_EQ(lit_at_1600, 4270u);
   EXPECT_GT(lighting_up_to_1600, 0u);
   EXPECT_EQ(level_at_3000, 15u);
   EXPECT_FALSE(late_at_3000);
@@ -174,14 +173,14 @@ TEST_F(BrightnessTest, FadesTheCubeUpAndDownAsTheExampleDoes) {
  * Test that the README's cube that dims by OE at D9, at level 1 of 256,
  * lights a layer for a pulse of OE and nothing after it.
  *
- * - The interrupt of compare match A shows the layer for a pulse of OE alone,
+ * - The interrupt at the top shows the layer for a pulse of OE alone,
  *   the chain holding it while OE is low.
  * - It ends with OE high again or the chain dark, so that nothing is lit
  *   after it.
  */
 TEST_F(BrightnessTest, LightsALayerForAPulseOfOutputEnableAtLevel1) {
   OeCube cube;
-  StartAllLit<OeCube, OeTimer>(cube);
+  StartAllLit(cube);
   ASSERT_EQ(cube.SetBrightness(1u), utl::Status::Ok());
 
   cube.Update();
@@ -200,12 +199,12 @@ TEST_F(BrightnessTest, LightsALayerForAPulseOfOutputEnableAtLevel1) {
  */
 TEST_F(BrightnessTest, LightsLevel136OfOutputEnableAsLevel8OfSixteen) {
   OeCube cube;
-  StartAllLit<OeCube, OeTimer>(cube);
+  StartAllLit(cube);
   ASSERT_EQ(cube.SetBrightness(136u), utl::Status::Ok());
 
   cube.Update();
 
-  EXPECT_EQ(LitCounts(), 533u);
+  EXPECT_EQ(LitCounts(), 4270u);
 }
 
 }  // namespace

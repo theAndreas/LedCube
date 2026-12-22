@@ -5,7 +5,6 @@
 // onto the back, fly to the front and flash there, one after another.
 
 #include <Arduino.h>
-#include <avr/interrupt.h>
 #include <stdint.h>
 
 #include "LedCube.h"
@@ -22,19 +21,17 @@ constexpr uint16_t kMillisecondsPerStep{60u};
 
 namespace {
 
-ledcube::LedCube<kDataPin, kClockPin, kStoragePin> cube;
+// Timer1 calls its Update() 800 times a second from Start() on, a layer each:
+// 100 frames a second.
+ledcube::LedCube<kDataPin, kClockPin, kStoragePin, ledcube::Timer<1>> cube;
 ledcube::Player<ledcube::ArrivingText> player;
 
 }  // namespace
 
-// Timer1's interrupt, 800 times a second: a layer each, 100 frames a second.
-ISR(TIMER1_COMPA_vect) { cube.Update(); }
-
 void setup() {
   cube.Begin();
-  // Cannot fail: the cube is ready after Begin().
+  // Cannot fail: the cube is ready after Begin(), and Timer1 not yet running.
   ledcube::Discard(cube.Start());
-  ledcube::Atmega328pTimer1::Begin();
 }
 
 void loop() {

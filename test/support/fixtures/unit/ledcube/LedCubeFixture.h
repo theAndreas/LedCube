@@ -18,12 +18,13 @@
 #include "avr/io.h"
 #include "ledcube/Frame.h"
 #include "ledcube/LedCube.h"
-#include "ledcube/hardware/Atmega328pTimer1.h"
-#include "ledcube/hardware/Atmega328pTimer1Bam.h"
-#include "ledcube/hardware/Atmega328pTimer1OeBam.h"
+#include "ledcube/hardware/BamTimer.h"
+#include "ledcube/hardware/OeBamTimer.h"
+#include "ledcube/hardware/Timer.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/picture/Picture.h"
 #include "sim/Hc595Chain.h"
+#include "test/support/timer1.h"
 
 namespace ledcube {
 
@@ -33,9 +34,9 @@ namespace ledcube {
  * missing from the coverage, not shown as a gap (roadmap.md T-12).
  */
 template class LedCube<11, 13, 10>;
-template class LedCube<11, 13, 10, Atmega328pTimer1>;
-template class LedCube<11, 13, 10, Atmega328pTimer1Bam>;
-template class LedCube<11, 13, 10, Atmega328pTimer1OeBam<9>>;
+template class LedCube<11, 13, 10, Timer<1>>;
+template class LedCube<11, 13, 10, BamTimer<1>>;
+template class LedCube<11, 13, 10, OeBamTimer<1, 9>>;
 
 constexpr uint8_t kDataPin{11};
 constexpr uint8_t kClockPin{13};
@@ -43,13 +44,12 @@ constexpr uint8_t kStoragePin{10};
 
 using Cube = LedCube<kDataPin, kClockPin, kStoragePin>;
 // A cube that dims, through the second interrupt of Timer1.
-using DimmedCube = LedCube<kDataPin, kClockPin, kStoragePin, Atmega328pTimer1>;
+using DimmedCube = LedCube<kDataPin, kClockPin, kStoragePin, Timer<1>>;
 // A cube that shows a picture by BAM.
-using PictureCube =
-    LedCube<kDataPin, kClockPin, kStoragePin, Atmega328pTimer1Bam>;
+using PictureCube = LedCube<kDataPin, kClockPin, kStoragePin, BamTimer<1>>;
 // A cube that shows a picture by BAM, with a pin at OE.
 using OePictureCube =
-    LedCube<kDataPin, kClockPin, kStoragePin, Atmega328pTimer1OeBam<9>>;
+    LedCube<kDataPin, kClockPin, kStoragePin, OeBamTimer<1, 9>>;
 using sim::Bytes;
 
 class LedCubeTest : public ::testing::Test {
@@ -57,15 +57,13 @@ class LedCubeTest : public ::testing::Test {
   void TearDown() override {
     mock_pins = MockPins{};
     ResetMockSpi();
-    Atmega328pTimer1::SetBrightness(kMaxBrightness);
-    Atmega328pTimer1::SetLayerWaiting(false);
-    Atmega328pTimer1Bam::SetBrightness(Atmega328pTimer1Bam::kMaxBrightness);
-    Atmega328pTimer1Bam::SetLayerWaiting(false);
-    Atmega328pTimer1OeBam<9>::SetBrightness(kMaxFineBrightness);
-    Atmega328pTimer1OeBam<9>::SetLayerWaiting(false);
-    TIMSK1 = 0u;
-    TIFR1 = 0u;
-    OCR1B = 0u;
+    Timer<1>::SetBrightness(kMaxBrightness);
+    Timer<1>::SetLayerWaiting(false);
+    BamTimer<1>::SetBrightness(BamTimer<1>::kMaxBrightness);
+    BamTimer<1>::SetLayerWaiting(false);
+    OeBamTimer<1, 9>::SetBrightness(kMaxFineBrightness);
+    OeBamTimer<1, 9>::SetLayerWaiting(false);
+    ResetTimer1();
   }
 
   // Starts a cube that dims, at `level`, which it does not refuse, with every
@@ -155,7 +153,7 @@ class LedCubeTest : public ::testing::Test {
   // each plane that waits, as the two interrupts of Timer1 do.
   static void RunLayer(PictureCube& cube) {
     cube.Update();
-    while (Atmega328pTimer1Bam::LayerWaiting()) {
+    while (BamTimer<1>::LayerWaiting()) {
       cube.Light();
     }
   }
@@ -164,7 +162,7 @@ class LedCubeTest : public ::testing::Test {
   // RunLayer() above.
   static void RunLayer(OePictureCube& cube) {
     cube.Update();
-    while (Atmega328pTimer1OeBam<9>::LayerWaiting()) {
+    while (OeBamTimer<1, 9>::LayerWaiting()) {
       cube.Light();
     }
   }
@@ -190,19 +188,16 @@ class LedCubeTest : public ::testing::Test {
     }
   }
 
-  // Begins and starts a cube that shows pictures, and its timer.
+  // Begins and starts a cube that shows pictures.
   static void Start(PictureCube& cube) {
     cube.Begin();
     ASSERT_EQ(cube.Start(), utl::Status::Ok());
-    Atmega328pTimer1Bam::Begin();
   }
 
-  // Begins and starts a cube that shows pictures with a pin at OE, and its
-  // timer.
+  // Begins and starts a cube that shows pictures with a pin at OE.
   static void Start(OePictureCube& cube) {
     cube.Begin();
     ASSERT_EQ(cube.Start(), utl::Status::Ok());
-    Atmega328pTimer1OeBam<9>::Begin();
   }
 
   // The level of the voxel at `x`, `y` and `z` of the next picture of `cube`.

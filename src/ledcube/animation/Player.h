@@ -150,14 +150,14 @@ struct DrawPlayed {
  * RAM of the largest of `Animations` and 6 bytes more; not the sum of them
  * all, and no heap. An animation is a type of its own, as Animation.h says, so
  * that a call of it is no virtual one. On a cube that shows a Picture, as with
- * Atmega328pTimer1Bam, an animation that has a Draw() of a picture draws at its
+ * BamTimer, an animation that has a Draw() of a picture draws at its
  * levels, and one that has not is laid at the full level.
  *
  * \code{.cpp}
  * ledcube::Player<Rain, Wave> player;
  *
  * void setup() {
- *   // ... cube.Begin(), cube.Start() and Timer1, as the README shows
+ *   // ... cube.Begin() and cube.Start(), as the README shows
  *   player.Start<Rain>();
  * }
  *

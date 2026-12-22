@@ -4,14 +4,13 @@
 /*
  * A layer of light that rises through the cube at the full level, a step
  * every 120 ms, with a trail below it that fades level by level: each voxel at
- * a level of its own, by Atmega328pTimer1Bam.
+ * a level of its own, by BamTimer.
  */
 
 #include <Arduino.h>
 // Before Utl's headers: the library takes Utl in, as arduino-cli finds a
 // library only by a header it has seen.
 #include <LedCube.h>
-#include <avr/interrupt.h>
 #include <stdint.h>
 #include <utl/array.h>
 #include <utl/status.h>
@@ -25,14 +24,12 @@ constexpr uint8_t kStoragePin{10};  // RCLK, the storage clock of every one
 
 namespace {
 
-using Timer = ledcube::Atmega328pTimer1Bam;
-
 constexpr uint32_t kMillisecondsPerStep{120u};
 // The levels of the layer lit and of the trail below it, from the top down.
 constexpr utl::array<uint8_t, 4> kTrail{{ledcube::kMaxLevel, 6u, 3u, 1u}};
 
 // With the timer that shows a picture, a level per voxel.
-ledcube::LedCube<kDataPin, kClockPin, kStoragePin, Timer> cube;
+ledcube::LedCube<kDataPin, kClockPin, kStoragePin, ledcube::BamTimer<1>> cube;
 uint8_t top{0u};
 uint32_t stepped_at{0u};
 
@@ -55,16 +52,10 @@ void DrawTheTrail(ledcube::Picture& picture) {
 
 }  // namespace
 
-// Timer1's interrupt, 800 times a second: a layer each, 100 frames a second.
-ISR(TIMER1_COMPA_vect) { cube.Update(); }
-// Timer1's second interrupt, four times a layer: shows each plane.
-ISR(TIMER1_COMPB_vect) { cube.Light(); }
-
 void setup() {
   cube.Begin();
-  // Cannot fail: the cube is ready after Begin().
+  // Cannot fail: the cube is ready after Begin(), and Timer1 not yet running.
   ledcube::Discard(cube.Start());
-  Timer::Begin();
 }
 
 void loop() {

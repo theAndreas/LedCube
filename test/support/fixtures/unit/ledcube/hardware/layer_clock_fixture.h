@@ -6,23 +6,47 @@
 #ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_LAYER_CLOCK_FIXTURE_H_
 #define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_LAYER_CLOCK_FIXTURE_H_
 
-#include <avr/io.h>
 #include <gtest/gtest.h>
+#include <stdint.h>
+
+#include "ledcube/hardware/layer_callbacks.h"
+#include "ledcube/hardware/layer_clock.h"
+#include "test/support/timer1.h"
 
 namespace ledcube::internal {
 
 class LayerClockTest : public ::testing::Test {
  protected:
-  void TearDown() override {
-    TCCR1A = 0u;
-    TCCR1B = 0u;
-    TIMSK1 = 0u;
-    TIFR1 = 0u;
-    OCR1A = 0u;
-    OCR1B = 0u;
-    TCNT1 = 0u;
-    SREG = 0u;
+  using Clock = LayerClock<1u>;
+
+  void SetUp() override {
+    updates() = 0u;
+    lights() = 0u;
   }
+
+  void TearDown() override { ResetTimer1(); }
+
+  // The callbacks Begin() is given: they count their calls.
+  static LayerCallbacks Counting() {
+    return LayerCallbacks{&CountUpdate, &CountLight};
+  }
+
+  static uint8_t& updates() {
+    static uint8_t count{0u};
+    return count;
+  }
+
+  static uint8_t& lights() {
+    static uint8_t count{0u};
+    return count;
+  }
+
+  // A callback that does nothing, for the cube a test takes the timer from.
+  static void Ignore() {}
+
+ private:
+  static void CountUpdate() { updates()++; }
+  static void CountLight() { lights()++; }
 };
 
 }  // namespace ledcube::internal

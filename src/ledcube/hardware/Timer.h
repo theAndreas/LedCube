@@ -3,46 +3,52 @@
 
 /*!
  * \file
- * \brief Timer1 of an ATmega328P as the clock of LedCube::Update().
+ * \brief A timer of AtmegaTimer as the clock of LedCube::Update().
  */
 
-#ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_ATMEGA328PTIMER1_H_
-#define LEDCUBE_SRC_LEDCUBE_HARDWARE_ATMEGA328PTIMER1_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_TIMER_H_
+#define LEDCUBE_SRC_LEDCUBE_HARDWARE_TIMER_H_
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/status.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/hardware/brightness.h"
+#include "ledcube/hardware/layer_callbacks.h"
 #include "ledcube/hardware/layer_clock.h"
 
 namespace ledcube {
 
 /*!
- * \brief Timer1 of an ATmega328P, as on the Uno and the Nano, as the clock of
- *        LedCube::Update().
+ * \brief A timer of AtmegaTimer, Timer1 on the Uno and the Nano, as the clock
+ *        of LedCube::Update().
  *
- * It interrupts 800 times a second, so that the cube shows 100 frames a
- * second, 8 layers each; the sketch calls Update() from the interrupt:
+ * Given to a LedCube as its timer, `LedCube<11, 13, 10, Timer<1>>`, it calls
+ * Update() 800 times a second, so that the cube shows 100 frames a second, 8
+ * layers each, from LedCube::Start() on:
  *
  * \code{.cpp}
- * ISR(TIMER1_COMPA_vect) { cube.Update(); }
+ * ledcube::LedCube<11, 13, 10, ledcube::Timer<1>> cube;
  *
  * void setup() {
  *   cube.Begin();
  *   ledcube::Discard(cube.Start());  // cannot fail after Begin()
- *   ledcube::Atmega328pTimer1::Begin();
  * }
  * \endcode
  *
- * Timer1 is then taken: the Servo library, and `analogWrite()` on pins 9 and
- * 10, which use it as well, no longer work.
+ * The timer is then the cube's, its interrupts AtmegaTimer's: the Servo
+ * library, and `analogWrite()` on pins 9 and 10, which use Timer1 as well, no
+ * longer work.
  *
- * Given to a LedCube as its timer, `LedCube<11, 13, 10, Atmega328pTimer1>`, it
- * dims the cube as well: its interrupt of compare match B lights each layer
- * late, for the time the brightness asks, and the sketch calls Light() from
- * it, see LedCube::SetBrightness().
+ * It dims the cube as well: its interrupt of compare match B lights each layer
+ * late, for the time the brightness asks, and calls Light(), see
+ * LedCube::SetBrightness().
+ *
+ * \tparam Number The number of the timer, 1.
  */
-class Atmega328pTimer1 {
+template <uint8_t Number>
+class Timer {
  public:
   /*! \brief It lights a layer late, so that a LedCube can dim through it. */
   static constexpr bool kDims{true};
@@ -52,12 +58,27 @@ class Atmega328pTimer1 {
   using Image = Frame;
 
   /*!
-   * \brief Starts the timer and its interrupt of compare match A.
+   * \brief Sets the timer up, stopped, to call the callbacks of LedCube.
    *
-   * Called once, in `setup()`, before the interrupts the sketch enables: a
-   * register of 16 bits is written in two steps.
+   * LedCube::Begin() calls it. A timer that another cube began before is the
+   * new cube's from then on, at the brightness it had.
+   *
+   * \param[in] callbacks What its interrupts call.
    */
-  static void Begin() { internal::BeginLayerClock(); }
+  static void Begin(internal::LayerCallbacks callbacks) {
+    Clock::Begin(callbacks);
+  }
+
+  /*!
+   * \brief Starts the timer. LedCube::Start() calls it.
+   *
+   * \return Ok, or Error::kWrongState where the timer runs already, started by
+   *         another than the cube.
+   */
+  static utl::Status Start() { return Clock::Start(); }
+
+  /*! \brief Stops the timer. LedCube::Stop() calls it. */
+  static void Stop() { Clock::Stop(); }
 
   /*!
    * \brief Lights each layer for the time of `level`, by the interrupt of
@@ -68,19 +89,17 @@ class Atmega328pTimer1 {
    *
    * \param[in] level The brightness.
    * \pre `level` is at most kMaxBrightness.
-   * \pre Begin() was called: the core leaves Timer1 a PWM, where OCR1B takes a
-   *      value only at the top of the count, so the next Begin() would find it
-   *      unwritten.
+   * \pre Begin() was called: the timer takes a compare only once it is begun.
    */
   static void SetBrightness(uint8_t level) {
     // The interrupt off first: one that came between the level and the count
     // would light a layer of the new level at the old time.
-    internal::StopLightingLayersLate();
+    Clock::StopLightingLate();
     internal::LevelsBelowFull() = static_cast<uint8_t>(kMaxBrightness - level);
     bool const dims{(level != 0u) && (level < kMaxBrightness)};
     if (dims) {
       uint16_t const lit_fraction{internal::ToLitFraction(level)};
-      internal::LightLayersLate(internal::ToLightAt(lit_fraction));
+      Clock::LightLate(internal::ToLightAt(lit_fraction));
     }
   }
 
@@ -123,8 +142,11 @@ class Atmega328pTimer1 {
   static uint8_t Brightness() {
     return static_cast<uint8_t>(kMaxBrightness - internal::LevelsBelowFull());
   }
+
+ private:
+  using Clock = internal::LayerClock<Number>;
 };
 
 }  // namespace ledcube
 
-#endif  // LEDCUBE_SRC_LEDCUBE_HARDWARE_ATMEGA328PTIMER1_H_
+#endif  // LEDCUBE_SRC_LEDCUBE_HARDWARE_TIMER_H_

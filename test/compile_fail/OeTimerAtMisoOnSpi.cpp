@@ -10,9 +10,9 @@
 #define LEDCUBE_USE_SPI 1
 
 #include "ledcube/LedCube.h"
-#include "ledcube/hardware/Atmega328pTimer1Oe.h"
+#include "ledcube/hardware/OeTimer.h"
 
 void Case() {
-  ledcube::LedCube<11, 13, 10, ledcube::Atmega328pTimer1Oe<12>> cube;
+  ledcube::LedCube<11, 13, 10, ledcube::OeTimer<1, 12>> cube;
   cube.Update();
 }

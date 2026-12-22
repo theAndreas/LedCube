@@ -11,6 +11,9 @@
 
 #include <Arduino.h>
 #include <LedCube.h>
+// After LedCube.h, which takes AtmegaTimer in, as arduino-cli finds a library
+// only by a header it has seen.
+#include <AtmegaTimer.h>
 #include <avr/interrupt.h>
 #include <avr/io.h>
 #include <avr/pgmspace.h>
@@ -45,7 +48,8 @@ constexpr uint8_t kChainPins{0x2Cu};
 constexpr uint8_t kClockPins{0x24u};
 
 #if !LEDCUBE_USE_SPI
-// Timer1 without a prescaler counts each cycle of the CPU.
+// Timer1 without a prescaler counts each cycle of the CPU, as AtmegaTimer
+// runs it for the cube.
 constexpr uint8_t kCountEachCycle{_BV(CS10)};
 // At 800 Hz per layer, as roadmap.md D-1 plans, the timer's interrupt comes
 // every 20000 cycles; Update() takes an eighth of them at most.
@@ -53,20 +57,20 @@ constexpr uint16_t kUpdateBudget{2500u};
 #endif
 
 // With Timer1, so that it dims, as SetBrightness() asks.
-using Cube = ledcube::LedCube<kDataPin, kClockPin, kStoragePin,
-                              ledcube::Atmega328pTimer1>;
+using Timer = ledcube::Timer<1>;
+using Cube = ledcube::LedCube<kDataPin, kClockPin, kStoragePin, Timer>;
 
 Cube cube;
 
 // The same chain with OE at D9, bit 1 of port B, which a pulse dims by.
 constexpr uint8_t kOutputEnablePin{9};
 constexpr uint8_t kOutputEnableBit{PB1};
-using OeTimer = ledcube::Atmega328pTimer1Oe<kOutputEnablePin>;
+using OeTimer = ledcube::OeTimer<1, kOutputEnablePin>;
 ledcube::LedCube<kDataPin, kClockPin, kStoragePin, OeTimer> oe_cube;
 
 // The same chain showing pictures by BAM, a local of its check: two cubes of
 // pictures, 519 B each, would leave too little RAM for the stack.
-using BamTimer = ledcube::Atmega328pTimer1Bam;
+using BamTimer = ledcube::BamTimer<1>;
 using BamCube = ledcube::LedCube<kDataPin, kClockPin, kStoragePin, BamTimer>;
 // The least level it takes above 0: the zeros after plane 0 take longer
 // bit-banged than by the SPI.
@@ -78,19 +82,26 @@ constexpr uint8_t kLeastBamLevel{13u};
 
 // The same chain with OE at D9 showing pictures by BAM, a local of its check
 // as well.
-using OeBamTimer = ledcube::Atmega328pTimer1OeBam<kOutputEnablePin>;
+using OeBamTimer = ledcube::OeBamTimer<1, kOutputEnablePin>;
 using OeBamCube =
     ledcube::LedCube<kDataPin, kClockPin, kStoragePin, OeBamTimer>;
 
-// The interrupts of Timer1 since the check that counts them set it to 0.
+// The interrupts of Timer1 at the top since the check that counts them set it
+// to 0.
 uint8_t volatile interrupts_counted{0};
+#if !LEDCUBE_USE_SPI
 // The interrupts of compare match B since the check that counts them set it
 // to 0.
 uint8_t volatile lights_counted{0};
-// The count of Timer1 when compare match B lit the layer last, and when
-// compare match A darkened it after; read in a critical section (AVR-2).
+// The count of Timer1 when compare match B lit the layer last.
 uint16_t volatile lit_at{0};
+#endif
+// The count of Timer1 when the top darkened the layer lit last; read, as
+// lit_at, in a critical section (AVR-2).
 uint16_t volatile dark_at{0};
+// What Timer1 called at the top before CountedUpdate() took its place: the
+// cube's Update(), as Begin() gave it.
+atmega_timer::Callback update{nullptr};
 uint8_t failed{0};
 
 // Prints "pass" or "FAIL" and what was checked, and counts a failure.
@@ -112,7 +123,35 @@ void ShowNextFrame() {
   }
 }
 
+// The interrupt at the top, counted and timed, as the cube's Update() is
+// called from it.
+void CountedUpdate() {
+  dark_at = TCNT1;
+  interrupts_counted = static_cast<uint8_t>(interrupts_counted + 1u);
+  update();
+}
+
 #if !LEDCUBE_USE_SPI
+// The interrupt of compare match B, counted and timed, as the cube's Light()
+// is called from it.
+void CountedLight() {
+  lit_at = TCNT1;
+  lights_counted = static_cast<uint8_t>(lights_counted + 1u);
+  cube.Light();
+}
+
+// Sets the cube to `level`, below the full, and its compare match B to call
+// CountedLight() where it called the cube's Light().
+void SetCountedBrightness(uint8_t level) {
+  // Cannot fail: the levels below the full are levels.
+  ledcube::Discard(cube.SetBrightness(level));
+  // Cannot fail: the timer is begun, the callback set, and OCR1B the point
+  // SetBrightness() set, at most the top.
+  atmega_timer::Discard(
+      atmega_timer::timer1_ctc.EnableCompareAt<atmega_timer::Channel::kB>(
+          OCR1B, CountedLight));
+}
+
 // Runs the tasks up to the one that shows the next frame.
 void RunToTheNextFrame() {
   while (cube.current_layer() < ledcube::kLayers) {
@@ -172,9 +211,9 @@ uint8_t NextRowAtZ6() {
 
 #if !LEDCUBE_USE_SPI
 // The counts of Timer1 a layer was lit last, from the interrupt of compare
-// match B that lit it to that of compare match A that darkened it, at kTop.
+// match B that lit it to that at the top that darkened it.
 uint16_t LitTicks() {
-  constexpr uint16_t kCountsPerLayer{2500u};
+  constexpr uint16_t kCountsPerLayer{20000u};
   uint16_t lit{0};
   uint16_t dark{0};
   ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
@@ -184,38 +223,34 @@ uint16_t LitTicks() {
   return kCountsPerLayer - lit + dark;
 }
 
-// The cycles of the Update() of `oe_cube` that shows layer 1 at `level`,
-// counted by Timer1 with the interrupts off.
+/*
+ * The cycles of `call`, counted by Timer1, stopped before and after, with the
+ * interrupts off: its clock alone is switched, so that the mode AtmegaTimer set
+ * stays. The interrupts of Timer1 are off after it, which a cube turns on and
+ * which the check calls itself.
+ */
+template <typename Call>
+uint16_t CyclesOf(Call const& call) {
+  uint16_t cycles{0};
+  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+    utl::Bit<uint8_t>::SetBits(TCCR1B, kCountEachCycle);
+    TCNT1 = 0u;
+    call();
+    cycles = TCNT1;
+    utl::Bit<uint8_t>::ClearBits(TCCR1B, kCountEachCycle);
+    TIMSK1 = 0u;
+  }
+  return cycles;
+}
+
+// The cycles of the Update() of `oe_cube` that shows layer 1 at `level`.
 uint16_t CyclesOfUpdateByOe(uint8_t level) {
   // Cannot fail: each of the 256 is a level.
   ledcube::Discard(oe_cube.SetBrightness(level));
   while (oe_cube.current_layer() != 1u) {
     oe_cube.Update();
   }
-  uint16_t cycles{0};
-  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
-    TCNT1 = 0u;
-    oe_cube.Update();
-    cycles = TCNT1;
-  }
-  return cycles;
-}
-
-/*
- * The cycles of `call`, counted by Timer1 with the interrupts off; the
- * interrupts of Timer1 off after it, which the cube of pictures turns on, as
- * the sketch's call those of the other cube.
- */
-template <typename Call>
-uint16_t CyclesOf(Call const& call) {
-  uint16_t cycles{0};
-  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
-    TCNT1 = 0u;
-    call();
-    cycles = TCNT1;
-    TIMSK1 = 0u;
-  }
-  return cycles;
+  return CyclesOf([] { oe_cube.Update(); });
 }
 
 // Runs a layer of the cube of pictures, as its two interrupts would.
@@ -277,14 +312,14 @@ BamCycles MostCyclesUpToTheEndOfTheRefresh(BamCube& bam_cube) {
 
 /*
  * Checks that the interrupts of the cube of pictures take no more cycles than
- * Atmega328pTimer1Bam makes its slices for, at a picture of 11 levels, and
- * the Light() that copies the next.
+ * BamTimer makes its slices for, at a picture of 11 levels, and the Light()
+ * that copies the next.
  */
 void CheckBamCycles(BamCube& bam_cube) {
-  TCCR1A = 0u;
-  TCCR1B = kCountEachCycle;
-  // Cannot fail: the cube is ready after Begin(), and shows nothing yet.
+  // Cannot fail: the cube is ready after Begin(), and shows nothing yet. Its
+  // timer stopped, as the check calls the interrupts' functions itself.
   ledcube::Discard(bam_cube.Start());
+  BamTimer::Stop();
   ledcube::Discard(
       bam_cube.Draw([](ledcube::Picture& picture) { DrawLevels(picture); }));
   ledcube::Discard(bam_cube.SetNextFrameReady());
@@ -306,13 +341,13 @@ void CheckBamCycles(BamCube& bam_cube) {
   uint16_t const longest_plane{
       utl::Max(utl::Max(plane_2, plane_1), most.plane)};
   Check(utl::Max(swapping, most.update) <= BamTimer::kUpdateCycles,
-        F("Update shifts plane 3 within the cycles of Atmega328pTimer1Bam"));
+        F("Update shifts plane 3 within the cycles of BamTimer"));
   Check(longest_plane <= BamTimer::kPlaneCycles,
-        F("Light shifts a plane within the cycles of Atmega328pTimer1Bam"));
+        F("Light shifts a plane within the cycles of BamTimer"));
   Check(copying <= (BamTimer::kPlaneCycles + BamTimer::kCopyCycles),
-        F("Light of plane 3 copies within the cycles of Atmega328pTimer1Bam"));
+        F("Light of plane 3 copies within the cycles of BamTimer"));
   Check(utl::Max(zeros, most.zeros) <= BamTimer::kZerosCycles,
-        F("Light shifts the zeros within the cycles of Atmega328pTimer1Bam"));
+        F("Light shifts the zeros within the cycles of BamTimer"));
 }
 
 // The most cycles of the cube of pictures with OE over the layers left up to
@@ -332,17 +367,19 @@ BamCycles MostPulseCyclesUpToTheEndOfTheRefresh(OeBamCube& oe_bam_cube) {
 
 /*
  * Checks that the interrupts of the cube of pictures with OE take no more
- * cycles than Atmega328pTimer1OeBam makes its slices for: at level 1, where
+ * cycles than OeBamTimer makes its slices for: at level 1, where
  * each plane is a pulse of a loop, 4 cycles, and the last copies the next
  * picture; and at a level where planes 0 and 1 are pulses, and planes 3 and 2
  * are lit from one interrupt to the next.
  */
 void CheckOeBamCycles(OeBamCube& oe_bam_cube) {
-  TCCR1A = 0u;
-  TCCR1B = kCountEachCycle;
-  // None can fail: the cube is ready after Begin(), shows nothing yet, and 1
-  // is a level.
+  /*
+   * None can fail: the cube is ready after Begin(), shows nothing yet, and 1
+   * is a level. Its timer stopped, as the check calls the interrupts'
+   * functions itself.
+   */
   ledcube::Discard(oe_bam_cube.Start());
+  OeBamTimer::Stop();
   ledcube::Discard(oe_bam_cube.SetBrightness(1u));
   ledcube::Discard(
       oe_bam_cube.Draw([](ledcube::Picture& picture) { DrawLevels(picture); }));
@@ -366,14 +403,14 @@ void CheckOeBamCycles(OeBamCube& oe_bam_cube) {
       utl::Max(utl::Max(utl::Max(plane_0, plane_1), plane_2), most.plane)};
   constexpr uint16_t kLoop{4u};
   Check(utl::Max(swapping, most.update) <= BamTimer::kUpdateCycles,
-        F("Update shifts plane 0 within the cycles of Atmega328pTimer1OeBam"));
+        F("Update shifts plane 0 within the cycles of OeBamTimer"));
   Check(longest <= (OeBamTimer::kPulseCycles + kLoop),
-        F("Light pulses a plane within the cycles of Atmega328pTimer1OeBam"));
+        F("Light pulses a plane within the cycles of OeBamTimer"));
   Check(copying <= (OeBamTimer::kPulseCycles + kLoop + BamTimer::kCopyCycles),
         F("Light of the last pulse copies within those cycles"));
 
   // Bit-banged, planes 0 and 1 are pulses at level 140, from the next
-  // Update() on, as the tests of Atmega328pTimer1OeBam show on the host.
+  // Update() on, as the tests of OeBamTimer show on the host.
   uint8_t const volatile two_pulses{140u};
   // Cannot fail: every level is one.
   ledcube::Discard(oe_bam_cube.SetBrightness(two_pulses));
@@ -393,40 +430,28 @@ void CheckOeBamCycles(OeBamCube& oe_bam_cube) {
         utl::Max(most_zeros, CyclesOf([&oe_bam_cube] { oe_bam_cube.Light(); }));
   }
   Check(most_plane <= BamTimer::kPlaneCycles,
-        F("Light shows a long plane within the cycles of "
-          "Atmega328pTimer1OeBam"));
+        F("Light shows a long plane within the cycles of OeBamTimer"));
   Check(most_zeros <= BamTimer::kZerosCycles,
         F("Light of the last long plane shifts the zeros within those cycles"));
 }
 
-// The cycles of one Update(), counted by Timer1 with the interrupts off.
-uint16_t CyclesOfUpdate() {
-  uint16_t cycles{0};
-  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
-    TCNT1 = 0u;
-    cube.Update();
-    cycles = TCNT1;
-  }
-  return cycles;
-}
 #endif
 
 // Checks the cube of pictures, in a function of its own for its RAM.
 void CheckBam() {
-  // The cube of pictures takes the chain and Timer1 over, without its
-  // interrupts. Its bound in an int of 16 bits, from the table in flash.
+  // The level of the timers before, which share it, is none of its own:
+  // the full, which Begin() sets the timer to.
+  BamTimer::SetBrightness(BamTimer::kMaxBrightness);
+  // The cube of pictures takes the chain and Timer1 over, stopped. Its bound
+  // in an int of 16 bits, from the table in flash.
   BamCube bam_cube;
   bam_cube.Begin();
-  // The level of the timers before, which share it, is none of its own.
-  BamTimer::SetBrightness(BamTimer::kMaxBrightness);
-  BamTimer::Begin();
-  TIMSK1 = 0u;
   uint8_t const volatile least{kLeastBamLevel};
   bool const takes_least{BamTimer::TakesLevel(least)};
   bool const refuses_below{
       !BamTimer::TakesLevel(static_cast<uint8_t>(least - 1u))};
   Check(takes_least && refuses_below,
-        F("Atmega328pTimer1Bam takes the levels down to its bound"));
+        F("BamTimer takes the levels down to its bound"));
 #if !LEDCUBE_USE_SPI
   CheckBamCycles(bam_cube);
 #endif
@@ -435,31 +460,14 @@ void CheckBam() {
 #if !LEDCUBE_USE_SPI
 // Checks the cube of pictures with OE, in a function of its own for its RAM.
 void CheckOeBam() {
-  // It takes the chain and Timer1 over, without its interrupts.
+  // It takes the chain and Timer1 over, stopped.
   OeBamCube oe_bam_cube;
   oe_bam_cube.Begin();
-  OeBamTimer::Begin();
-  TIMSK1 = 0u;
   CheckOeBamCycles(oe_bam_cube);
 }
 #endif
 
 }  // namespace
-
-// Timer1's second interrupt, which a brightness below the full turns on, as a
-// sketch's.
-ISR(TIMER1_COMPB_vect) {
-  lit_at = TCNT1;
-  lights_counted = static_cast<uint8_t>(lights_counted + 1u);
-  cube.Light();
-}
-
-// Timer1's interrupt, once Atmega328pTimer1::Begin() started it, as a sketch's.
-ISR(TIMER1_COMPA_vect) {
-  dark_at = TCNT1;
-  interrupts_counted = static_cast<uint8_t>(interrupts_counted + 1u);
-  cube.Update();
-}
 
 void setup() {
   Serial.begin(115200);
@@ -499,6 +507,15 @@ void setup() {
   cube.Begin();
   Check(utl::Bit<uint8_t>::ReadBitGroup(DDRB, kChainPins) == kChainPins,
         F("Begin makes the pins of the chain outputs of port B"));
+  // What a sketch cannot get wrong: that AtmegaTimer runs Timer1 at each cycle
+  // for 800 layers a second, 20000 cycles each, as the library counts on.
+  Check(atmega_timer::timer1_ctc.GetTop() == 19999u,
+        F("Timer1 counts 20000 cycles a layer"));
+  // Its interrupt at the top counted, around the cube's Update().
+  update = atmega_timer::timer1_ctc.GetCallback();
+  // Cannot fail: Begin() has begun the timer, and the callback is set.
+  atmega_timer::Discard(
+      atmega_timer::timer1_ctc.AttachInterrupt(CountedUpdate));
 #if LEDCUBE_USE_SPI
   // What the host's mock cannot show: that avr-libc's bits of SPCR are those
   // the library sets.
@@ -507,8 +524,11 @@ void setup() {
         F("Begin makes the SPI the master of its bus"));
 #endif
 
-  // Cannot fail: the cube is ready after Begin().
+  // Cannot fail: the cube is ready after Begin(), and Timer1 not yet running.
   ledcube::Discard(cube.Start());
+  // Stopped again, so that the checks below call Update() themselves, up to
+  // the check of the timer.
+  Timer::Stop();
   cube.Update();
   Check(utl::Bit<uint8_t>::ReadBitGroup(PORTB, kClockPins) == 0u,
         F("Update leaves both clocks low"));
@@ -621,10 +641,6 @@ void setup() {
    * measured on the board (roadmap.md D-2).
    */
 
-  // The core sets Timer1 to a PWM of 8 bits; a count of each cycle is normal
-  // mode, with no prescaler.
-  TCCR1A = 0u;
-  TCCR1B = kCountEachCycle;
   /*
    * The dearest task: a full frame, which it swaps in and copies. None of
    * these can fail: the cube runs since setup() started it, and
@@ -633,12 +649,15 @@ void setup() {
   ledcube::Discard(cube.Draw([](ledcube::Frame& frame) { frame.SetVoxels(); }));
   ledcube::Discard(cube.SetNextFrameReady());
   RunToTheNextFrame();
-  Check(CyclesOfUpdate() <= kUpdateBudget,
+  Check(CyclesOf([] { cube.Update(); }) <= kUpdateBudget,
         F("Update shows a layer and swaps the frames in 2500 cycles"));
 
-  // From here on Timer1's interrupt calls Update(), as a sketch's does: 80
-  // times in 100 ms, one more or less as the count starts in between two.
-  ledcube::Atmega328pTimer1::Begin();
+  /*
+   * From here on Timer1's interrupt calls Update(), as for a sketch: 80 times
+   * in 100 ms, one more or less as the count starts in between two. Cannot
+   * fail: the timer is stopped.
+   */
+  ledcube::Discard(Timer::Start());
   interrupts_counted = 0u;
   delay(100);
   uint8_t const counted{interrupts_counted};
@@ -651,43 +670,41 @@ void setup() {
   delay(20);
   Check(!cube.next_frame_ready(), F("Timer1's interrupt shows the next frame"));
 
-  // Cannot fail: 8 is within the levels. Compare match B then lights each
-  // layer, 80 times in 100 ms, one more or less, as for compare match A.
-  ledcube::Discard(cube.SetBrightness(8u));
+  // Compare match B then lights each layer, 80 times in 100 ms, one more or
+  // less, as for the top.
+  SetCountedBrightness(8u);
   lights_counted = 0u;
   delay(100);
   uint8_t const lights{lights_counted};
   bool const each_layer{(lights >= 79u) && (lights <= 81u)};
   Check(each_layer, F("Timer1's second interrupt comes once a layer, dimmed"));
-  // Level 8 lights a layer 533 counts of the 2500, 267 us. Timer0's interrupt
-  // of millis(), some 80 cycles, may hold either edge back by 10 counts.
+  // Level 8 lights a layer 4270 counts of the 20000, 267 us. Timer0's
+  // interrupt of millis(), some 80 cycles, may hold either edge back by 80.
   uint16_t const lit_at_eight{LitTicks()};
-  bool const as_lit{(lit_at_eight >= 523u) && (lit_at_eight <= 543u)};
-  Check(as_lit, F("Level 8 lights a layer 533 counts of Timer1"));
+  bool const as_lit{(lit_at_eight >= 4190u) && (lit_at_eight <= 4350u)};
+  Check(as_lit, F("Level 8 lights a layer 4270 counts of Timer1"));
   /*
-   * Level 1 would light it 18 counts, but the 72 zeros Light() shifts after
-   * the layer, at 7 cycles a bit, hold the darkening interrupt back: some 77
-   * counts, 38 us, are the least a layer is lit, bit-banged (roadmap.md D-8).
-   * Cannot fail: 1 is a level.
+   * Level 1 would light it 147 counts, but the 72 zeros Light() shifts after
+   * the layer, at 7 cycles a bit, hold the darkening interrupt back: some 640
+   * counts, 40 us, are the least a layer is lit, bit-banged (roadmap.md D-8).
    */
-  ledcube::Discard(cube.SetBrightness(1u));
+  SetCountedBrightness(1u);
   delay(20);
   uint16_t const lit_at_one{LitTicks()};
-  bool const at_the_bound{(lit_at_one >= 70u) && (lit_at_one <= 90u)};
-  Check(at_the_bound, F("Level 1 lights a layer 70 to 90 counts"));
+  bool const at_the_bound{(lit_at_one >= 560u) && (lit_at_one <= 720u)};
+  Check(at_the_bound, F("Level 1 lights a layer 560 to 720 counts"));
 #endif
 
-  // The other cube takes the chain and Timer1 over, without its interrupts.
+  // The other cube takes the chain and Timer1 over, stopped.
   oe_cube.Begin();
-  OeTimer::Begin();
-  TIMSK1 = 0u;
   bool const is_output{utl::Bit<uint8_t>::ReadBit(DDRB, kOutputEnableBit)};
   bool const is_high{utl::Bit<uint8_t>::ReadBit(PORTB, kOutputEnableBit)};
   Check(is_output && !is_high, F("OE is an output at low after Begin"));
 #if !LEDCUBE_USE_SPI
-  TCCR1B = kCountEachCycle;
-  // Cannot fail: the cube is ready after Begin().
+  // Cannot fail: the cube is ready after Begin(), and Timer1 stopped. The
+  // timer stopped again, as the check calls Update() itself.
   ledcube::Discard(oe_cube.Start());
+  OeTimer::Stop();
   // 253 loops of 3 cycles at level 58, 2 at level 1; nothing else differs.
   uint16_t const longest{CyclesOfUpdateByOe(58u)};
   uint16_t const shortest{CyclesOfUpdateByOe(1u)};
