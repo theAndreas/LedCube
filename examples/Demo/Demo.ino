@@ -20,14 +20,18 @@ constexpr uint8_t kDataPin{MOSI};   // SER, the serial input of the first
 constexpr uint8_t kClockPin{SCK};   // SRCLK, the shift clock of every one
 constexpr uint8_t kStoragePin{SS};  // RCLK, the storage clock of every one
 /*
- * True to watch Update() on a scope at pin 7: high while it shows a layer, so
- * that a pulse is as long as Update() takes and the pulses come 800 times a
- * second. Written through the port register, 2 cycles, as digitalWrite()
- * would lengthen the pulse by its own microseconds; false leaves the pin alone.
+ * True to watch Update() on a scope at bit 7 of port D, pin 7 of the Uno and
+ * 38 of the Mega: high while it shows a layer, so that a pulse is as long as
+ * Update() takes and the pulses come 800 times a second. Written through the
+ * port register, 2 cycles, as digitalWrite() would lengthen the pulse by its
+ * own microseconds; false leaves the pin alone.
  */
 constexpr bool kMeasureUpdate{false};
+#ifdef __AVR_ATmega2560__
+constexpr uint8_t kMeasurePin{38};
+#else
 constexpr uint8_t kMeasurePin{7};
-// Pin 7 of the Uno is bit 7 of port D.
+#endif
 constexpr uint8_t kMeasureMask{utl::Bit<uint8_t>::ToMask(PD7)};
 // The refreshes each turn of the circles is shown: 200 ms at the 100 refreshes
 // a second that Timer1 gives.
