@@ -18,8 +18,8 @@ constexpr uint8_t kFront{0u};
 // Where on the ring a character comes in: the corner of the front and the
 // left, whose column the front's 8 end with.
 constexpr uint8_t kComingIn{kLastCoordinate};
-// Where on the ring the back starts, at its corner with the left: y = 0 of
-// the back, half the ring from the right of the front.
+// Where on the ring the corner of the left and the back lies, y = 0 of the
+// back: half the ring on from where the ring starts.
 constexpr uint8_t kBackOnRing{internal::kRingLength / 2u};
 // The flashes at the front, each a step dark and a step lit.
 constexpr uint8_t kFlashes{3u};
