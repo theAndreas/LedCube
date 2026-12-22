@@ -76,12 +76,7 @@ void FlyingText::EnterNextCharacter() {
 }
 
 bool FlyingText::ReadNextCharacter() {
-  while (position_ < text_.size()) {
-    if (internal::ReadNextGlyph(text_, &position_, &glyph_)) {
-      return true;
-    }
-  }
-  return false;
+  return internal::ReadGlyphOfNextCharacter(text_, &position_, &glyph_);
 }
 
 void FlyingText::EnterFlying() {

@@ -34,6 +34,15 @@ bool ReadNextGlyph(utl::flash_string_view text, size_t* position,
 bool ReadNextGlyph(utl::string_view text, size_t* position, SpriteGlyph* glyph);
 
 /*
+ * Reads the glyph of the next character of `text` from `*position` on that
+ * the font has a glyph for into `glyph`, past those it has none for, and
+ * moves `*position` past it; false where the rest of the text has none, with
+ * `*position` at its end.
+ */
+bool ReadGlyphOfNextCharacter(utl::flash_string_view text, size_t* position,
+                              SpriteGlyph* glyph);
+
+/*
  * The column of a face that a glyph `width` wide starts at, so that it lies
  * in the middle, a column more to the left where it cannot lie in the middle
  * exactly. `width` is 1 to 8.

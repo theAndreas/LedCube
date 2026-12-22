@@ -173,5 +173,50 @@ TEST(ReadNextGlyphTest, ReadsACharacterOfATextInRam) {
   EXPECT_EQ(glyph.columns, (Columns{{0x20u, 0x56u, 0x56u, 0x78u, 0x00u}}));
 }
 
+/*!
+ * Test that the glyph of the next character is read past the euro sign, which
+ * the font has no glyph for, and a continuation byte alone, and the position
+ * moved past the 'A' read.
+ */
+TEST(ReadGlyphOfNextCharacterTest, ReadsPastCharactersWithoutAGlyph) {
+  utl::flash_string_view const text{
+      F("\xE2\x82\xAC\x80"
+        "AB")};
+  size_t position{0u};
+  SpriteGlyph glyph{};
+
+  bool const found{ReadGlyphOfNextCharacter(text, &position, &glyph)};
+
+  EXPECT_TRUE(found);
+  EXPECT_EQ(position, 5u);
+  EXPECT_EQ(glyph.columns, (Columns{{0x7Eu, 0x11u, 0x11u, 0x7Eu, 0x00u}}));
+}
+
+/*!
+ * Test that a text whose rest has no character the font has a glyph for
+ * gives none, the position moved to its end.
+ */
+TEST(ReadGlyphOfNextCharacterTest, GivesNoneAtTheEndOfTheText) {
+  utl::flash_string_view const text{F("A\xE2\x82\xAC")};
+  size_t position{1u};
+  SpriteGlyph glyph{};
+
+  bool const found{ReadGlyphOfNextCharacter(text, &position, &glyph)};
+
+  EXPECT_FALSE(found);
+  EXPECT_EQ(position, 4u);
+}
+
+/*!
+ * Test that the empty text gives no glyph.
+ */
+TEST(ReadGlyphOfNextCharacterTest, GivesNoneForAnEmptyText) {
+  utl::flash_string_view const text{F("")};
+  size_t position{0u};
+  SpriteGlyph glyph{};
+
+  EXPECT_FALSE(ReadGlyphOfNextCharacter(text, &position, &glyph));
+}
+
 }  // namespace
 }  // namespace ledcube::internal
