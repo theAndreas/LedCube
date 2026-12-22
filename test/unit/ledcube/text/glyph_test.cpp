@@ -73,6 +73,26 @@ TEST(DrawGlyphColumnTest, LeavesTheOtherColumns) {
 }
 
 /*!
+ * Test that a glyph drawn across x lies in the middle of the plane at that x,
+ * its first column at the left seen from the front, y = 2 for 4 columns, and
+ * leaves the columns beside it, in its plane and in the next, as they were.
+ */
+TEST(DrawGlyphAcrossXTest, DrawsTheGlyphInTheMiddleOfThePlane) {
+  Frame frame;
+  frame.SetVoxels();
+  SpriteGlyph const glyph{4u, {{0x7Fu, 0x40u, 0x40u, 0x40u, 0x00u}}};
+
+  DrawGlyphAcrossX(frame, 4u, glyph);
+
+  EXPECT_EQ(frame.GetVoxelsZ(4u, 1u), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsZ(4u, 2u), 0xFEu);
+  EXPECT_EQ(frame.GetVoxelsZ(4u, 3u), 0x02u);
+  EXPECT_EQ(frame.GetVoxelsZ(4u, 5u), 0x02u);
+  EXPECT_EQ(frame.GetVoxelsZ(4u, 6u), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsZ(3u, 2u), 0xFFu);
+}
+
+/*!
  * Test that 'A' at the start of a text gives its glyph of 4 columns, whose
  * fifth is left dark, and moves the position past its one byte.
  */

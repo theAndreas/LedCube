@@ -6,8 +6,8 @@
 
 /*!
  * \file
- * \brief ReadNextGlyph() and DrawGlyphColumn(), which the text animations read
- *        and draw the glyphs of their text with.
+ * \brief ReadNextGlyph(), DrawGlyphColumn() and DrawGlyphAcrossX(), which the
+ *        text animations read and draw the glyphs of their text with.
  */
 
 #include <stddef.h>
@@ -55,6 +55,14 @@ struct ColumnAt {
  * the bits set and darkens the others. `at` lies within the cube.
  */
 void DrawGlyphColumn(Frame& frame, ColumnAt at, uint8_t pixels);
+
+/*
+ * Draws `glyph` in the middle of the plane across x at `x` of `frame`, read
+ * from the front: its first column at the left, the lower y, as
+ * FirstColumnInTheMiddle() places it. Only its columns change. `x` lies within
+ * the cube.
+ */
+void DrawGlyphAcrossX(Frame& frame, uint8_t x, SpriteGlyph const& glyph);
 
 }  // namespace internal
 /*! \endcond */
