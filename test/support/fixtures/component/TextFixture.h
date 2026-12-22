@@ -46,9 +46,8 @@ class TextTest : public CleanBoard {
 
   /*
    * The loop() of examples/ScrollingText, FlyingText, CirclingText and
-   * TurningCharacters: it
-   * starts `Text` of `args` on `player` at the start and each time it is
-   * done, and updates it on the cube of `board`.
+   * TurningCharacters: it starts `Text` of `args` on `player` at the start
+   * and each time it is done, and updates it on the cube of `board`.
    */
   template <typename Text, typename... Args>
   static auto StartingAnewOnceDone(Board& board, TextPlayer& player,

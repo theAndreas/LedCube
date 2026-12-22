@@ -51,7 +51,7 @@ namespace ledcube {
  * A Playlist makes each animation by its default constructor; a text of its
  * own holds one and gives it its text, as ScrollingText shows.
  *
- * It takes 24 bytes of RAM on the AVR.
+ * It takes 23 bytes of RAM on the AVR.
  */
 class TurningCharacters {
  public:
