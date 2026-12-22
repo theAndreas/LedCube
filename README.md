@@ -15,8 +15,8 @@ is built against, or take the `.zip` of a release on GitHub and add it in the Ar
 "Add .ZIP Library":
 
 ```bash
-git clone --branch v0.5.0 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
-git clone --branch v0.2.0 https://github.com/theAndreas/LedCube ~/Arduino/libraries/LedCube
+git clone --branch v0.13.3 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
+git clone --branch v0.3.0 https://github.com/theAndreas/LedCube ~/Arduino/libraries/LedCube
 ```
 
 It is built and checked for the Arduino Uno (`arduino:avr:uno`). On a board with an ATmega328P,
