@@ -57,6 +57,7 @@
 #include "ledcube/effect/SlidingCubes.h"      // IWYU pragma: export
 #include "ledcube/effect/SoundWave.h"         // IWYU pragma: export
 #include "ledcube/effect/SpinningPlane.h"     // IWYU pragma: export
+#include "ledcube/effect/SpinningSlab.h"      // IWYU pragma: export
 #include "ledcube/effect/Splash.h"            // IWYU pragma: export
 #include "ledcube/effect/Swarm.h"             // IWYU pragma: export
 #include "ledcube/effect/Tornado.h"           // IWYU pragma: export
