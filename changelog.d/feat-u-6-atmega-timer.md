@@ -24,5 +24,5 @@ timer as their first parameter, so that the Mega's Timer3 to Timer5 can follow.
   of 8; the levels light as long as before. Level 1 of `Timer<1>` lights a layer some 40 µs
   bit-banged, not 38, as each interrupt takes some 25 cycles more for the call through
   AtmegaTimer.
-- **Size:** on the Uno, the examples take 620 to 830 bytes more flash and 12 bytes more RAM, for
+- **Size:** on the Uno, the examples take 620 to 830 bytes more flash and 12 to 20 bytes more RAM, for
   AtmegaTimer's setup of the timer and its two interrupts.
