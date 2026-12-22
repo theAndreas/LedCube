@@ -43,12 +43,7 @@ void FlyingText::Step() {
 void FlyingText::Draw(Frame& frame) const {
   frame.ClearVoxels();
   if (phase_ != Phase::kDone) {
-    uint8_t const first{internal::FirstColumnInTheMiddle(glyph_.width)};
-    for (uint8_t index{0u}; index < glyph_.width; index++) {
-      uint8_t const y{static_cast<uint8_t>(first + index)};
-      internal::DrawGlyphColumn(frame, internal::ColumnAt{plane_, y},
-                                glyph_.columns[index]);
-    }
+    internal::DrawGlyphAcrossX(frame, plane_, glyph_);
   }
 }
 
@@ -81,12 +76,7 @@ void FlyingText::EnterNextCharacter() {
 }
 
 bool FlyingText::ReadNextCharacter() {
-  while (position_ < text_.size()) {
-    if (internal::ReadNextGlyph(text_, &position_, &glyph_)) {
-      return true;
-    }
-  }
-  return false;
+  return internal::ReadGlyphOfNextCharacter(text_, &position_, &glyph_);
 }
 
 void FlyingText::EnterFlying() {

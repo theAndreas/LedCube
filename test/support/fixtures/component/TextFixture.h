@@ -13,6 +13,7 @@
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Player.h"
 #include "ledcube/attributes.h"
+#include "ledcube/text/ArrivingText.h"
 #include "ledcube/text/CirclingText.h"
 #include "ledcube/text/CirclingTime.h"
 #include "ledcube/text/FlyingText.h"
@@ -26,7 +27,7 @@ namespace ledcube {
 
 // A Player of the texts, as a sketch that plays one of them.
 using TextPlayer = Player<ScrollingText, FlyingText, CirclingText, CirclingTime,
-                          TurningCharacters>;
+                          TurningCharacters, ArrivingText>;
 
 // What a cube shows at each of the first 40 steps of a text.
 using Steps = utl::array<Frame, 40>;
@@ -45,9 +46,10 @@ class TextTest : public CleanBoard {
       {kFront, kLeft, kBack, kRight}};
 
   /*
-   * The loop() of examples/ScrollingText, FlyingText, CirclingText and
-   * TurningCharacters: it starts `Text` of `args` on `player` at the start
-   * and each time it is done, and updates it on the cube of `board`.
+   * The loop() of examples/ScrollingText, FlyingText, CirclingText,
+   * TurningCharacters and ArrivingText: it starts `Text` of `args` on `player`
+   * at the start and each time it is done, and updates it on the cube of
+   * `board`.
    */
   template <typename Text, typename... Args>
   static auto StartingAnewOnceDone(Board& board, TextPlayer& player,

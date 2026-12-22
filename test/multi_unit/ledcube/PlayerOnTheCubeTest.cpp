@@ -16,6 +16,7 @@
 #include "ledcube/LedCube.h"
 #include "ledcube/animation/Player.h"
 #include "ledcube/effect/SineWave.h"
+#include "ledcube/text/ArrivingText.h"
 #include "ledcube/text/CirclingText.h"
 #include "ledcube/text/CirclingTime.h"
 #include "ledcube/text/FlyingText.h"
@@ -147,6 +148,22 @@ TEST_F(PlayerOnTheCubeTest, PlaysTurningCharacters) {
   ASSERT_EQ(cube.Start(), utl::Status::Ok());
   Player<TurningCharacters> player;
   player.Start<TurningCharacters>(F("Hi"), 60u);
+
+  EXPECT_EQ(player.Update(cube, 400u), utl::Status::Ok());
+
+  EXPECT_TRUE(cube.next_frame_ready());
+}
+
+/*!
+ * Test that a text whose characters come in round the left, fly to the front
+ * and flash there hands the running cube a frame on an update.
+ */
+TEST_F(PlayerOnTheCubeTest, PlaysAnArrivingText) {
+  LedCube<11, 13, 10> cube;
+  cube.Begin();
+  ASSERT_EQ(cube.Start(), utl::Status::Ok());
+  Player<ArrivingText> player;
+  player.Start<ArrivingText>(F("Hi"), 60u);
 
   EXPECT_EQ(player.Update(cube, 400u), utl::Status::Ok());
 

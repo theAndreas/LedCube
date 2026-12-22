@@ -524,6 +524,25 @@ void loop() {
 }
 ```
 
+`ledcube::ArrivingText` brings the characters of a text in one after another: each comes in at the
+corner of the front and the left face, runs a column each step along the left side and round the
+corner onto the back, along the belt `CirclingText` runs on, until it stands in the middle of the
+back, read from the front. From there it flies to the front as with `FlyingText`, and flashes
+there three times, each a step dark and a step lit; then the next comes in. Once the last has
+flashed, it is done. It draws in the same font, from the same UTF-8. `examples/ArrivingText` plays
+it:
+
+```cpp
+ledcube::Player<ledcube::ArrivingText> player;
+
+void loop() {
+  if (player.IsDone()) {  // at the start, and after the last character
+    player.Start<ledcube::ArrivingText>(F("LedCube"), uint16_t{60u});
+  }
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```
+
 ## Wiring
 
 The chain is nine 74HC595: one for the layers and one per row of a layer. For each layer,
@@ -578,17 +597,18 @@ What the examples take on the Uno:
 | Example | Flash, default | Flash, spi | RAM, default | RAM, spi |
 |---|---|---|---|---|
 | AnalogClock | 2452 | 2416 | 160 | 160 |
+| ArrivingText | 3032 | 2996 | 167 | 167 |
 | Brightness | 1388 | 1352 | 152 | 152 |
 | CirclingText | 3370 | 3334 | 170 | 170 |
 | CirclingTime | 3688 | 3652 | 179 | 179 |
 | Demo | 3634 | 3598 | 143 | 143 |
 | Effects | 23360 | 23324 | 273 | 273 |
-| FlyingText | 2766 | 2730 | 166 | 166 |
+| FlyingText | 2794 | 2758 | 166 | 166 |
 | Levels | 2040 | 1980 | 544 | 544 |
 | ScrollingText | 3432 | 3396 | 170 | 170 |
 | SelfCheck | 17500 | 12320 | 481 | 469 |
 | SineWave | 1376 | 1340 | 150 | 150 |
-| TurningCharacters | 3078 | 3042 | 172 | 172 |
+| TurningCharacters | 3082 | 3046 | 172 | 172 |
 <!-- /sizes -->
 
 ## Developing

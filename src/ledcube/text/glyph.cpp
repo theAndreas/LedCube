@@ -44,5 +44,13 @@ void DrawGlyphColumn(Frame& frame, ColumnAt at, uint8_t pixels) {
   }
 }
 
+void DrawGlyphAcrossX(Frame& frame, uint8_t x, SpriteGlyph const& glyph) {
+  uint8_t const first{FirstColumnInTheMiddle(glyph.width)};
+  for (uint8_t index{0u}; index < glyph.width; index++) {
+    uint8_t const y{static_cast<uint8_t>(first + index)};
+    DrawGlyphColumn(frame, ColumnAt{x, y}, glyph.columns[index]);
+  }
+}
+
 }  // namespace internal
 }  // namespace ledcube

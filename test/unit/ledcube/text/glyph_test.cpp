@@ -73,6 +73,26 @@ TEST(DrawGlyphColumnTest, LeavesTheOtherColumns) {
 }
 
 /*!
+ * Test that a glyph drawn across x lies in the middle of the plane at that x,
+ * its first column at the left seen from the front, y = 2 for 4 columns, and
+ * leaves the columns beside it, in its plane and in the next, as they were.
+ */
+TEST(DrawGlyphAcrossXTest, DrawsTheGlyphInTheMiddleOfThePlane) {
+  Frame frame;
+  frame.SetVoxels();
+  SpriteGlyph const glyph{4u, {{0x7Fu, 0x40u, 0x40u, 0x40u, 0x00u}}};
+
+  DrawGlyphAcrossX(frame, 4u, glyph);
+
+  EXPECT_EQ(frame.GetVoxelsZ(4u, 1u), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsZ(4u, 2u), 0xFEu);
+  EXPECT_EQ(frame.GetVoxelsZ(4u, 3u), 0x02u);
+  EXPECT_EQ(frame.GetVoxelsZ(4u, 5u), 0x02u);
+  EXPECT_EQ(frame.GetVoxelsZ(4u, 6u), 0xFFu);
+  EXPECT_EQ(frame.GetVoxelsZ(3u, 2u), 0xFFu);
+}
+
+/*!
  * Test that 'A' at the start of a text gives its glyph of 4 columns, whose
  * fifth is left dark, and moves the position past its one byte.
  */
@@ -151,6 +171,51 @@ TEST(ReadNextGlyphTest, ReadsACharacterOfATextInRam) {
   EXPECT_TRUE(found);
   EXPECT_EQ(position, 3u);
   EXPECT_EQ(glyph.columns, (Columns{{0x20u, 0x56u, 0x56u, 0x78u, 0x00u}}));
+}
+
+/*!
+ * Test that the glyph of the next character is read past the euro sign, which
+ * the font has no glyph for, and a continuation byte alone, and the position
+ * moved past the 'A' read.
+ */
+TEST(ReadGlyphOfNextCharacterTest, ReadsPastCharactersWithoutAGlyph) {
+  utl::flash_string_view const text{
+      F("\xE2\x82\xAC\x80"
+        "AB")};
+  size_t position{0u};
+  SpriteGlyph glyph{};
+
+  bool const found{ReadGlyphOfNextCharacter(text, &position, &glyph)};
+
+  EXPECT_TRUE(found);
+  EXPECT_EQ(position, 5u);
+  EXPECT_EQ(glyph.columns, (Columns{{0x7Eu, 0x11u, 0x11u, 0x7Eu, 0x00u}}));
+}
+
+/*!
+ * Test that a text whose rest has no character the font has a glyph for
+ * gives none, the position moved to its end.
+ */
+TEST(ReadGlyphOfNextCharacterTest, GivesNoneAtTheEndOfTheText) {
+  utl::flash_string_view const text{F("A\xE2\x82\xAC")};
+  size_t position{1u};
+  SpriteGlyph glyph{};
+
+  bool const found{ReadGlyphOfNextCharacter(text, &position, &glyph)};
+
+  EXPECT_FALSE(found);
+  EXPECT_EQ(position, 4u);
+}
+
+/*!
+ * Test that the empty text gives no glyph.
+ */
+TEST(ReadGlyphOfNextCharacterTest, GivesNoneForAnEmptyText) {
+  utl::flash_string_view const text{F("")};
+  size_t position{0u};
+  SpriteGlyph glyph{};
+
+  EXPECT_FALSE(ReadGlyphOfNextCharacter(text, &position, &glyph));
 }
 
 }  // namespace

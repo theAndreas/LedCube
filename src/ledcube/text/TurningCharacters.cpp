@@ -111,12 +111,7 @@ void TurningCharacters::EnterNextPair() {
 }
 
 bool TurningCharacters::ReadNextCharacter(SpriteGlyph* glyph) {
-  while (position_ < text_.size()) {
-    if (internal::ReadNextGlyph(text_, &position_, glyph)) {
-      return true;
-    }
-  }
-  return false;
+  return internal::ReadGlyphOfNextCharacter(text_, &position_, glyph);
 }
 
 void TurningCharacters::EnterHolding() {
