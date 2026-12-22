@@ -503,6 +503,26 @@ void loop() {
 }
 ```
 
+`ledcube::TurningCharacters` shows the characters of a text two at a time, the first in the middle
+of the front face and the second in the middle of the back, each reading from outside, and turns
+the pair about the cube's upright axis: it holds for 8 steps, then turns a quarter, a column each
+step along the belt `CirclingText` runs on, so that in 7 steps each character has gone round a
+corner onto the next side face. After four quarters the pair is back where it started, and the
+next takes its place; the last character of an odd number turns alone. Once the last pair has gone
+round, it is done. It draws in the same font, from the same UTF-8. `examples/TurningCharacters`
+plays it:
+
+```cpp
+ledcube::Player<ledcube::TurningCharacters> player;
+
+void loop() {
+  if (player.IsDone()) {  // at the start, and after the last pair
+    player.Start<ledcube::TurningCharacters>(F("LedCube"), uint16_t{60u});
+  }
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```
+
 ## Wiring
 
 The chain is nine 74HC595: one for the layers and one per row of a layer. For each layer,
