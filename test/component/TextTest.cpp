@@ -3,8 +3,8 @@
 
 /*
  * A sketch that plays a text by a Player: the README's "Text", with
- * ScrollingText, FlyingText, CirclingText, CirclingTime and TurningCharacters
- * as their examples play them.
+ * ScrollingText, FlyingText, CirclingText, CirclingTime, TurningCharacters and
+ * ArrivingText as their examples play them.
  */
 
 #include <Arduino.h>
@@ -13,6 +13,7 @@
 #include <utl/array.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/text/ArrivingText.h"
 #include "ledcube/text/CirclingText.h"
 #include "ledcube/text/CirclingTime.h"
 #include "ledcube/text/FlyingText.h"
@@ -346,6 +347,68 @@ TEST_F(TextTest, TurnsAgainOnceStartedAnewAsTheExampleDoes) {
   TextPlayer player;
   auto const loop{StartingAnewOnceDone<TurningCharacters>(
       board, player, F("AB"), uint16_t{100u})};
+
+  board.Run(450u, loop);
+  Frame const first_run{SeenOverARefresh(board, loop)};
+  RunUntilDone(board, player, loop);
+  board.Run(450u, loop);
+  Frame const second_run{SeenOverARefresh(board, loop)};
+
+  EXPECT_GT(CountLit(first_run), 0u);
+  EXPECT_EQ(CountDiffering(first_run, second_run), 0u);
+}
+
+/*!
+ * Test that ArrivingText on "AB", whose "A" has the columns 0x7E, 0x11, 0x11
+ * and 0x7E, brings each character in at the left, round onto the back, to
+ * the front, and flashes it there.
+ *
+ * - Before its first step a column is lit at the corner of the front and the
+ *   left, which no side face counts between its corners.
+ * - After its 12th "A" stands in the middle of the back, the plane x 7 alone.
+ * - After its 19th it stands at the front, in the middle of it.
+ * - After its 20th the cube is dark, the first flash; after its 21st it is lit
+ *   again.
+ * - After its 26th "B" comes in at the corner.
+ */
+TEST_F(TextTest, BringsEachCharacterInRoundTheLeftToTheFront) {
+  Board board;
+  Start(board);
+  TextPlayer player;
+  player.Start<ArrivingText>(F("AB"), uint16_t{100u});
+
+  Frame const coming_in{SeeAtStep(board, player, 100u, 0u)};
+  Frame const at_the_back{SeeAtStep(board, player, 100u, 12u)};
+  Frame const at_the_front{SeeAtStep(board, player, 100u, 19u)};
+  Frame const flash_dark{SeeAtStep(board, player, 100u, 20u)};
+  Frame const flash_lit{SeeAtStep(board, player, 100u, 21u)};
+  Frame const next{SeeAtStep(board, player, 100u, 26u)};
+
+  EXPECT_EQ(LitFaces(coming_in), 0u);
+  EXPECT_GT(CountLit(coming_in), 0u);
+  EXPECT_EQ(LitPlanesAlongX(at_the_back), 0x80u);
+  EXPECT_EQ(LitPlanesAlongX(at_the_front), 0x01u);
+  EXPECT_EQ(GlyphColumnAt(at_the_front, 0u, 2u), 0x7Eu);
+  EXPECT_EQ(GlyphColumnAt(at_the_front, 0u, 3u), 0x11u);
+  EXPECT_EQ(CountLit(flash_dark), 0u);
+  EXPECT_EQ(CountDiffering(at_the_front, flash_lit), 0u);
+  EXPECT_EQ(LitFaces(next), 0u);
+  EXPECT_GT(CountDiffering(coming_in, next), 0u);
+}
+
+/*!
+ * Test that the loop() of examples/ArrivingText, which starts the text anew
+ * once it is done, shows in its second run what it showed in its first.
+ *
+ * - Four steps into its second run the cube shows what it showed four steps
+ *   into its first.
+ */
+TEST_F(TextTest, ArrivesAgainOnceStartedAnewAsTheExampleDoes) {
+  Board board;
+  Start(board);
+  TextPlayer player;
+  auto const loop{StartingAnewOnceDone<ArrivingText>(board, player, F("A"),
+                                                     uint16_t{100u})};
 
   board.Run(450u, loop);
   Frame const first_run{SeenOverARefresh(board, loop)};

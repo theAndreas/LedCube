@@ -524,6 +524,25 @@ void loop() {
 }
 ```
 
+`ledcube::ArrivingText` brings the characters of a text in one after another: each comes in at the
+corner of the front and the left face, runs a column each step along the left side and round the
+corner onto the back, along the belt `CirclingText` runs on, until it stands in the middle of the
+back, read from the front. From there it flies to the front as with `FlyingText`, and flashes
+there three times, each a step dark and a step lit; then the next comes in. Once the last has
+flashed, it is done. It draws in the same font, from the same UTF-8. `examples/ArrivingText` plays
+it:
+
+```cpp
+ledcube::Player<ledcube::ArrivingText> player;
+
+void loop() {
+  if (player.IsDone()) {  // at the start, and after the last character
+    player.Start<ledcube::ArrivingText>(F("LedCube"), uint16_t{60u});
+  }
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```
+
 ## Wiring
 
 The chain is nine 74HC595: one for the layers and one per row of a layer. For each layer,
