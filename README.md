@@ -587,6 +587,7 @@ What the examples take on the Uno:
 | ScrollingText | 3432 | 3396 | 170 | 170 |
 | SelfCheck | 17500 | 12320 | 481 | 469 |
 | SineWave | 1376 | 1340 | 150 | 150 |
+| TurningCharacters | 3078 | 3042 | 172 | 172 |
 <!-- /sizes -->
 
 ## Developing
