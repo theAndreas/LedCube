@@ -18,14 +18,15 @@
 #include "ledcube/text/FlyingText.h"
 #include "ledcube/text/ScrollingText.h"
 #include "ledcube/text/TimeOfDay.h"
+#include "ledcube/text/TurningCharacters.h"
 #include "test/support/board.h"
 #include "test/support/frames.h"
 
 namespace ledcube {
 
 // A Player of the texts, as a sketch that plays one of them.
-using TextPlayer =
-    Player<ScrollingText, FlyingText, CirclingText, CirclingTime>;
+using TextPlayer = Player<ScrollingText, FlyingText, CirclingText, CirclingTime,
+                          TurningCharacters>;
 
 // What a cube shows at each of the first 40 steps of a text.
 using Steps = utl::array<Frame, 40>;
@@ -37,13 +38,16 @@ class TextTest : public CleanBoard {
   static constexpr uint8_t kLeft{0x02u};
   static constexpr uint8_t kBack{0x04u};
   static constexpr uint8_t kRight{0x08u};
+  // The faces a pair of TurningCharacters stands on.
+  static constexpr uint8_t kFrontAndBack{kFront | kBack};
+  static constexpr uint8_t kLeftAndRight{kLeft | kRight};
   static constexpr utl::array<uint8_t, 4> kFaces{
       {kFront, kLeft, kBack, kRight}};
 
   /*
-   * The loop() of examples/ScrollingText, FlyingText and CirclingText: it
-   * starts `Text` of `args` on `player` at the start and each time it is
-   * done, and updates it on the cube of `board`.
+   * The loop() of examples/ScrollingText, FlyingText, CirclingText and
+   * TurningCharacters: it starts `Text` of `args` on `player` at the start
+   * and each time it is done, and updates it on the cube of `board`.
    */
   template <typename Text, typename... Args>
   static auto StartingAnewOnceDone(Board& board, TextPlayer& player,

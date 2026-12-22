@@ -21,6 +21,7 @@
 #include "ledcube/text/FlyingText.h"
 #include "ledcube/text/ScrollingText.h"
 #include "ledcube/text/TimeOfDay.h"
+#include "ledcube/text/TurningCharacters.h"
 #include "test/support/fixtures/multi_unit/ledcube/PlayerOnTheCubeFixture.h"
 
 namespace ledcube {
@@ -130,6 +131,22 @@ TEST_F(PlayerOnTheCubeTest, PlaysACirclingTime) {
   ASSERT_EQ(cube.Start(), utl::Status::Ok());
   Player<CirclingTime> player;
   player.Start<CirclingTime>(TimeOfDay{9u, 5u}, 100u);
+
+  EXPECT_EQ(player.Update(cube, 400u), utl::Status::Ok());
+
+  EXPECT_TRUE(cube.next_frame_ready());
+}
+
+/*!
+ * Test that a text whose characters turn in pairs about the cube's upright
+ * axis hands the running cube a frame on an update.
+ */
+TEST_F(PlayerOnTheCubeTest, PlaysTurningCharacters) {
+  LedCube<11, 13, 10> cube;
+  cube.Begin();
+  ASSERT_EQ(cube.Start(), utl::Status::Ok());
+  Player<TurningCharacters> player;
+  player.Start<TurningCharacters>(F("Hi"), 60u);
 
   EXPECT_EQ(player.Update(cube, 400u), utl::Status::Ok());
 

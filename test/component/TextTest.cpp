@@ -3,8 +3,8 @@
 
 /*
  * A sketch that plays a text by a Player: the README's "Text", with
- * ScrollingText, FlyingText, CirclingText and CirclingTime as their examples
- * play them.
+ * ScrollingText, FlyingText, CirclingText, CirclingTime and TurningCharacters
+ * as their examples play them.
  */
 
 #include <Arduino.h>
@@ -18,6 +18,7 @@
 #include "ledcube/text/FlyingText.h"
 #include "ledcube/text/ScrollingText.h"
 #include "ledcube/text/TimeOfDay.h"
+#include "ledcube/text/TurningCharacters.h"
 #include "test/support/board.h"
 #include "test/support/fixtures/component/TextFixture.h"
 #include "test/support/frames.h"
@@ -300,6 +301,60 @@ TEST_F(TextTest, RunsTheTimeOfThenOnceStartedAnewAsTheExampleDoes) {
 
   EXPECT_EQ(CountDiffering(second_run, of_text), 0u);
   EXPECT_GT(CountDiffering(first_run, second_run), 0u);
+}
+
+/*!
+ * Test that TurningCharacters on "AB" shows the pair on opposite faces and
+ * turns it a quarter at a time, and is done after its round.
+ *
+ * - Before its first step "A" stands on the front and "B" on the back.
+ * - After its 14th, a quarter on, they stand on the left and the right.
+ * - After its 28th, a half on, they stand on the back and the front.
+ * - After its 56th, a round on, the cube is dark and the text done.
+ */
+TEST_F(TextTest, TurnsAPairOnOppositeFacesAQuarterAtATime) {
+  Board board;
+  Start(board);
+  TextPlayer player;
+  player.Start<TurningCharacters>(F("AB"), uint16_t{100u});
+
+  Frame const start{SeeAtStep(board, player, 100u, 0u)};
+  Frame const quarter{SeeAtStep(board, player, 100u, 14u)};
+  Frame const half{SeeAtStep(board, player, 100u, 28u)};
+  Frame const round{SeeAtStep(board, player, 100u, 56u)};
+
+  EXPECT_EQ(LitFaces(start), kFrontAndBack);
+  EXPECT_EQ(GlyphColumnAt(start, 0u, 2u), 0x7Eu);
+  EXPECT_EQ(GlyphColumnAt(start, 0u, 3u), 0x11u);
+  EXPECT_EQ(LitFaces(quarter), kLeftAndRight);
+  EXPECT_EQ(LitFaces(half), kFrontAndBack);
+  EXPECT_GT(CountDiffering(start, half), 0u);
+  EXPECT_EQ(CountLit(round), 0u);
+  EXPECT_TRUE(player.IsDone());
+}
+
+/*!
+ * Test that the loop() of examples/TurningCharacters, which starts the text
+ * anew once it is done, shows in its second run what it showed in its first.
+ *
+ * - Four steps into its second run the cube shows what it showed four steps
+ *   into its first.
+ */
+TEST_F(TextTest, TurnsAgainOnceStartedAnewAsTheExampleDoes) {
+  Board board;
+  Start(board);
+  TextPlayer player;
+  auto const loop{StartingAnewOnceDone<TurningCharacters>(
+      board, player, F("AB"), uint16_t{100u})};
+
+  board.Run(450u, loop);
+  Frame const first_run{SeenOverARefresh(board, loop)};
+  RunUntilDone(board, player, loop);
+  board.Run(450u, loop);
+  Frame const second_run{SeenOverARefresh(board, loop)};
+
+  EXPECT_GT(CountLit(first_run), 0u);
+  EXPECT_EQ(CountDiffering(first_run, second_run), 0u);
 }
 
 }  // namespace

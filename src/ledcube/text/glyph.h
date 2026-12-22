@@ -33,6 +33,15 @@ bool ReadNextGlyph(utl::flash_string_view text, size_t* position,
 // The same for a text in RAM.
 bool ReadNextGlyph(utl::string_view text, size_t* position, SpriteGlyph* glyph);
 
+/*
+ * The column of a face that a glyph `width` wide starts at, so that it lies
+ * in the middle, a column more to the left where it cannot lie in the middle
+ * exactly. `width` is 1 to 8.
+ */
+constexpr uint8_t FirstColumnInTheMiddle(uint8_t width) {
+  return static_cast<uint8_t>(static_cast<uint16_t>(kLedsPerSide - width) / 2u);
+}
+
 // The column of voxels along z at `x` and `y`, a type of its own, so that a
 // position and a glyph's pixels cannot be swapped (FN-16).
 struct ColumnAt {
