@@ -23,4 +23,14 @@ constexpr uint8_t kInterruptsOn{utl::Bit<uint8_t>::ToMask(7u)};
 // NOLINTNEXTLINE(readability-identifier-naming)
 inline void cli() { utl::Bit<uint8_t>::ClearBits(SREG, kInterruptsOn); }
 
+/*
+ * An interrupt as a function of C, which a test calls where the board would
+ * take the interrupt: AtmegaTimer's of Timer1, at the top of its count and at
+ * compare match B.
+ */
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage): avr-libc's macro
+#define ISR(vector) extern "C" void vector()
+extern "C" void TIMER1_CAPT_vect();   // NOLINT(readability-identifier-naming)
+extern "C" void TIMER1_COMPB_vect();  // NOLINT(readability-identifier-naming)
+
 #endif  // LEDCUBE_TEST_MOCK_AVR_INTERRUPT_H_

@@ -3,21 +3,22 @@
 
 /*!
  * \file
- * \brief Timer1 of an ATmega328P as the clock of LedCube::Update(), which shows
+ * \brief A timer of AtmegaTimer as the clock of LedCube::Update(), which shows
  *        a Picture at a level per voxel by bit angle modulation.
  */
 
-#ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_ATMEGA328PTIMER1BAM_H_
-#define LEDCUBE_SRC_LEDCUBE_HARDWARE_ATMEGA328PTIMER1BAM_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_BAMTIMER_H_
+#define LEDCUBE_SRC_LEDCUBE_HARDWARE_BAMTIMER_H_
 
 #include <Utl.h>
-#include <avr/io.h>
 #include <stdint.h>
 #include <util/atomic.h>
 #include <utl/min_max.h>
+#include <utl/status.h>
 
 #include "ledcube/hardware/bam.h"
 #include "ledcube/hardware/brightness.h"
+#include "ledcube/hardware/layer_callbacks.h"
 #include "ledcube/hardware/layer_clock.h"
 #include "ledcube/math/divide_up.h"
 #include "ledcube/picture/Picture.h"
@@ -25,26 +26,22 @@
 namespace ledcube {
 
 /*!
- * \brief Timer1 of an ATmega328P as the clock of LedCube::Update(), which shows
- *        a Picture at a level per voxel by bit angle modulation (BAM).
+ * \brief A timer of AtmegaTimer, Timer1 on the Uno and the Nano, as the clock
+ *        of LedCube::Update(), which shows a Picture at a level per voxel by
+ *        bit angle modulation (BAM).
  *
  * Given to a LedCube as its timer, the cube holds two pictures in place of two
  * frames, 512 bytes, and lights each voxel at its level. Draw() lends the next
  * picture, and a drawing of one bit as before, which it lays at the full level.
- * The sketch calls Update() from the interrupt of compare match A and Light()
- * from that of compare match B, at every level:
+ * Its interrupt at the top of the count calls Update(), and that of compare
+ * match B Light(), at every level:
  *
  * \code{.cpp}
- * using Timer = ledcube::Atmega328pTimer1Bam;
- * ledcube::LedCube<11, 13, 10, Timer> cube;
- *
- * ISR(TIMER1_COMPA_vect) { cube.Update(); }
- * ISR(TIMER1_COMPB_vect) { cube.Light(); }
+ * ledcube::LedCube<11, 13, 10, ledcube::BamTimer<1>> cube;
  *
  * void setup() {
  *   cube.Begin();
  *   ledcube::Discard(cube.Start());  // cannot fail after Begin()
- *   Timer::Begin();
  * }
  * \endcode
  *
@@ -54,12 +51,16 @@ namespace ledcube {
  * the brightness on top, SetBrightness(), dims down to the least level whose
  * slices still hold theirs, and not further; see TakesLevel(). The lit time
  * starts once Update() has shifted in the first plane, so the full brightness
- * is a little darker than that of Atmega328pTimer1.
+ * is a little darker than that of Timer.
  *
- * Timer1 is then taken: the Servo library, and `analogWrite()` on pins 9 and
- * 10, which use it as well, no longer work.
+ * The timer is then the cube's, its interrupts AtmegaTimer's: the Servo
+ * library, and `analogWrite()` on pins 9 and 10, which use Timer1 as well, no
+ * longer work.
+ *
+ * \tparam Number The number of the timer, 1.
  */
-class Atmega328pTimer1Bam {
+template <uint8_t Number>
+class BamTimer {
  public:
   /*! \brief It dims, so that a LedCube can through it. */
   static constexpr bool kDims{true};
@@ -69,16 +70,24 @@ class Atmega328pTimer1Bam {
   using Image = Picture;
 
   /*!
-   * \brief Starts the timer, its interrupt of compare match A 800 times a
-   *        second, at the brightness set last, the full before.
+   * \brief Sets the timer up, stopped, to call the callbacks of LedCube, at the
+   *        brightness set last, the full before.
    *
-   * Called once, in `setup()`, before the interrupts the sketch enables: a
-   * register of 16 bits is written in two steps.
+   * LedCube::Begin() calls it. A timer that another cube began before is the
+   * new cube's from then on.
+   *
+   * \param[in] callbacks What its interrupts call.
    */
-  static void Begin() {
-    internal::BeginLayerClock();
+  static void Begin(internal::LayerCallbacks callbacks) {
+    Clock::Begin(callbacks);
     SetBrightness(Brightness());
   }
+
+  /*! \copydoc Timer::Start() */
+  static utl::Status Start() { return Clock::Start(); }
+
+  /*! \copydoc Timer::Stop() */
+  static void Stop() { Clock::Stop(); }
 
   /*!
    * \brief Returns whether it can light the planes at `level`.
@@ -111,7 +120,7 @@ class Atmega328pTimer1Bam {
         static_cast<uint16_t>(slice_unit * internal::kSliceUnits)};
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
       // Off until the next Update() starts the slices of the new level.
-      internal::StopLightingLayersLate();
+      Clock::StopLightingLate();
       internal::LevelsBelowFull() =
           static_cast<uint8_t>(kMaxBrightness - level);
       SliceUnit() = slice_unit;
@@ -131,7 +140,7 @@ class Atmega328pTimer1Bam {
    */
   template <typename Chain>
   static void ShowPlanes(Picture const& picture, uint8_t layer) {
-    internal::LightLayersLate(LightAt());
+    Clock::LightLate(LightAt());
     Chain::ShiftLayer(picture.GetBitPlane(internal::kTopPlane), layer);
     WaitingPlane() = internal::kTopPlane;
     SetLayerWaiting(true);
@@ -159,7 +168,7 @@ class Atmega328pTimer1Bam {
       Chain::Show();
       SetLayerWaiting(false);
     } else {
-      WaitingPlane() = internal::ShowLongSlice<Chain>(
+      WaitingPlane() = internal::ShowLongSlice<Clock, Chain>(
           picture, layer, internal::LongSlice{plane, SliceUnit()});
     }
     return plane == internal::kTopPlane;
@@ -215,21 +224,22 @@ class Atmega328pTimer1Bam {
   /*! \} */
 
  private:
+  using Clock = internal::LayerClock<Number>;
+
   /*
-   * The least slice of plane 0, in counts, at which each slice holds its
-   * interrupt, the greatest of three. Plane 0's holds the shift of the zeros.
+   * The least slice of plane 0, in counts, which are cycles, at which each
+   * slice holds its interrupt, the greatest of three. Plane 0's holds the shift
+   * of the zeros.
    */
-  static constexpr uint32_t kZerosSliceUnit{
-      internal::ToCounts(kZerosCycles + internal::kHeldBackCycles)};
+  static constexpr uint32_t kZerosSliceUnit{kZerosCycles +
+                                            internal::kHeldBackCycles};
   // Plane 1's, twice as long, the shift of the next plane, which plane 2 then
   // holds as well.
-  static constexpr uint32_t kPlaneSliceUnit{internal::DivideUp(
-      internal::ToCounts(kPlaneCycles + internal::kHeldBackCycles), 2u)};
+  static constexpr uint32_t kPlaneSliceUnit{
+      internal::DivideUp(kPlaneCycles + internal::kHeldBackCycles, 2u)};
   // Plane 3's, eight times as long, the copy besides.
-  static constexpr uint32_t kCopySliceUnit{
-      internal::DivideUp(internal::ToCounts(kPlaneCycles + kCopyCycles +
-                                            internal::kHeldBackCycles),
-                         8u)};
+  static constexpr uint32_t kCopySliceUnit{internal::DivideUp(
+      kPlaneCycles + kCopyCycles + internal::kHeldBackCycles, 8u)};
   static constexpr uint32_t kLeastSliceUnit{
       utl::Max(utl::Max(kZerosSliceUnit, kPlaneSliceUnit), kCopySliceUnit)};
 
@@ -262,4 +272,4 @@ class Atmega328pTimer1Bam {
 
 }  // namespace ledcube
 
-#endif  // LEDCUBE_SRC_LEDCUBE_HARDWARE_ATMEGA328PTIMER1BAM_H_
+#endif  // LEDCUBE_SRC_LEDCUBE_HARDWARE_BAMTIMER_H_

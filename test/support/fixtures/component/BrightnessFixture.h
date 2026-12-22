@@ -17,16 +17,16 @@
 #include "ledcube/Frame.h"
 #include "ledcube/LedCube.h"
 #include "ledcube/attributes.h"
-#include "ledcube/hardware/Atmega328pTimer1.h"
-#include "ledcube/hardware/Atmega328pTimer1Oe.h"
+#include "ledcube/hardware/OeTimer.h"
+#include "ledcube/hardware/Timer.h"
 #include "sim/Hc595Chain.h"
 #include "test/support/board.h"
 
 namespace ledcube {
 
-using DimmedCube = LedCube<11, 13, 10, Atmega328pTimer1>;
-using OeTimer = Atmega328pTimer1Oe<kOutputEnablePin>;
-using OeCube = LedCube<11, 13, 10, OeTimer>;
+using DimmedCube = LedCube<11, 13, 10, Timer<1>>;
+using OeDimming = OeTimer<1, kOutputEnablePin>;
+using OeCube = LedCube<11, 13, 10, OeDimming>;
 using Chain = sim::Hc595Chain<11, 13, 10>;
 using sim::Bytes;
 
@@ -74,7 +74,7 @@ class BrightnessTest : public CleanBoard {
  protected:
   /*
    * Calls the two interrupts of Timer1 for `layers` layers, as the board
-   * does: compare match A, Update(), each time, and compare match B, Light(),
+   * does: the top, Update(), each time, and compare match B, Light(),
    * only where the timer has it switched on.
    */
   template <typename Cube>
@@ -88,14 +88,13 @@ class BrightnessTest : public CleanBoard {
   }
 
   // Begins and starts `cube` with every voxel lit, as examples/Brightness
-  // does, starts its timer, and runs it until it shows the frame.
-  template <typename Cube, typename Timer>
+  // does, and runs it until it shows the frame.
+  template <typename Cube>
   static void StartAllLit(Cube& cube) {
     cube.Begin();
     Discard(cube.Start());
     Discard(cube.Draw([](Frame& frame) { frame.SetVoxels(); }));
     Discard(cube.SetNextFrameReady());
-    Timer::Begin();
     for (uint8_t layer{0u}; cube.next_frame_ready() && (layer < (kLayers * 2u));
          layer++) {
       RunLayers(cube, 1u);
@@ -143,8 +142,8 @@ class BrightnessTest : public CleanBoard {
   }
 
   // How long a layer is lit, in counts of Timer1 from compare match B, which
-  // lights it, to compare match A, which ends its time.
-  static uint16_t LitCounts() { return static_cast<uint16_t>(OCR1A - OCR1B); }
+  // lights it, to the top, which ends its time.
+  static uint16_t LitCounts() { return static_cast<uint16_t>(ICR1 - OCR1B); }
 
   // The latches of the chain so far, each with the level of OE then.
   static std::vector<OeLatch> OeLatched() {

@@ -34,7 +34,7 @@
  * take the same time.
  *
  * An animation that draws at levels has a fifth function, with which a Player
- * draws it where the cube shows a Picture, as with Atmega328pTimer1Bam:
+ * draws it where the cube shows a Picture, as with BamTimer:
  *
  * \code{.cpp}
  *   // Draws the drops at a level each, on the picture to show next.

@@ -44,7 +44,7 @@ struct SineWaveSettings {
  * ledcube::Player<ledcube::SineWave> player;
  *
  * void setup() {
- *   // ... cube.Begin(), cube.Start() and Timer1, as the README shows
+ *   // ... cube.Begin() and cube.Start(), as the README shows
  *   player.Start<ledcube::SineWave>();
  * }
  * \endcode

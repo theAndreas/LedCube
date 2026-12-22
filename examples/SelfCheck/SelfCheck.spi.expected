@@ -5,6 +5,7 @@ pass ScrollingText reads its text from flash
 pass Sine reads its table from flash
 pass Pen reads the code of its level from flash
 pass Begin makes the pins of the chain outputs of port B
+pass Timer1 counts 20000 cycles a layer
 pass Begin makes the SPI the master of its bus
 pass Update leaves both clocks low
 pass LedCube shows the voxel it is given
@@ -16,5 +17,5 @@ pass Playlist reads its entries from flash
 pass Playlist counts an entry of 70 s in 32 bits
 pass Playlist reads an entry's transition from flash
 pass OE is an output at low after Begin
-pass Atmega328pTimer1Bam takes the levels down to its bound
+pass BamTimer takes the levels down to its bound
 failed: 0

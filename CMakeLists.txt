@@ -49,6 +49,37 @@ FetchContent_MakeAvailable(utl)
 add_library(utl INTERFACE)
 target_include_directories(utl SYSTEM INTERFACE ${utl_SOURCE_DIR}/src)
 
+# The mock of the Arduino core and of the registers, which the library and AtmegaTimer share.
+add_library(ledcube_mock STATIC test/mock/Arduino.cpp test/mock/avr/io.cpp)
+target_include_directories(ledcube_mock PUBLIC test/mock)
+target_link_libraries(ledcube_mock PUBLIC utl)
+target_compile_options(ledcube_mock PRIVATE -std=${library_standard} ${CHECK_WARNINGS}
+                                            ${CHECK_INSTRUMENT})
+
+# AtmegaTimer, in the version library.properties pins, fetched as Utl is. The tests build what
+# the library takes of it, Timer1 in CTC and its compare match B, against the mock of the
+# registers, so that they run the timer the library drives rather than a fake of it; its
+# interrupts are functions there, which a test calls as the board would. Not the project's code
+# to warn about, so without its warnings, and not the project's to count, so without --coverage,
+# which counts src/ alone; under the sanitizers as the tests are.
+string(REGEX MATCH "AtmegaTimer \\(=([0-9.]+)\\)" atmega_timer_depends "${depends}")
+if(NOT atmega_timer_depends)
+  message(FATAL_ERROR "library.properties pins no version of AtmegaTimer in its depends=.")
+endif()
+FetchContent_Declare(atmega_timer GIT_REPOSITORY https://github.com/theAndreas/AtmegaTimer.git
+                                  GIT_TAG v${CMAKE_MATCH_1} GIT_SHALLOW TRUE
+                                  SOURCE_SUBDIR headers-only)
+FetchContent_MakeAvailable(atmega_timer)
+set(atmega_timer_sources status.cpp Timer16/timer16_traits.cpp Timer1/timer1_ctc.cpp
+                         Timer1/timer1_compare_b.cpp)
+list(TRANSFORM atmega_timer_sources PREPEND ${atmega_timer_SOURCE_DIR}/src/atmega_timer/)
+add_library(atmega_timer STATIC ${atmega_timer_sources})
+target_include_directories(atmega_timer SYSTEM PUBLIC ${atmega_timer_SOURCE_DIR}/src)
+target_link_libraries(atmega_timer PUBLIC ledcube_mock)
+set(atmega_timer_instrument ${CHECK_INSTRUMENT})
+list(REMOVE_ITEM atmega_timer_instrument --coverage -fcondition-coverage)
+target_compile_options(atmega_timer PRIVATE -std=${library_standard} ${atmega_timer_instrument})
+
 find_package(GTest REQUIRED)
 include(GoogleTest)
 
@@ -66,10 +97,9 @@ list(FILTER sim_sources EXCLUDE REGEX "/sim/main\\.cpp$")
 function(add_variant name)
   set(defines ${ARGN})
 
-  add_library(ledcube_${name} STATIC ${library_sources} test/mock/Arduino.cpp
-                                     test/mock/avr/io.cpp)
-  target_include_directories(ledcube_${name} PUBLIC src test/mock)
-  target_link_libraries(ledcube_${name} PUBLIC utl)
+  add_library(ledcube_${name} STATIC ${library_sources})
+  target_include_directories(ledcube_${name} PUBLIC src)
+  target_link_libraries(ledcube_${name} PUBLIC ledcube_mock atmega_timer)
   target_compile_definitions(ledcube_${name} PUBLIC ${defines})
   target_compile_options(ledcube_${name} PRIVATE -std=${library_standard} ${CHECK_WARNINGS}
                                                   ${CHECK_INSTRUMENT})
@@ -100,7 +130,7 @@ target_link_libraries(ledcube_sim PRIVATE ledcube_default)
 
 add_compile_fail_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_fail STANDARDS ${check_standards}
                        INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock
-                                ${utl_SOURCE_DIR}/src)
+                                ${utl_SOURCE_DIR}/src ${atmega_timer_SOURCE_DIR}/src)
 add_compile_warn_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_warn STANDARDS ${check_standards}
                        INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock
-                                ${utl_SOURCE_DIR}/src)
+                                ${utl_SOURCE_DIR}/src ${atmega_timer_SOURCE_DIR}/src)

@@ -3,7 +3,9 @@
 
 #include "ledcube/LedCube.h"
 
+#include <AtmegaTimer.h>
 #include <Utl.h>
+#include <avr/interrupt.h>
 #include <gtest/gtest.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -15,13 +17,15 @@
 #include "avr/io.h"
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
-#include "ledcube/hardware/Atmega328pTimer1Bam.h"
-#include "ledcube/hardware/Atmega328pTimer1OeBam.h"
+#include "ledcube/hardware/BamTimer.h"
+#include "ledcube/hardware/OeBamTimer.h"
+#include "ledcube/hardware/Timer.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/picture/Pen.h"
 #include "ledcube/picture/Picture.h"
 #include "ledcube/picture/level.h"
 #include "test/support/fixtures/unit/ledcube/LedCubeFixture.h"
+#include "test/support/timer1.h"
 
 namespace ledcube {
 namespace {
@@ -131,6 +135,93 @@ TEST_F(LedCubeTest, IsStoppedAfterStop) {
   ASSERT_EQ(cube.Stop(), utl::Status::Ok());
 
   EXPECT_EQ(cube.state(), CubeState::kStopped);
+}
+
+/*!
+ * Test that Begin() sets the timer up but leaves it stopped: no layer is shown
+ * before Start().
+ */
+TEST_F(LedCubeTest, LeavesItsTimerStoppedUntilStart) {
+  DimmedCube cube;
+
+  cube.Begin();
+
+  EXPECT_EQ(ClockSelect(), 0u);
+}
+
+/*!
+ * Test that Start() starts the timer, whose interrupt at the top of its count
+ * calls Update(): the cube moves on to layer 1.
+ */
+TEST_F(LedCubeTest, ShowsALayerAtEachInterruptOfItsTimerFromStartOn) {
+  DimmedCube cube;
+  cube.Begin();
+  ASSERT_EQ(cube.Start(), utl::Status::Ok());
+
+  TIMER1_CAPT_vect();
+
+  EXPECT_EQ(cube.current_layer(), 1);
+}
+
+/*!
+ * Test that at level 8 the interrupt of compare match B calls Light(), which
+ * latches the layer the interrupt at the top shifted out.
+ */
+TEST_F(LedCubeTest, LightsALayerAtTheSecondInterruptOfItsTimer) {
+  DimmedCube cube;
+  StartLitAt(cube, 8u);
+  TIMER1_CAPT_vect();
+  size_t const before{Latched().size()};
+
+  TIMER1_COMPB_vect();
+
+  EXPECT_EQ(LatchedFrom(before).size(), 1u);
+}
+
+/*!
+ * Test that Stop() stops the timer, so that no interrupt comes after it.
+ */
+TEST_F(LedCubeTest, StopsItsTimerOnStop) {
+  DimmedCube cube;
+  cube.Begin();
+  ASSERT_EQ(cube.Start(), utl::Status::Ok());
+
+  ASSERT_EQ(cube.Stop(), utl::Status::Ok());
+
+  EXPECT_EQ(ClockSelect(), 0u);
+}
+
+/*!
+ * Test that Start() is refused, and the cube stays ready, where its timer runs
+ * already, started by another than the cube.
+ */
+TEST_F(LedCubeTest, RefusesToStartWhileItsTimerRunsForAnother) {
+  DimmedCube cube;
+  cube.Begin();
+  ASSERT_EQ(atmega_timer::timer1_ctc.Start(), atmega_timer::Error::kOk);
+
+  utl::Status const started{cube.Start()};
+
+  EXPECT_EQ(started, Error::kWrongState);
+  EXPECT_EQ(cube.state(), CubeState::kReady);
+}
+
+/*!
+ * Test that the timer drives the cube Begin() was called on last: the one
+ * before keeps its layer.
+ */
+TEST_F(LedCubeTest, DrivesTheCubeBegunLast) {
+  DimmedCube first;
+  first.Begin();
+  ASSERT_EQ(first.Start(), utl::Status::Ok());
+  DimmedCube second;
+  second.Begin();
+  ASSERT_EQ(second.Start(), utl::Status::Ok());
+
+  TIMER1_CAPT_vect();
+
+  EXPECT_EQ(first.current_layer(), 0);
+  EXPECT_EQ(second.current_layer(), 1);
 }
 
 /*!
@@ -651,13 +742,27 @@ TEST_F(LedCubeTest, IgnoresLightWhileItDoesNotRun) {
 }
 
 /*!
- * Test that 16, one above the kMaxBrightness of Atmega328pTimer1, is refused as
+ * Test that 16, one above the kMaxBrightness of Timer<1>, is refused as
  * out of range.
  */
 TEST_F(LedCubeTest, RefusesABrightnessAboveTheFull) {
   DimmedCube cube;
+  cube.Begin();
 
   EXPECT_EQ(cube.SetBrightness(16u), Error::kOutOfRange);
+}
+
+/*!
+ * Test that a level before Begin() is refused, as the timer takes it only once
+ * Begin() has set it up, and the level stays the full.
+ */
+TEST_F(LedCubeTest, RefusesABrightnessBeforeBegin) {
+  DimmedCube cube;
+
+  utl::Status const set{cube.SetBrightness(8u)};
+
+  EXPECT_EQ(set, Error::kWrongState);
+  EXPECT_EQ(Timer<1>::Brightness(), kMaxBrightness);
 }
 
 /*!
@@ -684,10 +789,11 @@ TEST_F(LedCubeTest, KeepsItsBrightnessWhenItRefusesOne) {
  */
 TEST_F(LedCubeTest, SetsTheTimerToLightTheLayerAtTheBrightness) {
   DimmedCube cube;
+  cube.Begin();
 
   ASSERT_EQ(cube.SetBrightness(8u), utl::Status::Ok());
 
-  EXPECT_EQ(OCR1B, 1966u);
+  EXPECT_EQ(OCR1B, 15729u);
 }
 
 /*!
@@ -839,7 +945,7 @@ TEST_F(LedCubeTest, LeavesNoLayerWaitingOnBeginAgain) {
 }
 
 /*!
- * Test that a cube given Atmega328pTimer1Bam lends its next picture to a
+ * Test that a cube given BamTimer<1> lends its next picture to a
  * drawing on a Picture, and shows what it draws at its level.
  */
 TEST_F(LedCubeTest, DrawsAtALevelOnThePictureOfACubeWithBam) {
@@ -1017,7 +1123,7 @@ TEST_F(LedCubeTest, DarkensACubeWithBamThoughLightCutsIntoStop) {
 }
 
 /*!
- * Test that SetBrightness() of a cube with Atmega328pTimer1Bam refuses a level
+ * Test that SetBrightness() of a cube with BamTimer<1> refuses a level
  * below the least its timer takes, and leaves the brightness as it was.
  */
 TEST_F(LedCubeTest, RefusesALevelBelowTheLeastOfItsTimer) {
@@ -1027,19 +1133,19 @@ TEST_F(LedCubeTest, RefusesALevelBelowTheLeastOfItsTimer) {
   utl::Status const set{cube.SetBrightness(1u)};
 
   EXPECT_EQ(set, Error::kOutOfRange);
-  EXPECT_EQ(Atmega328pTimer1Bam::Brightness(), kMaxBrightness);
+  EXPECT_EQ(BamTimer<1>::Brightness(), kMaxBrightness);
 }
 
 /*!
- * Test that a cube with Atmega328pTimer1OeBam takes level 1, the darkest, which
- * a cube with Atmega328pTimer1Bam refuses.
+ * Test that a cube with OeBamTimer takes level 1, the darkest, which
+ * a cube with BamTimer<1> refuses.
  */
 TEST_F(LedCubeTest, TakesTheDarkestLevelWithAPinAtOe) {
   OePictureCube cube;
   Start(cube);
 
   EXPECT_EQ(cube.SetBrightness(1u), utl::Status::Ok());
-  EXPECT_EQ(Atmega328pTimer1OeBam<9>::Brightness(), 1u);
+  EXPECT_EQ((OeBamTimer<1, 9>::Brightness()), 1u);
 }
 
 /*!

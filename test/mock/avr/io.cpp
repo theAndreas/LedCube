@@ -21,7 +21,8 @@ uint8_t volatile TIMSK1{0u};
 uint16_t volatile OCR1A{0u};
 uint16_t volatile OCR1B{0u};
 uint8_t volatile TIFR1{0u};
-uint16_t volatile TCNT1{0u};
+uint16_t volatile ICR1{0u};
+Timer1Counter TCNT1;
 uint8_t volatile SPCR{0u};
 SpiStatusRegister SPSR;
 SpiDataRegister SPDR;
@@ -61,6 +62,20 @@ SpiStatusRegister::operator uint8_t() {
 void SpiStatusRegister::StartSending() {
   sending_ = true;
   bitSet(value_, SPIF);
+}
+
+Timer1Counter& Timer1Counter::operator=(uint16_t value) {
+  value_ = value;
+  return *this;
+}
+
+Timer1Counter::operator uint16_t() {
+  uint16_t const now{value_};
+  constexpr uint8_t kClockSelect{0x07u};
+  if ((TCCR1B & kClockSelect) != 0u) {
+    value_ = static_cast<uint16_t>(value_ + 1u);
+  }
+  return now;
 }
 
 void ResetMockSpi() {

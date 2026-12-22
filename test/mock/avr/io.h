@@ -49,7 +49,44 @@ extern uint16_t volatile OCR1B;
 // NOLINTNEXTLINE(readability-identifier-naming)
 extern uint8_t volatile TIFR1;
 // NOLINTNEXTLINE(readability-identifier-naming)
-extern uint16_t volatile TCNT1;
+extern uint16_t volatile ICR1;
+
+/*
+ * The counter of Timer1. Read, it gives its value and then steps by one while
+ * TCCR1B selects a clock, as the counter goes on while the CPU reads it:
+ * AtmegaTimer waits for it to leave 0 after it starts it. A write sets it.
+ */
+class Timer1Counter {
+ public:
+  Timer1Counter& operator=(uint16_t value);
+  // NOLINTNEXTLINE(google-explicit-constructor): read as avr-libc's register
+  operator uint16_t();
+
+ private:
+  uint16_t value_{0u};
+};
+
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern Timer1Counter TCNT1;
+
+/*
+ * Timer2's, declared alone: <AtmegaTimer.h> names them, and the library takes
+ * Timer1, so that no test reads or writes them.
+ */
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile TCCR2A;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile TCCR2B;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile OCR2A;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile OCR2B;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile TIMSK2;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile TIFR2;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile TCNT2;
 
 /*
  * The data register of the SPI. Written, it records the byte in mock_spi and,
@@ -107,15 +144,71 @@ void ResetMockSpi();
 
 // The numbers of the bits in them, by avr-libc's names, as it defines them.
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define CS10 0
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
 #define CS11 1
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define CS12 2
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
 #define WGM12 3
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define WGM13 4
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define COM1B0 4
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define COM1B1 5
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define COM1A0 6
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define COM1A1 7
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define TOIE1 0
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define TOV1 0
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
 #define OCIE1A 1
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define OCF1A 1
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
 #define OCIE1B 2
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
 #define OCF1B 2
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define ICIE1 5
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define ICF1 5
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define WGM20 0
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define WGM21 1
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define WGM22 3
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define COM2B0 4
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define COM2B1 5
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define COM2A0 6
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define COM2A1 7
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define CS20 0
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define CS21 1
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define CS22 2
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define TOIE2 0
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define OCIE2A 1
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define OCIE2B 2
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define TOV2 0
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define OCF2A 1
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define OCF2B 2
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
 #define SPI2X 0
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)

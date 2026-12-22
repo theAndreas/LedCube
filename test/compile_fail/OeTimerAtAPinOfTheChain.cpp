@@ -7,9 +7,9 @@
 // Expected: OE takes a pin of its own
 
 #include "ledcube/LedCube.h"
-#include "ledcube/hardware/Atmega328pTimer1Oe.h"
+#include "ledcube/hardware/OeTimer.h"
 
 void Case() {
-  ledcube::LedCube<11, 13, 10, ledcube::Atmega328pTimer1Oe<10>> cube;
+  ledcube::LedCube<11, 13, 10, ledcube::OeTimer<1, 10>> cube;
   cube.Update();
 }

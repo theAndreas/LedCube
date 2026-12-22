@@ -6,7 +6,6 @@
 
 #include <Arduino.h>
 #include <Utl.h>
-#include <avr/interrupt.h>
 #include <avr/pgmspace.h>
 #include <stdint.h>
 #include <utl/array.h>
@@ -81,7 +80,9 @@ constexpr utl::array<ledcube::PlaylistEntry, 38> kShow PROGMEM{
      {36u, 60u, 1u, ledcube::Transition::kDissolve, 5u},
      {37u, 8u, 0u, ledcube::Transition::kDissolve, 5u}}};
 
-ledcube::LedCube<kDataPin, kClockPin, kStoragePin> cube;
+// Timer1 calls its Update() 800 times a second from Start() on, a layer each:
+// 100 frames a second.
+ledcube::LedCube<kDataPin, kClockPin, kStoragePin, ledcube::Timer<1>> cube;
 ledcube::Playlist<
     ledcube::SineWave, ledcube::BouncingPlane, ledcube::PulsingCube,
     ledcube::PulsingSphere, ledcube::CosineSurface, ledcube::SpinningPlane,
@@ -99,17 +100,13 @@ ledcube::Playlist<
 
 }  // namespace
 
-// Timer1's interrupt, 800 times a second: a layer each, 100 frames a second.
-ISR(TIMER1_COMPA_vect) { cube.Update(); }
-
 void setup() {
   // So that the rain falls differently at each start.
   ledcube::SeedEffects(static_cast<uint32_t>(analogRead(kNoisePin)));
   cube.Begin();
-  // Cannot fail: the cube is ready after Begin().
+  // Cannot fail: the cube is ready after Begin(), and Timer1 not yet running.
   ledcube::Discard(cube.Start());
   playlist.UseTransitions();
-  ledcube::Atmega328pTimer1::Begin();
 }
 
 void loop() {

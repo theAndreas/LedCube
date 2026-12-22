@@ -6,6 +6,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <utl/bit.h>
+#include <utl/status.h>
 
 #include <string>
 #include <vector>
@@ -15,29 +16,29 @@
 #include "ledcube/picture/Picture.h"
 #include "ledcube/picture/level.h"
 #include "sim/Hc595Chain.h"
-#include "test/support/fixtures/unit/ledcube/hardware/Atmega328pTimer1BamFixture.h"
+#include "test/support/fixtures/unit/ledcube/hardware/BamTimerFixture.h"
+#include "test/support/timer1.h"
 
 namespace ledcube {
 namespace {
 
 /*!
- * Test that Begin() starts the clock of the layers as Atmega328pTimer1 does:
- * compare match A each 2500 counts, its interrupt on.
+ * Test that Begin() and Start() run the clock of the layers as Timer<1> does:
+ * the top each 20000 counts.
  */
-TEST_F(Atmega328pTimer1BamTest, CountsTo2499WithTheInterruptOfCompareMatchA) {
-  Timer::Begin();
+TEST_F(BamTimerTest, CountsTo19999For800LayersASecond) {
+  Timer::Begin(DoingNothing());
 
-  EXPECT_EQ(OCR1A, 2499u);
-  EXPECT_EQ(TCCR1B, 0x0Au);
-  EXPECT_TRUE(utl::Bit<uint8_t>::ReadBit(TIMSK1, OCIE1A));
+  EXPECT_EQ(Timer::Start(), utl::Status::Ok());
+  EXPECT_EQ(ICR1, 19999u);
 }
 
 /*!
  * Test that ShowPlanes() leaves plane 3 waiting in the shift registers, latches
  * nothing, and turns compare match B on to show it.
  */
-TEST_F(Atmega328pTimer1BamTest, LeavesPlane3WaitingForCompareMatchB) {
-  Timer::Begin();
+TEST_F(BamTimerTest, LeavesPlane3WaitingForCompareMatchB) {
+  Timer::Begin(DoingNothing());
   Picture const picture{RowAt({kMaxLevel})};
   size_t const before{Latched().size()};
 
@@ -55,8 +56,8 @@ TEST_F(Atmega328pTimer1BamTest, LeavesPlane3WaitingForCompareMatchB) {
  * lights x 3 alone, 0x08, plane 2 x 2, 0x04, plane 1 x 1 and x 3, 0x0A, and
  * plane 0 x 0, 0x01.
  */
-TEST_F(Atmega328pTimer1BamTest, ShowsThePlanesFrom3To0) {
-  Timer::Begin();
+TEST_F(BamTimerTest, ShowsThePlanesFrom3To0) {
+  Timer::Begin(DoingNothing());
   Picture const picture{RowAt({1u, 2u, 4u, 8u})};
   Timer::ShowPlanes<Chain>(picture, kLayer);
   size_t const before{Latched().size()};
@@ -74,8 +75,8 @@ TEST_F(Atmega328pTimer1BamTest, ShowsThePlanesFrom3To0) {
  * Test that after plane 0 no plane waits, and the shift registers hold the
  * zeros, which the next layer's Update() latches to darken the cube.
  */
-TEST_F(Atmega328pTimer1BamTest, ShiftsTheZerosAfterPlane0) {
-  Timer::Begin();
+TEST_F(BamTimerTest, ShiftsTheZerosAfterPlane0) {
+  Timer::Begin(DoingNothing());
   Picture const picture{RowAt({kMaxLevel})};
   Timer::ShowPlanes<Chain>(picture, kLayer);
   ASSERT_EQ(LightPlanes(picture).size(), kBitPlanes);
@@ -88,10 +89,10 @@ TEST_F(Atmega328pTimer1BamTest, ShiftsTheZerosAfterPlane0) {
 
 /*!
  * Test that the slices of planes 3, 2 and 1 are 8, 4 and 2 times that of plane
- * 0, which ends at compare match A.
+ * 0, which ends at the top.
  */
-TEST_F(Atmega328pTimer1BamTest, LightsThePlanesFor8To1SlicesOfPlane0) {
-  Timer::Begin();
+TEST_F(BamTimerTest, LightsThePlanesFor8To1SlicesOfPlane0) {
+  Timer::Begin(DoingNothing());
 
   std::vector<uint16_t> const slices{Slices(RowAt({kMaxLevel}))};
 
@@ -104,24 +105,23 @@ TEST_F(Atmega328pTimer1BamTest, LightsThePlanesFor8To1SlicesOfPlane0) {
 
 /*!
  * Test that at the full level the slices start once Update(), from the match of
- * compare match A at count 0, has shifted plane 3 in, though its interrupt
- * came 100 cycles late and Timer0's held it back by 80: at a count that is 8
- * cycles each.
+ * the top at count 0, has shifted plane 3 in, though its interrupt came 100
+ * cycles late and Timer0's held it back by 80: a count is a cycle.
  */
-TEST_F(Atmega328pTimer1BamTest, StartsTheSlicesOnceUpdateHasShiftedPlane3) {
-  Timer::Begin();
+TEST_F(BamTimerTest, StartsTheSlicesOnceUpdateHasShiftedPlane3) {
+  Timer::Begin(DoingNothing());
 
   Timer::ShowPlanes<Chain>(RowAt({kMaxLevel}), kLayer);
 
-  EXPECT_GE(OCR1B * 8u, Timer::kUpdateCycles + 100u + 80u);
+  EXPECT_GE(OCR1B, Timer::kUpdateCycles + 100u + 80u);
 }
 
 /*!
  * Test that a lower level starts the slices later, so that the layer is lit
  * for less of its time.
  */
-TEST_F(Atmega328pTimer1BamTest, StartsTheSlicesLaterAtALowerLevel) {
-  Timer::Begin();
+TEST_F(BamTimerTest, StartsTheSlicesLaterAtALowerLevel) {
+  Timer::Begin(DoingNothing());
   Timer::ShowPlanes<Chain>(RowAt({kMaxLevel}), kLayer);
   uint16_t const at_the_full{OCR1B};
 
@@ -136,8 +136,8 @@ TEST_F(Atmega328pTimer1BamTest, StartsTheSlicesLaterAtALowerLevel) {
  * whose slices run is shown after it, and the next Update() starts the slices
  * of the new level.
  */
-TEST_F(Atmega328pTimer1BamTest, TurnsCompareMatchBOffUntilTheNextLayer) {
-  Timer::Begin();
+TEST_F(BamTimerTest, TurnsCompareMatchBOffUntilTheNextLayer) {
+  Timer::Begin(DoingNothing());
   Timer::ShowPlanes<Chain>(RowAt({kMaxLevel}), kLayer);
 
   Timer::SetBrightness(14u);
@@ -149,7 +149,7 @@ TEST_F(Atmega328pTimer1BamTest, TurnsCompareMatchBOffUntilTheNextLayer) {
 /*!
  * Test that it takes level 0, which darkens the cube, and the full.
  */
-TEST_F(Atmega328pTimer1BamTest, TakesLevel0AndTheFull) {
+TEST_F(BamTimerTest, TakesLevel0AndTheFull) {
   EXPECT_TRUE(Timer::TakesLevel(0u));
   EXPECT_TRUE(Timer::TakesLevel(Timer::kMaxBrightness));
 }
@@ -158,7 +158,7 @@ TEST_F(Atmega328pTimer1BamTest, TakesLevel0AndTheFull) {
  * Test that it takes its least level, 13 bit-banged and 10 by the SPI, but not
  * the one below, whose slices would no longer hold their interrupts.
  */
-TEST_F(Atmega328pTimer1BamTest, TakesNoLevelBelowItsLeast) {
+TEST_F(BamTimerTest, TakesNoLevelBelowItsLeast) {
   EXPECT_TRUE(Timer::TakesLevel(bam_test::kLeastLevel));
   EXPECT_FALSE(
       Timer::TakesLevel(static_cast<uint8_t>(bam_test::kLeastLevel - 1u)));
@@ -166,26 +166,25 @@ TEST_F(Atmega328pTimer1BamTest, TakesNoLevelBelowItsLeast) {
 }
 
 /*!
- * Test that at each level it takes, each slice, of 8 cycles a count, holds the
+ * Test that at each level it takes, each slice, of a cycle a count, holds the
  * interrupt that starts it, with its entry, 100 cycles, and Timer0's, 80:
  * plane 3's the shift of plane 2 and the copy of a picture, planes 2 and 1 the
  * shift of the next plane, plane 0 the shift of the zeros.
  */
-TEST_P(Atmega328pTimer1BamLevelTest, HoldsTheInterruptOfEachSlice) {
-  Timer::Begin();
+TEST_P(BamTimerLevelTest, HoldsTheInterruptOfEachSlice) {
+  Timer::Begin(DoingNothing());
   Timer::SetBrightness(GetParam());
 
   std::vector<uint16_t> const slices{Slices(RowAt({kMaxLevel}))};
 
   ASSERT_EQ(slices.size(), kBitPlanes);
-  EXPECT_GE(slices[0] * 8u,
-            Timer::kPlaneCycles + Timer::kCopyCycles + 100u + 80u);
-  EXPECT_GE(slices[1] * 8u, Timer::kPlaneCycles + 100u + 80u);
-  EXPECT_GE(slices[2] * 8u, Timer::kPlaneCycles + 100u + 80u);
-  EXPECT_GE(slices[3] * 8u, Timer::kZerosCycles + 100u + 80u);
+  EXPECT_GE(slices[0], Timer::kPlaneCycles + Timer::kCopyCycles + 100u + 80u);
+  EXPECT_GE(slices[1], Timer::kPlaneCycles + 100u + 80u);
+  EXPECT_GE(slices[2], Timer::kPlaneCycles + 100u + 80u);
+  EXPECT_GE(slices[3], Timer::kZerosCycles + 100u + 80u);
 }
 
-INSTANTIATE_TEST_SUITE_P(TakenLevels, Atmega328pTimer1BamLevelTest,
+INSTANTIATE_TEST_SUITE_P(TakenLevels, BamTimerLevelTest,
                          ::testing::Range<uint8_t>(bam_test::kLeastLevel,
                                                    kMaxBrightness + 1u),
                          [](::testing::TestParamInfo<uint8_t> const& level) {

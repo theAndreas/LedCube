@@ -126,7 +126,8 @@ HOST_CODE=(sim)
 # tests on the host fetch the same versions through CMakeLists.txt. One that the Library Manager
 # does not list yet is installed from its repository, at the tag v<version>; arduino-cli takes a
 # repository only where unsafe installs are on, for this one call.
-declare -A GIT_LIBRARIES=([Utl]=https://github.com/theAndreas/Utl.git)
+declare -A GIT_LIBRARIES=([Utl]=https://github.com/theAndreas/Utl.git
+  [AtmegaTimer]=https://github.com/theAndreas/AtmegaTimer.git)
 
 prepare() {
   local depends

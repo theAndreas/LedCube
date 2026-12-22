@@ -8,7 +8,6 @@
  */
 
 #include <Arduino.h>
-#include <avr/interrupt.h>
 #include <stdint.h>
 
 #include "LedCube.h"
@@ -23,9 +22,8 @@ namespace {
 
 constexpr uint32_t kMillisecondsPerLevel{200u};
 
-// With Timer1, which dims: its second interrupt lights each layer late.
-ledcube::LedCube<kDataPin, kClockPin, kStoragePin, ledcube::Atmega328pTimer1>
-    cube;
+// With Timer1, which dims as well: its second interrupt lights each layer late.
+ledcube::LedCube<kDataPin, kClockPin, kStoragePin, ledcube::Timer<1>> cube;
 uint8_t level{0u};
 bool rising{true};
 uint32_t level_set_at{0u};
@@ -44,11 +42,6 @@ void StepTheLevel() {
 
 }  // namespace
 
-// Timer1's interrupt, 800 times a second: a layer each, 100 frames a second.
-ISR(TIMER1_COMPA_vect) { cube.Update(); }
-// Timer1's second interrupt, below the full brightness: lights the layer.
-ISR(TIMER1_COMPB_vect) { cube.Light(); }
-
 void setup() {
   cube.Begin();
   // None of these can fail: the cube is ready after Begin() and running after
@@ -56,8 +49,6 @@ void setup() {
   ledcube::Discard(cube.Start());
   ledcube::Discard(cube.Draw([](ledcube::Frame& frame) { frame.SetVoxels(); }));
   ledcube::Discard(cube.SetNextFrameReady());
-  // The timer first: SetBrightness() sets it to light the layers late.
-  ledcube::Atmega328pTimer1::Begin();
   ledcube::Discard(cube.SetBrightness(level));
 }
 

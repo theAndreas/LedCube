@@ -1,11 +1,11 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// What the tests of test/unit/ledcube/hardware/Atmega328pTimer1OeBamTest.cpp
+// What the tests of test/unit/ledcube/hardware/OeBamTimerTest.cpp
 // share.
 
-#ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_ATMEGA328PTIMER1OEBAMFIXTURE_H_
-#define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_ATMEGA328PTIMER1OEBAMFIXTURE_H_
+#ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_OEBAMTIMERFIXTURE_H_
+#define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_OEBAMTIMERFIXTURE_H_
 
 #include <avr/io.h>
 #include <gtest/gtest.h>
@@ -19,14 +19,15 @@
 #include "Arduino.h"
 // For LEDCUBE_USE_SPI.
 #include "ledcube/config.h"  // IWYU pragma: keep
-#include "ledcube/hardware/Atmega328pTimer1Bam.h"
-#include "ledcube/hardware/Atmega328pTimer1OeBam.h"
+#include "ledcube/hardware/BamTimer.h"
+#include "ledcube/hardware/OeBamTimer.h"
 #include "ledcube/hardware/ShiftRegisterChain.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/hardware/layer_clock.h"
 #include "ledcube/picture/Pen.h"
 #include "ledcube/picture/Picture.h"
 #include "sim/Hc595Chain.h"
+#include "test/support/timer1.h"
 
 namespace ledcube {
 
@@ -39,7 +40,7 @@ namespace oe_bam_test {
  */
 constexpr uint8_t kTwoPulsesLevel{LEDCUBE_USE_SPI ? 100u : 140u};
 
-// A level of the fine ones and the same of Atmega328pTimer1Bam's.
+// A level of the fine ones and the same of BamTimer<1>'s.
 struct SameLevel {
   uint8_t fine;
   uint8_t coarse;
@@ -56,9 +57,9 @@ inline std::vector<uint8_t> EveryLevel() {
 
 }  // namespace oe_bam_test
 
-class Atmega328pTimer1OeBamTest : public ::testing::Test {
+class OeBamTimerTest : public ::testing::Test {
  protected:
-  using Timer = Atmega328pTimer1OeBam<9>;
+  using Timer = OeBamTimer<1, 9>;
   using Chain = internal::ShiftRegisterChain<11, 13, 10>;
 
   // The layer the tests show, and its byte in the chain.
@@ -78,18 +79,11 @@ class Atmega328pTimer1OeBamTest : public ::testing::Test {
   void TearDown() override {
     mock_pins = MockPins{};
     ResetMockSpi();
-    TCCR1A = 0u;
-    TCCR1B = 0u;
-    OCR1A = 0u;
-    OCR1B = 0u;
-    TCNT1 = 0u;
-    TIFR1 = 0u;
-    SREG = 0u;
+    ResetTimer1();
     Timer::SetBrightness(Timer::kMaxBrightness);
     Timer::SetLayerWaiting(false);
-    Atmega328pTimer1Bam::SetBrightness(Atmega328pTimer1Bam::kMaxBrightness);
-    Atmega328pTimer1Bam::SetLayerWaiting(false);
-    TIMSK1 = 0u;
+    BamTimer<1>::SetBrightness(BamTimer<1>::kMaxBrightness);
+    BamTimer<1>::SetLayerWaiting(false);
   }
 
   // What the chain latched so far, in order.
@@ -196,8 +190,8 @@ class Atmega328pTimer1OeBamTest : public ::testing::Test {
   }
 
   /*
-   * The cycles each interrupt of `interrupts` has, of 8 a count, from its match
-   * to the next, or to compare match A after the last, less what it takes:
+   * The cycles each interrupt of `interrupts` has, a count each, from its match
+   * to the next, or to the top after the last, less what it takes:
    * its own cycles, as the timer's constants have them, with the entry of an
    * interrupt, 100, and Timer0's, 80. Below 0 where it runs into the next.
    */
@@ -208,7 +202,7 @@ class Atmega328pTimer1OeBamTest : public ::testing::Test {
       bool const last{(i + 1u) == interrupts.size()};
       uint16_t const next{last ? internal::kTop : interrupts[i + 1u].at};
       int32_t const counts{static_cast<int32_t>(next) - interrupt.at};
-      spare.push_back((counts * 8) - Takes(interrupt));
+      spare.push_back(counts - Takes(interrupt));
     }
     return spare;
   }
@@ -226,27 +220,26 @@ class Atmega328pTimer1OeBamTest : public ::testing::Test {
     if (interrupt.pulse != 0u) {
       own = static_cast<int32_t>(Timer::kPulseCycles + interrupt.pulse);
     } else if (interrupt.shifted_a_plane) {
-      own = Atmega328pTimer1Bam::kPlaneCycles;
+      own = BamTimer<1>::kPlaneCycles;
     } else {
-      own = Atmega328pTimer1Bam::kZerosCycles;
+      own = BamTimer<1>::kZerosCycles;
     }
     if (interrupt.holds_copy) {
-      own += Atmega328pTimer1Bam::kCopyCycles;
+      own += BamTimer<1>::kCopyCycles;
     }
     return own + 100 + 80;
   }
 };
 
 // The levels it takes, every one above 0.
-class Atmega328pTimer1OeBamLevelTest
-    : public Atmega328pTimer1OeBamTest,
-      public ::testing::WithParamInterface<uint8_t> {};
+class OeBamTimerLevelTest : public OeBamTimerTest,
+                            public ::testing::WithParamInterface<uint8_t> {};
 
-// The levels at which it shows a layer as Atmega328pTimer1Bam does.
-class Atmega328pTimer1OeBamSameLevelTest
-    : public Atmega328pTimer1OeBamTest,
+// The levels at which it shows a layer as BamTimer<1> does.
+class OeBamTimerSameLevelTest
+    : public OeBamTimerTest,
       public ::testing::WithParamInterface<oe_bam_test::SameLevel> {};
 
 }  // namespace ledcube
 
-#endif  // LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_ATMEGA328PTIMER1OEBAMFIXTURE_H_
+#endif  // LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_OEBAMTIMERFIXTURE_H_

@@ -1,11 +1,11 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// What the tests of test/unit/ledcube/hardware/Atmega328pTimer1BamTest.cpp
+// What the tests of test/unit/ledcube/hardware/BamTimerTest.cpp
 // share.
 
-#ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_ATMEGA328PTIMER1BAMFIXTURE_H_
-#define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_ATMEGA328PTIMER1BAMFIXTURE_H_
+#ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_BAMTIMERFIXTURE_H_
+#define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_BAMTIMERFIXTURE_H_
 
 #include <avr/io.h>
 #include <gtest/gtest.h>
@@ -18,12 +18,13 @@
 #include "Arduino.h"
 // For LEDCUBE_USE_SPI.
 #include "ledcube/config.h"  // IWYU pragma: keep
-#include "ledcube/hardware/Atmega328pTimer1Bam.h"
+#include "ledcube/hardware/BamTimer.h"
 #include "ledcube/hardware/ShiftRegisterChain.h"
 #include "ledcube/hardware/layer_clock.h"
 #include "ledcube/picture/Pen.h"
 #include "ledcube/picture/Picture.h"
 #include "sim/Hc595Chain.h"
+#include "test/support/timer1.h"
 
 namespace ledcube {
 
@@ -35,9 +36,9 @@ constexpr uint8_t kLeastLevel{LEDCUBE_USE_SPI ? 10u : 13u};
 
 }  // namespace bam_test
 
-class Atmega328pTimer1BamTest : public ::testing::Test {
+class BamTimerTest : public ::testing::Test {
  protected:
-  using Timer = Atmega328pTimer1Bam;
+  using Timer = BamTimer<1>;
   using Chain = internal::ShiftRegisterChain<11, 13, 10>;
 
   // The layer the tests show, and its byte in the chain.
@@ -49,16 +50,9 @@ class Atmega328pTimer1BamTest : public ::testing::Test {
   void TearDown() override {
     mock_pins = MockPins{};
     ResetMockSpi();
-    TCCR1A = 0u;
-    TCCR1B = 0u;
-    OCR1A = 0u;
-    OCR1B = 0u;
-    TCNT1 = 0u;
-    TIFR1 = 0u;
-    SREG = 0u;
+    ResetTimer1();
     Timer::SetBrightness(Timer::kMaxBrightness);
     Timer::SetLayerWaiting(false);
-    TIMSK1 = 0u;
   }
 
   // What the chain latched so far, in order.
@@ -96,7 +90,7 @@ class Atmega328pTimer1BamTest : public ::testing::Test {
   }
 
   // The counts of Timer1 from each match of compare match B to the next, and
-  // of the last to compare match A: the slices of planes 3 to 0 of a layer.
+  // of the last to the top: the slices of planes 3 to 0 of a layer.
   static std::vector<uint16_t> Slices(Picture const& picture) {
     std::vector<uint16_t> matches{};
     Timer::ShowPlanes<Chain>(picture, kLayer);
@@ -126,11 +120,10 @@ class Atmega328pTimer1BamTest : public ::testing::Test {
   }
 };
 
-// The levels Atmega328pTimer1Bam takes above 0.
-class Atmega328pTimer1BamLevelTest
-    : public Atmega328pTimer1BamTest,
-      public ::testing::WithParamInterface<uint8_t> {};
+// The levels BamTimer<1> takes above 0.
+class BamTimerLevelTest : public BamTimerTest,
+                          public ::testing::WithParamInterface<uint8_t> {};
 
 }  // namespace ledcube
 
-#endif  // LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_ATMEGA328PTIMER1BAMFIXTURE_H_
+#endif  // LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_BAMTIMERFIXTURE_H_

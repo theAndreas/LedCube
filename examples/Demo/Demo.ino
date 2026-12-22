@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <Arduino.h>
+#include <AtmegaTimer.h>
 #include <Utl.h>
-#include <avr/interrupt.h>
 #include <avr/io.h>
 #include <avr/pgmspace.h>
 #include <stdint.h>
@@ -34,7 +34,9 @@ constexpr uint8_t kRefreshesPerTurn{20u};
 
 namespace {
 
-ledcube::LedCube<kDataPin, kClockPin, kStoragePin> cube;
+// Timer1 calls its Update() 800 times a second from Start() on, a layer each:
+// 100 frames a second.
+ledcube::LedCube<kDataPin, kClockPin, kStoragePin, ledcube::Timer<1>> cube;
 
 // Draws the glyph of `code` into the plane x = 0 of `frame`, its top row on
 // the top layer.
@@ -64,32 +66,39 @@ void TurnTheCircles(ledcube::Frame& frame) {
   }
 }
 
-}  // namespace
+// What Timer1 called before MeasuredUpdate() took its place: the cube's
+// Update().
+atmega_timer::Callback update{nullptr};
 
-// Timer1's interrupt, 800 times a second: a layer each, 100 frames a second.
-ISR(TIMER1_COMPA_vect) {
-  if (kMeasureUpdate) {
-    utl::Bit<uint8_t>::SetBits(PORTD, kMeasureMask);
-  }
-  cube.Update();
-  if (kMeasureUpdate) {
-    utl::Bit<uint8_t>::ClearBits(PORTD, kMeasureMask);
-  }
+// The cube's Update() with pin 7 high around it.
+void MeasuredUpdate() {
+  utl::Bit<uint8_t>::SetBits(PORTD, kMeasureMask);
+  update();
+  utl::Bit<uint8_t>::ClearBits(PORTD, kMeasureMask);
 }
+
+}  // namespace
 
 void setup() {
   cube.Begin();
   if (kMeasureUpdate) {
     pinMode(kMeasurePin, OUTPUT);
+    // Begin() gave Timer1 the cube's Update(), which this wraps.
+    update = atmega_timer::timer1_ctc.GetCallback();
+    // Cannot fail: Begin() has begun the timer, and the callback is set.
+    atmega_timer::Discard(
+        atmega_timer::timer1_ctc.AttachInterrupt(MeasuredUpdate));
   }
 
-  // None of these can fail: the cube is ready after Begin() and running after
-  // Start(), and no frame waits to be shown before the first is marked ready.
+  /*
+   * None of these can fail: the cube is ready after Begin(), Timer1 not yet
+   * running, the cube running after Start(), and no frame waits to be shown
+   * before the first is marked ready.
+   */
   ledcube::Discard(cube.Start());
   ledcube::Discard(cube.Draw(DrawTheFirstFrame));
   ledcube::Discard(cube.SetNextFrameReady());
   cube.SetFrameDuration(kRefreshesPerTurn);
-  ledcube::Atmega328pTimer1::Begin();
 }
 
 void loop() {

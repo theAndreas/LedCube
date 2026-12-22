@@ -19,8 +19,8 @@
 #include "ledcube/Frame.h"
 #include "ledcube/LedCube.h"
 #include "ledcube/attributes.h"
-#include "ledcube/hardware/Atmega328pTimer1Bam.h"
-#include "ledcube/hardware/Atmega328pTimer1OeBam.h"
+#include "ledcube/hardware/BamTimer.h"
+#include "ledcube/hardware/OeBamTimer.h"
 #include "ledcube/picture/Pen.h"
 #include "ledcube/picture/Picture.h"
 #include "ledcube/picture/level.h"
@@ -29,9 +29,9 @@
 
 namespace ledcube {
 
-using LevelsCube = LedCube<11, 13, 10, Atmega328pTimer1Bam>;
+using LevelsCube = LedCube<11, 13, 10, BamTimer<1>>;
 // The same with OE at D9, as the README shows it.
-using OeLevelsTimer = Atmega328pTimer1OeBam<kOutputEnablePin>;
+using OeLevelsTimer = OeBamTimer<1, kOutputEnablePin>;
 using OeLevelsCube = LedCube<11, 13, 10, OeLevelsTimer>;
 
 // An animation of one bit that lights the voxel at the origin alone, a step
@@ -113,12 +113,11 @@ class TrailSketch {
 
 class LevelsTest : public CleanBoard {
  protected:
-  // Begins and starts `cube`, and its timer, as a sketch's setup() does.
+  // Begins and starts `cube`, as a sketch's setup() does.
   template <typename Timer>
   static void StartLevels(LedCube<11, 13, 10, Timer>& cube) {
     cube.Begin();
     Discard(cube.Start());
-    Timer::Begin();
   }
 
   /*

@@ -18,12 +18,13 @@
 #include "ledcube/animation/Player.h"
 #include "ledcube/attributes.h"
 #include "ledcube/effect/random.h"
-#include "ledcube/hardware/Atmega328pTimer1.h"
-#include "ledcube/hardware/Atmega328pTimer1Bam.h"
-#include "ledcube/hardware/Atmega328pTimer1Oe.h"
-#include "ledcube/hardware/Atmega328pTimer1OeBam.h"
+#include "ledcube/hardware/BamTimer.h"
+#include "ledcube/hardware/OeBamTimer.h"
+#include "ledcube/hardware/OeTimer.h"
+#include "ledcube/hardware/Timer.h"
 #include "ledcube/hardware/brightness.h"
 #include "sim/Simulation.h"
+#include "test/support/timer1.h"
 
 namespace ledcube {
 
@@ -48,24 +49,17 @@ class CleanBoard : public ::testing::Test {
   void TearDown() override {
     mock_pins = MockPins{};
     ResetMockSpi();
-    Atmega328pTimer1::SetBrightness(kMaxBrightness);
-    Atmega328pTimer1::SetLayerWaiting(false);
-    using Oe = Atmega328pTimer1Oe<kOutputEnablePin>;
+    Timer<1>::SetBrightness(kMaxBrightness);
+    Timer<1>::SetLayerWaiting(false);
+    using Oe = OeTimer<1, kOutputEnablePin>;
     Oe::SetBrightness(Oe::kMaxBrightness);
     Oe::SetLayerWaiting(false);
-    Atmega328pTimer1Bam::SetBrightness(Atmega328pTimer1Bam::kMaxBrightness);
-    Atmega328pTimer1Bam::SetLayerWaiting(false);
-    using OeBam = Atmega328pTimer1OeBam<kOutputEnablePin>;
+    BamTimer<1>::SetBrightness(BamTimer<1>::kMaxBrightness);
+    BamTimer<1>::SetLayerWaiting(false);
+    using OeBam = OeBamTimer<1, kOutputEnablePin>;
     OeBam::SetBrightness(OeBam::kMaxBrightness);
     OeBam::SetLayerWaiting(false);
-    TCCR1A = 0u;
-    TCCR1B = 0u;
-    TIMSK1 = 0u;
-    TIFR1 = 0u;
-    OCR1A = 0u;
-    OCR1B = 0u;
-    TCNT1 = 0u;
-    SREG = 0u;
+    ResetTimer1();
     SeedEffects(1u);
   }
 

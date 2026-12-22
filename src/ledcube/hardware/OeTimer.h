@@ -3,87 +3,96 @@
 
 /*!
  * \file
- * \brief Timer1 of an ATmega328P as the clock of LedCube::Update(), with a pin
+ * \brief A timer of AtmegaTimer as the clock of LedCube::Update(), with a pin
  *        at OE of the layers' 74HC595 for a finer brightness.
  */
 
-#ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_ATMEGA328PTIMER1OE_H_
-#define LEDCUBE_SRC_LEDCUBE_HARDWARE_ATMEGA328PTIMER1OE_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_OETIMER_H_
+#define LEDCUBE_SRC_LEDCUBE_HARDWARE_OETIMER_H_
 
 #include <Arduino.h>
-#include <avr/io.h>
+#include <Utl.h>
 #include <stdint.h>
 #include <util/atomic.h>
 #include <util/delay_basic.h>
+#include <utl/status.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/hardware/OutputPin.h"
 #include "ledcube/hardware/brightness.h"
+#include "ledcube/hardware/layer_callbacks.h"
 #include "ledcube/hardware/layer_clock.h"
 #include "ledcube/hardware/oe_pulse.h"
 
 namespace ledcube {
 
 /*!
- * \brief Timer1 of an ATmega328P as the clock of LedCube::Update(), with a pin
- *        at OE of the layers' 74HC595 for a finer brightness.
+ * \brief A timer of AtmegaTimer, Timer1 on the Uno and the Nano, as the clock
+ *        of LedCube::Update(), with a pin at OE of the layers' 74HC595 for a
+ *        finer brightness.
  *
  * For a cube whose 74HC595 of the layers has its OE (pin 13) at a pin of the
  * board, with a pull-up, as the 2x board drawn in KiCad brings it out.
- * Used as Atmega328pTimer1, with both its interrupts:
+ * Used as Timer:
  *
  * \code{.cpp}
- * using Timer = ledcube::Atmega328pTimer1Oe<9>;  // OE at D9
- * ledcube::LedCube<11, 13, 10, Timer> cube;
- *
- * ISR(TIMER1_COMPA_vect) { cube.Update(); }
- * ISR(TIMER1_COMPB_vect) { cube.Light(); }
+ * ledcube::LedCube<11, 13, 10, ledcube::OeTimer<1, 9>> cube;  // OE at D9
  *
  * void setup() {
  *   cube.Begin();
  *   ledcube::Discard(cube.Start());  // cannot fail after Begin()
- *   Timer::Begin();
  *   ledcube::Discard(cube.SetBrightness(1));  // cannot fail: 1 is a level
  * }
  * \endcode
  *
  * Its levels are those of kMaxFineBrightness. Up to level 58 Update() lights a
  * layer by a pulse at OE, from 0.7 us at level 1 to 48 us, on the Uno, and
- * waits for its end; above, Light() lights it late, as with Atmega328pTimer1.
+ * waits for its end; above, Light() lights it late, as with Timer.
  * From the pull-up the cube is dark from power-on until Begin(), but for OE at
  * D10 with LEDCUBE_USE_SPI: the SPI makes that pin, SS, an output at low in
  * LedCube::Begin(), and the cube shows what its 74HC595 held until they are
  * cleared, a few microseconds. `digitalWrite(10, HIGH)` before LedCube::Begin()
  * keeps it dark.
  *
- * Timer1 is then taken: the Servo library, and `analogWrite()` on pins 9 and
- * 10, which use it as well, no longer work.
+ * The timer is then the cube's, its interrupts AtmegaTimer's: the Servo
+ * library, and `analogWrite()` on pins 9 and 10, which use Timer1 as well, no
+ * longer work.
  *
+ * \tparam Number The number of the timer, 1.
  * \tparam OutputEnablePin The pin at OE, any but those of the chain, and with
  *                         LEDCUBE_USE_SPI any but MISO.
  */
-template <uint8_t OutputEnablePin>
-class Atmega328pTimer1Oe {
+template <uint8_t Number, uint8_t OutputEnablePin>
+class OeTimer {
  public:
   /*! \brief It dims, so that a LedCube can through it. */
   static constexpr bool kDims{true};
   /*! \brief The full brightness, the greatest level it takes. */
   static constexpr uint8_t kMaxBrightness{kMaxFineBrightness};
-  /*! \copydoc Atmega328pTimer1::Image */
+  /*! \copydoc Timer::Image */
   using Image = Frame;
 
   /*!
-   * \brief Turns the outputs of the layers on, at OE, and starts the timer, its
-   *        interrupt of compare match A 800 times a second.
+   * \brief Turns the outputs of the layers on, at OE, and sets the timer up,
+   *        stopped, to call the callbacks of LedCube.
    *
-   * Called once, in `setup()`, after LedCube::Begin() has cleared the chain,
-   * which shows what it held at power-on otherwise.
+   * LedCube::Begin() calls it, after it has cleared the chain, which shows
+   * what it held at power-on otherwise. A timer that another cube began before
+   * is the new cube's from then on.
+   *
+   * \param[in] callbacks What its interrupts call.
    */
-  static void Begin() {
+  static void Begin(internal::LayerCallbacks callbacks) {
     OutputEnable::Begin();
     OutputEnable::Write(LOW);
-    internal::BeginLayerClock();
+    Clock::Begin(callbacks);
   }
+
+  /*! \copydoc Timer::Start() */
+  static utl::Status Start() { return Clock::Start(); }
+
+  /*! \copydoc Timer::Stop() */
+  static void Stop() { Clock::Stop(); }
 
   /*!
    * \brief Lights each layer from the next Update() on for the time of `level`.
@@ -108,7 +117,7 @@ class Atmega328pTimer1Oe {
       LightAt() = light_at;
       if (level == 0u) {
         // Update() does not call Show() at 0, which turns it off otherwise.
-        internal::StopLightingLayersLate();
+        Clock::StopLightingLate();
       }
     }
   }
@@ -126,24 +135,24 @@ class Atmega328pTimer1Oe {
   template <typename Chain>
   static void Show(uint8_t level) {
     static_assert(!Chain::TakesPin(OutputEnablePin),
-                  "Atmega328pTimer1Oe: OE takes a pin of its own, neither one "
-                  "of the chain's nor MISO with LEDCUBE_USE_SPI");
+                  "OeTimer: OE takes a pin of its own, neither one of the "
+                  "chain's nor MISO with LEDCUBE_USE_SPI");
     uint8_t const loops{PulseLoops()};
     if (loops != 0u) {
-      internal::StopLightingLayersLate();
+      Clock::StopLightingLate();
       Pulse<Chain>(loops);
     } else if (level == kMaxBrightness) {
-      internal::StopLightingLayersLate();
+      Clock::StopLightingLate();
       Chain::Show();
     } else {
       ShowLate<Chain>();
     }
   }
 
-  /*! \copydoc Atmega328pTimer1::LayerWaiting() */
+  /*! \copydoc Timer::LayerWaiting() */
   static bool LayerWaiting() { return internal::LayerWaitingFlag(); }
 
-  /*! \copydoc Atmega328pTimer1::SetLayerWaiting() */
+  /*! \copydoc Timer::SetLayerWaiting() */
   static void SetLayerWaiting(bool waiting) {
     internal::LayerWaitingFlag() = waiting;
   }
@@ -158,6 +167,7 @@ class Atmega328pTimer1Oe {
   }
 
  private:
+  using Clock = internal::LayerClock<Number>;
   using OutputEnable = internal::OutputPin<OutputEnablePin>;
 
   // A loop of _delay_loop_1(), which counts them in a byte.
@@ -166,7 +176,7 @@ class Atmega328pTimer1Oe {
   static constexpr uint32_t kCyclesPerLayer{F_CPU / internal::kLayersPerSecond};
   static constexpr uint32_t kLeastClock{8000000uL};
   static_assert(F_CPU >= kLeastClock,
-                "Atmega328pTimer1Oe: below 8 MHz, level 1 takes less than a "
+                "OeTimer: below 8 MHz, level 1 takes less than a "
                 "loop of _delay_loop_1()");
 
   // The time of a pulse in loops of _delay_loop_1(); 0 where the level takes
@@ -176,8 +186,8 @@ class Atmega328pTimer1Oe {
     return loops;
   }
 
-  // The count of Timer1 at which Light() lights a layer, above the levels of a
-  // pulse.
+  // The count of the timer at which Light() lights a layer, above the levels of
+  // a pulse.
   static uint16_t volatile& LightAt() {
     static uint16_t volatile light_at{0u};
     return light_at;
@@ -200,9 +210,9 @@ class Atmega328pTimer1Oe {
   template <typename Chain>
   static void ShowLate() {
     uint16_t const light_at{LightAt()};
-    internal::LightLayersLate(light_at);
+    Clock::LightLate(light_at);
     // A match from here on is flagged, and Light() follows on this interrupt.
-    if (TCNT1 >= light_at) {
+    if (Clock::Count() >= light_at) {
       Chain::Show();
     } else {
       SetLayerWaiting(true);
@@ -218,4 +228,4 @@ class Atmega328pTimer1Oe {
 
 }  // namespace ledcube
 
-#endif  // LEDCUBE_SRC_LEDCUBE_HARDWARE_ATMEGA328PTIMER1OE_H_
+#endif  // LEDCUBE_SRC_LEDCUBE_HARDWARE_OETIMER_H_
