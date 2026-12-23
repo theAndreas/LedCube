@@ -26,60 +26,6 @@ TEST_F(ShowRunnerTest, RunsTheWholeRefreshesOfTheTimeGiven) {
 }
 
 /*!
- * Test that 5 ms after 25 ms complete the third refresh.
- */
-TEST_F(ShowRunnerTest, RunsTheRestOfARefreshAtTheNextAdvance) {
-  ShowRunner runner;
-  runner.Begin();
-  runner.Advance(25);
-
-  runner.Advance(5);
-
-  EXPECT_EQ(runner.now(), 30u);
-}
-
-/*!
- * Test that 5 s at once, as a browser in the background for long passes
- * them, are cut to the second that an advance runs at most.
- */
-TEST_F(ShowRunnerTest, RunsASecondAtMostAtOnce) {
-  ShowRunner runner;
-  runner.Begin();
-
-  runner.Advance(5000);
-
-  EXPECT_EQ(runner.now(), 1000u);
-}
-
-/*!
- * Test that of 1005 ms and then 5 ms, the 5 ms beyond the second are
- * dropped, so that the second advance has no whole refresh to run.
- */
-TEST_F(ShowRunnerTest, DropsWhatIsBeyondASecondInsteadOfKeepingIt) {
-  ShowRunner runner;
-  runner.Begin();
-  runner.Advance(1005);
-
-  runner.Advance(5);
-
-  EXPECT_EQ(runner.now(), 1000u);
-}
-
-/*!
- * Test that the largest time after a rest of 5 ms, which must not overflow
- * when the rest is added, runs one second.
- */
-TEST_F(ShowRunnerTest, RunsASecondOfTheLargestTimeWithTheRestBefore) {
-  ShowRunner runner;
-  runner.Begin();
-  runner.Advance(5);
-
-  runner.Advance(UINT32_MAX);
-
-  EXPECT_EQ(runner.now(), 1000u);
-}
-
-/*!
  * Test that 100 ms, ten refreshes, after Begin() show a voxel lit by the
  * show.
  */

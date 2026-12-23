@@ -5,8 +5,6 @@
 
 #include <stdint.h>
 
-#include <algorithm>
-
 #include "ledcube/attributes.h"
 
 namespace ledcube::sim {
@@ -18,13 +16,9 @@ void ShowRunner::Begin() {
 }
 
 void ShowRunner::Advance(uint32_t milliseconds) {
-  constexpr uint32_t kRefresh{CubeSimulation::kMillisecondsPerRefresh};
-  uint32_t const capped{std::min(milliseconds, kMaxMillisecondsPerAdvance)};
-  uint32_t const passed{pending_ + capped};
-  uint32_t const run{(passed / kRefresh) * kRefresh};
-  pending_ = passed - run;
-  simulation_.Run(
-      run, [this](uint32_t now) { show_.Update(simulation_.cube(), now); });
+  simulation_.Advance(milliseconds, [this](uint32_t now) {
+    show_.Update(simulation_.cube(), now);
+  });
 }
 
 }  // namespace ledcube::sim
