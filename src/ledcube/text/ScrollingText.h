@@ -11,6 +11,7 @@
 
 #include <stdint.h>
 #include <utl/flash_string_view.h>
+#include <utl/string_view.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/text/TextOnTrack.h"
@@ -18,8 +19,8 @@
 namespace ledcube {
 
 /*!
- * \brief A text in flash that runs once across the front face, x = 0, from the
- *        right to the left, a column each step, and is done once it has left.
+ * \brief A text that runs once across the front face, x = 0, from the right to
+ *        the left, a column each step, and is done once it has left.
  *
  * The front and the left are those the transformations name: ShiftForward()
  * moves towards x = 0, ShiftLeft() towards y = 0, so the text comes in at
@@ -65,17 +66,23 @@ namespace ledcube {
  * It takes 21 bytes of RAM on the AVR. Draw() reads from flash only the
  * glyphs from the first still on the face up to its right edge; Step() passes
  * those that have run out at the left, once each.
+ *
+ * \tparam Text utl::flash_string_view for a text in flash, as ScrollingText
+ *              names it, or utl::string_view for one in RAM, as
+ *              RamScrollingText names it, which stays as it is until the text
+ *              is done.
  */
-class ScrollingText {
+template <typename Text>
+class BasicScrollingText {
  public:
   /*!
    * \brief Makes the text, which starts with the face dark.
    *
-   * \param[in] text The text, UTF-8 in flash, as `F()` gives it.
+   * \param[in] text The text, UTF-8, in flash or in RAM as `Text` says.
    * \param[in] milliseconds_per_column The time of a step; 0 for a step at each
    *                                    Player::Update() but the first.
    */
-  ScrollingText(utl::flash_string_view text, uint16_t milliseconds_per_column);
+  BasicScrollingText(Text text, uint16_t milliseconds_per_column);
 
   /*! \brief Moves the text left by a column, until it is done. */
   void Step();
@@ -102,11 +109,17 @@ class ScrollingText {
   void StepRunning();
   void EnterDone();
 
-  utl::flash_string_view text_;
+  Text text_;
   internal::TextOnTrack on_track_;
   uint16_t milliseconds_per_column_;
   Phase phase_{Phase::kRunning};
 };
+
+/*! \brief A ScrollingText of a text in flash, as `F()` gives it. */
+using ScrollingText = BasicScrollingText<utl::flash_string_view>;
+
+/*! \brief A ScrollingText of a text in RAM. */
+using RamScrollingText = BasicScrollingText<utl::string_view>;
 
 }  // namespace ledcube
 

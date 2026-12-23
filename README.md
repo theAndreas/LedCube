@@ -550,6 +550,23 @@ void loop() {
 }
 ```
 
+Each of these texts runs a text in RAM as well, as one a sketch writes or a message brings:
+`ledcube::RamScrollingText`, `RamFlyingText`, `RamCirclingText`, `RamTurningCharacters` and
+`RamArrivingText` take a `utl::string_view` where the others take `F()`. The text keeps a view of
+it, not a copy, so it stays as it is, where it is, until the text is done:
+
+```cpp
+char message[] = "Hello";  // written by the sketch
+ledcube::Player<ledcube::RamScrollingText> player;
+
+void loop() {
+  if (player.IsDone()) {
+    player.Start<ledcube::RamScrollingText>(utl::string_view{message}, uint16_t{80u});
+  }
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```
+
 ## Wiring
 
 The chain is nine 74HC595: one for the layers and one per row of a layer. For each layer,
@@ -604,7 +621,7 @@ What the examples take on the Uno and the Mega:
 | Example | Flash, uno/default | Flash, uno/spi | Flash, mega/default | Flash, mega/spi | RAM, uno/default | RAM, uno/spi | RAM, mega/default | RAM, mega/spi |
 |---|---|---|---|---|---|---|---|---|
 | AnalogClock | 3166 | 3128 | 3418 | 3380 | 172 | 172 | 172 | 172 |
-| ArrivingText | 3814 | 3776 | 4062 | 4024 | 179 | 179 | 179 | 179 |
+| ArrivingText | 3778 | 3740 | 4026 | 3988 | 179 | 179 | 179 | 179 |
 | Brightness | 2204 | 2166 | 2454 | 2416 | 172 | 172 | 172 | 172 |
 | CirclingText | 4150 | 4112 | 4398 | 4360 | 182 | 182 | 182 | 182 |
 | CirclingTime | 4404 | 4366 | 4656 | 4618 | 191 | 191 | 191 | 191 |

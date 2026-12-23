@@ -5,6 +5,7 @@
 
 #include <stdint.h>
 #include <utl/flash_string_view.h>
+#include <utl/string_view.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/font/FontSprite5x8.h"
@@ -43,13 +44,15 @@ void DrawOnRing(Frame& frame, SpriteGlyph const& glyph, uint8_t offset) {
 
 }  // namespace
 
-TurningCharacters::TurningCharacters(utl::flash_string_view text,
-                                     uint16_t milliseconds_per_step)
+template <typename Text>
+BasicTurningCharacters<Text>::BasicTurningCharacters(
+    Text text, uint16_t milliseconds_per_step)
     : text_{text}, milliseconds_per_step_{milliseconds_per_step} {
   EnterNextPair();
 }
 
-void TurningCharacters::Step() {
+template <typename Text>
+void BasicTurningCharacters<Text>::Step() {
   // Each phase named, no default, so that the compiler reports one added
   // (T-15).
   switch (phase_) {  // GCOVR_EXCL_BR_LINE: none but a named phase
@@ -64,7 +67,8 @@ void TurningCharacters::Step() {
   }
 }
 
-void TurningCharacters::Draw(Frame& frame) const {
+template <typename Text>
+void BasicTurningCharacters<Text>::Draw(Frame& frame) const {
   frame.ClearVoxels();
   if (phase_ != Phase::kDone) {
     DrawOnRing(frame, first_, turned_);
@@ -72,20 +76,26 @@ void TurningCharacters::Draw(Frame& frame) const {
   }
 }
 
-bool TurningCharacters::IsDone() const { return phase_ == Phase::kDone; }
+template <typename Text>
+bool BasicTurningCharacters<Text>::IsDone() const {
+  return phase_ == Phase::kDone;
+}
 
-uint16_t TurningCharacters::GetMillisecondsPerStep() const {
+template <typename Text>
+uint16_t BasicTurningCharacters<Text>::GetMillisecondsPerStep() const {
   return milliseconds_per_step_;
 }
 
-void TurningCharacters::StepHolding() {
+template <typename Text>
+void BasicTurningCharacters<Text>::StepHolding() {
   held_ = static_cast<uint8_t>(held_ + 1u);
   if (held_ == kHoldSteps) {
     EnterTurning();
   }
 }
 
-void TurningCharacters::StepTurning() {
+template <typename Text>
+void BasicTurningCharacters<Text>::StepTurning() {
   turned_ = static_cast<uint8_t>(turned_ + 1u);
   bool const round{turned_ == internal::kRingLength};
   bool const quarter{(turned_ % kColumnsPerQuarter) == 0u};
@@ -98,7 +108,8 @@ void TurningCharacters::StepTurning() {
   }
 }
 
-void TurningCharacters::EnterNextPair() {
+template <typename Text>
+void BasicTurningCharacters<Text>::EnterNextPair() {
   if (ReadNextCharacter(&first_)) {
     if (!ReadNextCharacter(&second_)) {
       second_ = SpriteGlyph{};
@@ -110,20 +121,30 @@ void TurningCharacters::EnterNextPair() {
   }
 }
 
-bool TurningCharacters::ReadNextCharacter(SpriteGlyph* glyph) {
+template <typename Text>
+bool BasicTurningCharacters<Text>::ReadNextCharacter(SpriteGlyph* glyph) {
   return internal::ReadGlyphOfNextCharacter(text_, &position_, glyph);
 }
 
-void TurningCharacters::EnterHolding() {
+template <typename Text>
+void BasicTurningCharacters<Text>::EnterHolding() {
   phase_ = Phase::kHolding;
   held_ = 0u;
 }
 
-void TurningCharacters::EnterTurning() {
+template <typename Text>
+void BasicTurningCharacters<Text>::EnterTurning() {
   phase_ = Phase::kTurning;
   StepTurning();
 }
 
-void TurningCharacters::EnterDone() { phase_ = Phase::kDone; }
+template <typename Text>
+void BasicTurningCharacters<Text>::EnterDone() {
+  phase_ = Phase::kDone;
+}
+
+// The texts a sketch gives: in flash, and in RAM.
+template class BasicTurningCharacters<utl::flash_string_view>;
+template class BasicTurningCharacters<utl::string_view>;
 
 }  // namespace ledcube

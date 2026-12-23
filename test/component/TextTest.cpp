@@ -11,6 +11,7 @@
 #include <gtest/gtest.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/string_view.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/text/ArrivingText.h"
@@ -76,6 +77,26 @@ TEST_F(TextTest, IsDoneOnceTheTextHasLeftTheFrontFace) {
   EXPECT_FALSE(done_leaving);
   EXPECT_EQ(CountLit(left), 0u);
   EXPECT_TRUE(player.IsDone());
+}
+
+/*!
+ * Test that RamScrollingText runs a text the sketch keeps in RAM as one in
+ * flash: four steps in, "A" lies whole at y 4 to 7 of the front face.
+ */
+TEST_F(TextTest, ScrollsInATextInRam) {
+  Board board;
+  Start(board);
+  char const message[] = "A";
+  TextPlayer player;
+  player.Start<RamScrollingText>(utl::string_view{message}, uint16_t{100u});
+
+  Frame const fourth{SeeAtStep(board, player, 100u, 4u)};
+
+  EXPECT_EQ(GlyphColumnAt(fourth, 0u, 4u), 0x7Eu);
+  EXPECT_EQ(GlyphColumnAt(fourth, 0u, 5u), 0x11u);
+  EXPECT_EQ(GlyphColumnAt(fourth, 0u, 6u), 0x11u);
+  EXPECT_EQ(GlyphColumnAt(fourth, 0u, 7u), 0x7Eu);
+  EXPECT_EQ(LitPlanesAlongX(fourth), 0x01u);
 }
 
 /*!

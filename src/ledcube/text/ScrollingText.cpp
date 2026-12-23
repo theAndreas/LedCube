@@ -5,6 +5,7 @@
 
 #include <stdint.h>
 #include <utl/flash_string_view.h>
+#include <utl/string_view.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/text/TextOnTrack.h"
@@ -25,13 +26,15 @@ constexpr internal::Track kTrack{kLedsPerSide, &ColumnOnFace};
 
 }  // namespace
 
-ScrollingText::ScrollingText(utl::flash_string_view text,
-                             uint16_t milliseconds_per_column)
+template <typename Text>
+BasicScrollingText<Text>::BasicScrollingText(Text text,
+                                             uint16_t milliseconds_per_column)
     : text_{text},
       on_track_{text},
       milliseconds_per_column_{milliseconds_per_column} {}
 
-void ScrollingText::Step() {
+template <typename Text>
+void BasicScrollingText<Text>::Step() {
   // Each phase named, no default, so that the compiler reports one added
   // (T-15).
   switch (phase_) {  // GCOVR_EXCL_BR_LINE: none but a named phase
@@ -43,24 +46,37 @@ void ScrollingText::Step() {
   }
 }
 
-void ScrollingText::Draw(Frame& frame) const {
+template <typename Text>
+void BasicScrollingText<Text>::Draw(Frame& frame) const {
   frame.ClearVoxels();
   on_track_.Draw(frame, text_, kTrack);
 }
 
-bool ScrollingText::IsDone() const { return phase_ == Phase::kDone; }
+template <typename Text>
+bool BasicScrollingText<Text>::IsDone() const {
+  return phase_ == Phase::kDone;
+}
 
-uint16_t ScrollingText::GetMillisecondsPerStep() const {
+template <typename Text>
+uint16_t BasicScrollingText<Text>::GetMillisecondsPerStep() const {
   return milliseconds_per_column_;
 }
 
-void ScrollingText::StepRunning() {
+template <typename Text>
+void BasicScrollingText<Text>::StepRunning() {
   on_track_.Step(text_, kTrack);
   if (on_track_.HasLeft(kTrack)) {
     EnterDone();
   }
 }
 
-void ScrollingText::EnterDone() { phase_ = Phase::kDone; }
+template <typename Text>
+void BasicScrollingText<Text>::EnterDone() {
+  phase_ = Phase::kDone;
+}
+
+// The texts a sketch gives: in flash, and in RAM.
+template class BasicScrollingText<utl::flash_string_view>;
+template class BasicScrollingText<utl::string_view>;
 
 }  // namespace ledcube

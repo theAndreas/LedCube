@@ -4,6 +4,7 @@
 #include "ledcube/text/TurningCharacters.h"
 
 #include <gtest/gtest.h>
+#include <utl/string_view.h>
 
 #include "Arduino.h"
 #include "ledcube/Frame.h"
@@ -70,6 +71,23 @@ TEST(TurningCharactersTest, HoldsThePairForEightSteps) {
  */
 TEST(TurningCharactersTest, TurnsByAColumnAfterTheHold) {
   TurningCharacters text{F("LF"), kStep};
+  Frame frame;
+  StepTimes(text, kHold);
+
+  text.Draw(frame);
+
+  EXPECT_EQ(ReadAlongY(frame, kFront),
+            (Row{{0u, 0xFEu, 0x02u, 0x02u, 0x02u, 0u, 0u, 0u}}));
+  EXPECT_EQ(ReadAlongY(frame, kBack),
+            (Row{{0u, 0u, 0u, 0x80u, 0x90u, 0x90u, 0xFEu, 0u}}));
+}
+
+/*!
+ * Test that a text in RAM turns as one in flash: after the hold, the pair "LF"
+ * has turned by a column.
+ */
+TEST(TurningCharactersTest, TurnsATextInRam) {
+  RamTurningCharacters text{utl::string_view{"LF"}, kStep};
   Frame frame;
   StepTimes(text, kHold);
 

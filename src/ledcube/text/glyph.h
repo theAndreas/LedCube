@@ -34,15 +34,16 @@ bool ReadNextGlyph(utl::flash_string_view text, size_t* position,
 bool ReadNextGlyph(utl::string_view text, size_t* position, SpriteGlyph* glyph);
 
 /*
- * Reads the glyph of the next character of `text` from `*position` on that
- * the font has a glyph for into `glyph`, past those it has none for, and
- * moves `*position` past it; false where the rest of the text has none, with
- * `*position` at its end. Inline, as each text animation's own loop was: in
- * glyph.cpp the inliner placed it otherwise, and FlyingText took 92 bytes of
- * flash more on the Uno, here 28.
+ * Reads the glyph of the next character of `text`, in flash or in RAM, from
+ * `*position` on that the font has a glyph for into `glyph`, past those it has
+ * none for, and moves `*position` past it; false where the rest of the text
+ * has none, with `*position` at its end. Inline, as each text animation's own
+ * loop was: in glyph.cpp the inliner placed it otherwise, and FlyingText took
+ * 92 bytes of flash more on the Uno, here 28.
  */
-inline bool ReadGlyphOfNextCharacter(utl::flash_string_view text,
-                                     size_t* position, SpriteGlyph* glyph) {
+template <typename Text>
+inline bool ReadGlyphOfNextCharacter(Text text, size_t* position,
+                                     SpriteGlyph* glyph) {
   bool found{false};
   while (!found && (*position < text.size())) {
     found = ReadNextGlyph(text, position, glyph);

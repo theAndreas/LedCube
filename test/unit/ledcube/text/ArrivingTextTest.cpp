@@ -5,6 +5,7 @@
 
 #include <gtest/gtest.h>
 #include <stdint.h>
+#include <utl/string_view.h>
 
 #include "Arduino.h"
 #include "ledcube/Frame.h"
@@ -104,6 +105,21 @@ TEST(ArrivingTextTest, FliesAPlaneForwardEachStep) {
  */
 TEST(ArrivingTextTest, ReachesTheFrontAfterSevenSteps) {
   ArrivingText text{F("L"), kStep};
+  Frame frame;
+  StepTimes(text, kRunOfL + kFlight);
+
+  text.Draw(frame);
+
+  EXPECT_EQ(ReadAlongY(frame, kFront), kL);
+  EXPECT_TRUE(IsDarkBesides(frame, kFront));
+}
+
+/*!
+ * Test that a text in RAM arrives as one in flash: after its run and 7 steps
+ * of flight, 'L' stands at the front.
+ */
+TEST(ArrivingTextTest, BringsATextInRam) {
+  RamArrivingText text{utl::string_view{"L"}, kStep};
   Frame frame;
   StepTimes(text, kRunOfL + kFlight);
 

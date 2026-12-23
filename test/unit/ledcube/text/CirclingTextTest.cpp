@@ -4,6 +4,7 @@
 #include "ledcube/text/CirclingText.h"
 
 #include <gtest/gtest.h>
+#include <utl/string_view.h>
 
 #include "Arduino.h"
 #include "ledcube/Frame.h"
@@ -94,6 +95,21 @@ TEST(CirclingTextTest, RunsAcrossTheLeftToTheBack) {
  */
 TEST(CirclingTextTest, RunsAcrossTheBackToTheRight) {
   CirclingText text{F("A"), kStep};
+  Frame frame;
+  StepTimes(text, 19u);
+
+  text.Draw(frame);
+
+  EXPECT_EQ(ReadAlongY(frame, kBack),
+            (Row{{0u, kAOuter, kAInner, kAInner, kAOuter, 0u, 0u, 0u}}));
+}
+
+/*!
+ * Test that a text in RAM circles as one in flash: after 19 steps 'A' runs
+ * across the back.
+ */
+TEST(CirclingTextTest, CirclesATextInRam) {
+  RamCirclingText text{utl::string_view{"A"}, kStep};
   Frame frame;
   StepTimes(text, 19u);
 

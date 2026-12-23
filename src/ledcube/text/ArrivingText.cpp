@@ -5,6 +5,7 @@
 
 #include <stdint.h>
 #include <utl/flash_string_view.h>
+#include <utl/string_view.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/text/glyph.h"
@@ -37,13 +38,15 @@ constexpr uint8_t InTheMiddleOfTheBack(uint8_t width) {
 
 }  // namespace
 
-ArrivingText::ArrivingText(utl::flash_string_view text,
-                           uint16_t milliseconds_per_step)
+template <typename Text>
+BasicArrivingText<Text>::BasicArrivingText(Text text,
+                                           uint16_t milliseconds_per_step)
     : text_{text}, milliseconds_per_step_{milliseconds_per_step} {
   EnterNextCharacter();
 }
 
-void ArrivingText::Step() {
+template <typename Text>
+void BasicArrivingText<Text>::Step() {
   // Each phase named, no default, so that the compiler reports one added
   // (T-15).
   switch (phase_) {  // GCOVR_EXCL_BR_LINE: none but a named phase
@@ -61,7 +64,8 @@ void ArrivingText::Step() {
   }
 }
 
-void ArrivingText::Draw(Frame& frame) const {
+template <typename Text>
+void BasicArrivingText<Text>::Draw(Frame& frame) const {
   frame.ClearVoxels();
   // Each phase named, no default, so that the compiler reports one added
   // (T-15).
@@ -82,27 +86,34 @@ void ArrivingText::Draw(Frame& frame) const {
   }
 }
 
-bool ArrivingText::IsDone() const { return phase_ == Phase::kDone; }
+template <typename Text>
+bool BasicArrivingText<Text>::IsDone() const {
+  return phase_ == Phase::kDone;
+}
 
-uint16_t ArrivingText::GetMillisecondsPerStep() const {
+template <typename Text>
+uint16_t BasicArrivingText<Text>::GetMillisecondsPerStep() const {
   return milliseconds_per_step_;
 }
 
-void ArrivingText::StepRunning() {
+template <typename Text>
+void BasicArrivingText<Text>::StepRunning() {
   on_ring_ = static_cast<uint8_t>(on_ring_ + 1u);
   if (on_ring_ == InTheMiddleOfTheBack(glyph_.width)) {
     EnterFlying();
   }
 }
 
-void ArrivingText::StepFlying() {
+template <typename Text>
+void BasicArrivingText<Text>::StepFlying() {
   plane_ = static_cast<uint8_t>(plane_ - 1u);
   if (plane_ == kFront) {
     EnterFlashing();
   }
 }
 
-void ArrivingText::StepFlashing() {
+template <typename Text>
+void BasicArrivingText<Text>::StepFlashing() {
   if (flashed_ == kFlashSteps) {
     EnterNextCharacter();
   } else {
@@ -110,7 +121,8 @@ void ArrivingText::StepFlashing() {
   }
 }
 
-void ArrivingText::DrawRunning(Frame& frame) const {
+template <typename Text>
+void BasicArrivingText<Text>::DrawRunning(Frame& frame) const {
   // The glyph reads from the front once on the back, so its columns follow
   // the ring's order, its last ahead.
   for (uint8_t index{0u}; index < glyph_.width; index++) {
@@ -122,7 +134,8 @@ void ArrivingText::DrawRunning(Frame& frame) const {
   }
 }
 
-void ArrivingText::EnterNextCharacter() {
+template <typename Text>
+void BasicArrivingText<Text>::EnterNextCharacter() {
   if (ReadNextCharacter()) {
     EnterRunning();
   } else {
@@ -130,26 +143,37 @@ void ArrivingText::EnterNextCharacter() {
   }
 }
 
-bool ArrivingText::ReadNextCharacter() {
+template <typename Text>
+bool BasicArrivingText<Text>::ReadNextCharacter() {
   return internal::ReadGlyphOfNextCharacter(text_, &position_, &glyph_);
 }
 
-void ArrivingText::EnterRunning() {
+template <typename Text>
+void BasicArrivingText<Text>::EnterRunning() {
   phase_ = Phase::kRunning;
   // Its last column at the corner where it comes in.
   on_ring_ = static_cast<uint8_t>((kComingIn + 1u) - glyph_.width);
 }
 
-void ArrivingText::EnterFlying() {
+template <typename Text>
+void BasicArrivingText<Text>::EnterFlying() {
   phase_ = Phase::kFlying;
   plane_ = kBack;
 }
 
-void ArrivingText::EnterFlashing() {
+template <typename Text>
+void BasicArrivingText<Text>::EnterFlashing() {
   phase_ = Phase::kFlashing;
   flashed_ = 0u;
 }
 
-void ArrivingText::EnterDone() { phase_ = Phase::kDone; }
+template <typename Text>
+void BasicArrivingText<Text>::EnterDone() {
+  phase_ = Phase::kDone;
+}
+
+// The texts a sketch gives: in flash, and in RAM.
+template class BasicArrivingText<utl::flash_string_view>;
+template class BasicArrivingText<utl::string_view>;
 
 }  // namespace ledcube
