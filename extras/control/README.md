@@ -55,7 +55,8 @@ sent.
 - [view/](view) computes where each voxel lies in the window and its colour.
 - [window/](window) is the window of wxWidgets, the one part the tests do not reach.
 
-The tests lie in [test/unit/control/](../../test/unit/control).
+The tests lie in [test/unit/control/](../../test/unit/control), and those that hold the catalog to
+the firmware in [test/multi_unit/control/](../../test/multi_unit/control).
 
 ## What it cannot show
 

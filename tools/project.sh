@@ -131,7 +131,7 @@ SELF_CHECK_EXAMPLE="SelfCheck"
 # The simulator, which shows the cube in a terminal (roadmap.md V-1): linted and read by clang-tidy
 # as src/ is, tested in test/unit/sim/ and test/multi_unit/sim/. The firmware's own code
 # (roadmap.md W-2), tested in test/unit/firmware/. And the control program (roadmap.md W-3), tested
-# in test/unit/control/ but its window of wxWidgets.
+# in test/unit/control/ and test/multi_unit/control/ but its window of wxWidgets.
 HOST_CODE=(sim extras/firmware/src extras/control)
 
 # The libraries the library depends on, as library.properties pins them, for arduino-cli; the

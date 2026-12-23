@@ -126,9 +126,14 @@ void ControlFrame::OnTimer(wxTimerEvent& /*event*/) {
   // whole milliseconds.
   advanced_ += passed;
   int64_t const milliseconds{std::max<int64_t>(passed.count(), 0)};
+  uint32_t const before{board_.now()};
   board_.Advance(
       static_cast<uint32_t>(std::min<int64_t>(milliseconds, UINT32_MAX)));
-  cube_view_->Draw(board_.Look(), board_.brightness());
+  // A look only after a refresh at least, as one of less would show some of
+  // the layers alone; until then the view keeps the look before.
+  if (board_.now() != before) {
+    cube_view_->Draw(board_.Look(), board_.brightness());
+  }
 }
 
 // The timer stopped first, so that no tick reaches a window that is gone.

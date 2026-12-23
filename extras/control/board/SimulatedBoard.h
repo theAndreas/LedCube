@@ -53,8 +53,8 @@ class SimulatedBoard {
 
   /*
    * Reads `line`, ended by LF, as the serial port hands it over, and returns
-   * the answer, a line ended by CR LF; an empty string where `line` holds an
-   * LF of its own, as the firmware reads no more than one line of it.
+   * the answer, a line ended by CR LF. Where `line` holds an LF of its own,
+   * the board reads the line up to it, and the rest is dropped.
    */
   std::string Send(std::string_view line);
 
@@ -62,7 +62,12 @@ class SimulatedBoard {
   // millisecond as loop() of firmware.ino.
   void Advance(uint32_t milliseconds);
 
-  // Returns what the cube lit since the last look, and starts over.
+  // The time the board ran, as millis() gives it: an advance that completes no
+  // refresh leaves it.
+  [[nodiscard]] uint32_t now() const { return simulation_.now(); }
+
+  // Returns what the cube lit since the last look, and starts over: every
+  // layer only where a refresh ran since, as now() tells.
   ledcube::Frame Look() { return simulation_.Look(); }
 
   // The brightness of message 2, by which a look is drawn.

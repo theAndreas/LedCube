@@ -23,10 +23,9 @@ TEST(DescribeAnswerTest, ReadsAnAnswerIntoNames) {
  * Test that a value counted from 1, the action, is named from there.
  */
 TEST(DescribeAnswerTest, NamesAValueCountedFromItsMinimum) {
-  EXPECT_EQ(DescribeAnswer("4 A=1 M=0"),
-            "   Playlist\n"
-            "      Playlist = Shown (1)\n"
-            "      Order = In order (0)\n");
+  EXPECT_EQ(DescribeAnswer("1 A=2"),
+            "   Action\n"
+            "      Action = Stop (2)\n");
 }
 
 /*!

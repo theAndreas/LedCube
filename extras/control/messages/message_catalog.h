@@ -50,8 +50,8 @@ struct Message {
 /*
  * The messages of the firmware, by their numbers, as extras/firmware/src/
  * Messages.h reads them. The numbers and the counts of the effects and of the
- * kinds of text are the firmware's own; the letters, the labels and the names
- * are written beside it, and a test of each holds them to it.
+ * kinds of text are the firmware's own; the letters, the bounds and the
+ * names are written beside it, and test/multi_unit/control/ holds them to it.
  */
 namespace message_catalog {
 
