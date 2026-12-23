@@ -49,6 +49,87 @@ TEST_F(Atmega2560OutputPinTest, MakesAPinOfPortHAnOutput) {
 }
 
 /*!
+ * Test that Begin() makes pin 22, bit 0 of port A, an output there.
+ */
+TEST_F(Atmega2560OutputPinTest, MakesAPinOfPortAAnOutput) {
+  Atmega2560OutputPin<22>::Begin();
+
+  EXPECT_EQ(DDRA, 0x01u);
+}
+
+/*!
+ * Test that Begin() makes pin 37, bit 0 of port C, an output there.
+ */
+TEST_F(Atmega2560OutputPinTest, MakesAPinOfPortCAnOutput) {
+  Atmega2560OutputPin<37>::Begin();
+
+  EXPECT_EQ(DDRC, 0x01u);
+}
+
+/*!
+ * Test that Begin() makes pin 38, bit 7 of port D, an output there.
+ */
+TEST_F(Atmega2560OutputPinTest, MakesAPinOfPortDAnOutput) {
+  Atmega2560OutputPin<38>::Begin();
+
+  EXPECT_EQ(DDRD, 0x80u);
+}
+
+/*!
+ * Test that Begin() makes pin 5, bit 3 of port E, an output there.
+ */
+TEST_F(Atmega2560OutputPinTest, MakesAPinOfPortEAnOutput) {
+  Atmega2560OutputPin<5>::Begin();
+
+  EXPECT_EQ(DDRE, 0x08u);
+}
+
+/*!
+ * Test that Begin() makes pin 61, A7, bit 7 of port F, an output there.
+ */
+TEST_F(Atmega2560OutputPinTest, MakesAPinOfPortFAnOutput) {
+  Atmega2560OutputPin<61>::Begin();
+
+  EXPECT_EQ(DDRF, 0x80u);
+}
+
+/*!
+ * Test that Begin() makes pin 41, bit 0 of port G, an output there.
+ */
+TEST_F(Atmega2560OutputPinTest, MakesAPinOfPortGAnOutput) {
+  Atmega2560OutputPin<41>::Begin();
+
+  EXPECT_EQ(DDRG, 0x01u);
+}
+
+/*!
+ * Test that Begin() makes pin 14, bit 1 of port J, an output there.
+ */
+TEST_F(Atmega2560OutputPinTest, MakesAPinOfPortJAnOutput) {
+  Atmega2560OutputPin<14>::Begin();
+
+  EXPECT_EQ(DDRJ, 0x02u);
+}
+
+/*!
+ * Test that Begin() makes pin 62, A8, bit 0 of port K, an output there.
+ */
+TEST_F(Atmega2560OutputPinTest, MakesAPinOfPortKAnOutput) {
+  Atmega2560OutputPin<62>::Begin();
+
+  EXPECT_EQ(DDRK, 0x01u);
+}
+
+/*!
+ * Test that Begin() makes pin 49, bit 0 of port L, an output there.
+ */
+TEST_F(Atmega2560OutputPinTest, MakesAPinOfPortLAnOutput) {
+  Atmega2560OutputPin<49>::Begin();
+
+  EXPECT_EQ(DDRL, 0x01u);
+}
+
+/*!
  * Test that HIGH on pin 51, MOSI, from a port at 0, sets bit 2 of port B alone.
  */
 TEST_F(Atmega2560OutputPinTest, WritesHigh) {
@@ -113,8 +194,8 @@ TEST_F(Atmega2560OutputPinTest, WritesLowToPortH) {
 }
 
 /*!
- * Test that a write to port H, done with the interrupts off, leaves them on as
- * it found them.
+ * Test that a write to port H, which turns the interrupts off for its read,
+ * change and write, turns them on again as it found them.
  */
 TEST_F(Atmega2560OutputPinTest, LeavesTheInterruptsOnAfterAWriteToPortH) {
   SREG = kInterruptsOn;
@@ -162,13 +243,20 @@ TEST_F(Atmega2560OutputPinTest, WritesPinThirteenToBitSevenOfPortB) {
 }
 
 /*!
- * Test that pin 14 is bit 1 of port J and pin 15 bit 0, the bits counting down
- * as the pins count up.
+ * Test that pin 14 is bit 1 of port J.
  */
-TEST_F(Atmega2560OutputPinTest, WritesPinsFourteenAndFifteenToPortJ) {
+TEST_F(Atmega2560OutputPinTest, WritesPinFourteenToBitOneOfPortJ) {
   Atmega2560OutputPin<14>::Write(HIGH);
+
+  EXPECT_EQ(PORTJ, 0x02u);
+}
+
+/*!
+ * Test that pin 15 is bit 0 of port J, the bits counting down as the pins
+ * count up.
+ */
+TEST_F(Atmega2560OutputPinTest, WritesPinFifteenToBitZeroOfPortJ) {
   Atmega2560OutputPin<15>::Write(HIGH);
-  Atmega2560OutputPin<14>::Write(LOW);
 
   EXPECT_EQ(PORTJ, 0x01u);
 }
