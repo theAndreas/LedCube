@@ -10,6 +10,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <utl/span.h>
 
 #include <algorithm>
 #include <cstdlib>
@@ -42,9 +43,11 @@ bool IsIndentedLines(std::string_view described) {
 // NOLINTNEXTLINE(readability-identifier-naming): N-3, libFuzzer's name
 extern "C" int LLVMFuzzerTestOneInput(uint8_t const* data, size_t size) {
   // Without an LF, as DescribeAnswer() takes one line without its end.
-  std::string line{data, data + size};
+  utl::span<uint8_t const> const bytes{data, size};
+  std::string line{bytes.begin(), bytes.end()};
   line.erase(std::remove(line.begin(), line.end(), '\n'), line.end());
   if (!IsIndentedLines(control::DescribeAnswer(line))) {
+    // NOLINTNEXTLINE(bugprone-unsafe-functions): TS-29, libFuzzer reports it
     std::abort();
   }
   return 0;

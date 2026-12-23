@@ -151,9 +151,9 @@ target_link_libraries(ledcube_sim PRIVATE ledcube_default)
 
 # The control program (roadmap.md W-3), in a window of wxWidgets: `make control`. Its code but the
 # window lies in ledcube_host_default; wxWidgets' headers as a system's, as they are not the
-# project's to warn about. Left out where wxWidgets is missing, as on a host outside the dev
+# project's to warn about. Left out where wxWidgets 3.2 is missing, as on a host outside the dev
 # container; `make tidy` then fails on the window's sources, which no build compiles.
-find_package(wxWidgets COMPONENTS core base)
+find_package(wxWidgets 3.2 COMPONENTS core base)
 if(wxWidgets_FOUND)
   file(GLOB control_window_sources CONFIGURE_DEPENDS extras/control/window/*.cpp)
   add_executable(ledcube_control ${control_window_sources})

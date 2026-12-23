@@ -55,7 +55,7 @@ TEST_P(CatalogBoundsTest, HasTheBoundsOfTheFirmware) {
 
   EXPECT_TRUE(IsTaken(board, sample, option->minimum));
   EXPECT_TRUE(IsTaken(board, sample, option->maximum));
-  EXPECT_TRUE(IsRefused(board, sample, option->maximum + 1u, '4'));
+  EXPECT_TRUE(IsOutOfRange(board, sample, option->maximum + 1u));
 }
 
 INSTANTIATE_TEST_SUITE_P(
@@ -78,7 +78,7 @@ TEST_F(CatalogOfTheFirmwareTest, StartsTheActionsWhereTheFirmwareDoes) {
   SimulatedBoard board;
   board.Begin(1u);
 
-  EXPECT_TRUE(IsRefused(board, NumberCase{"Action", 1u, 'A'}, 0u, '4'));
+  EXPECT_TRUE(IsOutOfRange(board, NumberCase{"Action", 1u, 'A'}, 0u));
 }
 
 /*!

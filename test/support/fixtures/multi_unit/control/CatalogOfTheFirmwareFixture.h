@@ -59,12 +59,10 @@ inline std::string AnswerTo(SimulatedBoard& board, uint8_t message, char letter,
   return answer.substr(0u, answer.find('\r'));
 }
 
-// Whether `board` answers a value of an option by the error `code`.
-inline bool IsRefused(SimulatedBoard& board, NumberCase const& option,
-                      uint32_t value, char code) {
-  std::string error{"Error="};
-  error += code;
-  error += ':';
+// Whether `board` answers a value of an option as out of its range.
+inline bool IsOutOfRange(SimulatedBoard& board, NumberCase const& option,
+                         uint32_t value) {
+  std::string error{"Error=4:"};
   error += option.letter;
   std::string const answer{
       AnswerTo(board, option.message, option.letter, std::to_string(value))};

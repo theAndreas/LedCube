@@ -47,7 +47,8 @@ class SimulatedBoard {
   /*
    * Starts the board as after a reset, as setup() of firmware.ino does, with
    * `seed` in place of the noise of the open pin: the settings and the
-   * brightness as at power-on, then those the EEPROM keeps.
+   * brightness as at power-on, then those the EEPROM keeps. Once for a board:
+   * a reset is a new one, as the show and the messages start with it.
    */
   void Begin(uint32_t seed);
 
