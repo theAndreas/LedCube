@@ -683,6 +683,11 @@ of chance differ from one start to the next; the seed is shown below the cube, a
 the same in the browser, in 3D, at http://localhost:8000; the page loads three.js from the
 internet. The first run installs Emscripten into `build/emsdk-<version>`, about 1.8 GB.
 
+`make control` opens the control program of [extras/control](extras/control) in a window: the
+firmware of [extras/firmware](extras/firmware) runs on a simulated board, its cube is drawn in 3D
+and turned by dragging, and a console sends it the firmware's messages and reads each answer
+back into names. It needs wxWidgets, which the dev container has.
+
 The checks, the CI and the dev container come from the
 [template](https://github.com/theAndreas/embedded-cpp-template); `uv run copier update` brings
 its newest version. What is the project's own for them lies in `tools/project.sh` and

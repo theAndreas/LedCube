@@ -1,0 +1,145 @@
+// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include "extras/control/messages/message_catalog.h"
+
+#include <gtest/gtest.h>
+
+#include "extras/firmware/src/Messages.h"
+#include "extras/firmware/src/Settings.h"
+#include "test/support/fixtures/unit/control/messages/message_catalog_fixture.h"
+
+namespace control {
+namespace {
+
+/*!
+ * Test that the catalog holds the eight messages of the firmware, by their
+ * numbers from 1 to 8.
+ */
+TEST(MessageCatalogTest, HoldsTheMessagesOfTheFirmware) {
+  EXPECT_EQ(NumbersOf(message_catalog::Messages()),
+            (Numbers{firmware::kActionMessage, firmware::kBrightnessMessage,
+                     firmware::kEffectMessage, firmware::kPlaylistMessage,
+                     firmware::kTextMessage, firmware::kVoxelMessage,
+                     firmware::kTimeMessage, firmware::kStatusMessage}));
+}
+
+/*!
+ * Test that no message has more options than kMostOptions, and the voxel's
+ * as many.
+ */
+TEST(MessageCatalogTest, GivesTheMostOptionsOfAMessage) {
+  EXPECT_EQ(MostOptionsOf(message_catalog::Messages()),
+            message_catalog::kMostOptions);
+}
+
+/*!
+ * Test that message 3 is found by its number, as the effect.
+ */
+TEST(MessageCatalogTest, FindsAMessageByItsNumber) {
+  Message const* const found{message_catalog::FindMessage(3u)};
+
+  ASSERT_NE(found, nullptr);
+  EXPECT_EQ(found->label, "Effect");
+}
+
+/*!
+ * Test that no message is found below the first number and above the last.
+ */
+TEST(MessageCatalogTest, FindsNoMessageOfANumberBeyondThem) {
+  EXPECT_EQ(message_catalog::FindMessage(0u), nullptr);
+  EXPECT_EQ(message_catalog::FindMessage(9u), nullptr);
+}
+
+/*!
+ * Test that the options of the voxel are found by their letters, in the
+ * order the firmware answers them.
+ */
+TEST(MessageCatalogTest, GivesTheOptionsOfAMessageInTheOrderOfTheAnswer) {
+  Message const& voxel{*message_catalog::FindMessage(6u)};
+
+  EXPECT_EQ(LettersOf(voxel), "XYZL");
+}
+
+/*!
+ * Test that an option is found by its letter, the speed of an effect.
+ */
+TEST(MessageCatalogTest, FindsAnOptionByItsLetter) {
+  Message const& effect{*message_catalog::FindMessage(3u)};
+
+  Option const* const found{message_catalog::FindOption(effect, 'S')};
+
+  ASSERT_NE(found, nullptr);
+  EXPECT_EQ(found->label, "Milliseconds per step");
+  EXPECT_EQ(found->maximum, 65535u);
+}
+
+/*!
+ * Test that a letter the message has no option of finds none.
+ */
+TEST(MessageCatalogTest, FindsNoOptionOfALetterTheMessageLacks) {
+  Message const& effect{*message_catalog::FindMessage(3u)};
+
+  EXPECT_EQ(message_catalog::FindOption(effect, 'Q'), nullptr);
+}
+
+/*!
+ * Test that the effect is named by one name for each effect of the firmware,
+ * the first and the last as examples/Effects plays them.
+ */
+TEST(MessageCatalogTest, NamesEachEffectOfTheFirmware) {
+  Option const& effect{EffectOption()};
+
+  EXPECT_EQ(effect.value_names.size(), firmware::kEffects);
+  EXPECT_EQ(effect.maximum, 37u);
+  EXPECT_EQ(effect.value_names[0], "Sine wave");
+  EXPECT_EQ(effect.value_names[37], "Spinning slab");
+}
+
+/*!
+ * Test that the kind of a text is named by one name for each kind of the
+ * firmware.
+ */
+TEST(MessageCatalogTest, NamesEachKindOfText) {
+  Option const& kind{
+      *message_catalog::FindOption(*message_catalog::FindMessage(5u), 'K')};
+
+  EXPECT_EQ(kind.value_names.size(), firmware::kTextKinds);
+  EXPECT_EQ(kind.value_names[2], "Circling");
+}
+
+/*!
+ * Test that the actions are named from 1, as start is 1.
+ */
+TEST(MessageCatalogTest, NamesTheActionsFromStart) {
+  Option const& action{
+      *message_catalog::FindOption(*message_catalog::FindMessage(1u), 'A')};
+
+  EXPECT_EQ(action.minimum, 1u);
+  EXPECT_EQ(action.value_names[0], "Start");
+  EXPECT_EQ(action.value_names[4], "Save");
+}
+
+/*!
+ * Test that whether the cube runs, which message 1 answers, is marked as
+ * only answered, and the action it takes is not.
+ */
+TEST(MessageCatalogTest, MarksAFieldOnlyAnswered) {
+  Message const& action{*message_catalog::FindMessage(1u)};
+
+  EXPECT_TRUE(message_catalog::FindOption(action, 'R')->answered_only);
+  EXPECT_FALSE(message_catalog::FindOption(action, 'A')->answered_only);
+}
+
+/*!
+ * Test that the text of message 5 is a text, not a number.
+ */
+TEST(MessageCatalogTest, TakesTheTextAsAText) {
+  Option const& text{
+      *message_catalog::FindOption(*message_catalog::FindMessage(5u), 'T')};
+
+  EXPECT_EQ(text.argument, Argument::kText);
+}
+
+}  // namespace
+}  // namespace control

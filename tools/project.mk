@@ -18,6 +18,15 @@ sim: ## The simulator: the library's animations in the terminal, as the cube sho
 	cmake --build build/host --target ledcube_sim
 	build/host/ledcube_sim
 
+.PHONY: control
+
+# Built by the preset of the tests, which builds it where wxWidgets is installed, as in the dev
+# container; closing its window ends it.
+control: ## The control program: the firmware on a simulated board, its cube in 3D and a console
+	cmake --preset default >/dev/null
+	cmake --build build/host --target ledcube_control
+	build/host/ledcube_control
+
 .PHONY: web web-build
 
 # The emsdk, about 1.8 GB, is installed into build/emsdk-<version> at the first run, so that

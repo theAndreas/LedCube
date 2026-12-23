@@ -1,0 +1,69 @@
+# The control program
+
+A program for the PC, in a window of wxWidgets, that controls the firmware of
+[extras/firmware](../firmware) by the messages of
+[docs/serial-commands.md](../../docs/serial-commands.md). For now it runs the firmware itself, on
+a simulated board, as Wordclock's simulator runs its own; the serial port to a real cube is the
+next step (roadmap.md W-4).
+
+```bash
+make control
+```
+
+It needs wxWidgets 3.2, which the dev container installs from
+[.devcontainer/apt-packages.txt](../../.devcontainer/apt-packages.txt); on another host
+`sudo apt install libwxgtk3.2-dev`. Without it the tests' build leaves the program out.
+
+## The window
+
+On the left the cube, its 512 LEDs as the last look saw them, at the brightness of message 2;
+dragging turns it, as the simulator in the browser does. Its sides are those the library names:
+the front at x = 0, the left at y = 0, the top layer at z = 7.
+
+On the right the console. A line typed and sent with Enter or **Send** goes to the board as
+through its serial port; below it stands the answer as it came, and below that the answer read
+back into names:
+
+```text
+> 3 -E99 -S40
+3 Error=4:E E=0 S=40
+   Effect
+      Error = Out of range (4)
+      Option = E
+      Effect = Sine wave (0)
+      Milliseconds per step = 40
+```
+
+The raw answer stays, as it is what went over the line. **Create** opens a dialog that puts a
+message together: the message chosen by its name, a box for each option it is sent with, and the
+values that are one of several, as the effects, the kinds of text and the actions, chosen by name.
+**Insert** writes the line into the console's input, where it can still be changed before it is
+sent.
+
+## How it works
+
+- [board/](board) runs the firmware's show, messages and settings, the same code as on the Mega,
+  on a `LedCube` whose pins go through the mock of the core into the model of the 74HC595 chain
+  of [sim/](../../sim), from which a look reads what the cube lit. It dims through a timer of the
+  simulator that takes the 256 levels of `OeTimer` and shows each layer at once; the window draws
+  the level instead. The board runs in a time of its own, which the window moves on by the time
+  that passed on the host, in whole refreshes of 10 ms.
+- [messages/](messages) holds the catalog of the messages, their names, options and values, which
+  the dialog is built from and the answers are read back through; the numbers of the messages and
+  the counts of the effects and of the kinds of text are the firmware's own, the names are
+  written beside them, and the tests hold them to the firmware.
+- [view/](view) computes where each voxel lies in the window and its colour.
+- [window/](window) is the window of wxWidgets, the one part the tests do not reach.
+
+The tests lie in [test/unit/control/](../../test/unit/control).
+
+## What it cannot show
+
+- **No real time.** The board runs as fast as the host computes it, paced by a timer of the
+  window, which a desktop keeps to as it can; what happens within a layer, as the pulse at OE,
+  belongs to the board and a scope.
+- **The brightness is drawn, not lit.** The model of the chain sees no OE, so the window draws a
+  lit voxel the brighter the higher the level of message 2.
+- **Message 8 answers no free memory**, `F=0`: the host has no gap between the variables and the
+  stack to measure.
+- **The settings are gone when the program ends**, as the EEPROM of the mock lies in RAM.

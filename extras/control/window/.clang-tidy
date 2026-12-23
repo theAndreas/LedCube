@@ -1,0 +1,17 @@
+---
+# What the window of wxWidgets does that the library must not:
+# cppcoreguidelines-owning-memory: a window, a control and a sizer are made by
+#   new and handed to their parent, which deletes them as it is destroyed, as
+#   wxWidgets owns its windows; none is held by a gsl::owner or deleted here.
+# bugprone-signed-bitwise: wxWidgets gives its styles as ints of a sign, to be
+#   or'ed as it documents; none is negative, shifted or a number.
+# misc-include-cleaner.IgnoreHeaders: wxWidgets declares a class in the header
+#   of its platform, as wxApp in wx/gtk/app.h, behind the one it documents,
+#   wx/app.h, which the check does not know of; its headers are included as
+#   documented.
+InheritParentConfig: true
+Checks: >
+  -cppcoreguidelines-owning-memory,
+  -bugprone-signed-bitwise
+CheckOptions:
+  misc-include-cleaner.IgnoreHeaders: 'wx/.*'
