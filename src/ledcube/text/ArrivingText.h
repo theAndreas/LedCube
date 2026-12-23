@@ -131,10 +131,10 @@ class BasicArrivingText {
   Phase phase_{Phase::kDone};
 };
 
-/*! \brief A ArrivingText of a text in flash, as `F()` gives it. */
+/*! \brief An ArrivingText of a text in flash, as `F()` gives it. */
 using ArrivingText = BasicArrivingText<utl::flash_string_view>;
 
-/*! \brief A ArrivingText of a text in RAM. */
+/*! \brief An ArrivingText of a text in RAM. */
 using RamArrivingText = BasicArrivingText<utl::string_view>;
 
 }  // namespace ledcube
