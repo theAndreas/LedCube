@@ -294,11 +294,21 @@ INSTANTIATE_TEST_SUITE_P(Seeds, SlidingCubesSeedTest,
                          });
 
 /*!
- * Test that a step takes 40 ms, also where the compiler computes it.
+ * Test that a step takes 40 ms where it is made with no time of its own.
  */
 TEST_F(SlidingCubesTest, StepsEach40Milliseconds) {
-  static_assert(SlidingCubes::GetMillisecondsPerStep() == 40u, "40 ms");
-  EXPECT_EQ(SlidingCubes::GetMillisecondsPerStep(), 40u);
+  SlidingCubes const effect{};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 40u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST_F(SlidingCubesTest, StepsEachTimeItIsMadeWith) {
+  SlidingCubes const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

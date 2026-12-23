@@ -79,10 +79,21 @@ struct BubblesSettings {
  * wobbles a voxel aside in a direction of chance, unless a wall is in the
  * way; once it has risen out at the top, it comes up anew after 1 to 8
  * steps. It draws its chance from the generator that SeedEffects() seeds. An
- * animation for a Player. 9 bytes of RAM.
+ * animation for a Player. 11 bytes of RAM.
  */
 class Bubbles {
  public:
+  /*! \brief Makes the effect, which steps each 100 ms. */
+  Bubbles() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit Bubbles(uint16_t milliseconds_per_step);
+
   /*!
    * \brief Lets each bubble rise a layer, and wobble aside by chance; at the
    *        first step, puts each below a place of chance first, so that an
@@ -100,15 +111,15 @@ class Bubbles {
   /*! \brief Returns false: the bubbles rise on and on. */
   static constexpr bool IsDone() { return false; }
 
-  /*! \brief Returns the time of a step, 100 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::BubblesSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   utl::array<internal::Bubble, internal::BubblesSettings::kBubbles> bubbles_{};
   // Whether the first step has put the bubbles below their places.
   bool started_{false};
+  uint16_t milliseconds_per_step_{
+      internal::BubblesSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

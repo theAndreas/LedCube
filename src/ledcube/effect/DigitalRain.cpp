@@ -32,6 +32,9 @@ void Brighten(Picture& picture, Voxel const& voxel, uint8_t level) {
 
 }  // namespace
 
+DigitalRain::DigitalRain(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void DigitalRain::Step() { drops_.Step(); }
 
 void DigitalRain::Draw(Frame& frame) const {

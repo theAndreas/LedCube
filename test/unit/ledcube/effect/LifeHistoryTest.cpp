@@ -281,11 +281,21 @@ TEST_F(LifeHistoryTest, IsNeverDone) {
 }
 
 /*!
- * Test that a step takes 150 ms, also where the compiler computes it.
+ * Test that a step takes 150 ms where it is made with no time of its own.
  */
 TEST_F(LifeHistoryTest, StepsEach150Milliseconds) {
-  static_assert(LifeHistory::GetMillisecondsPerStep() == 150u, "150 ms");
-  EXPECT_EQ(LifeHistory::GetMillisecondsPerStep(), 150u);
+  LifeHistory const effect{};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 150u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST_F(LifeHistoryTest, StepsEachTimeItIsMadeWith) {
+  LifeHistory const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

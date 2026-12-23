@@ -244,11 +244,21 @@ TEST_F(SoundWaveTest, IsNeverDone) {
 }
 
 /*!
- * Test that a step takes 60 ms, also where the compiler computes it.
+ * Test that a step takes 60 ms where it is made with no time of its own.
  */
 TEST_F(SoundWaveTest, StepsEach60Milliseconds) {
-  static_assert(SoundWave::GetMillisecondsPerStep() == 60u, "60 ms");
-  EXPECT_EQ(SoundWave::GetMillisecondsPerStep(), 60u);
+  SoundWave const effect{};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 60u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST_F(SoundWaveTest, StepsEachTimeItIsMadeWith) {
+  SoundWave const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

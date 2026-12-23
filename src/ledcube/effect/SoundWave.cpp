@@ -103,6 +103,9 @@ void DrawWave(Wave wave, Frame& frame) {
 
 }  // namespace internal
 
+SoundWave::SoundWave(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void SoundWave::Step() {
   if (started_) {
     wave_ = internal::Spread(wave_);

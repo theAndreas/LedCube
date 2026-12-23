@@ -80,6 +80,9 @@ Generation Following(Generation const& now, Generation const& before) {
 
 }  // namespace internal
 
+LifeHistory::LifeHistory(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void LifeHistory::Step() {
   internal::Generation const newest{
       started_ ? internal::Following(layers_[0], layers_[1])

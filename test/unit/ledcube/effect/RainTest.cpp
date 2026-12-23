@@ -118,11 +118,21 @@ TEST(RainNeverDoneTest, IsNeverDone) {
 }
 
 /*!
- * Test that a step takes 60 ms, also where the compiler computes it.
+ * Test that a step takes 60 ms where it is made with no time of its own.
  */
 TEST(RainNeverDoneTest, StepsEach60Milliseconds) {
-  static_assert(Rain::GetMillisecondsPerStep() == 60u, "60 ms");
-  EXPECT_EQ(Rain::GetMillisecondsPerStep(), 60u);
+  Rain const effect{};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 60u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST(RainNeverDoneTest, StepsEachTimeItIsMadeWith) {
+  Rain const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

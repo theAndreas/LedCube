@@ -22,6 +22,9 @@ void LightOnTheCircle(Frame& frame, uint8_t angle, uint8_t z) {
 
 }  // namespace
 
+Helix::Helix(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void Helix::Step() {
   phase_ = static_cast<uint8_t>(phase_ + Settings::kAnglePerStep);
 }

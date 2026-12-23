@@ -50,11 +50,22 @@ struct BouncingBoxSettings {
  * Along each axis it moves at its own speed, half a voxel, three quarters or
  * a whole a step, so that its path does not close soon; which axis takes
  * which is of chance, drawn from what SeedEffects() seeds. Done after 100
- * steps, 5 s, where it is then. An animation for a Player. 7 bytes of RAM; it
+ * steps, 5 s, where it is then. An animation for a Player. 9 bytes of RAM; it
  * draws by DrawBox().
  */
 class BouncingBox {
  public:
+  /*! \brief Makes the effect, which steps each 50 ms. */
+  BouncingBox() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit BouncingBox(uint16_t milliseconds_per_step);
+
   /*!
    * \brief Moves the box on, turning it back along an axis where it would pass
    *        a face; once done, it stays where it is.
@@ -73,10 +84,8 @@ class BouncingBox {
     return steps_ == internal::BouncingBoxSettings::kSteps;
   }
 
-  /*! \brief Returns the time of a step, 50 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::BouncingBoxSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   void StartMoving();
@@ -87,6 +96,8 @@ class BouncingBox {
   internal::Motion y_{};
   internal::Motion z_{};
   uint8_t steps_{0u};
+  uint16_t milliseconds_per_step_{
+      internal::BouncingBoxSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

@@ -49,10 +49,21 @@ struct DigitalRainSettings {
  * On a frame the tail is two voxels long, for a length in place of a
  * brightness; on a picture, four voxels that fade, at levels 6, 3, 2 and 1
  * below the head's full level. Its chance from the generator that
- * SeedEffects() seeds. An animation for a Player. 25 bytes of RAM.
+ * SeedEffects() seeds. An animation for a Player. 27 bytes of RAM.
  */
 class DigitalRain {
  public:
+  /*! \brief Makes the effect, which steps each 50 ms. */
+  DigitalRain() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit DigitalRain(uint16_t milliseconds_per_step);
+
   /*!
    * \brief Lets each streak fall a layer, or come in again after the bottom.
    */
@@ -79,13 +90,13 @@ class DigitalRain {
   /*! \brief Returns false: digital rain falls on and on. */
   static constexpr bool IsDone() { return false; }
 
-  /*! \brief Returns the time of a step, 50 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::DigitalRainSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   internal::Drops drops_{};
+  uint16_t milliseconds_per_step_{
+      internal::DigitalRainSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

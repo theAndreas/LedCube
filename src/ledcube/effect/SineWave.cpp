@@ -52,6 +52,9 @@ uint8_t Height(uint8_t angle) {
 
 }  // namespace
 
+SineWave::SineWave(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void SineWave::Step() { phase_ = static_cast<uint8_t>(phase_ + 1u); }
 
 void SineWave::Draw(Frame& frame) const {

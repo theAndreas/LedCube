@@ -39,6 +39,9 @@ uint8_t SprungFrom(uint8_t height) {
 
 }  // namespace
 
+Equalizer::Equalizer(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void Equalizer::Step() {
   for (uint8_t& height : heights_) {
     height = SprungFrom(height);

@@ -136,10 +136,21 @@ void LetFall(SnowFlakes& flakes, Wind wind, SnowPile& pile);
  * all 512 voxels are lit. Then it sinks a layer each 320 ms, as if melting
  * from below, and is done once dark: by chance after 22 to 30 s, 23 to 27 s
  * nine times in ten. It draws its chance from the generator that SeedEffects()
- * seeds. An animation for a Player. 67 bytes of RAM.
+ * seeds. An animation for a Player. 69 bytes of RAM.
  */
 class SettlingSnow {
  public:
+  /*! \brief Makes the effect, which steps each 80 ms. */
+  SettlingSnow() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit SettlingSnow(uint16_t milliseconds_per_step);
+
   /*!
    * \brief Lets the flakes fall and the wind turn, or once the cube is full,
    *        the snow sink.
@@ -156,10 +167,8 @@ class SettlingSnow {
   /*! \brief Returns whether the cube has filled and the snow sunk away. */
   bool IsDone() const;
 
-  /*! \brief Returns the time of a step, 80 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::SettlingSnowSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   void Snow();
@@ -172,6 +181,8 @@ class SettlingSnow {
   bool started_{false};
   // The steps since the cube was full, 0 while it snows.
   uint8_t melting_{0u};
+  uint16_t milliseconds_per_step_{
+      internal::SettlingSnowSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

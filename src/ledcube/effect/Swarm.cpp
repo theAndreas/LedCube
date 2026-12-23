@@ -222,6 +222,9 @@ void DrawBoid(Boid const& boid, Frame& frame) {
 
 }  // namespace internal
 
+Swarm::Swarm(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void Swarm::Step() {
   if (!started_) {
     for (internal::Boid& boid : boids_) {

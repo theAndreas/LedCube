@@ -42,11 +42,22 @@ struct PendulumWaveSettings {
  * that it shows from every side: all are let go together from y 7, and the
  * one at x swings 8 + x times in a round of 256 steps, 10.24 s. Halfway
  * through they form two rows, and at the end of the round they are in line
- * again, where it is done. An animation for a Player. 2 bytes of RAM; in
+ * again, where it is done. An animation for a Player. 4 bytes of RAM; in
  * flash Cosine() with its table of 65 bytes, unless the sketch has it.
  */
 class PendulumWave {
  public:
+  /*! \brief Makes the effect, which steps each 40 ms. */
+  PendulumWave() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit PendulumWave(uint16_t milliseconds_per_step);
+
   /*! \brief Swings the pendulums a step on; once done, they stay in line. */
   void Step();
 
@@ -60,15 +71,15 @@ class PendulumWave {
   /*! \brief Returns whether they are in line again after a round. */
   bool IsDone() const { return done_; }
 
-  /*! \brief Returns the time of a step, 40 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::PendulumWaveSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   // The steps of the round so far, 0 to 255.
   uint8_t step_{0u};
   bool done_{false};
+  uint16_t milliseconds_per_step_{
+      internal::PendulumWaveSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

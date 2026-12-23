@@ -91,11 +91,21 @@ TEST(SineWaveTest, RepeatsTheWaveEach1024Milliseconds) {
 }
 
 /*!
- * Test that a step takes 4 ms, also where the compiler computes it.
+ * Test that a step takes 4 ms where it is made with no time of its own.
  */
 TEST(SineWaveTest, StepsEachFourMilliseconds) {
-  static_assert(SineWave::GetMillisecondsPerStep() == 4u, "4 ms");
-  EXPECT_EQ(SineWave::GetMillisecondsPerStep(), 4u);
+  SineWave const effect{};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 4u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST(SineWaveTest, StepsEachTimeItIsMadeWith) {
+  SineWave const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 /*!

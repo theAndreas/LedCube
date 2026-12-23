@@ -295,11 +295,21 @@ TEST(FallingBlocksNeverDoneTest, IsNeverDone) {
 }
 
 /*!
- * Test that a step takes 60 ms, also where the compiler computes it.
+ * Test that a step takes 60 ms where it is made with no time of its own.
  */
 TEST(FallingBlocksNeverDoneTest, StepsEach60Milliseconds) {
-  static_assert(FallingBlocks::GetMillisecondsPerStep() == 60u, "60 ms");
-  EXPECT_EQ(FallingBlocks::GetMillisecondsPerStep(), 60u);
+  FallingBlocks const effect{};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 60u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST(FallingBlocksNeverDoneTest, StepsEachTimeItIsMadeWith) {
+  FallingBlocks const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

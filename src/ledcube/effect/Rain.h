@@ -39,10 +39,21 @@ struct RainSettings {
  *
  * Each drop waits 1 to 8 steps above the cube before it comes in, so that
  * they fall at different times, in columns of chance from the generator that
- * SeedEffects() seeds. An animation for a Player. 25 bytes of RAM, 2 a drop.
+ * SeedEffects() seeds. An animation for a Player. 27 bytes of RAM, 2 a drop.
  */
 class Rain {
  public:
+  /*! \brief Makes the effect, which steps each 60 ms. */
+  Rain() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit Rain(uint16_t milliseconds_per_step);
+
   /*!
    * \brief Lets each drop fall a layer, or come in again after the bottom; at
    *        the first step, puts each above a column of chance first.
@@ -59,13 +70,12 @@ class Rain {
   /*! \brief Returns false: rain falls on and on. */
   static constexpr bool IsDone() { return false; }
 
-  /*! \brief Returns the time of a step, 60 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::RainSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   internal::Drops drops_{};
+  uint16_t milliseconds_per_step_{internal::RainSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

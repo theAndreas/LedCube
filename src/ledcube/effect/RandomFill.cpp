@@ -33,6 +33,9 @@ void WriteFirst(Frame& frame, internal::VoxelOrder order, uint16_t count,
 
 }  // namespace
 
+RandomFill::RandomFill(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void RandomFill::Step() {
   // At the first step, not in the constructor, so that a Playlist that holds
   // it is made when compiling (M-5).

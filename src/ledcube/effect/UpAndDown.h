@@ -45,10 +45,21 @@ struct UpAndDownSettings {
  * lands at step 81; all wait 11 steps at the bottom, the first rises at step
  * 93 and the last is up at step 162; after 11 steps more at the top it is
  * done, after 173 steps, 8.65 s, with the top layer lit, where the next run
- * starts. An animation for a Player. 5 bytes of RAM; in flash ColumnOrder.
+ * starts. An animation for a Player. 7 bytes of RAM; in flash ColumnOrder.
  */
 class UpAndDown {
  public:
+  /*! \brief Makes the effect, which steps each 50 ms. */
+  UpAndDown() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit UpAndDown(uint16_t milliseconds_per_step);
+
   /*!
    * \brief Lets the voxels drop, or rise, a step; at the first step, draws
    *        their orders first; once done, stays at the top.
@@ -68,10 +79,8 @@ class UpAndDown {
    */
   bool IsDone() const;
 
-  /*! \brief Returns the time of a step, 50 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::UpAndDownSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   // The layer of the voxel in the column at the x and y of `column`.
@@ -81,6 +90,8 @@ class UpAndDown {
   uint32_t orders_{0u};
   // The steps made, 0 before the first.
   uint8_t steps_{0u};
+  uint16_t milliseconds_per_step_{
+      internal::UpAndDownSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

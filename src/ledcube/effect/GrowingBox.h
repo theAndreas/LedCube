@@ -38,11 +38,22 @@ struct GrowingBoxSettings {
  *
  * Both corners are of chance, the second another than the first, drawn from
  * what SeedEffects() seeds. It starts dark and is done as a voxel in the
- * second corner: 15 steps, 1.5 s. An animation for a Player. 3 bytes of RAM;
+ * second corner: 15 steps, 1.5 s. An animation for a Player. 5 bytes of RAM;
  * it draws by DrawBox().
  */
 class GrowingBox {
  public:
+  /*! \brief Makes the effect, which steps each 100 ms. */
+  GrowingBox() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit GrowingBox(uint16_t milliseconds_per_step);
+
   /*!
    * \brief Grows or shrinks the box by a voxel; once done, it stays a voxel in
    *        its corner.
@@ -59,10 +70,8 @@ class GrowingBox {
   /*! \brief Returns whether it has shrunk into its second corner. */
   bool IsDone() const { return step_ == kLastStep; }
 
-  /*! \brief Returns the time of a step, 100 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::GrowingBoxSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   // Steps 1 to 8 grow it from a voxel to the cube, 9 to 15 shrink it back.
@@ -73,6 +82,8 @@ class GrowingBox {
   // corner lies at 7: 1 for x, 2 for y, 4 for z.
   uint8_t from_{0u};
   uint8_t into_{0u};
+  uint16_t milliseconds_per_step_{
+      internal::GrowingBoxSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

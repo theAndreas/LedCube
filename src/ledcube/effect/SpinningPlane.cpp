@@ -17,6 +17,9 @@ using Settings = internal::SpinningPlaneSettings;
 
 }  // namespace
 
+SpinningPlane::SpinningPlane(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void SpinningPlane::Step() {
   angle_ = static_cast<uint8_t>(angle_ + Settings::kAnglePerStep);
 }

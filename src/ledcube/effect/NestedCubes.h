@@ -41,10 +41,21 @@ struct NestedCubesSettings {
  *
  * It starts as the innermost alone; at step 3 all four are lit; then they go
  * out from the inside, and it is done dark at step 7, 0.56 s. An animation
- * for a Player. A byte of RAM; it draws by DrawBox().
+ * for a Player. 3 bytes of RAM; it draws by DrawBox().
  */
 class NestedCubes {
  public:
+  /*! \brief Makes the effect, which steps each 80 ms. */
+  NestedCubes() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit NestedCubes(uint16_t milliseconds_per_step);
+
   /*! \brief Moves the pulse on by a step; once done, it stays dark. */
   void Step();
 
@@ -58,10 +69,8 @@ class NestedCubes {
   /*! \brief Returns whether the outermost cube has gone out. */
   bool IsDone() const { return step_ == kLastStep; }
 
-  /*! \brief Returns the time of a step, 80 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::NestedCubesSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   static constexpr uint8_t kCubes{kLedsPerSide / 2u};
@@ -70,6 +79,8 @@ class NestedCubes {
                                      internal::NestedCubesSettings::kStepsLit};
 
   uint8_t step_{0u};
+  uint16_t milliseconds_per_step_{
+      internal::NestedCubesSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

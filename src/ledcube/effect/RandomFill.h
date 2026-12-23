@@ -46,10 +46,21 @@ struct RandomFillSettings {
  * then it is done. The orders are of chance, from starts that SeedEffects()
  * seeds. It keeps no frame of its own: it draws the voxels of its order so
  * far each time, some 3.7 ms on the Uno at the most, of the 10 ms of a frame.
- * An animation for a Player. 7 bytes of RAM.
+ * An animation for a Player. 9 bytes of RAM.
  */
 class RandomFill {
  public:
+  /*! \brief Makes the effect, which steps each 30 ms. */
+  RandomFill() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit RandomFill(uint16_t milliseconds_per_step);
+
   /*!
    * \brief Lights or darkens 8 voxels more; once done, it stays dark. The first
    *        step draws the starts of the two orders.
@@ -66,10 +77,8 @@ class RandomFill {
   /*! \brief Returns whether it has filled the cube and darkened it again. */
   bool IsDone() const { return phase_ == Phase::kDone; }
 
-  /*! \brief Returns the time of a step, 30 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::RandomFillSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   enum class Phase : uint8_t { kFilling, kDarkening, kDone };
@@ -84,6 +93,8 @@ class RandomFill {
   uint16_t darken_start_{0u};
   // The voxels lit, or darkened, so far in the phase.
   uint16_t done_so_far_{0u};
+  uint16_t milliseconds_per_step_{
+      internal::RandomFillSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

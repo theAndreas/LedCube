@@ -50,12 +50,23 @@ struct TornadoSettings {
  * Each layer has a voxel of each strand, a quarter turn apart, on a circle of
  * a diameter as many voxels as the layer's number, where Cosine() and Sine()
  * place it. The strands twist a sixteenth of a turn a layer, half a turn over
- * the cube's height, and turn once each 0.96 s. An animation for a Player. A
- * byte of RAM; in flash Sine() with its table of 65 bytes, unless the sketch
+ * the cube's height, and turn once each 0.96 s. An animation for a Player. 3
+ * bytes of RAM; in flash Sine() with its table of 65 bytes, unless the sketch
  * has it.
  */
 class Tornado {
  public:
+  /*! \brief Makes the effect, which steps each 30 ms. */
+  Tornado() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit Tornado(uint16_t milliseconds_per_step);
+
   /*! \brief Turns the funnel by 8 of the 256ths of a turn. */
   void Step();
 
@@ -69,14 +80,14 @@ class Tornado {
   /*! \brief Returns false: the funnel turns on and on. */
   static constexpr bool IsDone() { return false; }
 
-  /*! \brief Returns the time of a step, 30 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::TornadoSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   // The angle of the first strand in the bottom layer, in 256ths of a turn.
   uint8_t phase_{0u};
+  uint16_t milliseconds_per_step_{
+      internal::TornadoSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

@@ -281,11 +281,21 @@ TEST_F(BubblesTest, IsNeverDone) {
 }
 
 /*!
- * Test that a step takes 100 ms, also where the compiler computes it.
+ * Test that a step takes 100 ms where it is made with no time of its own.
  */
 TEST_F(BubblesTest, StepsEach100Milliseconds) {
-  static_assert(Bubbles::GetMillisecondsPerStep() == 100u, "100 ms");
-  EXPECT_EQ(Bubbles::GetMillisecondsPerStep(), 100u);
+  Bubbles const effect{};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 100u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST_F(BubblesTest, StepsEachTimeItIsMadeWith) {
+  Bubbles const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

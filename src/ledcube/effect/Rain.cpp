@@ -7,6 +7,9 @@
 
 namespace ledcube {
 
+Rain::Rain(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void Rain::Step() { drops_.Step(); }
 
 void Rain::Draw(Frame& frame) const {

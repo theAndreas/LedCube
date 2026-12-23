@@ -18,6 +18,9 @@ constexpr uint8_t kWholeColumn{0xFFu};
 
 }  // namespace
 
+PendulumWave::PendulumWave(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void PendulumWave::Step() {
   if (!done_) {
     step_ = static_cast<uint8_t>(step_ + 1u);

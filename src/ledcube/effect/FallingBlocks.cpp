@@ -88,6 +88,9 @@ void DrawLayer(Frame& frame, Layer layer) {
 
 }  // namespace
 
+FallingBlocks::FallingBlocks(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 // The first block appears at the first step, not when it is made, so that a
 // Playlist that holds it is made when compiling (M-5).
 void FallingBlocks::Step() {

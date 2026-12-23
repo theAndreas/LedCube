@@ -22,6 +22,9 @@ constexpr uint8_t kHigh{4u};
 
 }  // namespace
 
+Splash::Splash(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void Splash::Step() {
   if (!IsDone()) {
     steps_ = static_cast<uint8_t>(steps_ + 1u);

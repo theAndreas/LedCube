@@ -49,12 +49,23 @@ struct SineWaveSettings {
  * }
  * \endcode
  *
- * It takes a byte of RAM. In flash it takes a table of distances of 16
+ * It takes 3 bytes of RAM. In flash it takes a table of distances of 16
  * bytes, and Sine() with its table of 65 bytes, unless the sketch has them
  * already.
  */
 class SineWave {
  public:
+  /*! \brief Makes the effect, which steps each 4 ms. */
+  SineWave() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit SineWave(uint16_t milliseconds_per_step);
+
   /*! \brief Moves the wave on by a 256th of a turn. */
   void Step();
 
@@ -68,14 +79,14 @@ class SineWave {
   /*! \brief Returns false: a wave runs on and on. */
   static constexpr bool IsDone() { return false; }
 
-  /*! \brief Returns the time of a step, 4 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::SineWaveSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   // The angle of the wave at the central axis, in 256ths of a turn.
   uint8_t phase_{0u};
+  uint16_t milliseconds_per_step_{
+      internal::SineWaveSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

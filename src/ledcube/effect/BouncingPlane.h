@@ -37,11 +37,22 @@ struct BouncingPlaneSettings {
  *        a voxel a step.
  *
  * Along each axis it starts at 0, the first time as the bottom layer, and it
- * is done once back at y 0: 44 steps, 2.6 s. An animation for a Player. 5
+ * is done once back at y 0: 44 steps, 2.6 s. An animation for a Player. 7
  * bytes of RAM.
  */
 class BouncingPlane {
  public:
+  /*! \brief Makes the effect, which steps each 60 ms. */
+  BouncingPlane() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit BouncingPlane(uint16_t milliseconds_per_step);
+
   /*!
    * \brief Moves the plane a voxel on, or turns it to the next axis once back
    *        at 0; once done, it stays at its end.
@@ -58,10 +69,8 @@ class BouncingPlane {
   /*! \brief Returns whether it has bounced along each axis. */
   bool IsDone() const { return phase_ == Phase::kDone; }
 
-  /*! \brief Returns the time of a step, 60 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::BouncingPlaneSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   enum class Phase : uint8_t {
@@ -76,6 +85,8 @@ class BouncingPlane {
   Phase phase_{Phase::kBouncing};
   Axis axis_{Axis::kZ};
   internal::BackAndForth bounce_{kLastCoordinate};
+  uint16_t milliseconds_per_step_{
+      internal::BouncingPlaneSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

@@ -100,12 +100,21 @@ TEST(PulsingCubeTest, IsDoneOnceBackAtTheCenter) {
 }
 
 /*!
- * Test that a step takes 100 ms, also where the compiler computes it.
+ * Test that a step takes 100 ms where it is made with no time of its own.
  */
 TEST(PulsingCubeTest, StepsEach100Milliseconds) {
-  static_assert(PulsingCube::GetMillisecondsPerStep() == 100u, "100 ms");
+  PulsingCube const effect{};
 
-  EXPECT_EQ(PulsingCube::GetMillisecondsPerStep(), 100u);
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 100u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST(PulsingCubeTest, StepsEachTimeItIsMadeWith) {
+  PulsingCube const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 /*!

@@ -114,12 +114,21 @@ TEST(CosineSurfaceTest, IsNeverDone) {
 }
 
 /*!
- * Test that a step takes 20 ms, also where the compiler computes it.
+ * Test that a step takes 20 ms where it is made with no time of its own.
  */
 TEST(CosineSurfaceTest, StepsEach20Milliseconds) {
-  static_assert(CosineSurface::GetMillisecondsPerStep() == 20u, "20 ms");
+  CosineSurface const effect{};
 
-  EXPECT_EQ(CosineSurface::GetMillisecondsPerStep(), 20u);
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 20u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST(CosineSurfaceTest, StepsEachTimeItIsMadeWith) {
+  CosineSurface const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

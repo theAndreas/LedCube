@@ -15,6 +15,9 @@ using Settings = internal::PulsingSphereSettings;
 
 }  // namespace
 
+PulsingSphere::PulsingSphere(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void PulsingSphere::Step() {
   if (!done_) {
     done_ = bounce_.Step();

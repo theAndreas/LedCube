@@ -42,11 +42,22 @@ struct SplashSettings {
  *        across the bottom layer.
  *
  * 8 steps for the drop, then rings of radius 5, 7 and 9 half voxels; done
- * dark after 11 steps, 0.66 s. An animation for a Player. A byte of RAM; in
+ * dark after 11 steps, 0.66 s. An animation for a Player. 3 bytes of RAM; in
  * flash DrawBox() and DrawCircle().
  */
 class Splash {
  public:
+  /*! \brief Makes the effect, which steps each 60 ms. */
+  Splash() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit Splash(uint16_t milliseconds_per_step);
+
   /*! \brief Lets the drop fall, or the ring spread; once done, stays dark. */
   void Step();
 
@@ -60,15 +71,15 @@ class Splash {
   /*! \brief Returns whether the ring has spread out and gone. */
   bool IsDone() const;
 
-  /*! \brief Returns the time of a step, 60 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::SplashSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   // The steps made: the drop falls through 0 to 7, the ring spreads at 8 to
   // 10, and at 11 it is done.
   uint8_t steps_{0u};
+  uint16_t milliseconds_per_step_{
+      internal::SplashSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

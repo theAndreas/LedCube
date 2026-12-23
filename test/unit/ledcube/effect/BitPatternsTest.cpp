@@ -219,12 +219,21 @@ TEST(BitPatternsTest, StaysDarkAtItsEnd) {
 }
 
 /*!
- * Test that a step takes 50 ms, also where the compiler computes it.
+ * Test that a step takes 50 ms where it is made with no time of its own.
  */
 TEST(BitPatternsTest, StepsEach50Milliseconds) {
-  static_assert(BitPatterns::GetMillisecondsPerStep() == 50u, "50 ms");
+  BitPatterns const effect{};
 
-  EXPECT_EQ(BitPatterns::GetMillisecondsPerStep(), 50u);
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 50u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST(BitPatternsTest, StepsEachTimeItIsMadeWith) {
+  BitPatterns const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

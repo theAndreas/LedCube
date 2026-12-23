@@ -397,6 +397,11 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Pong` | a ball of a voxel between two paddles of 3 x 3 voxels on the left and the right face, which follow it once it comes near and now and then miss it; the face of a miss flashes twice and the ball is served anew, until three are missed | by chance, mostly 8 to 53 s, now and then longer |
 | `ledcube::SpinningSlab` | an upright slab about two voxels thick through the central axis, symmetric about it, reaching to the walls, that turns about it | never |
 
+Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
+in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`
+bounces the plane at twice its pace, done after 1.3 s. A playlist makes its effects by their
+default constructors, at their own pace.
+
 The effects of chance draw from one generator, which a sketch seeds once in `setup()`, as from
 the noise of a pin that is not connected: `ledcube::SeedEffects(analogRead(A0))`. Without it they
 draw from a seed of 1, and show the same at each start.

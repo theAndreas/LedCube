@@ -97,10 +97,21 @@ int8_t SidewaysOfChance();
  * its face flash twice, and the ball is served anew. After the third miss it
  * is done, mostly after 8 to 53 s, by chance: a game may last longer, and a
  * Playlist entry's seconds bound it. It draws its chance from the generator
- * that SeedEffects() seeds. An animation for a Player. 14 bytes of RAM.
+ * that SeedEffects() seeds. An animation for a Player. 16 bytes of RAM.
  */
 class Pong {
  public:
+  /*! \brief Makes the effect, which steps each 40 ms. */
+  Pong() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit Pong(uint16_t milliseconds_per_step);
+
   /*!
    * \brief Moves the ball and the paddles on, or flashes the face of a miss; at
    *        the first step, serves the first ball, so that an effect that holds
@@ -121,10 +132,8 @@ class Pong {
    */
   bool IsDone() const;
 
-  /*! \brief Returns the time of a step, 40 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::PongSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   void Begin();
@@ -146,6 +155,7 @@ class Pong {
   bool flash_right_{false};
   // Whether the first step has served the first ball.
   bool started_{false};
+  uint16_t milliseconds_per_step_{internal::PongSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

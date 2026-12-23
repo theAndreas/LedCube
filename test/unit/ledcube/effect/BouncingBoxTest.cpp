@@ -124,12 +124,21 @@ TEST_F(BouncingBoxTest, IsDoneAfter100Steps) {
 }
 
 /*!
- * Test that a step takes 50 ms, also where the compiler computes it.
+ * Test that a step takes 50 ms where it is made with no time of its own.
  */
 TEST_F(BouncingBoxTest, StepsEach50Milliseconds) {
-  static_assert(BouncingBox::GetMillisecondsPerStep() == 50u, "50 ms");
+  BouncingBox const effect{};
 
-  EXPECT_EQ(BouncingBox::GetMillisecondsPerStep(), 50u);
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 50u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST_F(BouncingBoxTest, StepsEachTimeItIsMadeWith) {
+  BouncingBox const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 /*!

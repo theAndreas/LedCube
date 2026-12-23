@@ -45,11 +45,22 @@ struct HourglassSettings {
  * through the middle. All has fallen after 120 steps; after 10 more the
  * hourglass turns over about the x axis, a quarter a step, and is done after
  * 132 steps, 6.6 s, with the sand at the top again, where the next run
- * starts. No chance. An animation for a Player. A byte of RAM; a table of 5
+ * starts. No chance. An animation for a Player. 3 bytes of RAM; a table of 5
  * bytes in flash.
  */
 class Hourglass {
  public:
+  /*! \brief Makes the effect, which steps each 50 ms. */
+  Hourglass() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit Hourglass(uint16_t milliseconds_per_step);
+
   /*!
    * \brief Lets a grain fall, the sand rest or the hourglass turn; once done,
    *        stays with the sand at the top.
@@ -66,14 +77,14 @@ class Hourglass {
   /*! \brief Returns whether the sand has fallen and the hourglass turned. */
   bool IsDone() const;
 
-  /*! \brief Returns the time of a step, 50 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::HourglassSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   // The steps made, 0 to 132.
   uint8_t steps_{0u};
+  uint16_t milliseconds_per_step_{
+      internal::HourglassSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

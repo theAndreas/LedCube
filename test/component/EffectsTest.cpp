@@ -15,6 +15,7 @@
 #include "ledcube/animation/Playlist.h"
 #include "ledcube/animation/Transition.h"
 #include "ledcube/attributes.h"
+#include "ledcube/effect/BouncingPlane.h"
 #include "ledcube/effect/Dice.h"
 #include "ledcube/effect/Lightning.h"
 #include "ledcube/effect/Pong.h"
@@ -122,6 +123,27 @@ TEST_F(PlayingEffectsTest, ShowsTheSameOfASeedAndOtherOfAnother) {
   EXPECT_GT(CountLit(first_seen), 0u);
   EXPECT_EQ(CountDiffering(first_seen, again_seen), 0u);
   EXPECT_GT(CountDiffering(first_seen, other_seen), 0u);
+}
+
+/*!
+ * Test that an effect made with a time of a step steps at it: the bouncing
+ * plane, made with 30 ms, half its own, is done after half the README's 2.6 s.
+ *
+ * - 50 ms before 1.3 s, the Player's plane is not done.
+ * - 50 ms after it, it is.
+ */
+TEST_F(PlayingEffectsTest, StepsAnEffectAtTheTimeItIsMadeWith) {
+  Board board;
+  Start(board);
+  Player<BouncingPlane> player;
+  player.Start<BouncingPlane>(uint16_t{30u});
+
+  Play(board, player, 1250u);
+  bool const done_before{player.IsDone()};
+  Play(board, player, 100u);
+
+  EXPECT_FALSE(done_before);
+  EXPECT_TRUE(player.IsDone());
 }
 
 /*!

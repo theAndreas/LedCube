@@ -44,11 +44,22 @@ struct PulsingSphereSettings {
  *
  * The variant of PulsingCube with a sphere. Its radius runs from 3 half voxels,
  * the eight voxels about the center, which 2 would show as well, to 8. A
- * pulse takes 10 steps, 0.8 s. An animation for a Player. 4 bytes of RAM; it
+ * pulse takes 10 steps, 0.8 s. An animation for a Player. 6 bytes of RAM; it
  * draws by DrawSphere().
  */
 class PulsingSphere {
  public:
+  /*! \brief Makes the effect, which steps each 80 ms. */
+  PulsingSphere() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit PulsingSphere(uint16_t milliseconds_per_step);
+
   /*! \brief Grows or shrinks the sphere by half a voxel. */
   void Step();
 
@@ -62,14 +73,14 @@ class PulsingSphere {
   /*! \brief Returns whether it has grown and shrunk back to the center. */
   bool IsDone() const { return done_; }
 
-  /*! \brief Returns the time of a step, 80 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::PulsingSphereSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   internal::BackAndForth bounce_{internal::PulsingSphereSettings::kMostGrown};
   bool done_{false};
+  uint16_t milliseconds_per_step_{
+      internal::PulsingSphereSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

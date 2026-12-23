@@ -27,6 +27,9 @@ constexpr uint8_t kLastPicture{kPictures - 1u};
 
 }  // namespace
 
+Heartbeat::Heartbeat(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void Heartbeat::Step() {
   if (picture_ < kLastPicture) {
     picture_ = static_cast<uint8_t>(picture_ + 1u);

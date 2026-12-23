@@ -160,11 +160,21 @@ TEST(DigitalRainNeverDoneTest, IsNeverDone) {
 }
 
 /*!
- * Test that a step takes 50 ms, also where the compiler computes it.
+ * Test that a step takes 50 ms where it is made with no time of its own.
  */
 TEST(DigitalRainNeverDoneTest, StepsEach50Milliseconds) {
-  static_assert(DigitalRain::GetMillisecondsPerStep() == 50u, "50 ms");
-  EXPECT_EQ(DigitalRain::GetMillisecondsPerStep(), 50u);
+  DigitalRain const effect{};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 50u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST(DigitalRainNeverDoneTest, StepsEachTimeItIsMadeWith) {
+  DigitalRain const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

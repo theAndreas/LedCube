@@ -65,11 +65,22 @@ struct SoundWaveSettings {
  * bottom up, a height of chance, and widens a voxel each 60 ms, the arc of
  * the voxels as far from the edge, until it has passed the opposite edge
  * after 11 steps; the next starts at once. It draws its chance from the
- * generator that SeedEffects() seeds. An animation for a Player. 4 bytes of
+ * generator that SeedEffects() seeds. An animation for a Player. 6 bytes of
  * RAM.
  */
 class SoundWave {
  public:
+  /*! \brief Makes the effect, which steps each 60 ms. */
+  SoundWave() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit SoundWave(uint16_t milliseconds_per_step);
+
   /*!
    * \brief Widens the wave a voxel, or starts the next once it has passed the
    *        opposite edge; at the first step, starts the first, so that an
@@ -87,15 +98,15 @@ class SoundWave {
   /*! \brief Returns false: the waves follow each other on and on. */
   static constexpr bool IsDone() { return false; }
 
-  /*! \brief Returns the time of a step, 60 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::SoundWaveSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   internal::Wave wave_{};
   // Whether the first step has started the first wave.
   bool started_{false};
+  uint16_t milliseconds_per_step_{
+      internal::SoundWaveSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

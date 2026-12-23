@@ -79,10 +79,21 @@ struct DiceSettings {
  * each after a pause 50 ms longer than the one before, then rests 3 s and is
  * done: after 5.25 to 7.55 s. Each number comes up about as often. It draws
  * its chance from the generator that SeedEffects() seeds. An animation for a
- * Player. 68 bytes of RAM.
+ * Player. 70 bytes of RAM.
  */
 class Dice {
  public:
+  /*! \brief Makes the effect, which steps each 50 ms. */
+  Dice() = default;
+
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit Dice(uint16_t milliseconds_per_step);
+
   /*!
    * \brief Counts down to the next turn and turns the die, or rests; at the
    *        first step, sets the die down and draws its turns, so that an effect
@@ -101,10 +112,8 @@ class Dice {
   /*! \brief Returns whether the die has rested 3 s after its last turn. */
   bool IsDone() const;
 
-  /*! \brief Returns the time of a step, 50 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::DiceSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   Frame die_{};
@@ -116,6 +125,7 @@ class Dice {
   uint8_t wait_{0u};
   // Whether the first step has set the die down.
   bool started_{false};
+  uint16_t milliseconds_per_step_{internal::DiceSettings::kMillisecondsPerStep};
 };
 
 }  // namespace ledcube

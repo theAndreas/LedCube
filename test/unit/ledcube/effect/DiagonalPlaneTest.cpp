@@ -108,12 +108,21 @@ TEST(DiagonalPlaneTest, IsDoneOnceBackAtZero) {
 }
 
 /*!
- * Test that a step takes 50 ms, also where the compiler computes it.
+ * Test that a step takes 50 ms where it is made with no time of its own.
  */
 TEST(DiagonalPlaneTest, StepsEach50Milliseconds) {
-  static_assert(DiagonalPlane::GetMillisecondsPerStep() == 50u, "50 ms");
+  DiagonalPlane const effect{};
 
-  EXPECT_EQ(DiagonalPlane::GetMillisecondsPerStep(), 50u);
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 50u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST(DiagonalPlaneTest, StepsEachTimeItIsMadeWith) {
+  DiagonalPlane const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 /*!

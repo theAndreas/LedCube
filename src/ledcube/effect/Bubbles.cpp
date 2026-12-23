@@ -124,6 +124,9 @@ void DrawBubble(Bubble bubble, Frame& frame) {
 
 }  // namespace internal
 
+Bubbles::Bubbles(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void Bubbles::Step() {
   for (internal::Bubble& bubble : bubbles_) {
     if (started_) {

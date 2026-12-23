@@ -132,11 +132,21 @@ TEST(SpinningSlabTest, IsNeverDone) {
 }
 
 /*!
- * Test that a step takes 30 ms, also where the compiler computes it.
+ * Test that a step takes 30 ms where it is made with no time of its own.
  */
 TEST(SpinningSlabTest, StepsEach30Milliseconds) {
-  static_assert(SpinningSlab::GetMillisecondsPerStep() == 30u, "30 ms");
-  EXPECT_EQ(SpinningSlab::GetMillisecondsPerStep(), 30u);
+  SpinningSlab const effect{};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 30u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST(SpinningSlabTest, StepsEachTimeItIsMadeWith) {
+  SpinningSlab const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

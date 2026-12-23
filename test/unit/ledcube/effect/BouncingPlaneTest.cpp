@@ -184,12 +184,21 @@ TEST(BouncingPlaneTest, StaysAtItsEnd) {
 }
 
 /*!
- * Test that a step takes 60 ms, also where the compiler computes it.
+ * Test that a step takes 60 ms where it is made with no time of its own.
  */
 TEST(BouncingPlaneTest, StepsEach60Milliseconds) {
-  static_assert(BouncingPlane::GetMillisecondsPerStep() == 60u, "60 ms");
+  BouncingPlane const effect{};
 
-  EXPECT_EQ(BouncingPlane::GetMillisecondsPerStep(), 60u);
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 60u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST(BouncingPlaneTest, StepsEachTimeItIsMadeWith) {
+  BouncingPlane const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace
