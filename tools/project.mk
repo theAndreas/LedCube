@@ -23,7 +23,7 @@ sim: ## The simulator: the library's animations in the terminal, as the cube sho
 # Built by the preset of the tests, which builds it where wxWidgets is installed, as in the dev
 # container; closing its window ends it.
 control: ## The control program: the firmware on a simulated board, its cube in 3D and a console
-	cmake --preset default >/dev/null
+	cmake --preset default | sed -n '/wxWidgets not found/p'
 	cmake --build build/host --target ledcube_control
 	build/host/ledcube_control
 

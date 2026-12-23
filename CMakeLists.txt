@@ -175,3 +175,5 @@ add_compile_fail_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_fail STANDARDS
 add_compile_warn_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_warn STANDARDS ${check_standards}
                        INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock
                                 ${utl_SOURCE_DIR}/src ${atmega_timer_SOURCE_DIR}/src)
+# The fuzzers, of what reads text from outside: the answers the control program reads back.
+add_fuzzers(DIRECTORY ${CMAKE_SOURCE_DIR}/test/fuzz LIBRARY ledcube_host_default)

@@ -1,6 +1,6 @@
 ---
 # What the window of wxWidgets does that the library must not:
-# cppcoreguidelines-owning-memory: a window, a control and a sizer are made by
+# cppcoreguidelines-owning-memory (M-1): a window, a control and a sizer are made by
 #   new and handed to their parent, which deletes them as it is destroyed, as
 #   wxWidgets owns its windows; none is held by a gsl::owner or deleted here.
 # bugprone-signed-bitwise: wxWidgets gives its styles as ints of a sign, to be

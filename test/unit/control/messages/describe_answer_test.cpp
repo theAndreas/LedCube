@@ -50,6 +50,17 @@ TEST(DescribeAnswerTest, ReadsALineOfAnErrorAlone) {
 }
 
 /*!
+ * Test that each code docs/serial-commands.md gives an error has its name.
+ */
+TEST(DescribeAnswerTest, NamesEachErrorOfTheFirmware) {
+  EXPECT_EQ(DescribeAnswer("Error=1"), "   Error = Line too long (1)\n");
+  EXPECT_EQ(DescribeAnswer("Error=2"), "   Error = Unknown message (2)\n");
+  EXPECT_EQ(DescribeAnswer("Error=3"), "   Error = Unknown option (3)\n");
+  EXPECT_EQ(DescribeAnswer("Error=4"), "   Error = Out of range (4)\n");
+  EXPECT_EQ(DescribeAnswer("Error=5"), "   Error = No digit (5)\n");
+}
+
+/*!
  * Test that an error of a code the firmware has none of is kept as its
  * number.
  */
