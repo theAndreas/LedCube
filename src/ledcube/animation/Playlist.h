@@ -479,7 +479,7 @@ class Playlist {
   // Draws the next entry of the round among the favourites not played yet,
   // and begins a round once each has played.
   size_t DrawPosition() {
-    Marks left_out{Joined(played_, skipped_)};
+    Marks left_out{PlayedOrSkipped()};
     if (left_out.count() == entries_.size()) {
       // A round that is over has played an entry, position_, which the next
       // leaves out too, unless it is the only favourite.
@@ -496,10 +496,11 @@ class Playlist {
     return position;
   }
 
-  // The entries either of `marks` and `more` sets: bitset has no operator|.
-  Marks Joined(Marks marks, Marks const& more) const {
+  // The entries played this round or left out: bitset has no operator|.
+  Marks PlayedOrSkipped() const {
+    Marks marks{played_};
     for (size_t position{0u}; position < entries_.size(); position++) {
-      if (more[position]) {
+      if (skipped_[position]) {
         marks.set(position);
       }
     }
@@ -550,14 +551,14 @@ class Playlist {
   // random_, and the entries played in the round, a bit each.
   Drawing draw_{nullptr};
   Xorshift32 random_{0u};
-  Marks played_{};
+  Marks played_;
   /*
    * What walks past the entries left out, once SetFavourite() is called, and
    * those entries, a bit each, none at the start: 0, so that a playlist made
    * on the stack is not copied from an image in RAM.
    */
   Walking walk_{nullptr};
-  Marks skipped_{};
+  Marks skipped_;
 };
 
 }  // namespace ledcube
