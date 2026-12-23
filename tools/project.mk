@@ -29,3 +29,11 @@ web-build: ## The simulator for the browser: built into build/web, its smoke tes
 # Ctrl+C ends the server.
 web: web-build ## The simulator in the browser, as web-build, served at http://localhost:8000
 	python3 -m http.server --bind 127.0.0.1 --directory build/web 8000
+
+.PHONY: firmware
+
+# Part of `make check`; .github/workflows/firmware.yml runs it for every pull request.
+PROJECT_CHECKS += firmware
+
+firmware: ## The firmware of extras/firmware/ for the Mega, in gnu++17, failing on a warning
+	tools/firmware.sh
