@@ -10,6 +10,8 @@ A program on the PC, or the Serial Monitor, controls it by messages through the 
 115200 baud, one a line, as [docs/serial-commands.md](../../docs/serial-commands.md) gives them:
 start and stop, the brightness, an effect or a text alone and its speed, the playlist in order or
 shuffled, the text, voxels one by one, and the time of day; each is answered with its values.
+It keeps what they set in the EEPROM across a reset, but the time of day, as the messages' page
+says.
 `src/` holds the code of the messages, which the tests on the host build as well
 (`test/unit/firmware/`).
 

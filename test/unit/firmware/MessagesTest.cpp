@@ -44,7 +44,7 @@ TEST_F(FirmwareTest, StartsTheShowAgain) {
  * Test that an action of no number answers that it is out of range.
  */
 TEST_F(FirmwareTest, RefusesAnUnknownAction) {
-  EXPECT_EQ(Send("1 -A5"), "1 Error=4:A R=1\r\n");
+  EXPECT_EQ(Send("1 -A6"), "1 Error=4:A R=1\r\n");
 }
 
 /*!
