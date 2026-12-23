@@ -15,7 +15,13 @@
 
 #include <array>
 
-#include "avr/io.h"
+/*
+ * The last address of the EEPROM, of the ATmega2560's 4 KB, as the firmware
+ * that keeps its settings there runs on the Mega. avr-libc gives it in
+ * avr/io.h by the part; here, beside the EEPROM's mock, which alone reads it.
+ */
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define E2END 0x0FFF
 
 // The EEPROM, and the bytes written to it, which an update writes only where
 // they differ, as the cells wear by each write.
@@ -27,7 +33,12 @@ struct MockEeprom {
   void Erase();
 };
 
-// A global, as test/.clang-tidy allows. Defined in eeprom.cpp.
+/*
+ * A global, as test/.clang-tidy allows, and as avr-libc's functions reach no
+ * other; the firmware's code, read by the library's rules, includes it too.
+ * Defined in eeprom.cpp.
+ */
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
 extern MockEeprom mock_eeprom;
 
 // avr-libc's names, which the firmware calls.

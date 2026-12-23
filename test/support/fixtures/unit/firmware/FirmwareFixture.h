@@ -19,7 +19,7 @@
 #include <utl/status.h>
 #include <utl/string_view.h>
 
-#include <optional>
+#include <memory>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -86,7 +86,7 @@ class FirmwareTest : public ::testing::Test {
   // EEPROM keeps loaded, the playlist shuffled by `seed` where it keeps so.
   void Restart(uint32_t seed = 1u) {
     TheSettings() = kDefaultSettings;
-    board_.emplace();
+    board_ = std::make_unique<Board>();
     board_->persistence.Load(seed);
   }
 
@@ -111,7 +111,7 @@ class FirmwareTest : public ::testing::Test {
     return out.output;
   }
 
-  std::optional<Board> board_;
+  std::unique_ptr<Board> board_;
 };
 
 // The time of a step of an effect, as the firmware starts, as answered.
