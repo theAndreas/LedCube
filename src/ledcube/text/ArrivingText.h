@@ -13,6 +13,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <utl/flash_string_view.h>
+#include <utl/string_view.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/font/FontSprite5x8.h"
@@ -20,9 +21,9 @@
 namespace ledcube {
 
 /*!
- * \brief A text in flash whose characters arrive one after another: each comes
- *        in at the left, turns a quarter round the cube onto its back, flies to
- *        the front and flashes there.
+ * \brief A text whose characters arrive one after another: each comes in at the
+ *        left, turns a quarter round the cube onto its back, flies to the front
+ *        and flashes there.
  *
  * A character comes in at the corner of the front and the left, x = 0 and
  * y = 0, and runs a column each step along the ring of the 28 columns at the
@@ -51,19 +52,24 @@ namespace ledcube {
  * own holds one and gives it its text, as ScrollingText shows.
  *
  * It takes 18 bytes of RAM on the AVR.
+ *
+ * \tparam Text utl::flash_string_view for a text in flash, as ArrivingText
+ *              names it, or utl::string_view for one in RAM, as RamArrivingText
+ *              names it, which stays as it is until the text is done.
  */
-class ArrivingText {
+template <typename Text>
+class BasicArrivingText {
  public:
   /*!
    * \brief Makes the text, the last column of its first character at the corner
    *        where it comes in, or done, the cube dark, where it has none the
    *        font has a glyph for, as an empty one.
    *
-   * \param[in] text The text, UTF-8 in flash, as `F()` gives it.
+   * \param[in] text The text, UTF-8, in flash or in RAM as `Text` says.
    * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  ArrivingText(utl::flash_string_view text, uint16_t milliseconds_per_step);
+  BasicArrivingText(Text text, uint16_t milliseconds_per_step);
 
   /*!
    * \brief Moves the character a column or a plane on, or on with its flashes,
@@ -107,7 +113,7 @@ class ArrivingText {
   void EnterFlashing();
   void EnterDone();
 
-  utl::flash_string_view text_;
+  Text text_;
   uint16_t milliseconds_per_step_;
   // Where in the text the character after the one that arrives starts.
   size_t position_{0u};
@@ -124,6 +130,12 @@ class ArrivingText {
   // Done until the constructor has read the first character.
   Phase phase_{Phase::kDone};
 };
+
+/*! \brief A ArrivingText of a text in flash, as `F()` gives it. */
+using ArrivingText = BasicArrivingText<utl::flash_string_view>;
+
+/*! \brief A ArrivingText of a text in RAM. */
+using RamArrivingText = BasicArrivingText<utl::string_view>;
 
 }  // namespace ledcube
 

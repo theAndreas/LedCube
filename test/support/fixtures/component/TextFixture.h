@@ -27,7 +27,7 @@ namespace ledcube {
 
 // A Player of the texts, as a sketch that plays one of them.
 using TextPlayer = Player<ScrollingText, FlyingText, CirclingText, CirclingTime,
-                          TurningCharacters, ArrivingText>;
+                          TurningCharacters, ArrivingText, RamScrollingText>;
 
 // What a cube shows at each of the first 40 steps of a text.
 using Steps = utl::array<Frame, 40>;

@@ -32,8 +32,10 @@ constexpr uint8_t kFlight{7u};
 // The steps of three flashes, each a step dark and a step lit.
 constexpr uint8_t kFlashes{6u};
 
-// Steps `text` `steps` times, as a Player does once each step's time.
-inline void StepTimes(ArrivingText& text, uint8_t steps) {
+// Steps `text`, in flash or in RAM, `steps` times, as a Player does once
+// each step's time.
+template <typename Text>
+void StepTimes(BasicArrivingText<Text>& text, uint8_t steps) {
   for (uint8_t step{0u}; step < steps; step++) {
     text.Step();
   }

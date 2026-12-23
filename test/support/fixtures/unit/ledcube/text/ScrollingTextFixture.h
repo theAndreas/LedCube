@@ -48,8 +48,10 @@ constexpr Face kAInFull{{0u, 0u, 0u, 0u, kAOuter, kAInner, kAInner, kAOuter}};
 
 constexpr uint16_t kStep{100u};
 
-// Steps `text` `steps` times, as a Player does once each step's time.
-inline void StepTimes(ScrollingText& text, uint32_t steps) {
+// Steps `text`, in flash or in RAM, `steps` times, as a Player does once
+// each step's time.
+template <typename Text>
+void StepTimes(BasicScrollingText<Text>& text, uint32_t steps) {
   for (uint32_t step{0u}; step < steps; step++) {
     text.Step();
   }

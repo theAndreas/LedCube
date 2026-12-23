@@ -41,8 +41,9 @@ bool ReadNextGlyph(utl::string_view text, size_t* position, SpriteGlyph* glyph);
  * glyph.cpp the inliner placed it otherwise, and FlyingText took 92 bytes of
  * flash more on the Uno, here 28.
  */
-inline bool ReadGlyphOfNextCharacter(utl::flash_string_view text,
-                                     size_t* position, SpriteGlyph* glyph) {
+template <typename Text>
+inline bool ReadGlyphOfNextCharacter(Text text, size_t* position,
+                                     SpriteGlyph* glyph) {
   bool found{false};
   while (!found && (*position < text.size())) {
     found = ReadNextGlyph(text, position, glyph);

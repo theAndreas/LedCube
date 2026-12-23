@@ -5,6 +5,7 @@
 
 #include <gtest/gtest.h>
 #include <stdint.h>
+#include <utl/string_view.h>
 
 #include "Arduino.h"
 #include "ledcube/Frame.h"
@@ -46,6 +47,20 @@ TEST(ScrollingTextTest, BringsInTheFirstColumnAtTheRight) {
  */
 TEST(ScrollingTextTest, MovesTheTextLeftAColumnEachStep) {
   ScrollingText text{F("A"), kStep};
+  Frame frame;
+  StepTimes(text, 4u);
+
+  text.Draw(frame);
+
+  EXPECT_EQ(ReadFace(frame), kAInFull);
+}
+
+/*!
+ * Test that a text in RAM runs as one in flash: after 4 steps 'A' lies whole
+ * at y = 4 to 7.
+ */
+TEST(ScrollingTextTest, RunsATextInRam) {
+  RamScrollingText text{utl::string_view{"A"}, kStep};
   Frame frame;
   StepTimes(text, 4u);
 

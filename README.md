@@ -550,6 +550,23 @@ void loop() {
 }
 ```
 
+Each of these texts runs a text in RAM as well, as one a sketch writes or a message brings:
+`ledcube::RamScrollingText`, `RamFlyingText`, `RamCirclingText`, `RamTurningCharacters` and
+`RamArrivingText` take a `utl::string_view` where the others take `F()`. The text keeps a view of
+it, not a copy, so it stays as it is, where it is, until the text is done:
+
+```cpp
+char message[]{"Hello"};  // written by the sketch
+ledcube::Player<ledcube::RamScrollingText> player;
+
+void loop() {
+  if (player.IsDone()) {
+    player.Start<ledcube::RamScrollingText>(utl::string_view{message}, uint16_t{80u});
+  }
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```
+
 ## Wiring
 
 The chain is nine 74HC595: one for the layers and one per row of a layer. For each layer,

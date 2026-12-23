@@ -18,8 +18,10 @@ constexpr uint8_t kAInner{0x88u};
 
 constexpr uint16_t kStep{100u};
 
-// Steps `text` `steps` times, as a Player does once each step's time.
-inline void StepTimes(CirclingText& text, uint8_t steps) {
+// Steps `text`, in flash or in RAM, `steps` times, as a Player does once
+// each step's time.
+template <typename Text>
+void StepTimes(BasicCirclingText<Text>& text, uint8_t steps) {
   for (uint8_t step{0u}; step < steps; step++) {
     text.Step();
   }

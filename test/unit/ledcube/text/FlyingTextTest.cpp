@@ -4,6 +4,7 @@
 #include "ledcube/text/FlyingText.h"
 
 #include <gtest/gtest.h>
+#include <utl/string_view.h>
 
 #include "Arduino.h"
 #include "ledcube/Frame.h"
@@ -92,6 +93,21 @@ TEST(FlyingTextTest, BringsTheNextCharacterAtTheBackAfterTheHold) {
  */
 TEST(FlyingTextTest, FliesTheNextCharacterAsTheFirst) {
   FlyingText text{F("A\xC2\xB0"), kStep};
+  Frame frame;
+  StepTimes(text, 15u + 7u);
+
+  text.Draw(frame);
+
+  EXPECT_EQ(ReadPlane(frame, kFront), kDegree);
+  EXPECT_FALSE(text.IsDone());
+}
+
+/*!
+ * Test that a text in RAM flies as one in flash: after the hold of 'A' and 7
+ * steps, the degree sign, two bytes of UTF-8, has reached the front.
+ */
+TEST(FlyingTextTest, FliesATextInRam) {
+  RamFlyingText text{utl::string_view{"A\xC2\xB0"}, kStep};
   Frame frame;
   StepTimes(text, 15u + 7u);
 

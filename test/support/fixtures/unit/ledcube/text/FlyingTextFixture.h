@@ -51,8 +51,10 @@ constexpr uint8_t kBack{7u};
 constexpr uint8_t kFront{0u};
 constexpr uint16_t kStep{50u};
 
-// Steps `text` `steps` times, as a Player does once each step's time.
-inline void StepTimes(FlyingText& text, uint8_t steps) {
+// Steps `text`, in flash or in RAM, `steps` times, as a Player does once
+// each step's time.
+template <typename Text>
+void StepTimes(BasicFlyingText<Text>& text, uint8_t steps) {
   for (uint8_t step{0u}; step < steps; step++) {
     text.Step();
   }
