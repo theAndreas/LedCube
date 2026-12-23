@@ -80,6 +80,16 @@ set(atmega_timer_instrument ${CHECK_INSTRUMENT})
 list(REMOVE_ITEM atmega_timer_instrument --coverage -fcondition-coverage)
 target_compile_options(atmega_timer PRIVATE -std=${library_standard} ${atmega_timer_instrument})
 
+# Utl's sources, which the firmware's messages take, its commands and the parts they call: built
+# for the tests of the firmware, against the mock, as AtmegaTimer is, without its warnings and
+# coverage, as it is not the project's code.
+file(GLOB_RECURSE utl_sources CONFIGURE_DEPENDS ${utl_SOURCE_DIR}/src/utl/*.cpp)
+add_library(utl_sources STATIC ${utl_sources})
+target_link_libraries(utl_sources PUBLIC ledcube_mock)
+set(utl_instrument ${CHECK_INSTRUMENT})
+list(REMOVE_ITEM utl_instrument --coverage -fcondition-coverage)
+target_compile_options(utl_sources PRIVATE -std=${library_standard} ${utl_instrument})
+
 find_package(GTest REQUIRED)
 include(GoogleTest)
 
@@ -89,6 +99,9 @@ file(GLOB_RECURSE library_sources CONFIGURE_DEPENDS src/ledcube/*.cpp)
 # them, and ledcube_sim builds them with its main().
 file(GLOB sim_sources CONFIGURE_DEPENDS sim/*.cpp)
 list(FILTER sim_sources EXCLUDE REGEX "/sim/main\\.cpp$")
+# The firmware's own code (roadmap.md W-2), HOST_CODE as the simulator is: built with it, so that the
+# tests reach its messages; in C++17, as the firmware is built in gnu++17.
+file(GLOB firmware_sources CONFIGURE_DEPENDS extras/firmware/src/*.cpp)
 
 # One library and its test programs, one per level of test (add_host_tests() of
 # cmake/checks.cmake), per variant: a switch that changes what is compiled makes
@@ -108,11 +121,11 @@ function(add_variant name)
   # The simulator on top of the library, which the tests take as theirs, as add_host_tests()
   # links one library: its tests lie in test/unit/sim/ and test/multi_unit/sim/, and the
   # library's tests read the pins back through its model of the 74HC595 chain.
-  add_library(ledcube_host_${name} STATIC ${sim_sources})
+  add_library(ledcube_host_${name} STATIC ${sim_sources} ${firmware_sources})
   target_compile_features(ledcube_host_${name} PRIVATE ${test_standard})
   target_include_directories(ledcube_host_${name} PRIVATE ${CMAKE_SOURCE_DIR})
   target_compile_options(ledcube_host_${name} PRIVATE ${CHECK_WARNINGS} ${CHECK_INSTRUMENT})
-  target_link_libraries(ledcube_host_${name} PUBLIC ledcube_${name})
+  target_link_libraries(ledcube_host_${name} PUBLIC ledcube_${name} utl_sources)
 
   add_host_tests(VARIANT ${name} LIBRARY ledcube_host_${name} FEATURE ${test_standard}
                  NO_PRETTY_VALUES)
