@@ -525,22 +525,13 @@ TEST(PlaylistShuffleTest, PlaysItsOnlyEntryAgainEachRound) {
 }
 
 /*!
- * Test that the seed 19, whose first number, 2653139167, is 31 modulo 32, draws
- * the last of 32 entries, the highest bit of the round.
+ * Test that the seed 67, whose first number, 2396098943, is 63 modulo 64, draws
+ * the last of 64 entries, the highest bit of the round.
  */
-TEST(PlaylistShuffleTest, DrawsTheLastOfThirtyTwoEntries) {
-  // As many entries as a shuffle takes, the last alone of animation 1.
-  static constexpr utl::array<PlaylistEntry, 32> kThirtyTwo PROGMEM{
-      {{0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {1u, 1u, 0u}}};
-  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyTwo}};
+TEST(PlaylistShuffleTest, DrawsTheLastOfSixtyFourEntries) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kSixtyFour}};
   CubeFake cube;
-  ASSERT_EQ(playlist.Shuffle(19u), utl::Status::Ok());
+  ASSERT_EQ(playlist.Shuffle(67u), utl::Status::Ok());
 
   uint8_t const first{MarkAt(playlist, cube, 1000u)};
 
@@ -548,21 +539,31 @@ TEST(PlaylistShuffleTest, DrawsTheLastOfThirtyTwoEntries) {
 }
 
 /*!
- * Test that Shuffle() of a table of 33 entries, one more than the bits of a
+ * Test that a table of 33 entries, more than the 32 of before, is shuffled:
+ * Ok.
+ */
+TEST(PlaylistShuffleTest, ShufflesMoreThanThirtyTwoEntries) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
+
+  EXPECT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
+}
+
+/*!
+ * Test that Shuffle() of a table of 65 entries, one more than the bits of a
  * round, gives kOutOfRange.
  */
-TEST(PlaylistShuffleTest, RefusesToShuffleMoreThanThirtyTwoEntries) {
-  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
+TEST(PlaylistShuffleTest, RefusesToShuffleMoreThanSixtyFourEntries) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kSixtyFive}};
 
   EXPECT_EQ(playlist.Shuffle(kSeed), Error::kOutOfRange);
 }
 
 /*!
- * Test that a table of 33 entries after a refused Shuffle() plays its first two
+ * Test that a table of 65 entries after a refused Shuffle() plays its first two
  * entries in order.
  */
 TEST(PlaylistShuffleTest, PlaysOnInOrderWhereItCannotShuffle) {
-  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kSixtyFive}};
   CubeFake cube;
   ASSERT_EQ(playlist.Shuffle(kSeed), Error::kOutOfRange);
 
@@ -585,6 +586,181 @@ TEST(PlaylistShuffleTest, DrawsNothingFromAnEmptyPlaylist) {
   EXPECT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
 
   EXPECT_EQ(cube.frames_marked, 0u);
+}
+
+/*!
+ * Test that the Update() after Skip(), 10 ms into the 2 s of Low, starts the
+ * next entry, High.
+ */
+TEST(PlaylistSkipTest, PlaysTheNextEntryAtTheUpdateAfterSkip) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShow}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  playlist.Skip();
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 1010u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0xF0u);
+}
+
+/*!
+ * Test that entry 1, skipped to at 1500 ms, plays for its own 1 s from there:
+ * 1 ms short of its end it still plays.
+ */
+TEST(PlaylistSkipTest, PlaysTheEntrySkippedToForItsSeconds) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x01u);
+  playlist.Skip();
+  ASSERT_EQ(MarkAt(playlist, cube, 1500u), 0x02u);
+
+  uint8_t const later{MarkAt(playlist, cube, 2499u)};
+
+  EXPECT_EQ(later, 0x02u);
+}
+
+/*!
+ * Test that entry 1, skipped to at 1500 ms, gives way to entry 2 at the end
+ * of its 1 s, at 2500 ms.
+ */
+TEST(PlaylistSkipTest, PlaysTheEntryAfterTheOneSkippedToAtItsEnd) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x01u);
+  playlist.Skip();
+  ASSERT_EQ(MarkAt(playlist, cube, 1500u), 0x02u);
+
+  uint8_t const next{MarkAt(playlist, cube, 2500u)};
+
+  EXPECT_EQ(next, 0x04u);
+}
+
+/*!
+ * Test that Skip() before the first Update() skips nothing: the first starts
+ * Low, which still plays at the next.
+ */
+TEST(PlaylistSkipTest, StartsWithTheFirstEntryWhenSkippedBeforeTheStart) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShow}};
+  CubeFake cube;
+  playlist.Skip();
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 1010u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x0Fu);
+}
+
+/*!
+ * Test that Skip() during the wipe into High, at 2100 ms, ends it and starts
+ * the next entry, Low, by its cut.
+ */
+TEST(PlaylistSkipTest, SkipsAnEntryDuringItsTransition) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
+  playlist.UseTransitions();
+  CubeFake cube;
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 2000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 2100u), utl::Status::Ok());
+  playlist.Skip();
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 2200u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x0Fu);
+}
+
+/*!
+ * Test that Skip() of a shuffled playlist draws the next entry: from the seed
+ * 0, entry 1 after entry 3.
+ */
+TEST(PlaylistSkipTest, DrawsTheNextEntryOfAShuffledPlaylist) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x08u);
+  playlist.Skip();
+
+  uint8_t const second{MarkAt(playlist, cube, 1010u)};
+
+  EXPECT_EQ(second, 0x02u);
+}
+
+/*!
+ * Test that Skip() plays past an entry left out: entry 2 after entry 0, as 1
+ * is left out.
+ */
+TEST(PlaylistSkipTest, SkipsPastAnEntryLeftOut) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.SetFavourite(1u, false), utl::Status::Ok());
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x01u);
+  playlist.Skip();
+
+  uint8_t const second{MarkAt(playlist, cube, 1010u)};
+
+  EXPECT_EQ(second, 0x04u);
+}
+
+/*!
+ * Test that Skip() of a playlist of no entries leaves it drawing nothing.
+ */
+TEST(PlaylistSkipTest, DrawsNothingFromAnEmptyPlaylist) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{}};
+  CubeFake cube;
+  playlist.Skip();
+
+  EXPECT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0u);
+}
+
+/*!
+ * Test that PlayInOrder() while entry 1, drawn from the seed 0, plays goes on
+ * in the order of the table: entry 2, then 3.
+ */
+TEST(PlaylistInOrderTest, PlaysOnInTheOrderOfTheTable) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x08u);
+  ASSERT_EQ(MarkAt(playlist, cube, 2000u), 0x02u);
+  playlist.PlayInOrder();
+
+  uint8_t const third{MarkAt(playlist, cube, 3000u)};
+  uint8_t const fourth{MarkAt(playlist, cube, 4000u)};
+
+  EXPECT_EQ(third, 0x04u);
+  EXPECT_EQ(fourth, 0x08u);
+}
+
+/*!
+ * Test that PlayInOrder() after Shuffle(), before the first Update(), starts
+ * with the first entry, not the one the seed 0 draws, entry 3.
+ */
+TEST(PlaylistInOrderTest, StartsWithTheFirstEntryWhenInOrderBeforeTheStart) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
+  playlist.PlayInOrder();
+
+  uint8_t const first{MarkAt(playlist, cube, 1000u)};
+
+  EXPECT_EQ(first, 0x01u);
+}
+
+/*!
+ * Test that Shuffle() after PlayInOrder() shuffles again, from its seed: entry
+ * 3 first.
+ */
+TEST(PlaylistInOrderTest, ShufflesAgainOnceShuffledAnew) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
+  playlist.PlayInOrder();
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
+
+  uint8_t const first{MarkAt(playlist, cube, 1000u)};
+
+  EXPECT_EQ(first, 0x08u);
 }
 
 /*!
@@ -736,12 +912,12 @@ TEST(PlaylistFavouriteTest, RefusesAPositionBeyondTheTable) {
 }
 
 /*!
- * Test that in a table of 33 entries, one more than the bits of the
+ * Test that in a table of 65 entries, one more than the bits of the
  * favourites, none can be left out, entry 0 among them: kOutOfRange, and it
  * stays a favourite.
  */
-TEST(PlaylistFavouriteTest, RefusesAFavouriteOfMoreThanThirtyTwoEntries) {
-  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
+TEST(PlaylistFavouriteTest, RefusesAFavouriteOfMoreThanSixtyFourEntries) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kSixtyFive}};
 
   EXPECT_EQ(playlist.SetFavourite(0u, false), Error::kOutOfRange);
 
@@ -749,13 +925,36 @@ TEST(PlaylistFavouriteTest, RefusesAFavouriteOfMoreThanThirtyTwoEntries) {
 }
 
 /*!
- * Test that entry 32 of a table of 33, beyond the bits of the favourites, is
+ * Test that entry 63 of a table of 64, the last bit of the favourites, is left
+ * out.
+ */
+TEST(PlaylistFavouriteTest, LeavesOutTheLastOfSixtyFourEntries) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kSixtyFour}};
+
+  EXPECT_EQ(playlist.SetFavourite(63u, false), utl::Status::Ok());
+
+  EXPECT_FALSE(playlist.IsFavourite(63u));
+}
+
+/*!
+ * Test that entry 64 of a table of 65, beyond the bits of the favourites, is
  * a favourite.
  */
-TEST(PlaylistFavouriteTest, MakesAnEntryBeyondThirtyTwoAFavourite) {
-  MarkedPlaylist const playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
+TEST(PlaylistFavouriteTest, MakesAnEntryBeyondSixtyFourAFavourite) {
+  MarkedPlaylist const playlist{utl::flash_span<PlaylistEntry>{kSixtyFive}};
 
-  EXPECT_TRUE(playlist.IsFavourite(32u));
+  EXPECT_TRUE(playlist.IsFavourite(64u));
+}
+
+/*!
+ * Test that entry 32 of a table of 33, beyond what 32 bits hold, is left out.
+ */
+TEST(PlaylistFavouriteTest, LeavesOutAnEntryBeyondThirtyTwo) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
+
+  EXPECT_EQ(playlist.SetFavourite(32u, false), utl::Status::Ok());
+
+  EXPECT_FALSE(playlist.IsFavourite(32u));
 }
 
 /*!

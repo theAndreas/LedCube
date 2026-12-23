@@ -12,7 +12,7 @@
 #include <Utl.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <utl/bit.h>
+#include <utl/bitset.h>
 #include <utl/flash_span.h>
 #include <utl/status.h>
 
@@ -107,10 +107,11 @@ struct PlaylistEntry {
  * it anew by its default constructor, as Player::StartAt() does; once the
  * animation is done, the entry starts it anew for its next run, or the next
  * entry starts. The table lies in flash, 6 bytes an entry, and the Playlist
- * in RAM takes a Player and 44 bytes more on the AVR. An entry passes into
+ * in RAM takes a Player and 52 bytes more on the AVR. An entry passes into
  * its animation by a transition once UseTransitions() is called, Shuffle()
- * plays the entries in an order of chance, and SetFavourite() leaves an
- * entry out while the playlist plays.
+ * plays the entries in an order of chance and PlayInOrder() in the table's
+ * again, SetFavourite() leaves an entry out while the playlist plays, and
+ * Skip() ends the entry it plays before its time.
  *
  * \code{.cpp}
  * // The wave for 30 s, then the greeting three times, and again.
@@ -225,7 +226,7 @@ class Playlist {
    * The generator is the playlist's own, not the one SeedEffects() seeds: so
    * the order follows from `seed` alone, however many numbers the effects
    * draw meanwhile, which depends on when each frame is drawn. One noise
-   * value may seed both. A sketch that calls it takes about 800 bytes of
+   * value may seed both. A sketch that calls it takes about 510 bytes of
    * flash on the AVR for the drawing and its division of 32 bits, one that
    * does not none.
    *
@@ -234,13 +235,13 @@ class Playlist {
    *   // ... the cube and Timer1, as the README shows
    *   uint32_t const noise{static_cast<uint32_t>(analogRead(A0))};
    *   ledcube::SeedEffects(noise);
-   *   // Cannot fail: kShow has fewer than 33 entries.
+   *   // Cannot fail: kShow has fewer than 65 entries.
    *   ledcube::Discard(playlist.Shuffle(noise));
    * }
    * \endcode
    *
    * \param[in] seed The seed of the order.
-   * \return Ok; or Error::kOutOfRange for a table of more than 32 entries,
+   * \return Ok; or Error::kOutOfRange for a table of more than 64 entries,
    *         whose order stays as it is.
    */
   LEDCUBE_NODISCARD utl::Status Shuffle(uint32_t seed) {
@@ -251,7 +252,10 @@ class Playlist {
     // instantiate it, and so takes none of its flash.
     draw_ = &Playlist::Draw;
     random_ = Xorshift32{seed};
-    played_ = begun_ ? Mask::ToMask(static_cast<uint8_t>(position_)) : 0u;
+    played_.reset();
+    if (begun_) {
+      played_.set(position_);
+    }
     return utl::Status::Ok();
   }
 
@@ -262,7 +266,7 @@ class Playlist {
    * Every entry is a favourite until it is left out. One left out is started
    * no more, in order or shuffled, until it is a favourite again; if it
    * plays, it plays on to its end. One favourite is left always, so that the
-   * playlist has an entry to play. A sketch that calls it takes some 330
+   * playlist has an entry to play. A sketch that calls it takes some 230
    * bytes of flash on the AVR for the walk past the entries left out.
    *
    * \code{.cpp}
@@ -273,7 +277,7 @@ class Playlist {
    * \param[in] position The entry's position in the table, from 0.
    * \param[in] favourite True to play the entry, false to leave it out.
    * \return Ok; Error::kOutOfRange for a position beyond the table, or any of a
-   *         table of more than 32 entries; or Error::kWrongState for the last
+   *         table of more than 64 entries; or Error::kWrongState for the last
    *         favourite left out. The favourites then stay as they are.
    */
   LEDCUBE_NODISCARD utl::Status SetFavourite(size_t position, bool favourite) {
@@ -282,16 +286,14 @@ class Playlist {
       return Error::kOutOfRange;
     }
     bool const left_out{!favourite && IsFavourite(position)};
-    size_t const favourites{entries_.size() - CountIn(skipped_)};
+    size_t const favourites{entries_.size() - skipped_.count()};
     if (left_out && (favourites == 1u)) {
       return Error::kWrongState;
     }
     // Only here is the walk past the entries left out named: a playlist
     // whose favourites are never set takes none of its flash.
     walk_ = &Playlist::Walk;
-    uint8_t const bit{static_cast<uint8_t>(position)};
-    skipped_ =
-        favourite ? Mask::ClearBit(skipped_, bit) : Mask::SetBit(skipped_, bit);
+    skipped_.set(position, !favourite);
     return utl::Status::Ok();
   }
 
@@ -304,16 +306,41 @@ class Playlist {
    *         the table.
    */
   bool IsFavourite(size_t position) const {
-    // An entry beyond the bits, of a table of more than 32, cannot be left
+    // An entry beyond the bits, of a table of more than 64, cannot be left
     // out.
     bool const beyond_bits{position >= kMostMarked};
-    bool const skipped{!beyond_bits &&
-                       Mask::ReadBit(skipped_, static_cast<uint8_t>(position))};
+    bool const skipped{!beyond_bits && skipped_[position]};
     return (position < entries_.size()) && !skipped;
   }
 
+  /*!
+   * \brief Ends the entry it plays, or the transition into it, at the next
+   *        Update(), which starts the next entry, in order or drawn.
+   *
+   * The entry ends before its runs and seconds, and the next plays its own
+   * from its start. Called before the first Update(), it skips nothing: the
+   * first starts the first entry, as it does without.
+   *
+   * \code{.cpp}
+   * // An 'n' sent over the serial port goes on to the next entry.
+   * if (Serial.read() == 'n') {
+   *   playlist.Skip();
+   * }
+   * \endcode
+   */
+  void Skip() { ended_ = true; }
+
+  /*!
+   * \brief From the next entry on, plays the favourites in the order of the
+   *        table again, from the first favourite after the entry it plays, once
+   *        Shuffle() played them in an order of chance.
+   *
+   * Called before the first Update(), the first starts the first favourite.
+   * Shuffle() shuffles them again, from its seed.
+   */
+  void PlayInOrder() { draw_ = nullptr; }
+
  private:
-  using Mask = utl::Bit<uint32_t>;
   // A function that draws the next entry of a shuffled playlist.
   using Drawing = size_t (*)(Playlist& playlist);
   // A function that walks from a position to the next favourite.
@@ -323,8 +350,9 @@ class Playlist {
 
   static constexpr uint32_t kMillisecondsPerSecond{1000u};
   // The entries a shuffle and the favourites take, a bit each of played_
-  // and skipped_.
-  static constexpr size_t kMostMarked{32u};
+  // and skipped_: kept in bytes, so that the AVR shifts no word of 64 bits.
+  static constexpr size_t kMostMarked{64u};
+  using Marks = utl::bitset<kMostMarked>;
 
   // What the entry it plays needs at a call.
   enum class Next : uint8_t { kPlayOn, kNextRun, kNextEntry };
@@ -334,7 +362,7 @@ class Playlist {
     // While the transition into it runs, an entry has neither runs nor
     // seconds.
     bool const playing{begun_ && !IsPassing()};
-    bool const over{playing && (failed_ || IsTimeUp(now))};
+    bool const over{begun_ && (ended_ || (playing && IsTimeUp(now)))};
     if (!begun_ || over) {
       next = Next::kNextEntry;
     } else if (playing && player_.IsDone()) {
@@ -347,14 +375,14 @@ class Playlist {
 
   /*
    * Starts the entry at `position`; one of an animation it has not is
-   * failed_, and the next starts at the next call, before the Player, which
+   * ended_, and the next starts at the next call, before the Player, which
    * kept the animation before, is updated again.
    */
   utl::Status StartEntry(size_t position) {
     position_ = position;
     runs_ = 0u;
     utl::Status const started{player_.StartAt(entries_[position_].animation)};
-    failed_ = !started.IsOk();
+    ended_ = !started.IsOk();
     return started;
   }
 
@@ -451,32 +479,32 @@ class Playlist {
   // Draws the next entry of the round among the favourites not played yet,
   // and begins a round once each has played.
   size_t DrawPosition() {
-    uint32_t left_out{played_ | skipped_};
-    if (CountIn(left_out) == entries_.size()) {
+    Marks left_out{PlayedOrSkipped()};
+    if (left_out.count() == entries_.size()) {
       // A round that is over has played an entry, position_, which the next
       // leaves out too, unless it is the only favourite.
-      played_ = 0u;
-      uint32_t const without_last{
-          skipped_ | Mask::ToMask(static_cast<uint8_t>(position_))};
-      bool const after_another{CountIn(without_last) < entries_.size()};
+      played_.reset();
+      Marks without_last{skipped_};
+      without_last.set(position_);
+      bool const after_another{without_last.count() < entries_.size()};
       left_out = after_another ? without_last : skipped_;
     }
-    size_t const candidates{entries_.size() - CountIn(left_out)};
+    size_t const candidates{entries_.size() - left_out.count()};
     uint32_t const drawn{random_.Below(static_cast<uint32_t>(candidates))};
-    size_t const position{NthOutside(Mask{left_out}, drawn)};
-    played_ = Mask::SetBit(played_, static_cast<uint8_t>(position));
+    size_t const position{NthOutside(left_out, drawn)};
+    played_.set(position);
     return position;
   }
 
-  // The entries of the table whose bit `mask` sets.
-  size_t CountIn(uint32_t mask) const {
-    size_t count{0u};
+  // The entries played this round or left out: bitset has no operator|.
+  Marks PlayedOrSkipped() const {
+    Marks marks{played_};
     for (size_t position{0u}; position < entries_.size(); position++) {
-      if (Mask::ReadBit(mask, static_cast<uint8_t>(position))) {
-        count++;
+      if (skipped_[position]) {
+        marks.set(position);
       }
     }
-    return count;
+    return marks;
   }
 
   /*
@@ -484,7 +512,7 @@ class Playlist {
    * `mask` does not set; `nth` lies below their number, so the walk ends at
    * an entry of the table.
    */
-  static size_t NthOutside(Mask mask, uint32_t nth) {
+  static size_t NthOutside(Marks const& mask, uint32_t nth) {
     size_t position{FirstOutside(mask, 0u)};
     for (uint32_t passed{0u}; passed < nth; passed++) {
       position = FirstOutside(mask, position + 1u);
@@ -493,9 +521,9 @@ class Playlist {
   }
 
   // The first position from `from` on whose bit `mask` does not set.
-  static size_t FirstOutside(Mask mask, size_t from) {
+  static size_t FirstOutside(Marks const& mask, size_t from) {
     size_t position{from};
-    while (mask[static_cast<uint8_t>(position)]) {
+    while (mask[position]) {
       position++;
     }
     return position;
@@ -516,26 +544,21 @@ class Playlist {
   uint8_t runs_{0u};
   // Whether the first Update() has started the first entry.
   bool begun_{false};
-  // Whether the entry it plays names an animation it has not.
-  bool failed_{false};
+  // Whether the entry it plays is over before its runs and seconds: it names
+  // an animation it has not, or Skip() ended it.
+  bool ended_{false};
   // What draws the next entry, once Shuffle() chose the order, from
   // random_, and the entries played in the round, a bit each.
   Drawing draw_{nullptr};
   Xorshift32 random_{0u};
-  uint32_t played_{0u};
+  Marks played_;
   /*
    * What walks past the entries left out, once SetFavourite() is called, and
    * those entries, a bit each, none at the start: 0, so that a playlist made
    * on the stack is not copied from an image in RAM.
    */
   Walking walk_{nullptr};
-  uint32_t skipped_{0u};
-
-  static constexpr size_t kBitsPerByte{8u};
-  static_assert(kMostMarked == (sizeof(played_) * kBitsPerByte),
-                "a shuffle takes as many entries as played_ has bits");
-  static_assert(kMostMarked == (sizeof(skipped_) * kBitsPerByte),
-                "the favourites take as many entries as skipped_ has bits");
+  Marks skipped_;
 };
 
 }  // namespace ledcube

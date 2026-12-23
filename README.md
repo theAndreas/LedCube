@@ -307,19 +307,23 @@ void loop() { ledcube::Discard(playlist.Update(cube, millis())); }  // as the Pl
 
 `Shuffle()` plays the entries in an order of chance instead, each once a round and in another order
 each round, the first of a round never the last of the one before where there are two or more, for a
-table of up to 32 entries.
+table of up to 64 entries.
 The order comes from `ledcube::Xorshift32`, a small generator of pseudo-random numbers of the
 library, seeded by the sketch, as from the noise of a pin that is not connected:
 
 ```cpp
 void setup() {
   // ... cube.Begin() and cube.Start()
-  // Cannot fail: kShow has fewer than 33 entries.
+  // Cannot fail: kShow has fewer than 65 entries.
   ledcube::Discard(playlist.Shuffle(static_cast<uint32_t>(analogRead(A0))));
 }
 ```
 
-Every entry is a favourite until `SetFavourite()` leaves it out, for a table of up to 32 entries:
+`PlayInOrder()` plays them in the order of the table again, from the entry after the one that
+plays, and `Skip()` ends the entry that plays at the next `Update()`, which starts the next, as from
+a button or a message.
+
+Every entry is a favourite until `SetFavourite()` leaves it out, for a table of up to 64 entries:
 the playlist plays the favourites alone, in order and shuffled, so that a sketch chooses its
 entries while it runs, as from a button or a message, with the table in flash as it is. An entry
 left out while it plays plays on to its end, and the last favourite cannot be left out, which
@@ -626,11 +630,11 @@ What the examples take on the Uno and the Mega:
 | CirclingText | 4150 | 4112 | 4398 | 4360 | 182 | 182 | 182 | 182 |
 | CirclingTime | 4404 | 4366 | 4656 | 4618 | 191 | 191 | 191 | 191 |
 | Demo | 4416 | 4378 | 4654 | 4616 | 155 | 155 | 155 | 155 |
-| Effects | 24812 | 24774 | 25088 | 25050 | 286 | 286 | 286 | 286 |
+| Effects | 24816 | 24736 | 25092 | 25012 | 294 | 294 | 294 | 294 |
 | FlyingText | 3576 | 3538 | 3824 | 3786 | 178 | 178 | 178 | 178 |
 | Levels | 2792 | 2730 | 3042 | 2980 | 564 | 564 | 564 | 564 |
 | ScrollingText | 4212 | 4174 | 4456 | 4418 | 182 | 182 | 182 | 182 |
-| SelfCheck | 18636 | 13984 | 22042 | 14384 | 519 | 504 | 549 | 504 |
+| SelfCheck | 18652 | 14002 | 22058 | 14402 | 519 | 504 | 549 | 504 |
 | SineWave | 2234 | 2196 | 2482 | 2444 | 164 | 164 | 164 | 164 |
 | TurningCharacters | 3864 | 3826 | 4112 | 4074 | 184 | 184 | 184 | 184 |
 <!-- /sizes -->
