@@ -24,6 +24,7 @@
 
 #include "extras/control/messages/compose_line.h"
 #include "extras/control/messages/message_catalog.h"
+#include "extras/control/window/to_wx.h"
 
 namespace control {
 
@@ -32,10 +33,6 @@ namespace {
 constexpr int kBorder{8};
 constexpr int kValueWidth{120};
 constexpr int kPreviewWidth{320};
-
-wxString ToWx(std::string_view text) {
-  return wxString::FromUTF8(text.data(), text.size());
-}
 
 // "<number>  <name>", as a value or a message is offered.
 wxString NumberedName(unsigned int number, std::string_view name) {

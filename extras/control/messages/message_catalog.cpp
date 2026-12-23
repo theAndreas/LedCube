@@ -3,12 +3,15 @@
 
 #include "extras/control/messages/message_catalog.h"
 
+#include <stddef.h>
 #include <stdint.h>
 #include <utl/array.h>
 #include <utl/span.h>
 
+#include <optional>
 #include <string_view>
 
+#include "extras/control/messages/to_number.h"
 #include "extras/firmware/src/Messages.h"
 #include "extras/firmware/src/Settings.h"
 #include "ledcube/hardware/brightness.h"
@@ -127,6 +130,16 @@ Option const* FindOption(Message const& message, char letter) {
     }
   }
   return nullptr;
+}
+
+std::string_view FindValueName(Option const& option, std::string_view value) {
+  std::optional<uint16_t> const number{ToNumber(value)};
+  if (!number.has_value() || (*number < option.minimum)) {
+    return std::string_view{};
+  }
+  size_t const index{static_cast<size_t>(*number - option.minimum)};
+  return (index < option.value_names.size()) ? option.value_names[index]
+                                             : std::string_view{};
 }
 
 }  // namespace message_catalog

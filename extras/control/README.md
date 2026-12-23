@@ -20,7 +20,21 @@ On the left the cube, its 512 LEDs as the last look saw them, at the brightness 
 dragging turns it, as the simulator in the browser does. Its sides are those the library names:
 the front at x = 0, the left at y = 0, the top layer at z = 7.
 
-On the right the console. A line typed and sent with Enter or **Send** goes to the board as
+On the right, above, the panel: a group for each message, with a control for each of its options,
+so that everything the firmware takes is set without typing. The actions are buttons, what is one
+of several, as the effects, a list of names, the brightness a slider; a number is typed or stepped,
+and the text is sent by Enter. **Now** sets the time of day to the PC's. Each control sends its
+message at once, which the console below prints as if it were typed. The panel shows what the
+firmware answers, asked anew after each message and each second, so it follows a line typed in the
+console as well; only what somebody is setting is left as it is, a slider or a number with the
+focus, and a text until it is sent, or given up by Escape.
+
+**Set** beside a list sends the name it shows, as that may not be what the cube does: after the
+start the playlist plays, and **Set** beside the effect plays the one shown alone. A text goes
+without each `-`, which would begin another option of the message, and cut to the 46 bytes the line
+has for it; the field then shows what the firmware took.
+
+Below it the console. A line typed and sent with Enter or **Send** goes to the board as
 through its serial port; below it stands the answer as it came, and below that the answer read
 back into names:
 
@@ -49,7 +63,7 @@ sent.
   the level instead. The board runs in a time of its own, which the window moves on by the time
   that passed on the host, in whole refreshes of 10 ms.
 - [messages/](messages) holds the catalog of the messages, their names, options and values, which
-  the dialog is built from and the answers are read back through; the numbers of the messages and
+  the panel and the dialog are built from and the answers are read back through; the numbers of the messages and
   the counts of the effects and of the kinds of text are the firmware's own, the names are
   written beside them, and the tests hold them to the firmware.
 - [view/](view) computes where each voxel lies in the window and its colour.

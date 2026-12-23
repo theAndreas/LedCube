@@ -84,6 +84,32 @@ TEST(MessageCatalogTest, FindsNoOptionOfALetterTheMessageLacks) {
 }
 
 /*!
+ * Test that a value is named from the least of its option, the action 2 as
+ * the second.
+ */
+TEST(MessageCatalogTest, FindsTheNameOfAValue) {
+  Option const& action{
+      *message_catalog::FindOption(*message_catalog::FindMessage(1u), 'A')};
+
+  EXPECT_EQ(message_catalog::FindValueName(action, "2"), "Stop");
+}
+
+/*!
+ * Test that a value below the least, above the greatest and not a number has
+ * no name.
+ */
+TEST(MessageCatalogTest, FindsNoNameOfAValueBeyondThem) {
+  Option const& action{
+      *message_catalog::FindOption(*message_catalog::FindMessage(1u), 'A')};
+
+  EXPECT_EQ(message_catalog::FindValueName(action, "0"), "");
+  EXPECT_EQ(message_catalog::FindValueName(action, "6"), "");
+  EXPECT_EQ(message_catalog::FindValueName(action, "70000"), "");
+  EXPECT_EQ(message_catalog::FindValueName(action, "2x"), "");
+  EXPECT_EQ(message_catalog::FindValueName(action, ""), "");
+}
+
+/*!
  * Test that the effect is named by one name for each effect of the firmware,
  * the first and the last as examples/Effects plays them.
  */
