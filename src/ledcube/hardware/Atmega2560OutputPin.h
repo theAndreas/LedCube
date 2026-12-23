@@ -207,7 +207,11 @@ struct Atmega2560PortRegisters<Atmega2560Port::kL> {
  * On ports A to G, in the I/O space, avr-gcc makes each of Begin() and Write()
  * one `sbi` or `cbi`, 2 bytes of flash and 2 cycles. Ports H to L lie beyond
  * it, where a change is a read, a change and a write, which an interrupt
- * between them would undo: there it is made with the interrupts off. No RAM.
+ * between them would undo: there it is made with the interrupts off, some 8
+ * cycles. A chain of LedCube at pins of those ports, D6 to D9, D14 to D17, D42
+ * to D49 and A8 to A15, takes a bit-banged Update() 4056 cycles, measured in
+ * simavr, beyond its budget of 2500; at pins of ports A to G, as the SPI's,
+ * 1864. No RAM.
  *
  * \tparam Pin The number of the pin, 0 to 69.
  */

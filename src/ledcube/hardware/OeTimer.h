@@ -55,9 +55,11 @@ namespace ledcube {
  * `digitalWrite(SS, HIGH)` before LedCube::Begin() keeps it dark.
  *
  * The timer is then the cube's, its interrupts AtmegaTimer's: `analogWrite()`
- * on its pins no longer works, 9 and 10 for Timer1 on the Uno, nor does the
- * Servo library where it takes the timer: Timer1 on the Uno, and on the Mega
- * Timer5, then Timer1, Timer3 and Timer4, twelve servos each.
+ * on its pins no longer works, 9 and 10 for Timer1 on the Uno, and on the Mega
+ * 11 and 12 for Timer1, 5, 2 and 3 for Timer3, 6, 7 and 8 for Timer4, 46, 45
+ * and 44 for Timer5, nor does the Servo library where it takes the timer:
+ * Timer1 on the Uno, and on the Mega Timer5, then Timer1, Timer3 and Timer4,
+ * twelve servos each.
  *
  * \tparam Number The number of the timer, 1, or 3 to 5 on the ATmega2560.
  * \tparam OutputEnablePin The pin at OE, any but those of the chain, and with

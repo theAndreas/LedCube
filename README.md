@@ -26,7 +26,10 @@ git clone --branch v0.3.0 https://github.com/theAndreas/LedCube ~/Arduino/librar
 It is built and checked for the Arduino Uno (`arduino:avr:uno`) and the Arduino Mega 2560
 (`arduino:avr:mega`). On a board with an ATmega328P, as the Uno and the Nano, or an ATmega2560, as
 the Mega, it writes the pins through their port registers; on any other AVR it calls the core's
-`digitalWrite()`, which is slower, and has no timer: the sketch calls `Update()`.
+`digitalWrite()`, which is slower, and has no timer: the sketch calls `Update()`. On the Mega the
+chain keeps to its time at pins of ports A to G alone: ports H to L, D6 to D9, D14 to D17, D42 to
+D49 and A8 to A15, take a write some 8 cycles rather than 2, and a bit-banged `Update()` 4056
+cycles rather than 1864.
 
 ## Using it
 
@@ -69,11 +72,10 @@ third to a half of its time: some 540 to 1020 cycles rather than 1635 to 2120, 3
 at 800 calls a second, derived from simavr, whose SPI is slower than the chip's, and still to be
 measured on the board. SER is then at MOSI and SRCLK at SCK, D11 and D13 on the Uno and D51 and D52
 on the Mega, as the examples wire them, and RCLK at any other pin but MISO, D12 and D50, which the
-SPI makes an input; LedCube refuses other pins when compiling. SS, D10 and D53, is best for RCLK: SS
-must stay an output, or the SPI
-stops being the master of its bus and `Update()` waits for ever. The cube takes the bus for
-itself: no other device may share it. The Arduino
-IDE passes no define to a library, so set the switch in `src/ledcube/config.h`; with arduino-cli,
+SPI makes an input; LedCube refuses other pins when compiling. SS, D10 and D53, is best for RCLK:
+SS must stay an output, or the SPI stops being the master of its bus and `Update()` waits for
+ever. The cube takes the bus for itself: no other device may share it. The Arduino IDE passes no
+define to a library, so set the switch in `src/ledcube/config.h`; with arduino-cli,
 `--build-property "compiler.cpp.extra_flags=-DLEDCUBE_USE_SPI=1"` sets it without a change.
 
 ### Brightness
@@ -119,8 +121,8 @@ Each 17th level is as bright as one of the 16: 136 is their 8. Level 1 lights a 
 measured in simavr, where the latches of zeros alone come to 40 µs. Up to level 58 `Update()` lights
 the layer by a pulse at OE and waits for its end, 48 µs at most; above, `Light()` lights it late, as
 before. The brightest levels, from about 250, light alike, as the time to shift a layer is always
-dark. Until `cube.Begin()` the pull-up at OE keeps the cube dark. With OE at SS, D10 on the Uno, and
-the hardware SPI, which makes that pin an output, call `digitalWrite(SS, HIGH)` before `cube.Begin()`;
+dark. Until `cube.Begin()` the pull-up at OE keeps the cube dark. With OE at SS, D10 on the Uno and D53
+on the Mega, and the hardware SPI, which makes that pin an output, call `digitalWrite(SS, HIGH)` before `cube.Begin()`;
 otherwise the cube shows what its 74HC595 held at power-on for a few microseconds.
 
 ### Levels per voxel
