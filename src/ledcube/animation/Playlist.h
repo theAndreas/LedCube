@@ -332,8 +332,8 @@ class Playlist {
 
   /*!
    * \brief From the next entry on, plays the favourites in the order of the
-   *        table again, from the one after the entry it plays, once Shuffle()
-   *        played them in an order of chance.
+   *        table again, from the first favourite after the entry it plays, once
+   *        Shuffle() played them in an order of chance.
    *
    * Called before the first Update(), the first starts the first favourite.
    * Shuffle() shuffles them again, from its seed.

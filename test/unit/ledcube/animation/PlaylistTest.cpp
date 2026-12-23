@@ -539,7 +539,8 @@ TEST(PlaylistShuffleTest, DrawsTheLastOfSixtyFourEntries) {
 }
 
 /*!
- * Test that a table of 33 entries, more than 32 bits hold, is shuffled: Ok.
+ * Test that a table of 33 entries, more than the 32 of before, is shuffled:
+ * Ok.
  */
 TEST(PlaylistShuffleTest, ShufflesMoreThanThirtyTwoEntries) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
