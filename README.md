@@ -556,7 +556,7 @@ Each of these texts runs a text in RAM as well, as one a sketch writes or a mess
 it, not a copy, so it stays as it is, where it is, until the text is done:
 
 ```cpp
-char message[]{"Hello"};  // written by the sketch
+char message[] = "Hello";  // written by the sketch
 ledcube::Player<ledcube::RamScrollingText> player;
 
 void loop() {

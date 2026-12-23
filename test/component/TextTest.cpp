@@ -86,7 +86,7 @@ TEST_F(TextTest, IsDoneOnceTheTextHasLeftTheFrontFace) {
 TEST_F(TextTest, ScrollsInATextInRam) {
   Board board;
   Start(board);
-  char const message[]{"A"};
+  char const message[] = "A";
   TextPlayer player;
   player.Start<RamScrollingText>(utl::string_view{message}, uint16_t{100u});
 
