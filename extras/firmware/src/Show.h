@@ -11,6 +11,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <utl/flash_span.h>
+#include <utl/reference_wrapper.h>
 #include <utl/status.h>
 #include <utl/string_view.h>
 
@@ -50,7 +51,7 @@ class Show {
     }
     utl::Status updated{utl::Status::Ok()};
     if (source_ == Source::kPlaylist) {
-      updated = playlist_.Update(cube_, now);
+      updated = playlist_.Update(cube_.get(), now);
     } else if (source_ == Source::kAlone) {
       updated = UpdateAlone(now);
     } else {
@@ -60,12 +61,12 @@ class Show {
   }
 
   // Message 1, the actions.
-  bool IsRunning() const { return running_; }
+  LEDCUBE_NODISCARD bool IsRunning() const { return running_; }
   // Lights the cube again and goes on with what it showed.
   utl::Status Run() {
     utl::Status started{utl::Status::Ok()};
     if (!running_) {
-      started = cube_.Start();
+      started = cube_.get().Start();
       running_ = started.IsOk();
     }
     return started;
@@ -74,7 +75,7 @@ class Show {
   utl::Status Halt() {
     utl::Status stopped{utl::Status::Ok()};
     if (running_) {
-      stopped = cube_.Stop();
+      stopped = cube_.get().Stop();
       running_ = !stopped.IsOk();
     }
     return stopped;
@@ -91,9 +92,9 @@ class Show {
   }
 
   // Message 2, the brightness.
-  uint8_t brightness() const { return brightness_; }
+  LEDCUBE_NODISCARD uint8_t brightness() const { return brightness_; }
   utl::Status SetBrightness(uint8_t level) {
-    utl::Status const set{cube_.SetBrightness(level)};
+    utl::Status const set{cube_.get().SetBrightness(level)};
     if (set.IsOk()) {
       brightness_ = level;
     }
@@ -103,20 +104,22 @@ class Show {
   // Message 3, an effect alone, by its number below kEffects.
   void PlayEffect(uint8_t effect) { PlayAlone(effect); }
   // The effect played alone last, effect 0 before any.
-  uint8_t effect() const { return effect_; }
+  LEDCUBE_NODISCARD uint8_t effect() const { return effect_; }
   // The effect's time of a step from its next start; at once where it plays
   // alone.
   void SetEffectSpeed(uint8_t effect, uint16_t milliseconds) {
-    settings.effect_speeds[effect] = milliseconds;
+    TheSettings().effect_speeds[effect] = milliseconds;
     RestartIfAlone(effect);
   }
 
   // Message 4, the playlist.
-  bool IsPlaylistShown() const { return source_ == Source::kPlaylist; }
+  LEDCUBE_NODISCARD bool IsPlaylistShown() const {
+    return source_ == Source::kPlaylist;
+  }
   void ShowPlaylist() { source_ = Source::kPlaylist; }
   // Shows the effect played alone last, the first before any.
   void ShowEffect() { PlayAlone(effect_); }
-  bool IsShuffled() const { return shuffled_; }
+  LEDCUBE_NODISCARD bool IsShuffled() const { return shuffled_; }
   // From the playlist's next entry on, in an order of chance from `seed`.
   void Shuffle(uint32_t seed) {
     // Cannot fail: kShow has fewer than 65 entries.
@@ -131,7 +134,7 @@ class Show {
   // Message 5, the text: in a kind, below kTextKinds, alone.
   void PlayText(uint8_t kind) { PlayAlone(TextOf(kind)); }
   void SetTextSpeed(uint8_t kind, uint16_t milliseconds) {
-    settings.text_speeds[kind] = milliseconds;
+    TheSettings().text_speeds[kind] = milliseconds;
     RestartIfAlone(TextOf(kind));
   }
   // The text, cut to kTextCapacity; a text that plays shows it from its next
@@ -140,9 +143,9 @@ class Show {
     size_t const length{(text.size() < kTextCapacity) ? text.size()
                                                       : kTextCapacity};
     for (size_t index{0u}; index < length; index++) {
-      settings.text[index] = text[index];
+      TheSettings().text[index] = text[index];
     }
-    settings.text_length = static_cast<uint8_t>(length);
+    TheSettings().text_length = static_cast<uint8_t>(length);
     bool const text_alone{(source_ == Source::kAlone) &&
                           (alone_ >= kFirstText)};
     if (text_alone && (alone_ < kFirstClock)) {
@@ -151,7 +154,7 @@ class Show {
   }
 
   // Message 6, the voxels, at x, y and z below 8.
-  bool GetVoxel(uint8_t x, uint8_t y, uint8_t z) const {
+  LEDCUBE_NODISCARD bool GetVoxel(uint8_t x, uint8_t y, uint8_t z) const {
     return voxels_.GetVoxel(x, y, z) != 0u;
   }
   // Lights or darkens a voxel, and shows the voxels.
@@ -161,10 +164,12 @@ class Show {
   }
 
   // Message 7, the time of day, as Update() keeps it on.
-  ledcube::TimeOfDay time() const { return settings.time; }
+  LEDCUBE_NODISCARD ledcube::TimeOfDay time() const {
+    return TheSettings().time;
+  }
   // The time of day at `now`, with its hours below 24 and its minutes below 60.
   void SetTime(ledcube::TimeOfDay time, uint32_t now) {
-    settings.time = time;
+    TheSettings().time = time;
     minute_began_ = now;
   }
 
@@ -191,7 +196,7 @@ class Show {
   }
 
   static void AddMinute() {
-    ledcube::TimeOfDay& time{settings.time};
+    ledcube::TimeOfDay& time{TheSettings().time};
     time.minutes = static_cast<uint8_t>(time.minutes + 1u);
     if (time.minutes == kMinutesPerHour) {
       time.minutes = 0u;
@@ -227,7 +232,7 @@ class Show {
     if (alone_player_.IsDone()) {
       RestartAlone();
     }
-    return alone_player_.Update(cube_, now);
+    return alone_player_.Update(cube_.get(), now);
   }
 
   void ShowVoxels() {
@@ -242,15 +247,15 @@ class Show {
     }
     ledcube::Frame const& voxels{voxels_};
     utl::Status const drawn{
-        cube_.Draw([&voxels](ledcube::Frame& frame) { frame = voxels; })};
+        cube_.get().Draw([&voxels](ledcube::Frame& frame) { frame = voxels; })};
     if (!drawn.IsOk()) {
       return drawn;
     }
     voxels_drawn_ = true;
-    return cube_.SetNextFrameReady();
+    return cube_.get().SetNextFrameReady();
   }
 
-  Cube& cube_;
+  utl::reference_wrapper<Cube> cube_;
   WithAnimations<ledcube::Playlist> playlist_{
       utl::flash_span<ledcube::PlaylistEntry>{kShow}};
   WithAnimations<ledcube::Player> alone_player_{};

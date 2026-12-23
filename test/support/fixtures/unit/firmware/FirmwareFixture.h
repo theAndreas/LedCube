@@ -9,17 +9,22 @@
 
 #include <Arduino.h>
 #include <gtest/gtest.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <utl/command/command_answer.h>
 #include <utl/status.h>
 #include <utl/string_view.h>
 
 #include <string>
+#include <tuple>
+#include <utility>
 
+#include "extras/firmware/src/Animations.h"
 #include "extras/firmware/src/Messages.h"
 #include "extras/firmware/src/Settings.h"
 #include "extras/firmware/src/Show.h"
 #include "ledcube/Error.h"
+#include "ledcube/Frame.h"
 #include "test/support/fakes/CubeFake.h"
 
 namespace firmware {
@@ -53,7 +58,7 @@ using TestShow = Show<DimmingCubeFake>;
 // The settings as the firmware starts, the show on a cube, and its messages.
 class FirmwareTest : public ::testing::Test {
  protected:
-  void SetUp() override { settings = DefaultSettings(); }
+  void SetUp() override { TheSettings() = kDefaultSettings; }
 
   // The answer to `line`, read at `now` with 345 bytes free.
   std::string Send(char const* line, uint32_t now = 0u) {
@@ -63,19 +68,50 @@ class FirmwareTest : public ::testing::Test {
   // The answer to a line cut as too long.
   std::string SendTooLong(char const* line) { return SendLine(line, true, 0u); }
 
-  DimmingCubeFake cube;
-  TestShow show{cube};
-  Messages<TestShow> messages{show};
+  DimmingCubeFake& cube() { return cube_; }
+  TestShow& show() { return show_; }
 
  private:
   std::string SendLine(char const* line, bool too_long, uint32_t now) {
     MockSerial out;
     utl::CommandAnswer answer{out};
-    messages.Handle(utl::string_view{line}, too_long, Readings{now, 345u},
-                    answer);
+    messages_.Handle(utl::string_view{line}, too_long, Readings{now, 345u},
+                     answer);
     return out.output;
   }
+
+  DimmingCubeFake cube_;
+  TestShow show_{cube_};
+  Messages<TestShow> messages_{show_};
 };
+
+// The time of a step of an effect, as the firmware starts, as answered.
+inline std::string OwnSpeed(uint8_t effect) {
+  return std::to_string(kDefaultSettings.effect_speeds[effect]);
+}
+
+// The animations of the firmware, as a tuple, to make each by its number.
+using AnimationTuple = WithAnimations<std::tuple>;
+
+// Whether the effect of each number in `Numbers` starts at the time the
+// settings as the firmware starts give it, its own.
+template <size_t... Numbers>
+bool StartAtTheirOwnTimes(std::index_sequence<Numbers...> /*numbers*/) {
+  return (... && (typename std::tuple_element_t<Numbers, AnimationTuple>::Base{}
+                      .GetMillisecondsPerStep() ==
+                  kDefaultSettings.effect_speeds[Numbers]));
+}
+
+// Whether any voxel of `frame` is lit.
+inline bool IsLit(ledcube::Frame const& frame) {
+  bool lit{false};
+  for (uint8_t z{0u}; z < 8u; z++) {
+    for (uint8_t y{0u}; y < 8u; y++) {
+      lit = lit || (frame.GetVoxelsX(y, z) != 0u);
+    }
+  }
+  return lit;
+}
 
 }  // namespace firmware
 

@@ -16,6 +16,7 @@
 #include "LedCube.h"
 #include "Settings.h"
 #include "ledcube/animation/Transition.h"
+#include "ledcube/attributes.h"
 
 namespace firmware {
 
@@ -28,7 +29,7 @@ class Paced : public Effect {
  public:
   using Base = Effect;
 
-  Paced() : Effect{settings.effect_speeds[Number]} {}
+  Paced() : Effect{TheSettings().effect_speeds[Number]} {}
 };
 
 /*
@@ -42,9 +43,9 @@ template <typename RamText, uint8_t Kind>
 class ShownText {
  public:
   ShownText()
-      : copy_{settings.text},
-        text_{utl::string_view{copy_.data(), settings.text_length},
-              settings.text_speeds[Kind]} {}
+      : copy_{TheSettings().text},
+        text_{utl::string_view{copy_.data(), TheSettings().text_length},
+              TheSettings().text_speeds[Kind]} {}
   ShownText(ShownText const&) = delete;
   ShownText& operator=(ShownText const&) & = delete;
   ShownText(ShownText&&) noexcept = delete;
@@ -53,8 +54,8 @@ class ShownText {
 
   void Step() { text_.Step(); }
   void Draw(ledcube::Frame& frame) const { text_.Draw(frame); }
-  bool IsDone() const { return text_.IsDone(); }
-  uint16_t GetMillisecondsPerStep() const {
+  LEDCUBE_NODISCARD bool IsDone() const { return text_.IsDone(); }
+  LEDCUBE_NODISCARD uint16_t GetMillisecondsPerStep() const {
     return text_.GetMillisecondsPerStep();
   }
 
@@ -76,13 +77,14 @@ inline constexpr uint16_t kMillisecondsPerTimeColumn{80u};
 // The analog clock at the time of day the settings hold.
 class Clock : public ledcube::AnalogClock {
  public:
-  Clock() : ledcube::AnalogClock{settings.time} {}
+  Clock() : ledcube::AnalogClock{TheSettings().time} {}
 };
 
 // The time of day the settings hold, running round the cube.
 class Time : public ledcube::CirclingTime {
  public:
-  Time() : ledcube::CirclingTime{settings.time, kMillisecondsPerTimeColumn} {}
+  Time()
+      : ledcube::CirclingTime{TheSettings().time, kMillisecondsPerTimeColumn} {}
 };
 
 // The number of the first text among the animations, after the effects.

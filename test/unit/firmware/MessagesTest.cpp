@@ -1,9 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "extras/firmware/src/Messages.h"
-
 #include <gtest/gtest.h>
+#include <utl/status.h>
 
 #include <string>
 
@@ -14,11 +13,6 @@
 namespace firmware {
 namespace {
 
-// The time of a step of an effect, as the firmware starts, as answered.
-std::string OwnSpeed(uint8_t effect) {
-  return std::to_string(DefaultSettings().effect_speeds[effect]);
-}
-
 /*!
  * Test that message 1 without an option answers that the show runs.
  */
@@ -27,12 +21,12 @@ TEST_F(FirmwareTest, AnswersThatTheShowRuns) {
 }
 
 /*!
- * Test that the action stop darkens the cube.
+ * Test that the action stop darkens the cube().
  */
 TEST_F(FirmwareTest, StopsTheShow) {
   EXPECT_EQ(Send("1 -A2"), "1 R=0\r\n");
 
-  EXPECT_FALSE(cube.running);
+  EXPECT_FALSE(cube().running);
 }
 
 /*!
@@ -43,7 +37,7 @@ TEST_F(FirmwareTest, StartsTheShowAgain) {
 
   EXPECT_EQ(Send("1 -A1"), "1 R=1\r\n");
 
-  EXPECT_TRUE(cube.running);
+  EXPECT_TRUE(cube().running);
 }
 
 /*!
@@ -76,12 +70,12 @@ TEST_F(FirmwareTest, ClearsTheVoxels) {
 }
 
 /*!
- * Test that message 2 sets the brightness of the cube.
+ * Test that message 2 sets the brightness of the cube().
  */
 TEST_F(FirmwareTest, SetsTheBrightness) {
   EXPECT_EQ(Send("2 -B100"), "2 B=100\r\n");
 
-  EXPECT_EQ(cube.brightness, 100u);
+  EXPECT_EQ(cube().brightness, 100u);
 }
 
 /*!
@@ -105,8 +99,8 @@ TEST_F(FirmwareTest, AnswersTheFirstEffect) {
 TEST_F(FirmwareTest, PlaysAnEffectAloneAtItsTime) {
   EXPECT_EQ(Send("3 -E5 -S40"), "3 E=5 S=40\r\n");
 
-  EXPECT_EQ(settings.effect_speeds[5], 40u);
-  EXPECT_FALSE(show.IsPlaylistShown());
+  EXPECT_EQ(TheSettings().effect_speeds[5], 40u);
+  EXPECT_FALSE(show().IsPlaylistShown());
 }
 
 /*!
@@ -131,7 +125,7 @@ TEST_F(FirmwareTest, RefusesATimeOfAStepBeyondSixteenBits) {
 TEST_F(FirmwareTest, RefusesAnEffectBeyondTheLast) {
   EXPECT_EQ(Send("3 -E38"), "3 Error=4:E E=0 S=" + OwnSpeed(0u) + "\r\n");
 
-  EXPECT_TRUE(show.IsPlaylistShown());
+  EXPECT_TRUE(show().IsPlaylistShown());
 }
 
 /*!
@@ -181,8 +175,8 @@ TEST_F(FirmwareTest, AnswersTheText) {
 TEST_F(FirmwareTest, PlaysATextAlone) {
   EXPECT_EQ(Send("5 -K2 -S70 -THallo"), "5 K=2 S=70 T=Hallo\r\n");
 
-  EXPECT_EQ(settings.text_speeds[2], 70u);
-  EXPECT_FALSE(show.IsPlaylistShown());
+  EXPECT_EQ(TheSettings().text_speeds[2], 70u);
+  EXPECT_FALSE(show().IsPlaylistShown());
 }
 
 /*!
@@ -205,9 +199,9 @@ TEST_F(FirmwareTest, RefusesAKindBeyondTheLast) {
 TEST_F(FirmwareTest, LightsAVoxel) {
   ASSERT_EQ(Send("6 -X1 -Y2 -Z3 -L1"), "6 X=1 Y=2 Z=3 L=1\r\n");
 
-  EXPECT_EQ(show.Update(0u), utl::Status::Ok());
+  EXPECT_EQ(show().Update(0u), utl::Status::Ok());
 
-  EXPECT_EQ(cube.frame.GetVoxel(1u, 2u, 3u), 1u);
+  EXPECT_EQ(cube().frame.GetVoxel(1u, 2u, 3u), 1u);
 }
 
 /*!
@@ -251,7 +245,7 @@ TEST_F(FirmwareTest, RefusesAMinuteBeyondTheHour) {
 TEST_F(FirmwareTest, KeepsTheTimeOn) {
   ASSERT_EQ(Send("7 -H12 -M59", 1000u), "7 H=12 M=59\r\n");
 
-  ASSERT_EQ(show.Update(61000u), utl::Status::Ok());
+  ASSERT_EQ(show().Update(61000u), utl::Status::Ok());
 
   EXPECT_EQ(Send("7"), "7 H=13 M=0\r\n");
 }
@@ -263,7 +257,7 @@ TEST_F(FirmwareTest, KeepsTheTimeOn) {
 TEST_F(FirmwareTest, KeepsTheTimeOnPastMidnight) {
   ASSERT_EQ(Send("7 -H23 -M59", 0xFFFFFF00u), "7 H=23 M=59\r\n");
 
-  ASSERT_EQ(show.Update(0x0000EA60u), utl::Status::Ok());
+  ASSERT_EQ(show().Update(0x0000EA60u), utl::Status::Ok());
 
   EXPECT_EQ(Send("7"), "7 H=0 M=0\r\n");
 }
