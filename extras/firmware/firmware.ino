@@ -15,6 +15,7 @@
 
 #include "LedCube.h"
 #include "src/Messages.h"
+#include "src/Persistence.h"
 #include "src/Settings.h"
 #include "src/Show.h"
 
@@ -36,8 +37,11 @@ namespace {
 using Timer = ledcube::OeTimer<1, kOutputEnablePin>;
 using Cube = ledcube::LedCube<kDataPin, kClockPin, kStoragePin, Timer>;
 Cube cube;
-firmware::Show<Cube> show{cube};
-firmware::Messages<firmware::Show<Cube>> messages{show};
+using Show = firmware::Show<Cube>;
+using Persistence = firmware::Persistence<Show>;
+Show show{cube};
+Persistence persistence{show};
+firmware::Messages<Show, Persistence> messages{show, persistence};
 utl::CommandReader<firmware::kLineLength> reader;
 
 // The first byte the linker leaves free after the variables, where a heap
@@ -60,12 +64,15 @@ uint16_t FreeMemory() {
 
 void setup() {
   Serial.begin(kBaudRate);
-  // So that the effects of chance show differently at each start.
-  ledcube::SeedEffects(static_cast<uint32_t>(analogRead(kNoisePin)));
+  // So that the effects of chance, and a shuffled playlist, show differently
+  // at each start.
+  auto const noise{static_cast<uint32_t>(analogRead(kNoisePin))};
+  ledcube::SeedEffects(noise);
   cube.Begin();
   // Cannot fail: the cube is ready after Begin(), and Timer1 not yet running.
   ledcube::Discard(cube.Start());
   show.Begin();
+  persistence.Load(noise);
 }
 
 void loop() {
@@ -77,4 +84,5 @@ void loop() {
   // Refused while the frame drawn before waits to be shown: drawn again at
   // the next call.
   ledcube::Discard(show.Update(millis()));
+  persistence.Update(millis());
 }

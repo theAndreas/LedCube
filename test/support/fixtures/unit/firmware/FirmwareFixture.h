@@ -1,13 +1,17 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// What the tests of test/unit/firmware/ share: a cube that dims, and the
-// messages of the firmware on its show, answered into a string.
+
+/*
+ * What the tests of test/unit/firmware/ share: a cube that dims, and the
+ * messages of the firmware on its show, answered into a string, with the
+ * settings kept in the EEPROM of the mock.
+ */
 
 #ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_FIRMWARE_FIRMWAREFIXTURE_H_
 #define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_FIRMWARE_FIRMWAREFIXTURE_H_
 
 #include <Arduino.h>
+#include <avr/eeprom.h>
 #include <gtest/gtest.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -15,12 +19,14 @@
 #include <utl/status.h>
 #include <utl/string_view.h>
 
+#include <optional>
 #include <string>
 #include <tuple>
 #include <utility>
 
 #include "extras/firmware/src/Animations.h"
 #include "extras/firmware/src/Messages.h"
+#include "extras/firmware/src/Persistence.h"
 #include "extras/firmware/src/Settings.h"
 #include "extras/firmware/src/Show.h"
 #include "ledcube/Error.h"
@@ -54,11 +60,35 @@ struct DimmingCubeFake : ledcube::CubeFake {
 };
 
 using TestShow = Show<DimmingCubeFake>;
+using TestPersistence = Persistence<TestShow>;
 
-// The settings as the firmware starts, the show on a cube, and its messages.
+// What the firmware makes of the board: a cube, its show, the settings kept
+// and the messages.
+struct Board {
+  DimmingCubeFake cube;
+  TestShow show{cube};
+  TestPersistence persistence{show};
+  Messages<TestShow, TestPersistence> messages{show, persistence};
+};
+
+/*
+ * The board as the firmware starts it on an EEPROM as a new part has it, and
+ * as it starts it again after a reset, on the EEPROM as it is.
+ */
 class FirmwareTest : public ::testing::Test {
  protected:
-  void SetUp() override { TheSettings() = kDefaultSettings; }
+  void SetUp() override {
+    mock_eeprom.Erase();
+    Restart();
+  }
+
+  // The firmware after a reset: the settings it starts with, and what the
+  // EEPROM keeps loaded, the playlist shuffled by `seed` where it keeps so.
+  void Restart(uint32_t seed = 1u) {
+    TheSettings() = kDefaultSettings;
+    board_.emplace();
+    board_->persistence.Load(seed);
+  }
 
   // The answer to `line`, read at `now` with 345 bytes free.
   std::string Send(char const* line, uint32_t now = 0u) {
@@ -68,21 +98,20 @@ class FirmwareTest : public ::testing::Test {
   // The answer to a line cut as too long.
   std::string SendTooLong(char const* line) { return SendLine(line, true, 0u); }
 
-  DimmingCubeFake& cube() { return cube_; }
-  TestShow& show() { return show_; }
+  DimmingCubeFake& cube() { return board_->cube; }
+  TestShow& show() { return board_->show; }
+  TestPersistence& persistence() { return board_->persistence; }
 
  private:
   std::string SendLine(char const* line, bool too_long, uint32_t now) {
     MockSerial out;
     utl::CommandAnswer answer{out};
-    messages_.Handle(utl::string_view{line}, too_long, Readings{now, 345u},
-                     answer);
+    board_->messages.Handle(utl::string_view{line}, too_long,
+                            Readings{now, 345u}, answer);
     return out.output;
   }
 
-  DimmingCubeFake cube_;
-  TestShow show_{cube_};
-  Messages<TestShow> messages_{show_};
+  std::optional<Board> board_;
 };
 
 // The time of a step of an effect, as the firmware starts, as answered.

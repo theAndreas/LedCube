@@ -38,7 +38,13 @@ inline constexpr uint8_t kTimeMessage{7u};
 inline constexpr uint8_t kStatusMessage{8u};
 
 // The actions of message 1, by their value of -A.
-enum class Action : uint8_t { kStart = 1, kStop = 2, kNext = 3, kClear = 4 };
+enum class Action : uint8_t {
+  kStart = 1,
+  kStop = 2,
+  kNext = 3,
+  kClear = 4,
+  kSave = 5
+};
 
 // What the board reads of itself for a message, at the time of its line.
 struct Readings {
@@ -73,15 +79,15 @@ inline constexpr utl::array<utl::Option, 2> kTimeOptions PROGMEM{
     {{'H', utl::OptionType::kUint8}, {'M', utl::OptionType::kUint8}}};
 
 /*
- * Carries out the messages on a Show, and answers each with what it holds
- * then, so that a message without an option asks for it. It keeps what the
- * messages choose beside the show: the kind of text and the voxel a message
- * names.
+ * Carries out the messages on a Show, and the action save on the Persistence
+ * that keeps its settings, `Store`, and answers each with what it holds then,
+ * so that a message without an option asks for it. It keeps what the messages
+ * choose beside the show: the kind of text and the voxel a message names.
  */
-template <typename Show>
+template <typename Show, typename Store>
 class Messages {
  public:
-  explicit Messages(Show& show) : show_{show} {}
+  Messages(Show& show, Store& store) : show_{show}, store_{store} {}
 
   /*
    * Carries out the message of `line`, which was cut where `too_long`, and
@@ -155,7 +161,7 @@ class Messages {
         [this, &answer](utl::OptionArgument const& option) {
           uint8_t const value{*option.value.get_if<uint8_t>()};
           bool const known{(value >= static_cast<uint8_t>(Action::kStart)) &&
-                           (value <= static_cast<uint8_t>(Action::kClear))};
+                           (value <= static_cast<uint8_t>(Action::kSave))};
           if (!known) {
             answer.PrintError(utl::CommandError::kOutOfRange, option.name);
           } else {
@@ -174,8 +180,10 @@ class Messages {
       ledcube::Discard(show_.get().Halt());
     } else if (action == Action::kNext) {
       show_.get().Next();
-    } else {
+    } else if (action == Action::kClear) {
       show_.get().Clear();
+    } else {
+      store_.get().Save();
     }
   }
 
@@ -338,6 +346,7 @@ class Messages {
   static constexpr uint8_t kMinutesPerHour{60u};
 
   utl::reference_wrapper<Show> show_;
+  utl::reference_wrapper<Store> store_;
   uint8_t kind_{0u};
   uint8_t x_{0u};
   uint8_t y_{0u};

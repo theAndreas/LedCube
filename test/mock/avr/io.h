@@ -20,6 +20,11 @@
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
 #define F_CPU 16000000UL
 
+// The last address of the EEPROM, of the ATmega2560's 4 KB, as the firmware
+// that keeps its settings there runs on the Mega.
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
+#define E2END 0x0FFF
+
 // avr-libc's names, in capitals as its macros; globals, as test/.clang-tidy
 // allows. Defined in io.cpp.
 // The status register, whose bit 7, I, turns the interrupts on.
