@@ -35,5 +35,8 @@ web: web-build ## The simulator in the browser, as web-build, served at http://l
 # Part of `make check`; .github/workflows/firmware.yml runs it for every pull request.
 PROJECT_CHECKS += firmware
 
+# The firmware answers message 8 with the library's version, which a release writes in.
+VERSION_HEADERS += extras/firmware/src/Version.h
+
 firmware: ## The firmware of extras/firmware/ for the Mega, in gnu++17, failing on a warning
 	tools/firmware.sh

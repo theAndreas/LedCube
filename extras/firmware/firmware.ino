@@ -2,22 +2,21 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The firmware of the cube, on an Arduino Mega 2560 (roadmap.md W-2): the
-// library's effects and its texts in a playlist, dimmed by OE. A program on
-// the PC is to control it by messages through the serial port, which it opens
-// at 115200 baud. Built in gnu++17, as the parser of the messages asks, by
+// library's effects, its texts and its clocks in a playlist, dimmed by OE. A
+// program on the PC controls it by the messages of docs/serial-commands.md,
+// one a line, through the serial port at 115200 baud. Built in gnu++17 by
 // `make firmware`.
 
 #include <Arduino.h>
 #include <Utl.h>
-#include <avr/pgmspace.h>
 #include <stdint.h>
-#include <utl/array.h>
-#include <utl/flash_span.h>
-#include <utl/string_view.h>
+#include <utl/command/command_answer.h>
+#include <utl/command/command_reader.h>
 
 #include "LedCube.h"
-#include "ledcube/animation/Transition.h"
-#include "ledcube/attributes.h"
+#include "src/Messages.h"
+#include "src/Settings.h"
+#include "src/Show.h"
 
 #ifndef __AVR_ATmega2560__
 #error "The firmware is built for the Arduino Mega 2560, arduino:avr:mega."
@@ -34,102 +33,28 @@ constexpr uint32_t kBaudRate{115200u};
 
 namespace {
 
-// The text the texts of the playlist run, in RAM, where a message is to write
-// it.
-char const kText[]{"LedCube"};
-
-/*
- * A text of the playlist, which makes each animation by its default
- * constructor: it runs kText at `MillisecondsPerStep`, as its example does.
- */
-template <typename RamText, uint16_t MillisecondsPerStep>
-class ShownText {
- public:
-  ShownText() : text_{utl::string_view{kText}, MillisecondsPerStep} {}
-  void Step() { text_.Step(); }
-  void Draw(ledcube::Frame& frame) const { text_.Draw(frame); }
-  bool IsDone() const { return text_.IsDone(); }
-  uint16_t GetMillisecondsPerStep() const {
-    return text_.GetMillisecondsPerStep();
-  }
-
- private:
-  RamText text_;
-};
-
-using Scrolling = ShownText<ledcube::RamScrollingText, 80u>;
-using Flying = ShownText<ledcube::RamFlyingText, 60u>;
-using Circling = ShownText<ledcube::RamCirclingText, 80u>;
-using Turning = ShownText<ledcube::RamTurningCharacters, 60u>;
-using Arriving = ShownText<ledcube::RamArrivingText, 60u>;
-
-/*
- * The show of examples/Effects, each effect after a dissolve or a wipe of
- * half a second to a second, or a cut into what starts dark, and after every
- * eighth effect one of the texts once.
- */
-constexpr utl::array<ledcube::PlaylistEntry, 43> kShow PROGMEM{
-    {{0u, 10u, 0u, ledcube::Transition::kDissolve, 10u},
-     {1u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},
-     {2u, 0u, 4u, ledcube::Transition::kDissolve, 5u},
-     {3u, 0u, 3u, ledcube::Transition::kWipeAlongX, 5u},
-     {4u, 10u, 0u, ledcube::Transition::kWipeUp, 8u},
-     {5u, 8u, 0u, ledcube::Transition::kDissolve, 8u},
-     {6u, 8u, 0u, ledcube::Transition::kWipeAlongY, 5u},
-     {7u, 0u, 1u, ledcube::Transition::kDissolve, 10u},
-     {38u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
-     {8u, 0u, 1u, ledcube::Transition::kWipeDown, 5u},
-     {9u, 0u, 4u, ledcube::Transition::kDissolve, 5u},
-     {10u, 10u, 0u, ledcube::Transition::kWipeDown, 5u},
-     {11u, 0u, 1u, ledcube::Transition::kCut, 0u},
-     {12u, 0u, 4u, ledcube::Transition::kCut, 0u},
-     {13u, 0u, 3u, ledcube::Transition::kWipeDown, 5u},
-     {14u, 10u, 0u, ledcube::Transition::kDissolve, 8u},
-     {15u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
-     {39u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
-     {16u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},
-     {17u, 10u, 0u, ledcube::Transition::kWipeUp, 5u},
-     {18u, 20u, 0u, ledcube::Transition::kWipeDown, 5u},
-     {19u, 0u, 3u, ledcube::Transition::kCut, 0u},
-     {20u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
-     {21u, 0u, 2u, ledcube::Transition::kWipeAlongX, 5u},
-     {22u, 0u, 4u, ledcube::Transition::kDissolve, 5u},
-     {23u, 8u, 0u, ledcube::Transition::kWipeUp, 5u},
-     {40u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
-     {24u, 10u, 0u, ledcube::Transition::kWipeDown, 5u},
-     {25u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
-     {26u, 0u, 1u, ledcube::Transition::kWipeAlongX, 5u},
-     {27u, 10u, 0u, ledcube::Transition::kWipeUp, 5u},
-     {28u, 0u, 1u, ledcube::Transition::kWipeDown, 5u},
-     {29u, 10u, 0u, ledcube::Transition::kDissolve, 5u},
-     {30u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
-     {31u, 10u, 0u, ledcube::Transition::kWipeUp, 5u},
-     {41u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
-     {32u, 10u, 0u, ledcube::Transition::kDissolve, 5u},
-     {33u, 10u, 0u, ledcube::Transition::kWipeAlongY, 5u},
-     {34u, 10u, 0u, ledcube::Transition::kWipeAlongX, 5u},
-     {35u, 0u, 2u, ledcube::Transition::kDissolve, 5u},
-     {36u, 60u, 1u, ledcube::Transition::kDissolve, 5u},
-     {37u, 8u, 0u, ledcube::Transition::kDissolve, 5u},
-     {42u, 0u, 1u, ledcube::Transition::kDissolve, 5u}}};
-
 using Timer = ledcube::OeTimer<1, kOutputEnablePin>;
-ledcube::LedCube<kDataPin, kClockPin, kStoragePin, Timer> cube;
-ledcube::Playlist<
-    ledcube::SineWave, ledcube::BouncingPlane, ledcube::PulsingCube,
-    ledcube::PulsingSphere, ledcube::CosineSurface, ledcube::SpinningPlane,
-    ledcube::Helix, ledcube::PendulumWave, ledcube::BouncingBall,
-    ledcube::Heartbeat, ledcube::Rain, ledcube::RandomFill, ledcube::Lightning,
-    ledcube::Splash, ledcube::DigitalRain, ledcube::UpAndDown,
-    ledcube::Hourglass, ledcube::Equalizer, ledcube::FallingBlocks,
-    ledcube::GrowingBox, ledcube::BouncingBox, ledcube::DiagonalPlane,
-    ledcube::NestedCubes, ledcube::Tornado, ledcube::Fire, ledcube::BitPatterns,
-    ledcube::TurningWireframe, ledcube::Fountain, ledcube::SettlingSnow,
-    ledcube::Bubbles, ledcube::SlidingCubes, ledcube::LifeHistory,
-    ledcube::TurningSlices, ledcube::Swarm, ledcube::SoundWave, ledcube::Dice,
-    ledcube::Pong, ledcube::SpinningSlab, Scrolling, Flying, Circling, Turning,
-    Arriving>
-    playlist{utl::flash_span<ledcube::PlaylistEntry>{kShow}};
+using Cube = ledcube::LedCube<kDataPin, kClockPin, kStoragePin, Timer>;
+Cube cube;
+firmware::Show<Cube> show{cube};
+firmware::Messages<firmware::Show<Cube>> messages{show};
+utl::CommandReader<firmware::kLineLength> reader;
+
+// The first byte the linker leaves free after the variables, where a heap
+// would begin; the firmware takes none.
+extern "C" char __heap_start;  // NOLINT(bugprone-reserved-identifier): avr-libc's
+
+// The bytes between the variables and the stack, at the deepest a message is
+// read from.
+uint16_t FreeMemory() {
+  char top{0};
+  // NOLINTBEGIN(cppcoreguidelines-pro-type-reinterpret-cast): T-9, the two
+  // addresses as numbers, as they lie in no one array to subtract them in
+  uintptr_t const stack{reinterpret_cast<uintptr_t>(&top)};
+  uintptr_t const variables_end{reinterpret_cast<uintptr_t>(&__heap_start)};
+  // NOLINTEND(cppcoreguidelines-pro-type-reinterpret-cast)
+  return static_cast<uint16_t>(stack - variables_end);
+}
 
 }  // namespace
 
@@ -140,11 +65,16 @@ void setup() {
   cube.Begin();
   // Cannot fail: the cube is ready after Begin(), and Timer1 not yet running.
   ledcube::Discard(cube.Start());
-  playlist.UseTransitions();
+  show.Begin();
 }
 
 void loop() {
+  if (reader.Read(Serial)) {
+    utl::CommandAnswer answer{Serial};
+    firmware::Readings const readings{millis(), FreeMemory()};
+    messages.Handle(reader.line(), reader.IsTooLong(), readings, answer);
+  }
   // Refused while the frame drawn before waits to be shown: drawn again at
   // the next call.
-  ledcube::Discard(playlist.Update(cube, millis()));
+  ledcube::Discard(show.Update(millis()));
 }
