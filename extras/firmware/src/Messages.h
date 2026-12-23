@@ -74,8 +74,8 @@ inline constexpr utl::array<utl::Option, 2> kTimeOptions PROGMEM{
 /*
  * Carries out the messages on a Show, and answers each with what it holds
  * then, so that a message without an option asks for it. It keeps what the
- * messages choose beside the show: the effect, the kind of text and the voxel
- * a message names.
+ * messages choose beside the show: the kind of text and the voxel a message
+ * names.
  */
 template <typename Show>
 class Messages {
@@ -197,16 +197,17 @@ class Messages {
           if (option.name == 'E') {
             uint8_t const effect{*option.value.get_if<uint8_t>()};
             if (IsBelow(effect, kEffects, option.name, answer)) {
-              effect_ = effect;
               show_.PlayEffect(effect);
             }
           } else {
-            show_.SetEffectSpeed(effect_, *option.value.get_if<uint16_t>());
+            show_.SetEffectSpeed(show_.effect(),
+                                 *option.value.get_if<uint16_t>());
           }
         },
         answer);
-    answer.PrintField('E', effect_);
-    answer.PrintField('S', settings.effect_speeds[effect_]);
+    uint8_t const effect{show_.effect()};
+    answer.PrintField('E', effect);
+    answer.PrintField('S', settings.effect_speeds[effect]);
   }
 
   void SetPlaylist(utl::string_view options, Readings readings,
@@ -215,20 +216,23 @@ class Messages {
         options, utl::flash_span<utl::Option>{kPlaylistOptions},
         [this, &answer, readings](utl::OptionArgument const& option) {
           uint8_t const value{*option.value.get_if<uint8_t>()};
-          if (!IsBelow(value, 2u, option.name, answer)) {
-            return;
-          }
-          if (option.name == 'A') {
-            ShowPlaylist(value != 0u);
-          } else if (value != 0u) {
-            show_.Shuffle(readings.now);
-          } else {
-            show_.PlayInOrder();
+          if (IsBelow(value, 2u, option.name, answer)) {
+            SetPlaylistOption(option.name, value != 0u, readings.now);
           }
         },
         answer);
     answer.PrintField('A', AsNumber(show_.IsPlaylistShown()));
     answer.PrintField('M', AsNumber(show_.IsShuffled()));
+  }
+
+  void SetPlaylistOption(char name, bool on, uint32_t now) {
+    if (name == 'A') {
+      ShowPlaylist(on);
+    } else if (on) {
+      show_.Shuffle(now);
+    } else {
+      show_.PlayInOrder();
+    }
   }
 
   void ShowPlaylist(bool shown) {
@@ -331,7 +335,6 @@ class Messages {
   static constexpr uint8_t kMinutesPerHour{60u};
 
   Show& show_;
-  uint8_t effect_{0u};
   uint8_t kind_{0u};
   uint8_t x_{0u};
   uint8_t y_{0u};

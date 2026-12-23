@@ -110,6 +110,22 @@ TEST_F(FirmwareTest, PlaysAnEffectAloneAtItsTime) {
 }
 
 /*!
+ * Test that a time of a step alone sets it for the effect played alone.
+ */
+TEST_F(FirmwareTest, SetsTheTimeOfTheEffectPlayedAlone) {
+  ASSERT_EQ(Send("3 -E5"), "3 E=5 S=" + OwnSpeed(5u) + "\r\n");
+
+  EXPECT_EQ(Send("3 -S30"), "3 E=5 S=30\r\n");
+}
+
+/*!
+ * Test that a time of a step beyond 65535 ms is refused, and the time stays.
+ */
+TEST_F(FirmwareTest, RefusesATimeOfAStepBeyondSixteenBits) {
+  EXPECT_EQ(Send("3 -S65536"), "3 Error=4:S E=0 S=" + OwnSpeed(0u) + "\r\n");
+}
+
+/*!
  * Test that effect 38, beyond the last, is refused, and effect 0 stays.
  */
 TEST_F(FirmwareTest, RefusesAnEffectBeyondTheLast) {

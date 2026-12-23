@@ -102,6 +102,8 @@ class Show {
 
   // Message 3, an effect alone, by its number below kEffects.
   void PlayEffect(uint8_t effect) { PlayAlone(effect); }
+  // The effect played alone last, effect 0 before any.
+  uint8_t effect() const { return effect_; }
   // The effect's time of a step from its next start; at once where it plays
   // alone.
   void SetEffectSpeed(uint8_t effect, uint16_t milliseconds) {

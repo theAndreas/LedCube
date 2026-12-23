@@ -77,7 +77,7 @@ run the same text, `LedCube` until one is sent.
 | Option | Values |
 |---|---|
 | `-X`, `-Y`, `-Z` | 0 to 7: the voxel `-L` and the answer are about. The voxel at 0, 0, 0 until one is chosen. |
-| `-L` | 1 lights the voxel, 0 darkens it; the cube then shows the voxels, until message 1, 3, 4 or 5 shows something else. |
+| `-L` | 1 lights the voxel, 0 darkens it; the cube then shows the voxels, until `-E` of message 3, `-K` of message 5, `-A` of message 4, or the action next shows something else. |
 
 Answers `X`, `Y`, `Z` and `L`, whether the voxel is lit: `6 -X1 -Y2 -Z3 -L1` answers
 `6 X=1 Y=2 Z=3 L=1`. The voxels stay as they are while something else is shown.
