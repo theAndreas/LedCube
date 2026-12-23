@@ -140,16 +140,16 @@ void LetFall(SnowFlakes& flakes, Wind wind, SnowPile& pile);
  */
 class SettlingSnow {
  public:
-  /*! \brief Makes the effect, which steps each 80 ms. */
-  SettlingSnow() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 80 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit SettlingSnow(uint16_t milliseconds_per_step);
+  explicit SettlingSnow(
+      uint16_t milliseconds_per_step =
+          internal::SettlingSnowSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Lets the flakes fall and the wind turn, or once the cube is full,
@@ -181,8 +181,7 @@ class SettlingSnow {
   bool started_{false};
   // The steps since the cube was full, 0 while it snows.
   uint8_t melting_{0u};
-  uint16_t milliseconds_per_step_{
-      internal::SettlingSnowSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

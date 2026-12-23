@@ -42,16 +42,15 @@ struct EqualizerSettings {
  */
 class Equalizer {
  public:
-  /*! \brief Makes the effect, which steps each 80 ms. */
-  Equalizer() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 80 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit Equalizer(uint16_t milliseconds_per_step);
+  explicit Equalizer(uint16_t milliseconds_per_step =
+                         internal::EqualizerSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Lets each bar jump to a height of chance, 0 to 8 voxels, where that
@@ -80,8 +79,7 @@ class Equalizer {
 
   // The height of each bar, along x first, then y.
   utl::array<uint8_t, kBars> heights_{};
-  uint16_t milliseconds_per_step_{
-      internal::EqualizerSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

@@ -112,16 +112,16 @@ Sliding SlidOn(Sliding sliding, CubeGrid& grid);
  */
 class SlidingCubes {
  public:
-  /*! \brief Makes the effect, which steps each 40 ms. */
-  SlidingCubes() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 40 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit SlidingCubes(uint16_t milliseconds_per_step);
+  explicit SlidingCubes(
+      uint16_t milliseconds_per_step =
+          internal::SlidingCubesSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Moves the sliding cube a voxel on, and starts the next slide once it
@@ -150,8 +150,7 @@ class SlidingCubes {
   uint8_t slides_{0u};
   // Whether the first step has laid the cubes on their cells.
   bool started_{false};
-  uint16_t milliseconds_per_step_{
-      internal::SlidingCubesSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

@@ -89,16 +89,16 @@ void TurnSliceAt(Frame& frame, Slice slice, uint8_t step);
  */
 class TurningSlices {
  public:
-  /*! \brief Makes the effect, which steps each 40 ms. */
-  TurningSlices() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 40 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit TurningSlices(uint16_t milliseconds_per_step);
+  explicit TurningSlices(
+      uint16_t milliseconds_per_step =
+          internal::TurningSlicesSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Turns the slice a step on, or rests, and takes the next slice once
@@ -128,8 +128,7 @@ class TurningSlices {
   uint8_t step_{0u};
   // Whether the first step has lit the voxels.
   bool started_{false};
-  uint16_t milliseconds_per_step_{
-      internal::TurningSlicesSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

@@ -58,16 +58,16 @@ struct FallingBlocksSettings {
  */
 class FallingBlocks {
  public:
-  /*! \brief Makes the effect, which steps each 60 ms. */
-  FallingBlocks() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 60 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit FallingBlocks(uint16_t milliseconds_per_step);
+  explicit FallingBlocks(
+      uint16_t milliseconds_per_step =
+          internal::FallingBlocksSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Lets the block fall a layer, or stay where it landed and the next
@@ -117,8 +117,7 @@ class FallingBlocks {
   // layer.
   uint8_t flashing_{0u};
   uint8_t full_{0u};
-  uint16_t milliseconds_per_step_{
-      internal::FallingBlocksSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

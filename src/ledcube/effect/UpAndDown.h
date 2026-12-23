@@ -49,16 +49,15 @@ struct UpAndDownSettings {
  */
 class UpAndDown {
  public:
-  /*! \brief Makes the effect, which steps each 50 ms. */
-  UpAndDown() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 50 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit UpAndDown(uint16_t milliseconds_per_step);
+  explicit UpAndDown(uint16_t milliseconds_per_step =
+                         internal::UpAndDownSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Lets the voxels drop, or rise, a step; at the first step, draws
@@ -90,8 +89,7 @@ class UpAndDown {
   uint32_t orders_{0u};
   // The steps made, 0 before the first.
   uint8_t steps_{0u};
-  uint16_t milliseconds_per_step_{
-      internal::UpAndDownSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

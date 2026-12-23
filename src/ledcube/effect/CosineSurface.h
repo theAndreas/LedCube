@@ -47,16 +47,16 @@ struct CosineSurfaceSettings {
  */
 class CosineSurface {
  public:
-  /*! \brief Makes the effect, which steps each 20 ms. */
-  CosineSurface() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 20 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit CosineSurface(uint16_t milliseconds_per_step);
+  explicit CosineSurface(
+      uint16_t milliseconds_per_step =
+          internal::CosineSurfaceSettings::kMillisecondsPerStep);
 
   /*! \brief Moves the phase on by 4 of the 256ths of a turn. */
   void Step();
@@ -77,8 +77,7 @@ class CosineSurface {
  private:
   // The angle at the corner of x 0 and y 0, in 256ths of a turn.
   uint8_t phase_{0u};
-  uint16_t milliseconds_per_step_{
-      internal::CosineSurfaceSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

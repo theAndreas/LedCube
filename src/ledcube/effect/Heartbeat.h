@@ -42,16 +42,15 @@ struct HeartbeatSettings {
  */
 class Heartbeat {
  public:
-  /*! \brief Makes the effect, which steps each 40 ms. */
-  Heartbeat() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 40 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit Heartbeat(uint16_t milliseconds_per_step);
+  explicit Heartbeat(uint16_t milliseconds_per_step =
+                         internal::HeartbeatSettings::kMillisecondsPerStep);
 
   /*! \brief Moves on to the next picture; once done, it stays at rest. */
   void Step();
@@ -72,8 +71,7 @@ class Heartbeat {
  private:
   // The picture of the beat it shows, 0 to 20.
   uint8_t picture_{0u};
-  uint16_t milliseconds_per_step_{
-      internal::HeartbeatSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

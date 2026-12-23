@@ -50,16 +50,15 @@ struct RandomFillSettings {
  */
 class RandomFill {
  public:
-  /*! \brief Makes the effect, which steps each 30 ms. */
-  RandomFill() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 30 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit RandomFill(uint16_t milliseconds_per_step);
+  explicit RandomFill(uint16_t milliseconds_per_step =
+                          internal::RandomFillSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Lights or darkens 8 voxels more; once done, it stays dark. The first
@@ -93,8 +92,7 @@ class RandomFill {
   uint16_t darken_start_{0u};
   // The voxels lit, or darkened, so far in the phase.
   uint16_t done_so_far_{0u};
-  uint16_t milliseconds_per_step_{
-      internal::RandomFillSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

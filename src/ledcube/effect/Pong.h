@@ -101,16 +101,15 @@ int8_t SidewaysOfChance();
  */
 class Pong {
  public:
-  /*! \brief Makes the effect, which steps each 40 ms. */
-  Pong() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 40 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit Pong(uint16_t milliseconds_per_step);
+  explicit Pong(uint16_t milliseconds_per_step =
+                    internal::PongSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Moves the ball and the paddles on, or flashes the face of a miss; at
@@ -155,7 +154,7 @@ class Pong {
   bool flash_right_{false};
   // Whether the first step has served the first ball.
   bool started_{false};
-  uint16_t milliseconds_per_step_{internal::PongSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

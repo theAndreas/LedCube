@@ -53,16 +53,15 @@ struct FireSettings {
  */
 class Fire {
  public:
-  /*! \brief Makes the effect, which steps each 80 ms. */
-  Fire() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 80 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit Fire(uint16_t milliseconds_per_step);
+  explicit Fire(uint16_t milliseconds_per_step =
+                    internal::FireSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Lights the embers anew, lets each spark rise a layer or go out, and
@@ -104,7 +103,7 @@ class Fire {
   utl::array<uint8_t, kEmberBytesPerRow * kLedsPerSide> embers_{};
   // Each spark at its x, y and layer, 1 to 7; at layer 0 while it is out.
   utl::array<Voxel, internal::FireSettings::kSparks> sparks_{};
-  uint16_t milliseconds_per_step_{internal::FireSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

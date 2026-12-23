@@ -55,16 +55,15 @@ struct SineWaveSettings {
  */
 class SineWave {
  public:
-  /*! \brief Makes the effect, which steps each 4 ms. */
-  SineWave() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 4 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit SineWave(uint16_t milliseconds_per_step);
+  explicit SineWave(uint16_t milliseconds_per_step =
+                        internal::SineWaveSettings::kMillisecondsPerStep);
 
   /*! \brief Moves the wave on by a 256th of a turn. */
   void Step();
@@ -85,8 +84,7 @@ class SineWave {
  private:
   // The angle of the wave at the central axis, in 256ths of a turn.
   uint8_t phase_{0u};
-  uint16_t milliseconds_per_step_{
-      internal::SineWaveSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

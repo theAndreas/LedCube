@@ -80,16 +80,16 @@ struct BouncingBallSettings {
  */
 class BouncingBall {
  public:
-  /*! \brief Makes the effect, which steps each 20 ms. */
-  BouncingBall() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 20 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit BouncingBall(uint16_t milliseconds_per_step);
+  explicit BouncingBall(
+      uint16_t milliseconds_per_step =
+          internal::BouncingBallSettings::kMillisecondsPerStep);
 
   /*! \brief Moves the ball a step on; once done, it stays at rest. */
   void Step();
@@ -118,8 +118,7 @@ class BouncingBall {
   int16_t height_{internal::BouncingBallSettings::kStart};
   int8_t speed_{0};
   bool done_{false};
-  uint16_t milliseconds_per_step_{
-      internal::BouncingBallSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

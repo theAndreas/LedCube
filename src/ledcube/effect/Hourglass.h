@@ -50,16 +50,15 @@ struct HourglassSettings {
  */
 class Hourglass {
  public:
-  /*! \brief Makes the effect, which steps each 50 ms. */
-  Hourglass() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 50 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit Hourglass(uint16_t milliseconds_per_step);
+  explicit Hourglass(uint16_t milliseconds_per_step =
+                         internal::HourglassSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Lets a grain fall, the sand rest or the hourglass turn; once done,
@@ -83,8 +82,7 @@ class Hourglass {
  private:
   // The steps made, 0 to 132.
   uint8_t steps_{0u};
-  uint16_t milliseconds_per_step_{
-      internal::HourglassSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

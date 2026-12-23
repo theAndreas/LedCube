@@ -46,16 +46,15 @@ struct PulsingCubeSettings {
  */
 class PulsingCube {
  public:
-  /*! \brief Makes the effect, which steps each 100 ms. */
-  PulsingCube() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 100 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit PulsingCube(uint16_t milliseconds_per_step);
+  explicit PulsingCube(uint16_t milliseconds_per_step =
+                           internal::PulsingCubeSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Grows or shrinks the cube by a voxel on each side; once done, it
@@ -79,8 +78,7 @@ class PulsingCube {
  private:
   internal::BackAndForth bounce_{internal::PulsingCubeSettings::kMostGrown};
   bool done_{false};
-  uint16_t milliseconds_per_step_{
-      internal::PulsingCubeSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

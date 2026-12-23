@@ -43,16 +43,16 @@ struct DiagonalPlaneSettings {
  */
 class DiagonalPlane {
  public:
-  /*! \brief Makes the effect, which steps each 50 ms. */
-  DiagonalPlane() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 50 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit DiagonalPlane(uint16_t milliseconds_per_step);
+  explicit DiagonalPlane(
+      uint16_t milliseconds_per_step =
+          internal::DiagonalPlaneSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Moves the plane on by a sum; once done, it stays at its corner.
@@ -78,8 +78,7 @@ class DiagonalPlane {
 
   internal::BackAndForth sum_{kLastSum};
   bool done_{false};
-  uint16_t milliseconds_per_step_{
-      internal::DiagonalPlaneSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

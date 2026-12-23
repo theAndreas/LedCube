@@ -49,16 +49,16 @@ struct PulsingSphereSettings {
  */
 class PulsingSphere {
  public:
-  /*! \brief Makes the effect, which steps each 80 ms. */
-  PulsingSphere() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 80 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit PulsingSphere(uint16_t milliseconds_per_step);
+  explicit PulsingSphere(
+      uint16_t milliseconds_per_step =
+          internal::PulsingSphereSettings::kMillisecondsPerStep);
 
   /*! \brief Grows or shrinks the sphere by half a voxel. */
   void Step();
@@ -79,8 +79,7 @@ class PulsingSphere {
  private:
   internal::BackAndForth bounce_{internal::PulsingSphereSettings::kMostGrown};
   bool done_{false};
-  uint16_t milliseconds_per_step_{
-      internal::PulsingSphereSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

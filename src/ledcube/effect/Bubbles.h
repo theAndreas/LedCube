@@ -83,16 +83,15 @@ struct BubblesSettings {
  */
 class Bubbles {
  public:
-  /*! \brief Makes the effect, which steps each 100 ms. */
-  Bubbles() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 100 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit Bubbles(uint16_t milliseconds_per_step);
+  explicit Bubbles(uint16_t milliseconds_per_step =
+                       internal::BubblesSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Lets each bubble rise a layer, and wobble aside by chance; at the
@@ -118,8 +117,7 @@ class Bubbles {
   utl::array<internal::Bubble, internal::BubblesSettings::kBubbles> bubbles_{};
   // Whether the first step has put the bubbles below their places.
   bool started_{false};
-  uint16_t milliseconds_per_step_{
-      internal::BubblesSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

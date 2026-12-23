@@ -83,16 +83,15 @@ struct DiceSettings {
  */
 class Dice {
  public:
-  /*! \brief Makes the effect, which steps each 50 ms. */
-  Dice() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 50 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit Dice(uint16_t milliseconds_per_step);
+  explicit Dice(uint16_t milliseconds_per_step =
+                    internal::DiceSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Counts down to the next turn and turns the die, or rests; at the
@@ -125,7 +124,7 @@ class Dice {
   uint8_t wait_{0u};
   // Whether the first step has set the die down.
   bool started_{false};
-  uint16_t milliseconds_per_step_{internal::DiceSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

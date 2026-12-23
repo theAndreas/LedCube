@@ -101,16 +101,15 @@ struct FountainSettings {
  */
 class Fountain {
  public:
-  /*! \brief Makes the effect, which steps each 20 ms. */
-  Fountain() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 20 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit Fountain(uint16_t milliseconds_per_step);
+  explicit Fountain(uint16_t milliseconds_per_step =
+                        internal::FountainSettings::kMillisecondsPerStep);
 
   /*! \brief Moves each drop a step on its flight, and shoots up those due. */
   void Step();
@@ -133,8 +132,7 @@ class Fountain {
 
   utl::array<internal::FountainDrop, internal::FountainSettings::kDrops>
       drops_{};
-  uint16_t milliseconds_per_step_{
-      internal::FountainSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

@@ -43,16 +43,15 @@ struct GrowingBoxSettings {
  */
 class GrowingBox {
  public:
-  /*! \brief Makes the effect, which steps each 100 ms. */
-  GrowingBox() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 100 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit GrowingBox(uint16_t milliseconds_per_step);
+  explicit GrowingBox(uint16_t milliseconds_per_step =
+                          internal::GrowingBoxSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Grows or shrinks the box by a voxel; once done, it stays a voxel in
@@ -82,8 +81,7 @@ class GrowingBox {
   // corner lies at 7: 1 for x, 2 for y, 4 for z.
   uint8_t from_{0u};
   uint8_t into_{0u};
-  uint16_t milliseconds_per_step_{
-      internal::GrowingBoxSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

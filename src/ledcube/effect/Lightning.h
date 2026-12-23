@@ -62,16 +62,15 @@ struct LightningSettings {
  */
 class Lightning {
  public:
-  /*! \brief Makes the effect, which steps each 50 ms. */
-  Lightning() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 50 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit Lightning(uint16_t milliseconds_per_step);
+  explicit Lightning(uint16_t milliseconds_per_step =
+                         internal::LightningSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Strikes at the first step, then flashes on; once done, stays dark.
@@ -102,8 +101,7 @@ class Lightning {
   utl::array<uint8_t, kPoints> ys_{};
   // The steps made, 0 before it strikes.
   uint8_t steps_{0u};
-  uint16_t milliseconds_per_step_{
-      internal::LightningSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

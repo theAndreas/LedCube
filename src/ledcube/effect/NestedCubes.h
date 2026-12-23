@@ -45,16 +45,15 @@ struct NestedCubesSettings {
  */
 class NestedCubes {
  public:
-  /*! \brief Makes the effect, which steps each 80 ms. */
-  NestedCubes() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 80 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit NestedCubes(uint16_t milliseconds_per_step);
+  explicit NestedCubes(uint16_t milliseconds_per_step =
+                           internal::NestedCubesSettings::kMillisecondsPerStep);
 
   /*! \brief Moves the pulse on by a step; once done, it stays dark. */
   void Step();
@@ -79,8 +78,7 @@ class NestedCubes {
                                      internal::NestedCubesSettings::kStepsLit};
 
   uint8_t step_{0u};
-  uint16_t milliseconds_per_step_{
-      internal::NestedCubesSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

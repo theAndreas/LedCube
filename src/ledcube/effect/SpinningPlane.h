@@ -44,16 +44,16 @@ struct SpinningPlaneSettings {
  */
 class SpinningPlane {
  public:
-  /*! \brief Makes the effect, which steps each 30 ms. */
-  SpinningPlane() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 30 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit SpinningPlane(uint16_t milliseconds_per_step);
+  explicit SpinningPlane(
+      uint16_t milliseconds_per_step =
+          internal::SpinningPlaneSettings::kMillisecondsPerStep);
 
   /*! \brief Turns the plane by 4 of the 256ths of a turn. */
   void Step();
@@ -74,8 +74,7 @@ class SpinningPlane {
  private:
   // The angle of the plane, in 256ths of a turn: 0 along x.
   uint8_t angle_{0u};
-  uint16_t milliseconds_per_step_{
-      internal::SpinningPlaneSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

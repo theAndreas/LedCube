@@ -52,16 +52,16 @@ struct TurningWireframeSettings {
  */
 class TurningWireframe {
  public:
-  /*! \brief Makes the effect, which steps each 40 ms. */
-  TurningWireframe() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 40 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit TurningWireframe(uint16_t milliseconds_per_step);
+  explicit TurningWireframe(
+      uint16_t milliseconds_per_step =
+          internal::TurningWireframeSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Turns the body on by a step, or on to the next body after its round.
@@ -88,8 +88,7 @@ class TurningWireframe {
   uint8_t body_{0u};
   // The steps made in the body's round, back to 0 after 256.
   uint8_t step_{0u};
-  uint16_t milliseconds_per_step_{
-      internal::TurningWireframeSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

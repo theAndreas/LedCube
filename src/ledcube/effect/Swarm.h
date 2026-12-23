@@ -141,16 +141,15 @@ void DrawBoid(Boid const& boid, Frame& frame);
  */
 class Swarm {
  public:
-  /*! \brief Makes the effect, which steps each 50 ms. */
-  Swarm() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 50 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit Swarm(uint16_t milliseconds_per_step);
+  explicit Swarm(uint16_t milliseconds_per_step =
+                     internal::SwarmSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Steers each boid and moves it a step on, and moves the goal once its
@@ -179,8 +178,7 @@ class Swarm {
   uint8_t goal_steps_{0u};
   // Whether the first step has put the boids at their places.
   bool started_{false};
-  uint16_t milliseconds_per_step_{
-      internal::SwarmSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

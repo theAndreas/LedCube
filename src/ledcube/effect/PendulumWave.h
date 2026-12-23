@@ -47,16 +47,16 @@ struct PendulumWaveSettings {
  */
 class PendulumWave {
  public:
-  /*! \brief Makes the effect, which steps each 40 ms. */
-  PendulumWave() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 40 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit PendulumWave(uint16_t milliseconds_per_step);
+  explicit PendulumWave(
+      uint16_t milliseconds_per_step =
+          internal::PendulumWaveSettings::kMillisecondsPerStep);
 
   /*! \brief Swings the pendulums a step on; once done, they stay in line. */
   void Step();
@@ -78,8 +78,7 @@ class PendulumWave {
   // The steps of the round so far, 0 to 255.
   uint8_t step_{0u};
   bool done_{false};
-  uint16_t milliseconds_per_step_{
-      internal::PendulumWaveSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

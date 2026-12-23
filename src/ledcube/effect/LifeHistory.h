@@ -84,16 +84,15 @@ struct LifeHistorySettings {
  */
 class LifeHistory {
  public:
-  /*! \brief Makes the effect, which steps each 150 ms. */
-  LifeHistory() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 150 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit LifeHistory(uint16_t milliseconds_per_step);
+  explicit LifeHistory(uint16_t milliseconds_per_step =
+                           internal::LifeHistorySettings::kMillisecondsPerStep);
 
   /*!
    * \brief Lays the next generation in the bottom layer and lets the others
@@ -121,8 +120,7 @@ class LifeHistory {
   utl::array<internal::Generation, kLedsPerSide> layers_{};
   // Whether the first step has laid a generation.
   bool started_{false};
-  uint16_t milliseconds_per_step_{
-      internal::LifeHistorySettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

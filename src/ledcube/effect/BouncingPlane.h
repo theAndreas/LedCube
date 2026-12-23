@@ -42,16 +42,16 @@ struct BouncingPlaneSettings {
  */
 class BouncingPlane {
  public:
-  /*! \brief Makes the effect, which steps each 60 ms. */
-  BouncingPlane() = default;
-
   /*!
    * \brief Makes the effect, which steps each `milliseconds_per_step`.
    *
-   * \param[in] milliseconds_per_step The time of a step; 0 for a step at each
+   * \param[in] milliseconds_per_step The time of a step, its own 60 ms where
+   *                                  left out; 0 for a step at each
    *                                  Player::Update() but the first.
    */
-  explicit BouncingPlane(uint16_t milliseconds_per_step);
+  explicit BouncingPlane(
+      uint16_t milliseconds_per_step =
+          internal::BouncingPlaneSettings::kMillisecondsPerStep);
 
   /*!
    * \brief Moves the plane a voxel on, or turns it to the next axis once back
@@ -85,8 +85,7 @@ class BouncingPlane {
   Phase phase_{Phase::kBouncing};
   Axis axis_{Axis::kZ};
   internal::BackAndForth bounce_{kLastCoordinate};
-  uint16_t milliseconds_per_step_{
-      internal::BouncingPlaneSettings::kMillisecondsPerStep};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube
