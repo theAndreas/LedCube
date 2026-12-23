@@ -84,11 +84,22 @@ void TurnSliceAt(Frame& frame, Slice slice, uint8_t step);
  * direction of chance, a step each 40 ms: in 7 steps its outer circle moves 7
  * voxels on, the inner ones fewer, so that all reach the quarter together.
  * Then the cube rests 200 ms before the next turn. It draws its chance from
- * the generator that SeedEffects() seeds. An animation for a Player. 69 bytes
+ * the generator that SeedEffects() seeds. An animation for a Player. 71 bytes
  * of RAM.
  */
 class TurningSlices {
  public:
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step, its own 40 ms where
+   *                                  left out; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit TurningSlices(
+      uint16_t milliseconds_per_step =
+          internal::TurningSlicesSettings::kMillisecondsPerStep);
+
   /*!
    * \brief Turns the slice a step on, or rests, and takes the next slice once
    *        the rest is over; at the first step, lights the voxels of chance
@@ -107,10 +118,8 @@ class TurningSlices {
   /*! \brief Returns false: the slices turn on and on. */
   static constexpr bool IsDone() { return false; }
 
-  /*! \brief Returns the time of a step, 40 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::TurningSlicesSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   Frame voxels_{};
@@ -119,6 +128,7 @@ class TurningSlices {
   uint8_t step_{0u};
   // Whether the first step has lit the voxels.
   bool started_{false};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

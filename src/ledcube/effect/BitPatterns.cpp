@@ -60,6 +60,9 @@ constexpr utl::array<Pattern, 4u> kPatternTable PROGMEM{
 
 }  // namespace
 
+BitPatterns::BitPatterns(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void BitPatterns::Step() {
   if (IsDone()) {
     return;

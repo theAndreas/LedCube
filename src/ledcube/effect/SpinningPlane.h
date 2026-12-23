@@ -39,11 +39,22 @@ struct SpinningPlaneSettings {
  *
  * Each layer shows the same line through the center; the plane turns once
  * each 1.9 s. As the cube has no middle voxel, the plane passes half a voxel
- * beside the axis. An animation for a Player. A byte of RAM; in flash Sine()
+ * beside the axis. An animation for a Player. 3 bytes of RAM; in flash Sine()
  * with its table of 65 bytes and DrawLine(), unless the sketch has them.
  */
 class SpinningPlane {
  public:
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step, its own 30 ms where
+   *                                  left out; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit SpinningPlane(
+      uint16_t milliseconds_per_step =
+          internal::SpinningPlaneSettings::kMillisecondsPerStep);
+
   /*! \brief Turns the plane by 4 of the 256ths of a turn. */
   void Step();
 
@@ -57,14 +68,13 @@ class SpinningPlane {
   /*! \brief Returns false: the plane turns on and on. */
   static constexpr bool IsDone() { return false; }
 
-  /*! \brief Returns the time of a step, 30 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::SpinningPlaneSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   // The angle of the plane, in 256ths of a turn: 0 along x.
   uint8_t angle_{0u};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

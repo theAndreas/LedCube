@@ -90,11 +90,21 @@ TEST(SpinningPlaneTest, IsNeverDone) {
 }
 
 /*!
- * Test that a step takes 30 ms, also where the compiler computes it.
+ * Test that a step takes 30 ms where it is made with no time of its own.
  */
 TEST(SpinningPlaneTest, StepsEach30Milliseconds) {
-  static_assert(SpinningPlane::GetMillisecondsPerStep() == 30u, "30 ms");
-  EXPECT_EQ(SpinningPlane::GetMillisecondsPerStep(), 30u);
+  SpinningPlane const effect;
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 30u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST(SpinningPlaneTest, StepsEachTimeItIsMadeWith) {
+  SpinningPlane const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

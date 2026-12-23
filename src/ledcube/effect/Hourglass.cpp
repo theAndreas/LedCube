@@ -109,6 +109,9 @@ void DrawGrain(Frame& frame, Pile& pile, Voxel at) {
 
 }  // namespace
 
+Hourglass::Hourglass(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void Hourglass::Step() {
   if (!IsDone()) {
     steps_ = static_cast<uint8_t>(steps_ + 1u);

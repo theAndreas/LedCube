@@ -271,11 +271,21 @@ TEST(FireNeverDoneTest, IsNeverDone) {
 }
 
 /*!
- * Test that a step takes 80 ms, also where the compiler computes it.
+ * Test that a step takes 80 ms where it is made with no time of its own.
  */
 TEST(FireNeverDoneTest, StepsEach80Milliseconds) {
-  static_assert(Fire::GetMillisecondsPerStep() == 80u, "80 ms");
-  EXPECT_EQ(Fire::GetMillisecondsPerStep(), 80u);
+  Fire const effect;
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 80u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST(FireNeverDoneTest, StepsEachTimeItIsMadeWith) {
+  Fire const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

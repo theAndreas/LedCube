@@ -85,11 +85,21 @@ TEST(HelixTest, IsNeverDone) {
 }
 
 /*!
- * Test that a step takes 30 ms, also where the compiler computes it.
+ * Test that a step takes 30 ms where it is made with no time of its own.
  */
 TEST(HelixTest, StepsEach30Milliseconds) {
-  static_assert(Helix::GetMillisecondsPerStep() == 30u, "30 ms");
-  EXPECT_EQ(Helix::GetMillisecondsPerStep(), 30u);
+  Helix const effect;
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 30u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST(HelixTest, StepsEachTimeItIsMadeWith) {
+  Helix const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 /*!

@@ -16,9 +16,9 @@
 
 namespace ledcube {
 
-// Steps `wave` as a Player does in `milliseconds`, a step each 4 ms.
+// Steps `wave` as a Player does in `milliseconds`, a step each time of its own.
 inline void StepFor(SineWave& wave, uint32_t milliseconds) {
-  uint32_t const steps{milliseconds / SineWave::GetMillisecondsPerStep()};
+  uint32_t const steps{milliseconds / wave.GetMillisecondsPerStep()};
   for (uint32_t step{0u}; step < steps; step++) {
     wave.Step();
   }

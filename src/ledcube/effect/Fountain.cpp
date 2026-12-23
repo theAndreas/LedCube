@@ -110,6 +110,9 @@ FountainDrop Flown(FountainDrop drop) {
 
 }  // namespace internal
 
+Fountain::Fountain(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void Fountain::Step() {
   for (uint_fast8_t index{0u}; index < Settings::kDrops; index++) {
     internal::FountainDrop& drop{drops_[index]};

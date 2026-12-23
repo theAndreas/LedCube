@@ -37,11 +37,21 @@ struct HeartbeatSettings {
  *
  * A strong beat to a radius of 7 half voxels, a weaker one to 6, then a rest
  * at 3, the eight voxels about the center: 20 steps, 0.8 s, 75 beats a
- * minute. An animation for a Player. A byte of RAM; a table of 21 bytes in
+ * minute. An animation for a Player. 3 bytes of RAM; a table of 21 bytes in
  * flash.
  */
 class Heartbeat {
  public:
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step, its own 40 ms where
+   *                                  left out; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit Heartbeat(uint16_t milliseconds_per_step =
+                         internal::HeartbeatSettings::kMillisecondsPerStep);
+
   /*! \brief Moves on to the next picture; once done, it stays at rest. */
   void Step();
 
@@ -55,14 +65,13 @@ class Heartbeat {
   /*! \brief Returns whether it has come to the last picture of the beat. */
   bool IsDone() const;
 
-  /*! \brief Returns the time of a step, 40 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::HeartbeatSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   // The picture of the beat it shows, 0 to 20.
   uint8_t picture_{0u};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

@@ -70,10 +70,20 @@ struct BitPatternsSettings {
  * that rises through the cube, a checkerboard whose squares are 1, 2 and 4
  * voxels wide in turn, and planes across the diagonal that move toward
  * 0, 0, 0. Each pattern for 64 steps, 3.2 s; done and dark after the last,
- * 12.8 s. An animation for a Player. 2 bytes of RAM.
+ * 12.8 s. An animation for a Player. 4 bytes of RAM.
  */
 class BitPatterns {
  public:
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step, its own 50 ms where
+   *                                  left out; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit BitPatterns(uint16_t milliseconds_per_step =
+                           internal::BitPatternsSettings::kMillisecondsPerStep);
+
   /*!
    * \brief Moves the pattern on by a step, or on to the next pattern after its
    *        last.
@@ -90,10 +100,8 @@ class BitPatterns {
   /*! \brief Returns whether it has shown the last pattern. */
   bool IsDone() const { return pattern_ == kPatterns; }
 
-  /*! \brief Returns the time of a step, 50 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::BitPatternsSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   static constexpr uint8_t kPatterns{4u};
@@ -102,6 +110,7 @@ class BitPatterns {
   uint8_t pattern_{0u};
   // The steps made in the pattern.
   uint8_t time_{0u};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

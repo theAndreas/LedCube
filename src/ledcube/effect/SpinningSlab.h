@@ -44,11 +44,22 @@ struct SpinningSlabSettings {
  * at the start the two rows beside the axis. It reaches across the cube to
  * its walls, and each layer shows the same, 16 to 22 voxels, the more where
  * it runs into the corners. It turns once each 1.9 s. An animation for a
- * Player. A byte of RAM; in flash Sine() with its table of 65 bytes, unless
+ * Player. 3 bytes of RAM; in flash Sine() with its table of 65 bytes, unless
  * the sketch has it.
  */
 class SpinningSlab {
  public:
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step, its own 30 ms where
+   *                                  left out; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit SpinningSlab(
+      uint16_t milliseconds_per_step =
+          internal::SpinningSlabSettings::kMillisecondsPerStep);
+
   /*! \brief Turns the slab by 4 of the 256ths of a turn. */
   void Step();
 
@@ -62,14 +73,13 @@ class SpinningSlab {
   /*! \brief Returns false: the slab turns on and on. */
   static constexpr bool IsDone() { return false; }
 
-  /*! \brief Returns the time of a step, 30 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::SpinningSlabSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   // The angle of the slab, in 256ths of a turn: 0 along x.
   uint8_t angle_{0u};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

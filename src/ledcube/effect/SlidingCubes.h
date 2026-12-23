@@ -108,10 +108,21 @@ Sliding SlidOn(Sliding sliding, CubeGrid& grid);
  * after 200 slides, by chance after some 25 to 33 s, mostly 27 to 30 s. A
  * slide is drawn among all pairs of a cube and a way it can slide, so that a
  * cube with more room slides more often. It draws its chance from the generator
- * that SeedEffects() seeds. An animation for a Player. 14 bytes of RAM.
+ * that SeedEffects() seeds. An animation for a Player. 16 bytes of RAM.
  */
 class SlidingCubes {
  public:
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step, its own 40 ms where
+   *                                  left out; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit SlidingCubes(
+      uint16_t milliseconds_per_step =
+          internal::SlidingCubesSettings::kMillisecondsPerStep);
+
   /*!
    * \brief Moves the sliding cube a voxel on, and starts the next slide once it
    *        rests; at the first step, lays the cubes on their cells first, so
@@ -129,10 +140,8 @@ class SlidingCubes {
   /*! \brief Returns whether 200 slides are done. */
   bool IsDone() const;
 
-  /*! \brief Returns the time of a step, 40 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::SlidingCubesSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   internal::CubeGrid grid_;
@@ -141,6 +150,7 @@ class SlidingCubes {
   uint8_t slides_{0u};
   // Whether the first step has laid the cubes on their cells.
   bool started_{false};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

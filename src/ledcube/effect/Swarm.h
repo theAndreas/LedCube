@@ -137,10 +137,20 @@ void DrawBoid(Boid const& boid, Frame& frame);
  * shows a voxel behind it at the top speed. At the first step the
  * boids are at rest at places of chance and gather from there. All in
  * integers. It draws its chance from the generator that SeedEffects() seeds.
- * An animation for a Player. 65 bytes of RAM.
+ * An animation for a Player. 67 bytes of RAM.
  */
 class Swarm {
  public:
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step, its own 50 ms where
+   *                                  left out; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit Swarm(uint16_t milliseconds_per_step =
+                     internal::SwarmSettings::kMillisecondsPerStep);
+
   /*!
    * \brief Steers each boid and moves it a step on, and moves the goal once its
    *        time is up; the first step only starts the swarm, so that an effect
@@ -158,10 +168,8 @@ class Swarm {
   /*! \brief Returns false: the swarm flies on and on. */
   static constexpr bool IsDone() { return false; }
 
-  /*! \brief Returns the time of a step, 50 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::SwarmSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   internal::Boids boids_{};
@@ -170,6 +178,7 @@ class Swarm {
   uint8_t goal_steps_{0u};
   // Whether the first step has put the boids at their places.
   bool started_{false};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

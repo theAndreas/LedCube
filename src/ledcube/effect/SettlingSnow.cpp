@@ -181,6 +181,9 @@ void LetFall(SnowFlakes& flakes, Wind wind, SnowPile& pile) {
 
 }  // namespace internal
 
+SettlingSnow::SettlingSnow(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void SettlingSnow::Step() {
   if (!started_) {
     for (internal::Flake& flake : flakes_) {

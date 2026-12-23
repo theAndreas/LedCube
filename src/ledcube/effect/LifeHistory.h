@@ -79,11 +79,21 @@ struct LifeHistorySettings {
  * chance, each cell living with a chance of 1 in 3, and starts anew so where
  * life stands still: where the next generation would be the same as the one
  * now or the one before, as one that has died out is. It draws its chance
- * from the generator that SeedEffects() seeds. An animation for a Player. 65
+ * from the generator that SeedEffects() seeds. An animation for a Player. 67
  * bytes of RAM.
  */
 class LifeHistory {
  public:
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step, its own 150 ms where
+   *                                  left out; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit LifeHistory(uint16_t milliseconds_per_step =
+                           internal::LifeHistorySettings::kMillisecondsPerStep);
+
   /*!
    * \brief Lays the next generation in the bottom layer and lets the others
    *        rise a layer; at the first step, lays one of chance, so that an
@@ -102,16 +112,15 @@ class LifeHistory {
   /*! \brief Returns false: life goes on and on. */
   static constexpr bool IsDone() { return false; }
 
-  /*! \brief Returns the time of a step, 150 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::LifeHistorySettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   // The generation of each layer, the newest in layer 0.
   utl::array<internal::Generation, kLedsPerSide> layers_{};
   // Whether the first step has laid a generation.
   bool started_{false};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

@@ -466,11 +466,21 @@ TEST_F(SettlingSnowTest, IsNotDoneWhileItSnows) {
 }
 
 /*!
- * Test that a step takes 80 ms, also where the compiler computes it.
+ * Test that a step takes 80 ms where it is made with no time of its own.
  */
 TEST_F(SettlingSnowTest, StepsEach80Milliseconds) {
-  static_assert(SettlingSnow::GetMillisecondsPerStep() == 80u, "80 ms");
-  EXPECT_EQ(SettlingSnow::GetMillisecondsPerStep(), 80u);
+  SettlingSnow const effect;
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 80u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST_F(SettlingSnowTest, StepsEachTimeItIsMadeWith) {
+  SettlingSnow const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

@@ -188,6 +188,9 @@ Sliding SlidOn(Sliding sliding, CubeGrid& grid) {
 
 }  // namespace internal
 
+SlidingCubes::SlidingCubes(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void SlidingCubes::Step() {
   if (!started_) {
     grid_ = internal::GridOfChance(Settings::kCubes);

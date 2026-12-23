@@ -270,11 +270,21 @@ INSTANTIATE_TEST_SUITE_P(Started, UpAndDownOneByOneTest,
                          ::testing::Values(1u, 17u, 40u, 64u));
 
 /*!
- * Test that a step takes 50 ms, also where the compiler computes it.
+ * Test that a step takes 50 ms where it is made with no time of its own.
  */
 TEST(UpAndDownTimeTest, StepsEach50Milliseconds) {
-  static_assert(UpAndDown::GetMillisecondsPerStep() == 50u, "50 ms");
-  EXPECT_EQ(UpAndDown::GetMillisecondsPerStep(), 50u);
+  UpAndDown const effect;
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 50u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST(UpAndDownTimeTest, StepsEachTimeItIsMadeWith) {
+  UpAndDown const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

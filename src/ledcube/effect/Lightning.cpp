@@ -35,6 +35,9 @@ uint8_t TurnedFrom(uint8_t from) {
 
 }  // namespace
 
+Lightning::Lightning(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void Lightning::Step() {
   if (IsDone()) {
     return;

@@ -16,6 +16,9 @@ constexpr uint8_t kBelowCenter{(kLedsPerSide / 2u) - 1u};
 
 }  // namespace
 
+PulsingCube::PulsingCube(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void PulsingCube::Step() {
   if (!done_) {
     done_ = bounce_.Step();

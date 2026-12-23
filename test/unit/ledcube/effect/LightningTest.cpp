@@ -224,11 +224,21 @@ TEST_F(LightningTest, StaysDarkAtItsEnd) {
 }
 
 /*!
- * Test that a step takes 50 ms, also where the compiler computes it.
+ * Test that a step takes 50 ms where it is made with no time of its own.
  */
 TEST_F(LightningTest, StepsEach50Milliseconds) {
-  static_assert(Lightning::GetMillisecondsPerStep() == 50u, "50 ms");
-  EXPECT_EQ(Lightning::GetMillisecondsPerStep(), 50u);
+  Lightning const effect;
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 50u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST_F(LightningTest, StepsEachTimeItIsMadeWith) {
+  Lightning const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

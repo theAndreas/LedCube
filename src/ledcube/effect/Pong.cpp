@@ -115,6 +115,9 @@ int8_t SidewaysOfChance() {
 
 }  // namespace internal
 
+Pong::Pong(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void Pong::Step() {
   if (!started_) {
     Begin();

@@ -293,11 +293,21 @@ TEST_F(FountainTest, IsNeverDone) {
 }
 
 /*!
- * Test that a step takes 20 ms, also where the compiler computes it.
+ * Test that a step takes 20 ms where it is made with no time of its own.
  */
 TEST_F(FountainTest, StepsEach20Milliseconds) {
-  static_assert(Fountain::GetMillisecondsPerStep() == 20u, "20 ms");
-  EXPECT_EQ(Fountain::GetMillisecondsPerStep(), 20u);
+  Fountain const effect;
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 20u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST_F(FountainTest, StepsEachTimeItIsMadeWith) {
+  Fountain const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

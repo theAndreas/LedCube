@@ -58,10 +58,20 @@ struct LightningSettings {
  * two voxels along x and y at each of its bends, at layers 5, 3 and 1, and at
  * its end in the bottom layer, kept within the cube; all by chance from the
  * generator that SeedEffects() seeds. Done dark after 10 steps, 0.5 s. An
- * animation for a Player. 11 bytes of RAM; in flash DrawLine().
+ * animation for a Player. 13 bytes of RAM; in flash DrawLine().
  */
 class Lightning {
  public:
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step, its own 50 ms where
+   *                                  left out; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit Lightning(uint16_t milliseconds_per_step =
+                         internal::LightningSettings::kMillisecondsPerStep);
+
   /*!
    * \brief Strikes at the first step, then flashes on; once done, stays dark.
    */
@@ -77,10 +87,8 @@ class Lightning {
   /*! \brief Returns whether it has flashed and gone out. */
   bool IsDone() const;
 
-  /*! \brief Returns the time of a step, 50 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::LightningSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   // The bolt's ends and bends.
@@ -93,6 +101,7 @@ class Lightning {
   utl::array<uint8_t, kPoints> ys_{};
   // The steps made, 0 before it strikes.
   uint8_t steps_{0u};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

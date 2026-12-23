@@ -39,6 +39,9 @@ uint8_t Height(uint8_t x, uint8_t y, uint8_t phase) {
 
 }  // namespace
 
+CosineSurface::CosineSurface(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void CosineSurface::Step() {
   phase_ = static_cast<uint8_t>(phase_ + Settings::kPhasePerStep);
 }

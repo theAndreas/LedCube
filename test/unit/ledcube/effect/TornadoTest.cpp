@@ -142,11 +142,21 @@ TEST(TornadoTest, IsNeverDone) {
 }
 
 /*!
- * Test that a step takes 30 ms, also where the compiler computes it.
+ * Test that a step takes 30 ms where it is made with no time of its own.
  */
 TEST(TornadoTest, StepsEach30Milliseconds) {
-  static_assert(Tornado::GetMillisecondsPerStep() == 30u, "30 ms");
-  EXPECT_EQ(Tornado::GetMillisecondsPerStep(), 30u);
+  Tornado const effect;
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 30u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST(TornadoTest, StepsEachTimeItIsMadeWith) {
+  Tornado const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

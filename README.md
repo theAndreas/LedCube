@@ -397,6 +397,11 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Pong` | a ball of a voxel between two paddles of 3 x 3 voxels on the left and the right face, which follow it once it comes near and now and then miss it; the face of a miss flashes twice and the ball is served anew, until three are missed | by chance, mostly 8 to 53 s, now and then longer |
 | `ledcube::SpinningSlab` | an upright slab about two voxels thick through the central axis, symmetric about it, reaching to the walls, that turns about it | never |
 
+Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
+in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`
+bounces the plane at twice its pace, done after 1.3 s. A playlist makes its effects by their
+default constructors, at their own pace.
+
 The effects of chance draw from one generator, which a sketch seeds once in `setup()`, as from
 the noise of a pin that is not connected: `ledcube::SeedEffects(analogRead(A0))`. Without it they
 draw from a seed of 1, and show the same at each start.
@@ -604,12 +609,12 @@ What the examples take on the Uno and the Mega:
 | CirclingText | 4150 | 4112 | 4398 | 4360 | 182 | 182 | 182 | 182 |
 | CirclingTime | 4404 | 4366 | 4656 | 4618 | 191 | 191 | 191 | 191 |
 | Demo | 4416 | 4378 | 4654 | 4616 | 155 | 155 | 155 | 155 |
-| Effects | 23982 | 23982 | 24240 | 24240 | 285 | 285 | 285 | 285 |
+| Effects | 24812 | 24774 | 25088 | 25050 | 286 | 286 | 286 | 286 |
 | FlyingText | 3576 | 3538 | 3824 | 3786 | 178 | 178 | 178 | 178 |
 | Levels | 2792 | 2730 | 3042 | 2980 | 564 | 564 | 564 | 564 |
 | ScrollingText | 4212 | 4174 | 4456 | 4418 | 182 | 182 | 182 | 182 |
 | SelfCheck | 18636 | 13984 | 22042 | 14384 | 519 | 504 | 549 | 504 |
-| SineWave | 2158 | 2120 | 2388 | 2350 | 162 | 162 | 162 | 162 |
+| SineWave | 2234 | 2196 | 2482 | 2444 | 164 | 164 | 164 | 164 |
 | TurningCharacters | 3864 | 3826 | 4112 | 4074 | 184 | 184 | 184 | 184 |
 <!-- /sizes -->
 

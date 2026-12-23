@@ -47,11 +47,22 @@ struct TurningWireframeSettings {
  * that it stays within the cube however it lies: the cube's edges are 6
  * voxels long while square to the axes, the octahedron's corners touch the
  * middle of each face. Done and dark after both rounds, 20.48 s. An animation
- * for a Player. 2 bytes of RAM; in flash Sine() with its table of 65 bytes
+ * for a Player. 4 bytes of RAM; in flash Sine() with its table of 65 bytes
  * and DrawLine(), unless the sketch has them.
  */
 class TurningWireframe {
  public:
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step, its own 40 ms where
+   *                                  left out; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit TurningWireframe(
+      uint16_t milliseconds_per_step =
+          internal::TurningWireframeSettings::kMillisecondsPerStep);
+
   /*!
    * \brief Turns the body on by a step, or on to the next body after its round.
    */
@@ -67,10 +78,8 @@ class TurningWireframe {
   /*! \brief Returns whether both bodies have made their round. */
   bool IsDone() const { return body_ == kBodies; }
 
-  /*! \brief Returns the time of a step, 40 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::TurningWireframeSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   static constexpr uint8_t kBodies{2u};
@@ -79,6 +88,7 @@ class TurningWireframe {
   uint8_t body_{0u};
   // The steps made in the body's round, back to 0 after 256.
   uint8_t step_{0u};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

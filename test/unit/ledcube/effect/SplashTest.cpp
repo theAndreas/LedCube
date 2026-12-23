@@ -147,11 +147,21 @@ TEST(SplashTest, StaysAtItsEnd) {
 }
 
 /*!
- * Test that a step takes 60 ms, also where the compiler computes it.
+ * Test that a step takes 60 ms where it is made with no time of its own.
  */
 TEST(SplashTest, StepsEach60Milliseconds) {
-  static_assert(Splash::GetMillisecondsPerStep() == 60u, "60 ms");
-  EXPECT_EQ(Splash::GetMillisecondsPerStep(), 60u);
+  Splash const effect;
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 60u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST(SplashTest, StepsEachTimeItIsMadeWith) {
+  Splash const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

@@ -34,6 +34,9 @@ static_assert((Settings::kSlowest + kSpeeds - 1u) <= kMostQuarters,
 
 }  // namespace
 
+BouncingBox::BouncingBox(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void BouncingBox::Step() {
   if (IsDone()) {
     return;  // Stays where it is

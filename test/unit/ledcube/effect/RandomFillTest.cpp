@@ -140,11 +140,21 @@ TEST_F(RandomFillTest, StaysAtItsEnd) {
 }
 
 /*!
- * Test that a step takes 30 ms, also where the compiler computes it.
+ * Test that a step takes 30 ms where it is made with no time of its own.
  */
 TEST_F(RandomFillTest, StepsEach30Milliseconds) {
-  static_assert(RandomFill::GetMillisecondsPerStep() == 30u, "30 ms");
-  EXPECT_EQ(RandomFill::GetMillisecondsPerStep(), 30u);
+  RandomFill const effect;
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 30u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST_F(RandomFillTest, StepsEachTimeItIsMadeWith) {
+  RandomFill const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 /*!

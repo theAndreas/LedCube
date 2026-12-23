@@ -41,11 +41,21 @@ struct HelixSettings {
  *        the cube's height, and turn about the axis.
  *
  * A voxel of each strand in each layer, where Cosine() and Sine() place it on
- * a circle. It turns once each 1.9 s. An animation for a Player. A byte of
+ * a circle. It turns once each 1.9 s. An animation for a Player. 3 bytes of
  * RAM; in flash Sine() with its table of 65 bytes, unless the sketch has it.
  */
 class Helix {
  public:
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step, its own 30 ms where
+   *                                  left out; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit Helix(uint16_t milliseconds_per_step =
+                     internal::HelixSettings::kMillisecondsPerStep);
+
   /*! \brief Turns the helix by 4 of the 256ths of a turn. */
   void Step();
 
@@ -59,14 +69,13 @@ class Helix {
   /*! \brief Returns false: the helix turns on and on. */
   static constexpr bool IsDone() { return false; }
 
-  /*! \brief Returns the time of a step, 30 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::HelixSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   // The angle of the first strand in the bottom layer, in 256ths of a turn.
   uint8_t phase_{0u};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

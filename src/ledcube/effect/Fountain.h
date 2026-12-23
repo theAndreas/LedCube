@@ -96,11 +96,21 @@ struct FountainSettings {
  * start they are shot up one after another, 140 ms apart, and then drift
  * apart by their flights of chance. Gravity is that of BouncingBall. It draws
  * its chance from the generator that SeedEffects() seeds. An animation for a
- * Player. 32 bytes of RAM; in flash Sine() with its table of 65 bytes, unless
+ * Player. 34 bytes of RAM; in flash Sine() with its table of 65 bytes, unless
  * the sketch has it.
  */
 class Fountain {
  public:
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step, its own 20 ms where
+   *                                  left out; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit Fountain(uint16_t milliseconds_per_step =
+                        internal::FountainSettings::kMillisecondsPerStep);
+
   /*! \brief Moves each drop a step on its flight, and shoots up those due. */
   void Step();
 
@@ -114,16 +124,15 @@ class Fountain {
   /*! \brief Returns false: the fountain plays on and on. */
   static constexpr bool IsDone() { return false; }
 
-  /*! \brief Returns the time of a step, 20 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::FountainSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   bool IsDueToStart(uint8_t index) const;
 
   utl::array<internal::FountainDrop, internal::FountainSettings::kDrops>
       drops_{};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

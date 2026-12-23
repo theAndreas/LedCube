@@ -453,11 +453,21 @@ TEST_F(SwarmTest, IsNeverDone) {
 }
 
 /*!
- * Test that a step takes 50 ms, also where the compiler computes it.
+ * Test that a step takes 50 ms where it is made with no time of its own.
  */
 TEST_F(SwarmTest, StepsEach50Milliseconds) {
-  static_assert(Swarm::GetMillisecondsPerStep() == 50u, "50 ms");
-  EXPECT_EQ(Swarm::GetMillisecondsPerStep(), 50u);
+  Swarm const effect;
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 50u);
+}
+
+/*!
+ * Test that a step takes the time it is made with.
+ */
+TEST_F(SwarmTest, StepsEachTimeItIsMadeWith) {
+  Swarm const effect{25u};
+
+  EXPECT_EQ(effect.GetMillisecondsPerStep(), 25u);
 }
 
 }  // namespace

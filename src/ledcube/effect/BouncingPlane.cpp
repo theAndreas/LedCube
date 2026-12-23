@@ -3,9 +3,14 @@
 
 #include "ledcube/effect/BouncingPlane.h"
 
+#include <stdint.h>
+
 #include "ledcube/Frame.h"
 
 namespace ledcube {
+
+BouncingPlane::BouncingPlane(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
 
 void BouncingPlane::Step() {
   switch (phase_) {  // GCOVR_EXCL_BR_LINE: phase_ holds a named phase

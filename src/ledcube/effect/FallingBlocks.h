@@ -53,11 +53,22 @@ struct FallingBlocksSettings {
  * block in eight falls where it may, so that the stack grows and shrinks. A
  * full layer is dark, lit and dark for a step each before it disappears.
  * Blocks and places by chance from the generator that SeedEffects() seeds.
- * An animation for a Player. 21 bytes of RAM on the AVR; the shapes and a
+ * An animation for a Player. 23 bytes of RAM on the AVR; the shapes and a
  * table of rows, 56 bytes, in flash.
  */
 class FallingBlocks {
  public:
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step, its own 60 ms where
+   *                                  left out; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit FallingBlocks(
+      uint16_t milliseconds_per_step =
+          internal::FallingBlocksSettings::kMillisecondsPerStep);
+
   /*!
    * \brief Lets the block fall a layer, or stay where it landed and the next
    *        appear, or a full layer flash.
@@ -75,10 +86,8 @@ class FallingBlocks {
   /*! \brief Returns false: the game plays on and on. */
   static constexpr bool IsDone() { return false; }
 
-  /*! \brief Returns the time of a step, 60 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::FallingBlocksSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   // Puts the next block in the top layer, above the place it takes.
@@ -108,6 +117,7 @@ class FallingBlocks {
   // layer.
   uint8_t flashing_{0u};
   uint8_t full_{0u};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

@@ -45,6 +45,9 @@ bool IsWithinTheSlab(uint_fast8_t x, uint_fast8_t y, Direction direction) {
 
 }  // namespace
 
+SpinningSlab::SpinningSlab(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void SpinningSlab::Step() {
   angle_ = static_cast<uint8_t>(angle_ + Settings::kAnglePerStep);
 }

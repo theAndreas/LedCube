@@ -75,11 +75,22 @@ struct BouncingBallSettings {
  * It bounces off at three quarters of the speed it hit with, so that each
  * bounce rises about half as high as the one before. It hits the bottom after
  * 28 steps, bounces twice, and comes to rest after 98, 2 s, once a bounce
- * would be too slow to rise a voxel. An animation for a Player. 4 bytes of
+ * would be too slow to rise a voxel. An animation for a Player. 6 bytes of
  * RAM.
  */
 class BouncingBall {
  public:
+  /*!
+   * \brief Makes the effect, which steps each `milliseconds_per_step`.
+   *
+   * \param[in] milliseconds_per_step The time of a step, its own 20 ms where
+   *                                  left out; 0 for a step at each
+   *                                  Player::Update() but the first.
+   */
+  explicit BouncingBall(
+      uint16_t milliseconds_per_step =
+          internal::BouncingBallSettings::kMillisecondsPerStep);
+
   /*! \brief Moves the ball a step on; once done, it stays at rest. */
   void Step();
 
@@ -93,10 +104,8 @@ class BouncingBall {
   /*! \brief Returns whether it has come to rest on the bottom. */
   bool IsDone() const { return done_; }
 
-  /*! \brief Returns the time of a step, 20 ms. */
-  static constexpr uint16_t GetMillisecondsPerStep() {
-    return internal::BouncingBallSettings::kMillisecondsPerStep;
-  }
+  /*! \brief Returns the time of a step, as it was made with. */
+  uint16_t GetMillisecondsPerStep() const { return milliseconds_per_step_; }
 
  private:
   void Bounce();
@@ -109,6 +118,7 @@ class BouncingBall {
   int16_t height_{internal::BouncingBallSettings::kStart};
   int8_t speed_{0};
   bool done_{false};
+  uint16_t milliseconds_per_step_;
 };
 
 }  // namespace ledcube

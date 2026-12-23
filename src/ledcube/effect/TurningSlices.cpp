@@ -96,6 +96,9 @@ void TurnSliceAt(Frame& frame, Slice slice, uint8_t step) {
 
 }  // namespace internal
 
+TurningSlices::TurningSlices(uint16_t milliseconds_per_step)
+    : milliseconds_per_step_{milliseconds_per_step} {}
+
 void TurningSlices::Step() {
   if (!started_) {
     voxels_ = internal::FrameOfChance();
