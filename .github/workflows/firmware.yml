@@ -1,0 +1,43 @@
+# The firmware of extras/firmware/, compiled for the Mega in gnu++17 as `make firmware` compiles
+# it, failing on a warning in a file of the project's own. `make check` runs it as well, but
+# ci.yml runs its checks one by one and not `make check`; so a change of src/ that breaks the
+# firmware is found here before the merge. A workflow of the project's own, beside the template's
+# ci.yml, so that `copier update` merges nothing into either.
+name: Firmware
+
+on:
+  pull_request:
+  # Started by hand as well: the action pins-pull-request starts it on the branch of its pull
+  # request, which the workflow's token opens and GitHub runs no workflow for.
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+# Read the repository and nothing else: the job writes nothing to it.
+permissions:
+  contents: read
+
+# A second push to the same branch makes the first answer worthless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  firmware:
+    name: Firmware on the Mega
+    runs-on: ubuntu-26.04
+    # The cores and the libraries take the most of it; the build itself under a minute.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: ./.github/actions/target-setup
+
+      - name: make firmware
+        run: make firmware
