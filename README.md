@@ -307,19 +307,19 @@ void loop() { ledcube::Discard(playlist.Update(cube, millis())); }  // as the Pl
 
 `Shuffle()` plays the entries in an order of chance instead, each once a round and in another order
 each round, the first of a round never the last of the one before where there are two or more, for a
-table of up to 32 entries.
+table of up to 64 entries.
 The order comes from `ledcube::Xorshift32`, a small generator of pseudo-random numbers of the
 library, seeded by the sketch, as from the noise of a pin that is not connected:
 
 ```cpp
 void setup() {
   // ... cube.Begin() and cube.Start()
-  // Cannot fail: kShow has fewer than 33 entries.
+  // Cannot fail: kShow has fewer than 65 entries.
   ledcube::Discard(playlist.Shuffle(static_cast<uint32_t>(analogRead(A0))));
 }
 ```
 
-Every entry is a favourite until `SetFavourite()` leaves it out, for a table of up to 32 entries:
+Every entry is a favourite until `SetFavourite()` leaves it out, for a table of up to 64 entries:
 the playlist plays the favourites alone, in order and shuffled, so that a sketch chooses its
 entries while it runs, as from a button or a message, with the table in flash as it is. An entry
 left out while it plays plays on to its end, and the last favourite cannot be left out, which

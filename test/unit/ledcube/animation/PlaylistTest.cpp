@@ -525,22 +525,28 @@ TEST(PlaylistShuffleTest, PlaysItsOnlyEntryAgainEachRound) {
 }
 
 /*!
- * Test that the seed 19, whose first number, 2653139167, is 31 modulo 32, draws
- * the last of 32 entries, the highest bit of the round.
+ * Test that the seed 67, whose first number, 2396098943, is 63 modulo 64, draws
+ * the last of 64 entries, the highest bit of the round.
  */
-TEST(PlaylistShuffleTest, DrawsTheLastOfThirtyTwoEntries) {
+TEST(PlaylistShuffleTest, DrawsTheLastOfSixtyFourEntries) {
   // As many entries as a shuffle takes, the last alone of animation 1.
-  static constexpr utl::array<PlaylistEntry, 32> kThirtyTwo PROGMEM{
+  static constexpr utl::array<PlaylistEntry, 64> kSixtyFour PROGMEM{
       {{0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
        {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
        {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
        {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
        {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
        {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {1u, 1u, 0u}}};
-  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyTwo}};
+       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u}}};
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kSixtyFour}};
   CubeFake cube;
-  ASSERT_EQ(playlist.Shuffle(19u), utl::Status::Ok());
+  ASSERT_EQ(playlist.Shuffle(67u), utl::Status::Ok());
 
   uint8_t const first{MarkAt(playlist, cube, 1000u)};
 
@@ -548,21 +554,30 @@ TEST(PlaylistShuffleTest, DrawsTheLastOfThirtyTwoEntries) {
 }
 
 /*!
- * Test that Shuffle() of a table of 33 entries, one more than the bits of a
+ * Test that a table of 33 entries, more than 32 bits hold, is shuffled: Ok.
+ */
+TEST(PlaylistShuffleTest, ShufflesMoreThanThirtyTwoEntries) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
+
+  EXPECT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
+}
+
+/*!
+ * Test that Shuffle() of a table of 65 entries, one more than the bits of a
  * round, gives kOutOfRange.
  */
-TEST(PlaylistShuffleTest, RefusesToShuffleMoreThanThirtyTwoEntries) {
-  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
+TEST(PlaylistShuffleTest, RefusesToShuffleMoreThanSixtyFourEntries) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kSixtyFive}};
 
   EXPECT_EQ(playlist.Shuffle(kSeed), Error::kOutOfRange);
 }
 
 /*!
- * Test that a table of 33 entries after a refused Shuffle() plays its first two
+ * Test that a table of 65 entries after a refused Shuffle() plays its first two
  * entries in order.
  */
 TEST(PlaylistShuffleTest, PlaysOnInOrderWhereItCannotShuffle) {
-  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kSixtyFive}};
   CubeFake cube;
   ASSERT_EQ(playlist.Shuffle(kSeed), Error::kOutOfRange);
 
@@ -736,12 +751,12 @@ TEST(PlaylistFavouriteTest, RefusesAPositionBeyondTheTable) {
 }
 
 /*!
- * Test that in a table of 33 entries, one more than the bits of the
+ * Test that in a table of 65 entries, one more than the bits of the
  * favourites, none can be left out, entry 0 among them: kOutOfRange, and it
  * stays a favourite.
  */
-TEST(PlaylistFavouriteTest, RefusesAFavouriteOfMoreThanThirtyTwoEntries) {
-  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
+TEST(PlaylistFavouriteTest, RefusesAFavouriteOfMoreThanSixtyFourEntries) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kSixtyFive}};
 
   EXPECT_EQ(playlist.SetFavourite(0u, false), Error::kOutOfRange);
 
@@ -749,13 +764,24 @@ TEST(PlaylistFavouriteTest, RefusesAFavouriteOfMoreThanThirtyTwoEntries) {
 }
 
 /*!
- * Test that entry 32 of a table of 33, beyond the bits of the favourites, is
+ * Test that entry 64 of a table of 65, beyond the bits of the favourites, is
  * a favourite.
  */
-TEST(PlaylistFavouriteTest, MakesAnEntryBeyondThirtyTwoAFavourite) {
-  MarkedPlaylist const playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
+TEST(PlaylistFavouriteTest, MakesAnEntryBeyondSixtyFourAFavourite) {
+  MarkedPlaylist const playlist{utl::flash_span<PlaylistEntry>{kSixtyFive}};
 
-  EXPECT_TRUE(playlist.IsFavourite(32u));
+  EXPECT_TRUE(playlist.IsFavourite(64u));
+}
+
+/*!
+ * Test that entry 32 of a table of 33, beyond what 32 bits hold, is left out.
+ */
+TEST(PlaylistFavouriteTest, LeavesOutAnEntryBeyondThirtyTwo) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kThirtyThree}};
+
+  EXPECT_EQ(playlist.SetFavourite(32u, false), utl::Status::Ok());
+
+  EXPECT_FALSE(playlist.IsFavourite(32u));
 }
 
 /*!
