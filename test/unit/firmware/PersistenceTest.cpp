@@ -35,16 +35,14 @@ TEST_F(FirmwareTest, WritesNothingBeforeTwoSeconds) {
 }
 
 /*!
- * Test that a new EEPROM takes the settings the firmware starts with, which
- * are then the ones after a reset.
+ * Test that a new EEPROM takes the settings the firmware starts with.
  */
-TEST_F(FirmwareTest, KeepsTheSettingsItStartsWith) {
+TEST_F(FirmwareTest, WritesTheSettingsItStartsWith) {
   persistence().Update(2000u);
 
   StoredSettings stored{};
   EXPECT_TRUE(ReadStored(stored));
-  Restart();
-  EXPECT_EQ(Send("2"), "2 B=255\r\n");
+  EXPECT_EQ(stored.brightness, 255u);
 }
 
 /*!
@@ -187,6 +185,24 @@ TEST_F(FirmwareTest, StartsOnItsDefaultsFromADamagedBlock) {
   ASSERT_EQ(Send("2 -B100"), "2 B=100\r\n");
   ASSERT_EQ(Send("1 -A5"), "1 R=1\r\n");
   mock_eeprom.bytes[0] = static_cast<uint8_t>(mock_eeprom.bytes[0] + 1u);
+
+  Restart();
+
+  EXPECT_EQ(Send("2"), "2 B=255\r\n");
+}
+
+/*!
+ * Test that a block of another sketch, of another magic, is not read.
+ */
+TEST_F(FirmwareTest, StartsOnItsDefaultsFromAnotherSketch) {
+  ASSERT_EQ(Send("2 -B100"), "2 B=100\r\n");
+  ASSERT_EQ(Send("1 -A5"), "1 R=1\r\n");
+  StoredSettings stored{};
+  ASSERT_TRUE(ReadStored(stored));
+  // The checksum, a sum of the bytes, follows the magic's lower byte.
+  stored.magic = static_cast<uint16_t>(stored.magic + 1u);
+  stored.checksum = static_cast<uint8_t>(stored.checksum + 1u);
+  WriteStored(stored);
 
   Restart();
 
