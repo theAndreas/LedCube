@@ -107,10 +107,11 @@ struct PlaylistEntry {
  * it anew by its default constructor, as Player::StartAt() does; once the
  * animation is done, the entry starts it anew for its next run, or the next
  * entry starts. The table lies in flash, 6 bytes an entry, and the Playlist
- * in RAM takes a Player and 44 bytes more on the AVR. An entry passes into
+ * in RAM takes a Player and 52 bytes more on the AVR. An entry passes into
  * its animation by a transition once UseTransitions() is called, Shuffle()
- * plays the entries in an order of chance, and SetFavourite() leaves an
- * entry out while the playlist plays.
+ * plays the entries in an order of chance and PlayInOrder() in the table's
+ * again, SetFavourite() leaves an entry out while the playlist plays, and
+ * Skip() ends the entry it plays before its time.
  *
  * \code{.cpp}
  * // The wave for 30 s, then the greeting three times, and again.
@@ -312,6 +313,33 @@ class Playlist {
     return (position < entries_.size()) && !skipped;
   }
 
+  /*!
+   * \brief Ends the entry it plays, or the transition into it, at the next
+   *        Update(), which starts the next entry, in order or drawn.
+   *
+   * The entry ends before its runs and seconds, and the next plays its own
+   * from its start. Called before the first Update(), it skips nothing: the
+   * first starts the first entry, as it does without.
+   *
+   * \code{.cpp}
+   * // An 'n' sent over the serial port goes on to the next entry.
+   * if (Serial.read() == 'n') {
+   *   playlist.Skip();
+   * }
+   * \endcode
+   */
+  void Skip() { ended_ = true; }
+
+  /*!
+   * \brief From the next entry on, plays the favourites in the order of the
+   *        table again, from the one after the entry it plays, once Shuffle()
+   *        played them in an order of chance.
+   *
+   * Called before the first Update(), the first starts the first favourite.
+   * Shuffle() shuffles them again, from its seed.
+   */
+  void PlayInOrder() { draw_ = nullptr; }
+
  private:
   // A function that draws the next entry of a shuffled playlist.
   using Drawing = size_t (*)(Playlist& playlist);
@@ -334,7 +362,7 @@ class Playlist {
     // While the transition into it runs, an entry has neither runs nor
     // seconds.
     bool const playing{begun_ && !IsPassing()};
-    bool const over{playing && (failed_ || IsTimeUp(now))};
+    bool const over{begun_ && (ended_ || (playing && IsTimeUp(now)))};
     if (!begun_ || over) {
       next = Next::kNextEntry;
     } else if (playing && player_.IsDone()) {
@@ -347,14 +375,14 @@ class Playlist {
 
   /*
    * Starts the entry at `position`; one of an animation it has not is
-   * failed_, and the next starts at the next call, before the Player, which
+   * ended_, and the next starts at the next call, before the Player, which
    * kept the animation before, is updated again.
    */
   utl::Status StartEntry(size_t position) {
     position_ = position;
     runs_ = 0u;
     utl::Status const started{player_.StartAt(entries_[position_].animation)};
-    failed_ = !started.IsOk();
+    ended_ = !started.IsOk();
     return started;
   }
 
@@ -515,8 +543,9 @@ class Playlist {
   uint8_t runs_{0u};
   // Whether the first Update() has started the first entry.
   bool begun_{false};
-  // Whether the entry it plays names an animation it has not.
-  bool failed_{false};
+  // Whether the entry it plays is over before its runs and seconds: it names
+  // an animation it has not, or Skip() ended it.
+  bool ended_{false};
   // What draws the next entry, once Shuffle() chose the order, from
   // random_, and the entries played in the round, a bit each.
   Drawing draw_{nullptr};

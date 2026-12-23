@@ -319,6 +319,10 @@ void setup() {
 }
 ```
 
+`PlayInOrder()` plays them in the order of the table again, from the entry after the one that
+plays, and `Skip()` ends the entry that plays at the next `Update()`, which starts the next, as from
+a button or a message.
+
 Every entry is a favourite until `SetFavourite()` leaves it out, for a table of up to 64 entries:
 the playlist plays the favourites alone, in order and shuffled, so that a sketch chooses its
 entries while it runs, as from a button or a message, with the table in flash as it is. An entry

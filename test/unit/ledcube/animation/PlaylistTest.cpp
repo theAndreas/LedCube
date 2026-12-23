@@ -588,6 +588,181 @@ TEST(PlaylistShuffleTest, DrawsNothingFromAnEmptyPlaylist) {
 }
 
 /*!
+ * Test that the Update() after Skip(), 10 ms into the 2 s of Low, starts the
+ * next entry, High.
+ */
+TEST(PlaylistSkipTest, PlaysTheNextEntryAtTheUpdateAfterSkip) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShow}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  playlist.Skip();
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 1010u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0xF0u);
+}
+
+/*!
+ * Test that entry 1, skipped to at 1500 ms, plays for its own 1 s from there:
+ * 1 ms short of its end it still plays.
+ */
+TEST(PlaylistSkipTest, PlaysTheEntrySkippedToForItsSeconds) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x01u);
+  playlist.Skip();
+  ASSERT_EQ(MarkAt(playlist, cube, 1500u), 0x02u);
+
+  uint8_t const later{MarkAt(playlist, cube, 2499u)};
+
+  EXPECT_EQ(later, 0x02u);
+}
+
+/*!
+ * Test that entry 1, skipped to at 1500 ms, gives way to entry 2 at the end
+ * of its 1 s, at 2500 ms.
+ */
+TEST(PlaylistSkipTest, PlaysTheEntryAfterTheOneSkippedToAtItsEnd) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x01u);
+  playlist.Skip();
+  ASSERT_EQ(MarkAt(playlist, cube, 1500u), 0x02u);
+
+  uint8_t const next{MarkAt(playlist, cube, 2500u)};
+
+  EXPECT_EQ(next, 0x04u);
+}
+
+/*!
+ * Test that Skip() before the first Update() skips nothing: the first starts
+ * Low, which still plays at the next.
+ */
+TEST(PlaylistSkipTest, StartsWithTheFirstEntryWhenSkippedBeforeTheStart) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kShow}};
+  CubeFake cube;
+  playlist.Skip();
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 1010u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x0Fu);
+}
+
+/*!
+ * Test that Skip() during the wipe into High, at 2100 ms, ends it and starts
+ * the next entry, Low, by its cut.
+ */
+TEST(PlaylistSkipTest, SkipsAnEntryDuringItsTransition) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{kWipeIntoHigh}};
+  playlist.UseTransitions();
+  CubeFake cube;
+  ASSERT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 2000u), utl::Status::Ok());
+  ASSERT_EQ(UpdateShown(playlist, cube, 2100u), utl::Status::Ok());
+  playlist.Skip();
+
+  EXPECT_EQ(UpdateShown(playlist, cube, 2200u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0x0Fu);
+}
+
+/*!
+ * Test that Skip() of a shuffled playlist draws the next entry: from the seed
+ * 0, entry 1 after entry 3.
+ */
+TEST(PlaylistSkipTest, DrawsTheNextEntryOfAShuffledPlaylist) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x08u);
+  playlist.Skip();
+
+  uint8_t const second{MarkAt(playlist, cube, 1010u)};
+
+  EXPECT_EQ(second, 0x02u);
+}
+
+/*!
+ * Test that Skip() plays past an entry left out: entry 2 after entry 0, as 1
+ * is left out.
+ */
+TEST(PlaylistSkipTest, SkipsPastAnEntryLeftOut) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.SetFavourite(1u, false), utl::Status::Ok());
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x01u);
+  playlist.Skip();
+
+  uint8_t const second{MarkAt(playlist, cube, 1010u)};
+
+  EXPECT_EQ(second, 0x04u);
+}
+
+/*!
+ * Test that Skip() of a playlist of no entries leaves it drawing nothing.
+ */
+TEST(PlaylistSkipTest, DrawsNothingFromAnEmptyPlaylist) {
+  TestPlaylist playlist{utl::flash_span<PlaylistEntry>{}};
+  CubeFake cube;
+  playlist.Skip();
+
+  EXPECT_EQ(playlist.Update(cube, 1000u), utl::Status::Ok());
+
+  EXPECT_EQ(cube.frame.GetVoxelsX(0, 0), 0u);
+}
+
+/*!
+ * Test that PlayInOrder() while entry 1, drawn from the seed 0, plays goes on
+ * in the order of the table: entry 2, then 3.
+ */
+TEST(PlaylistInOrderTest, PlaysOnInTheOrderOfTheTable) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
+  ASSERT_EQ(MarkAt(playlist, cube, 1000u), 0x08u);
+  ASSERT_EQ(MarkAt(playlist, cube, 2000u), 0x02u);
+  playlist.PlayInOrder();
+
+  uint8_t const third{MarkAt(playlist, cube, 3000u)};
+  uint8_t const fourth{MarkAt(playlist, cube, 4000u)};
+
+  EXPECT_EQ(third, 0x04u);
+  EXPECT_EQ(fourth, 0x08u);
+}
+
+/*!
+ * Test that PlayInOrder() after Shuffle(), before the first Update(), starts
+ * with the first entry, not the one the seed 0 draws, entry 3.
+ */
+TEST(PlaylistInOrderTest, StartsWithTheFirstEntryWhenInOrderBeforeTheStart) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
+  playlist.PlayInOrder();
+
+  uint8_t const first{MarkAt(playlist, cube, 1000u)};
+
+  EXPECT_EQ(first, 0x01u);
+}
+
+/*!
+ * Test that Shuffle() after PlayInOrder() shuffles again, from its seed: entry
+ * 3 first.
+ */
+TEST(PlaylistInOrderTest, ShufflesAgainOnceShuffledAnew) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kFour}};
+  CubeFake cube;
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
+  playlist.PlayInOrder();
+  ASSERT_EQ(playlist.Shuffle(kSeed), utl::Status::Ok());
+
+  uint8_t const first{MarkAt(playlist, cube, 1000u)};
+
+  EXPECT_EQ(first, 0x08u);
+}
+
+/*!
  * Test that each of the four entries of a new playlist is a favourite, the
  * first and the last among them.
  */
