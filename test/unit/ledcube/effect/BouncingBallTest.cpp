@@ -151,7 +151,7 @@ TEST(BouncingBallTest, StaysAtItsEnd) {
  * Test that a step takes 20 ms where it is made with no time of its own.
  */
 TEST(BouncingBallTest, StepsEach20Milliseconds) {
-  BouncingBall const effect{};
+  BouncingBall const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 20u);
 }

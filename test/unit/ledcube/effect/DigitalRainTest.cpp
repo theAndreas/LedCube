@@ -163,7 +163,7 @@ TEST(DigitalRainNeverDoneTest, IsNeverDone) {
  * Test that a step takes 50 ms where it is made with no time of its own.
  */
 TEST(DigitalRainNeverDoneTest, StepsEach50Milliseconds) {
-  DigitalRain const effect{};
+  DigitalRain const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 50u);
 }

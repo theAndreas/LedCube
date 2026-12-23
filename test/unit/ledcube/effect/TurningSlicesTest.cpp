@@ -197,7 +197,7 @@ TEST_F(TurningSlicesTest, IsNeverDone) {
  * Test that a step takes 40 ms where it is made with no time of its own.
  */
 TEST_F(TurningSlicesTest, StepsEach40Milliseconds) {
-  TurningSlices const effect{};
+  TurningSlices const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 40u);
 }

@@ -111,7 +111,7 @@ TEST(DiagonalPlaneTest, IsDoneOnceBackAtZero) {
  * Test that a step takes 50 ms where it is made with no time of its own.
  */
 TEST(DiagonalPlaneTest, StepsEach50Milliseconds) {
-  DiagonalPlane const effect{};
+  DiagonalPlane const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 50u);
 }

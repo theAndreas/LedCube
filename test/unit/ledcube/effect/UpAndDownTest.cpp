@@ -273,7 +273,7 @@ INSTANTIATE_TEST_SUITE_P(Started, UpAndDownOneByOneTest,
  * Test that a step takes 50 ms where it is made with no time of its own.
  */
 TEST(UpAndDownTimeTest, StepsEach50Milliseconds) {
-  UpAndDown const effect{};
+  UpAndDown const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 50u);
 }

@@ -297,7 +297,7 @@ INSTANTIATE_TEST_SUITE_P(Seeds, SlidingCubesSeedTest,
  * Test that a step takes 40 ms where it is made with no time of its own.
  */
 TEST_F(SlidingCubesTest, StepsEach40Milliseconds) {
-  SlidingCubes const effect{};
+  SlidingCubes const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 40u);
 }

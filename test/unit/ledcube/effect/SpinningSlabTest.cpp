@@ -135,7 +135,7 @@ TEST(SpinningSlabTest, IsNeverDone) {
  * Test that a step takes 30 ms where it is made with no time of its own.
  */
 TEST(SpinningSlabTest, StepsEach30Milliseconds) {
-  SpinningSlab const effect{};
+  SpinningSlab const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 30u);
 }

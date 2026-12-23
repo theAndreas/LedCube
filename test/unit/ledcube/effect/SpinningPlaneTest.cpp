@@ -93,7 +93,7 @@ TEST(SpinningPlaneTest, IsNeverDone) {
  * Test that a step takes 30 ms where it is made with no time of its own.
  */
 TEST(SpinningPlaneTest, StepsEach30Milliseconds) {
-  SpinningPlane const effect{};
+  SpinningPlane const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 30u);
 }

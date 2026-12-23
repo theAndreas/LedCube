@@ -143,7 +143,7 @@ TEST_F(RandomFillTest, StaysAtItsEnd) {
  * Test that a step takes 30 ms where it is made with no time of its own.
  */
 TEST_F(RandomFillTest, StepsEach30Milliseconds) {
-  RandomFill const effect{};
+  RandomFill const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 30u);
 }

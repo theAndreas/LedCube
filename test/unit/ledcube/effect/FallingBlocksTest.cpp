@@ -298,7 +298,7 @@ TEST(FallingBlocksNeverDoneTest, IsNeverDone) {
  * Test that a step takes 60 ms where it is made with no time of its own.
  */
 TEST(FallingBlocksNeverDoneTest, StepsEach60Milliseconds) {
-  FallingBlocks const effect{};
+  FallingBlocks const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 60u);
 }

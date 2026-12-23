@@ -284,7 +284,7 @@ TEST_F(LifeHistoryTest, IsNeverDone) {
  * Test that a step takes 150 ms where it is made with no time of its own.
  */
 TEST_F(LifeHistoryTest, StepsEach150Milliseconds) {
-  LifeHistory const effect{};
+  LifeHistory const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 150u);
 }

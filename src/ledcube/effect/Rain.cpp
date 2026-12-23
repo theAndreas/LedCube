@@ -3,6 +3,8 @@
 
 #include "ledcube/effect/Rain.h"
 
+#include <stdint.h>
+
 #include "ledcube/Frame.h"
 
 namespace ledcube {

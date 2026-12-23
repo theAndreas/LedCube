@@ -3,6 +3,8 @@
 
 #include "ledcube/effect/BouncingPlane.h"
 
+#include <stdint.h>
+
 #include "ledcube/Frame.h"
 
 namespace ledcube {

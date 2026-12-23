@@ -127,7 +127,7 @@ TEST(PendulumWaveTest, StaysAtItsEnd) {
  * Test that a step takes 40 ms where it is made with no time of its own.
  */
 TEST(PendulumWaveTest, StepsEach40Milliseconds) {
-  PendulumWave const effect{};
+  PendulumWave const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 40u);
 }

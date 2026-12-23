@@ -127,7 +127,7 @@ TEST_F(BouncingBoxTest, IsDoneAfter100Steps) {
  * Test that a step takes 50 ms where it is made with no time of its own.
  */
 TEST_F(BouncingBoxTest, StepsEach50Milliseconds) {
-  BouncingBox const effect{};
+  BouncingBox const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 50u);
 }

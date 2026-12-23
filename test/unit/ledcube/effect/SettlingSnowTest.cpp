@@ -469,7 +469,7 @@ TEST_F(SettlingSnowTest, IsNotDoneWhileItSnows) {
  * Test that a step takes 80 ms where it is made with no time of its own.
  */
 TEST_F(SettlingSnowTest, StepsEach80Milliseconds) {
-  SettlingSnow const effect{};
+  SettlingSnow const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 80u);
 }

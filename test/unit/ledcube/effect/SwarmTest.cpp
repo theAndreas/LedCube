@@ -456,7 +456,7 @@ TEST_F(SwarmTest, IsNeverDone) {
  * Test that a step takes 50 ms where it is made with no time of its own.
  */
 TEST_F(SwarmTest, StepsEach50Milliseconds) {
-  Swarm const effect{};
+  Swarm const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 50u);
 }

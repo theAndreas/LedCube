@@ -132,7 +132,7 @@ TEST_F(GrowingBoxTest, IsDoneAsTheVoxelInTheSecondCorner) {
  * Test that a step takes 100 ms where it is made with no time of its own.
  */
 TEST_F(GrowingBoxTest, StepsEach100Milliseconds) {
-  GrowingBox const effect{};
+  GrowingBox const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 100u);
 }

@@ -296,7 +296,7 @@ TEST_F(FountainTest, IsNeverDone) {
  * Test that a step takes 20 ms where it is made with no time of its own.
  */
 TEST_F(FountainTest, StepsEach20Milliseconds) {
-  Fountain const effect{};
+  Fountain const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 20u);
 }

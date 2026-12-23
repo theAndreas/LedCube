@@ -103,7 +103,7 @@ TEST(PulsingCubeTest, IsDoneOnceBackAtTheCenter) {
  * Test that a step takes 100 ms where it is made with no time of its own.
  */
 TEST(PulsingCubeTest, StepsEach100Milliseconds) {
-  PulsingCube const effect{};
+  PulsingCube const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 100u);
 }

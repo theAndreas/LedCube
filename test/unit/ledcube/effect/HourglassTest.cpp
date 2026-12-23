@@ -235,7 +235,7 @@ TEST(HourglassTest, StaysWithTheSandAtTheTopOnceDone) {
  * Test that a step takes 50 ms where it is made with no time of its own.
  */
 TEST(HourglassTest, StepsEach50Milliseconds) {
-  Hourglass const effect{};
+  Hourglass const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 50u);
 }

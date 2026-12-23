@@ -123,7 +123,7 @@ TEST(HeartbeatTest, StaysAtItsEnd) {
  * Test that a step takes 40 ms where it is made with no time of its own.
  */
 TEST(HeartbeatTest, StepsEach40Milliseconds) {
-  Heartbeat const effect{};
+  Heartbeat const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 40u);
 }

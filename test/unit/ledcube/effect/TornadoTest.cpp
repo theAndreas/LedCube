@@ -145,7 +145,7 @@ TEST(TornadoTest, IsNeverDone) {
  * Test that a step takes 30 ms where it is made with no time of its own.
  */
 TEST(TornadoTest, StepsEach30Milliseconds) {
-  Tornado const effect{};
+  Tornado const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 30u);
 }

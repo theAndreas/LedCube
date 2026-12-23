@@ -117,7 +117,7 @@ TEST(CosineSurfaceTest, IsNeverDone) {
  * Test that a step takes 20 ms where it is made with no time of its own.
  */
 TEST(CosineSurfaceTest, StepsEach20Milliseconds) {
-  CosineSurface const effect{};
+  CosineSurface const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 20u);
 }

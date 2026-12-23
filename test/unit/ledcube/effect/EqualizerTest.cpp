@@ -137,7 +137,7 @@ TEST(EqualizerNeverDoneTest, IsNeverDone) {
  * Test that a step takes 80 ms where it is made with no time of its own.
  */
 TEST(EqualizerNeverDoneTest, StepsEach80Milliseconds) {
-  Equalizer const effect{};
+  Equalizer const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 80u);
 }

@@ -227,7 +227,7 @@ TEST_F(LightningTest, StaysDarkAtItsEnd) {
  * Test that a step takes 50 ms where it is made with no time of its own.
  */
 TEST_F(LightningTest, StepsEach50Milliseconds) {
-  Lightning const effect{};
+  Lightning const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 50u);
 }

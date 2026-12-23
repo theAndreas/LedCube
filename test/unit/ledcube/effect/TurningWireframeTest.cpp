@@ -211,7 +211,7 @@ TEST(TurningWireframeTest, StaysDoneWhenSteppedOn) {
  * Test that a step takes 40 ms where it is made with no time of its own.
  */
 TEST(TurningWireframeTest, StepsEach40Milliseconds) {
-  TurningWireframe const effect{};
+  TurningWireframe const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 40u);
 }

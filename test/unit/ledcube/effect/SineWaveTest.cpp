@@ -94,7 +94,7 @@ TEST(SineWaveTest, RepeatsTheWaveEach1024Milliseconds) {
  * Test that a step takes 4 ms where it is made with no time of its own.
  */
 TEST(SineWaveTest, StepsEachFourMilliseconds) {
-  SineWave const effect{};
+  SineWave const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 4u);
 }

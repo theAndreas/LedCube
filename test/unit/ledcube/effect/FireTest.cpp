@@ -274,7 +274,7 @@ TEST(FireNeverDoneTest, IsNeverDone) {
  * Test that a step takes 80 ms where it is made with no time of its own.
  */
 TEST(FireNeverDoneTest, StepsEach80Milliseconds) {
-  Fire const effect{};
+  Fire const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 80u);
 }

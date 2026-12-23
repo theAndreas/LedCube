@@ -262,7 +262,7 @@ TEST_F(PongTest, IsDoneMostlyWithin8To53Seconds) {
  * Test that a step takes 40 ms where it is made with no time of its own.
  */
 TEST_F(PongTest, StepsEach40Milliseconds) {
-  Pong const effect{};
+  Pong const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 40u);
 }

@@ -121,7 +121,7 @@ TEST(RainNeverDoneTest, IsNeverDone) {
  * Test that a step takes 60 ms where it is made with no time of its own.
  */
 TEST(RainNeverDoneTest, StepsEach60Milliseconds) {
-  Rain const effect{};
+  Rain const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 60u);
 }

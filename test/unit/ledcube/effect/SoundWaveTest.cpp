@@ -247,7 +247,7 @@ TEST_F(SoundWaveTest, IsNeverDone) {
  * Test that a step takes 60 ms where it is made with no time of its own.
  */
 TEST_F(SoundWaveTest, StepsEach60Milliseconds) {
-  SoundWave const effect{};
+  SoundWave const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 60u);
 }

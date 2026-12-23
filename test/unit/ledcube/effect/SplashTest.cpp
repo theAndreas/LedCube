@@ -150,7 +150,7 @@ TEST(SplashTest, StaysAtItsEnd) {
  * Test that a step takes 60 ms where it is made with no time of its own.
  */
 TEST(SplashTest, StepsEach60Milliseconds) {
-  Splash const effect{};
+  Splash const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 60u);
 }

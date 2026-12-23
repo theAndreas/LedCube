@@ -284,7 +284,7 @@ TEST_F(BubblesTest, IsNeverDone) {
  * Test that a step takes 100 ms where it is made with no time of its own.
  */
 TEST_F(BubblesTest, StepsEach100Milliseconds) {
-  Bubbles const effect{};
+  Bubbles const effect;
 
   EXPECT_EQ(effect.GetMillisecondsPerStep(), 100u);
 }
