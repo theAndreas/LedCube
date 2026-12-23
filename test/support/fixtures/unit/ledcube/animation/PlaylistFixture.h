@@ -129,7 +129,7 @@ using MarkedPlaylist =
 constexpr utl::array<PlaylistEntry, 4> kFour PROGMEM{
     {{0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}}};
 
-// One entry more than a shuffle took with 32 bits, the four in turn.
+// More entries than 32 bits mark, the four in turn.
 constexpr utl::array<PlaylistEntry, 33> kThirtyThree PROGMEM{
     {{0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u},
      {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u},
@@ -138,6 +138,22 @@ constexpr utl::array<PlaylistEntry, 33> kThirtyThree PROGMEM{
      {0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u},
      {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u},
      {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}}};
+
+// As many entries as a shuffle takes, the last alone of animation 1.
+constexpr utl::array<PlaylistEntry, 64> kSixtyFour PROGMEM{
+    {{0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
+     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u}}};
 
 // One entry more than a shuffle takes, the four in turn.
 constexpr utl::array<PlaylistEntry, 65> kSixtyFive PROGMEM{

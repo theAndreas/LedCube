@@ -529,21 +529,6 @@ TEST(PlaylistShuffleTest, PlaysItsOnlyEntryAgainEachRound) {
  * the last of 64 entries, the highest bit of the round.
  */
 TEST(PlaylistShuffleTest, DrawsTheLastOfSixtyFourEntries) {
-  // As many entries as a shuffle takes, the last alone of animation 1.
-  static constexpr utl::array<PlaylistEntry, 64> kSixtyFour PROGMEM{
-      {{0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-       {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u}}};
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kSixtyFour}};
   CubeFake cube;
   ASSERT_EQ(playlist.Shuffle(67u), utl::Status::Ok());
@@ -761,6 +746,18 @@ TEST(PlaylistFavouriteTest, RefusesAFavouriteOfMoreThanSixtyFourEntries) {
   EXPECT_EQ(playlist.SetFavourite(0u, false), Error::kOutOfRange);
 
   EXPECT_TRUE(playlist.IsFavourite(0u));
+}
+
+/*!
+ * Test that entry 63 of a table of 64, the last bit of the favourites, is left
+ * out.
+ */
+TEST(PlaylistFavouriteTest, LeavesOutTheLastOfSixtyFourEntries) {
+  MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kSixtyFour}};
+
+  EXPECT_EQ(playlist.SetFavourite(63u, false), utl::Status::Ok());
+
+  EXPECT_FALSE(playlist.IsFavourite(63u));
 }
 
 /*!
