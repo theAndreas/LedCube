@@ -27,9 +27,9 @@
 namespace ledcube {
 
 /*!
- * \brief A timer of AtmegaTimer, Timer1 on the Uno and the Nano, as the clock
- *        of LedCube::Update(), with a pin at OE of the layers' 74HC595 for a
- *        finer brightness.
+ * \brief A timer of AtmegaTimer, Timer1 on the Uno and the Nano, Timer1 or
+ *        Timer3 to Timer5 on the Mega, as the clock of LedCube::Update(), with
+ *        a pin at OE of the layers' 74HC595 for a finer brightness.
  *
  * For a cube whose 74HC595 of the layers has its OE (pin 13) at a pin of the
  * board, with a pull-up, as the 2x board drawn in KiCad brings it out.
@@ -49,16 +49,19 @@ namespace ledcube {
  * layer by a pulse at OE, from 0.7 us at level 1 to 48 us, on the Uno, and
  * waits for its end; above, Light() lights it late, as with Timer.
  * From the pull-up the cube is dark from power-on until Begin(), but for OE at
- * D10 with LEDCUBE_USE_SPI: the SPI makes that pin, SS, an output at low in
- * LedCube::Begin(), and the cube shows what its 74HC595 held until they are
- * cleared, a few microseconds. `digitalWrite(10, HIGH)` before LedCube::Begin()
- * keeps it dark.
+ * SS, D10 on the Uno and D53 on the Mega, with LEDCUBE_USE_SPI: the SPI makes
+ * that pin an output at low in LedCube::Begin(), and the cube shows what its
+ * 74HC595 held until they are cleared, a few microseconds.
+ * `digitalWrite(SS, HIGH)` before LedCube::Begin() keeps it dark.
  *
- * The timer is then the cube's, its interrupts AtmegaTimer's: the Servo
- * library, and `analogWrite()` on pins 9 and 10, which use Timer1 as well, no
- * longer work.
+ * The timer is then the cube's, its interrupts AtmegaTimer's: `analogWrite()`
+ * on its pins no longer works, 9 and 10 for Timer1 on the Uno, and on the Mega
+ * 11 and 12 for Timer1, 5, 2 and 3 for Timer3, 6, 7 and 8 for Timer4, 46, 45
+ * and 44 for Timer5, nor does the Servo library where it takes the timer:
+ * Timer1 on the Uno, and on the Mega Timer5, then Timer1, Timer3 and Timer4,
+ * twelve servos each.
  *
- * \tparam Number The number of the timer, 1.
+ * \tparam Number The number of the timer, 1, or 3 to 5 on the ATmega2560.
  * \tparam OutputEnablePin The pin at OE, any but those of the chain, and with
  *                         LEDCUBE_USE_SPI any but MISO.
  */

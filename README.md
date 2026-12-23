@@ -23,9 +23,13 @@ git clone --branch v0.3.0 https://github.com/theAndreas/AtmegaTimer ~/Arduino/li
 git clone --branch v0.3.0 https://github.com/theAndreas/LedCube ~/Arduino/libraries/LedCube
 ```
 
-It is built and checked for the Arduino Uno (`arduino:avr:uno`). On a board with an ATmega328P,
-as the Uno and the Nano, it writes the pins through their port registers; on any other AVR it
-calls the core's `digitalWrite()`, which is slower.
+It is built and checked for the Arduino Uno (`arduino:avr:uno`) and the Arduino Mega 2560
+(`arduino:avr:mega`). On a board with an ATmega328P, as the Uno and the Nano, or an ATmega2560, as
+the Mega, it writes the pins through their port registers; on any other AVR it calls the core's
+`digitalWrite()`, which is slower, and has no timer: the sketch calls `Update()`. On the Mega the
+chain keeps to its time at pins of ports A to G alone: ports H to L, D6 to D9, D14 to D17, D42 to
+D49 and A8 to A15, take a write some 8 cycles rather than 2, and a bit-banged `Update()` 4056
+cycles rather than 1864.
 
 ## Using it
 
@@ -52,8 +56,13 @@ void loop() {}
 `ledcube::Timer<1>` takes Timer1 of the ATmega328P, as on the Uno and the Nano: `Begin()` sets it
 up, `Start()` starts it, so that its interrupt calls `Update()` 800 times a second, which takes 100
 to 135 µs a call on the Uno, and `Stop()` stops it. Timer1 is then taken: the Servo library, and
-`analogWrite()` on pins 9 and 10, no longer work. A cube without a timer, `ledcube::LedCube<11, 13,
-10>`, leaves the calls of `Update()` to the sketch, at a steady pace, as on another board.
+`analogWrite()` on pins 9 and 10, no longer work. On the Mega, `ledcube::Timer<3>` to
+`ledcube::Timer<5>` take its Timer3 to Timer5 as well, and so do the timers of the sections below
+by the same numbers. The pins of the timer then lose `analogWrite()`: 11 and 12 for Timer1, 5, 2
+and 3 for Timer3, 6, 7 and 8 for Timer4, 46, 45 and 44 for Timer5. The Servo library takes Timer5
+first, then Timer1, Timer3 and Timer4, twelve servos each, so that a cube on Timer4 leaves it 36
+servos and one on Timer3 24. A cube without a timer, `ledcube::LedCube<11, 13, 10>`, leaves the
+calls of `Update()` to the sketch, at a steady pace, as on another board.
 
 ### Hardware SPI
 
@@ -61,12 +70,12 @@ By default `Update()` shifts the chain out bit by bit, on any three pins. With `
 `1` the AVR's hardware SPI shifts it out instead, at 8 MHz on the Uno, and `Update()` takes a
 third to a half of its time: some 540 to 1020 cycles rather than 1635 to 2120, 3 to 5% of the CPU
 at 800 calls a second, derived from simavr, whose SPI is slower than the chip's, and still to be
-measured on the board. SER is then at MOSI and SRCLK at SCK, D11 and D13 on the Uno, as the
-examples wire them, and RCLK at any other pin but MISO, D12, which the SPI makes an input; LedCube
-refuses other pins when compiling. D10 (SS) is best for RCLK: SS must stay an output, or the SPI
-stops being the master of its bus and `Update()` waits for ever. The cube takes the bus for
-itself: no other device may share it. The Arduino
-IDE passes no define to a library, so set the switch in `src/ledcube/config.h`; with arduino-cli,
+measured on the board. SER is then at MOSI and SRCLK at SCK, D11 and D13 on the Uno and D51 and D52
+on the Mega, as the examples wire them, and RCLK at any other pin but MISO, D12 and D50, which the
+SPI makes an input; LedCube refuses other pins when compiling. SS, D10 and D53, is best for RCLK:
+SS must stay an output, or the SPI stops being the master of its bus and `Update()` waits for
+ever. The cube takes the bus for itself: no other device may share it. The Arduino IDE passes no
+define to a library, so set the switch in `src/ledcube/config.h`; with arduino-cli,
 `--build-property "compiler.cpp.extra_flags=-DLEDCUBE_USE_SPI=1"` sets it without a change.
 
 ### Brightness
@@ -112,8 +121,8 @@ Each 17th level is as bright as one of the 16: 136 is their 8. Level 1 lights a 
 measured in simavr, where the latches of zeros alone come to 40 µs. Up to level 58 `Update()` lights
 the layer by a pulse at OE and waits for its end, 48 µs at most; above, `Light()` lights it late, as
 before. The brightest levels, from about 250, light alike, as the time to shift a layer is always
-dark. Until `cube.Begin()` the pull-up at OE keeps the cube dark. With OE at D10 and the
-hardware SPI, which makes that pin an output, call `digitalWrite(10, HIGH)` before `cube.Begin()`;
+dark. Until `cube.Begin()` the pull-up at OE keeps the cube dark. With OE at SS, D10 on the Uno and D53
+on the Mega, and the hardware SPI, which makes that pin an output, call `digitalWrite(SS, HIGH)` before `cube.Begin()`;
 otherwise the cube shows what its 74HC595 held at power-on for a few microseconds.
 
 ### Levels per voxel
@@ -584,24 +593,24 @@ such a cube is wired otherwise than this one (roadmap.md D-11).
 
 ## Flash and RAM
 
-What the examples take on the Uno:
+What the examples take on the Uno and the Mega:
 
 <!-- sizes -->
-| Example | Flash, default | Flash, spi | RAM, default | RAM, spi |
-|---|---|---|---|---|
-| AnalogClock | 3166 | 3128 | 172 | 172 |
-| ArrivingText | 3814 | 3776 | 179 | 179 |
-| Brightness | 2204 | 2166 | 172 | 172 |
-| CirclingText | 4150 | 4112 | 182 | 182 |
-| CirclingTime | 4404 | 4366 | 191 | 191 |
-| Demo | 4416 | 4378 | 155 | 155 |
-| Effects | 23982 | 23982 | 285 | 285 |
-| FlyingText | 3576 | 3538 | 178 | 178 |
-| Levels | 2792 | 2730 | 564 | 564 |
-| ScrollingText | 4212 | 4174 | 182 | 182 |
-| SelfCheck | 18636 | 13984 | 519 | 504 |
-| SineWave | 2158 | 2120 | 162 | 162 |
-| TurningCharacters | 3864 | 3826 | 184 | 184 |
+| Example | Flash, uno/default | Flash, uno/spi | Flash, mega/default | Flash, mega/spi | RAM, uno/default | RAM, uno/spi | RAM, mega/default | RAM, mega/spi |
+|---|---|---|---|---|---|---|---|---|
+| AnalogClock | 3166 | 3128 | 3418 | 3380 | 172 | 172 | 172 | 172 |
+| ArrivingText | 3814 | 3776 | 4062 | 4024 | 179 | 179 | 179 | 179 |
+| Brightness | 2204 | 2166 | 2454 | 2416 | 172 | 172 | 172 | 172 |
+| CirclingText | 4150 | 4112 | 4398 | 4360 | 182 | 182 | 182 | 182 |
+| CirclingTime | 4404 | 4366 | 4656 | 4618 | 191 | 191 | 191 | 191 |
+| Demo | 4416 | 4378 | 4654 | 4616 | 155 | 155 | 155 | 155 |
+| Effects | 23982 | 23982 | 24240 | 24240 | 285 | 285 | 285 | 285 |
+| FlyingText | 3576 | 3538 | 3824 | 3786 | 178 | 178 | 178 | 178 |
+| Levels | 2792 | 2730 | 3042 | 2980 | 564 | 564 | 564 | 564 |
+| ScrollingText | 4212 | 4174 | 4456 | 4418 | 182 | 182 | 182 | 182 |
+| SelfCheck | 18636 | 13984 | 22042 | 14384 | 519 | 504 | 549 | 504 |
+| SineWave | 2158 | 2120 | 2388 | 2350 | 162 | 162 | 162 | 162 |
+| TurningCharacters | 3864 | 3826 | 4112 | 4074 | 184 | 184 | 184 | 184 |
 <!-- /sizes -->
 
 ## Developing

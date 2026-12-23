@@ -1,0 +1,39 @@
+pass kFontPc8x8 reads a row of 'A' from flash
+pass kFontPc8x8 reads a row of its last glyph but one from flash
+pass ReadGlyph reads the degree sign from flash
+pass ScrollingText reads its text from flash
+pass Sine reads its table from flash
+pass Pen reads the code of its level from flash
+pass Begin makes the pins of the chain outputs of port B
+pass Timer1 counts 20000 cycles a layer
+pass Update leaves both clocks low
+pass LedCube shows the voxel it is given
+pass ShiftCircle turns a circle about X
+pass Player draws the animation it started
+pass SineWave reads its distances from flash
+pass Heartbeat reads its radii from flash
+pass Playlist reads its entries from flash
+pass Playlist counts an entry of 70 s in 32 bits
+pass Playlist reads an entry's transition from flash
+pass Update shows a layer and swaps the frames in 2500 cycles
+pass Timer1 interrupts 800 times a second
+pass Timer1's interrupt shows the next frame
+pass Timer1's second interrupt comes once a layer, dimmed
+pass Level 8 lights a layer 4270 counts of Timer1
+pass Level 1 lights a layer 560 to 720 counts
+pass OE is an output at low after Begin
+pass A pulse at OE takes 753 cycles more at level 58 than at 1
+pass BamTimer takes the levels down to its bound
+pass Update shifts plane 3 within the cycles of BamTimer
+pass Light shifts a plane within the cycles of BamTimer
+pass Light of plane 3 copies within the cycles of BamTimer
+pass Light shifts the zeros within the cycles of BamTimer
+pass Update shifts plane 0 within the cycles of OeBamTimer
+pass Light pulses a plane within the cycles of OeBamTimer
+pass Light of the last pulse copies within those cycles
+pass Light shows a long plane within the cycles of OeBamTimer
+pass Light of the last long plane shifts the zeros within those cycles
+pass Timer3 interrupts 800 times a second
+pass Timer4 interrupts 800 times a second
+pass Timer5 interrupts 800 times a second
+failed: 0

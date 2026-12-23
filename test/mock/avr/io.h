@@ -4,7 +4,8 @@
 /*
  * avr-libc's registers of the ATmega328P that the library writes, for the
  * tests on the host: a variable each, which a test sets and reads, where
- * avr-libc makes each a macro of the byte at the register's address.
+ * avr-libc makes each a macro of the byte at the register's address. Beside
+ * them the ports of the ATmega2560 the ATmega328P lacks, A and E to L.
  */
 
 #ifndef LEDCUBE_TEST_MOCK_AVR_IO_H_
@@ -36,6 +37,38 @@ extern uint8_t volatile PORTB;
 extern uint8_t volatile PORTC;
 // NOLINTNEXTLINE(readability-identifier-naming)
 extern uint8_t volatile PORTD;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile DDRA;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile DDRE;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile DDRF;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile DDRG;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile DDRH;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile DDRJ;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile DDRK;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile DDRL;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile PORTA;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile PORTE;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile PORTF;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile PORTG;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile PORTH;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile PORTJ;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile PORTK;
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint8_t volatile PORTL;
 // NOLINTNEXTLINE(readability-identifier-naming)
 extern uint8_t volatile TCCR1A;
 // NOLINTNEXTLINE(readability-identifier-naming)
