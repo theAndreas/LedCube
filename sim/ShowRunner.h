@@ -25,21 +25,10 @@ class ShowRunner {
   static constexpr uint8_t kStoragePin{10};
   using CubeSimulation = Simulation<kDataPin, kClockPin, kStoragePin>;
 
-  /*
-   * The most an advance runs: a browser that was in the background for
-   * minutes would otherwise compute all of them before it shows the next
-   * look.
-   */
-  static constexpr uint32_t kMaxMillisecondsPerAdvance{1000u};
-
   // Begins and starts the cube, as a sketch's setup() does.
   void Begin();
 
-  /*
-   * Runs the show on by `milliseconds`, kMaxMillisecondsPerAdvance at most, in
-   * whole refreshes, so that each look shows every layer of the frames it saw;
-   * the rest of a refresh is run at a later advance.
-   */
+  // Runs the show on by `milliseconds`, as Simulation::Advance().
   void Advance(uint32_t milliseconds);
 
   // Returns what the cube lit since the last look, as Simulation::Look().
@@ -51,8 +40,6 @@ class ShowRunner {
  private:
   CubeSimulation simulation_;
   Show show_;
-  // The milliseconds passed but not run, less than a refresh.
-  uint32_t pending_{0u};
 };
 
 }  // namespace ledcube::sim

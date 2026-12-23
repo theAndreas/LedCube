@@ -103,6 +103,12 @@ list(FILTER sim_sources EXCLUDE REGEX "/sim/main\\.cpp$")
 # The firmware's own code (roadmap.md W-2), HOST_CODE as the simulator is: built with it, so that the
 # tests reach its messages; in C++17, as the firmware is built in gnu++17.
 file(GLOB firmware_sources CONFIGURE_DEPENDS extras/firmware/src/*.cpp)
+# The control program's own code (roadmap.md W-3), HOST_CODE as the simulator is: what it does
+# without its window, the firmware on the host and its messages, built with the firmware, so
+# that the tests reach it; its window, of wxWidgets, is ledcube_control below.
+file(GLOB control_sources CONFIGURE_DEPENDS extras/control/board/*.cpp
+                                            extras/control/messages/*.cpp
+                                            extras/control/view/*.cpp)
 
 # One library and its test programs, one per level of test (add_host_tests() of
 # cmake/checks.cmake), per variant: a switch that changes what is compiled makes
@@ -122,7 +128,8 @@ function(add_variant name)
   # The simulator on top of the library, which the tests take as theirs, as add_host_tests()
   # links one library: its tests lie in test/unit/sim/ and test/multi_unit/sim/, and the
   # library's tests read the pins back through its model of the 74HC595 chain.
-  add_library(ledcube_host_${name} STATIC ${sim_sources} ${firmware_sources})
+  add_library(ledcube_host_${name} STATIC ${sim_sources} ${firmware_sources}
+                                         ${control_sources})
   target_compile_features(ledcube_host_${name} PRIVATE ${test_standard})
   target_include_directories(ledcube_host_${name} PRIVATE ${CMAKE_SOURCE_DIR})
   target_compile_options(ledcube_host_${name} PRIVATE ${CHECK_WARNINGS} ${CHECK_INSTRUMENT})
@@ -142,9 +149,31 @@ target_include_directories(ledcube_sim PRIVATE ${CMAKE_SOURCE_DIR})
 target_compile_options(ledcube_sim PRIVATE ${CHECK_WARNINGS} ${CHECK_INSTRUMENT})
 target_link_libraries(ledcube_sim PRIVATE ledcube_default)
 
+# The control program (roadmap.md W-3), in a window of wxWidgets: `make control`. Its code but the
+# window lies in ledcube_host_default; wxWidgets' headers as a system's, as they are not the
+# project's to warn about. Left out where wxWidgets 3.2 is missing, as on a host outside the dev
+# container; `make tidy` then fails on the window's sources, which no build compiles.
+find_package(wxWidgets 3.2 COMPONENTS core base)
+if(wxWidgets_FOUND)
+  file(GLOB control_window_sources CONFIGURE_DEPENDS extras/control/window/*.cpp)
+  add_executable(ledcube_control ${control_window_sources})
+  target_compile_features(ledcube_control PRIVATE ${test_standard})
+  target_include_directories(ledcube_control PRIVATE ${CMAKE_SOURCE_DIR})
+  target_include_directories(ledcube_control SYSTEM PRIVATE ${wxWidgets_INCLUDE_DIRS})
+  target_compile_definitions(ledcube_control PRIVATE ${wxWidgets_DEFINITIONS})
+  target_compile_options(ledcube_control PRIVATE ${wxWidgets_CXX_FLAGS} ${CHECK_WARNINGS}
+                                                 ${CHECK_INSTRUMENT})
+  target_link_options(ledcube_control PRIVATE ${CHECK_INSTRUMENT})
+  target_link_libraries(ledcube_control PRIVATE ledcube_host_default ${wxWidgets_LIBRARIES})
+else()
+  message(STATUS "wxWidgets not found: the control program, ledcube_control, is left out.")
+endif()
+
 add_compile_fail_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_fail STANDARDS ${check_standards}
                        INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock
                                 ${utl_SOURCE_DIR}/src ${atmega_timer_SOURCE_DIR}/src)
 add_compile_warn_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_warn STANDARDS ${check_standards}
                        INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock
                                 ${utl_SOURCE_DIR}/src ${atmega_timer_SOURCE_DIR}/src)
+# The fuzzers, of what reads text from outside: the answers the control program reads back.
+add_fuzzers(DIRECTORY ${CMAKE_SOURCE_DIR}/test/fuzz LIBRARY ledcube_host_default)

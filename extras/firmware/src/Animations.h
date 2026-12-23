@@ -90,33 +90,60 @@ class Time : public ledcube::CirclingTime {
 // The number of the first text among the animations, after the effects.
 inline constexpr uint8_t kFirstText{kEffects};
 
+// Types gathered, as NumberEffects numbers the effects one by one.
+template <typename... Types>
+struct TypeList {};
+
+/*
+ * `List<...>` of each effect of `Effects` at the time of a step of its
+ * number, its position from `Number` on, after the `Numbered` before it, and
+ * then the animations Then<> is given: the numbers follow from the order, so
+ * that none is written and none can be given twice. Each step a template of
+ * its own, made when compiling, which takes no flash; at the end the number
+ * is the count of the effects, kEffects.
+ */
+template <template <typename...> class List, uint8_t Number, typename Numbered,
+          typename... Effects>
+struct NumberEffects;
+
+template <template <typename...> class List, uint8_t Number,
+          typename... Numbered>
+struct NumberEffects<List, Number, TypeList<Numbered...>> {
+  static_assert(Number == kEffects,
+                "NumberEffects: an effect for each number of a message");
+
+  template <typename... Others>
+  using Then = List<Numbered..., Others...>;
+};
+
+template <template <typename...> class List, uint8_t Number,
+          typename... Numbered, typename Effect, typename... Effects>
+struct NumberEffects<List, Number, TypeList<Numbered...>, Effect, Effects...>
+    : NumberEffects<List, static_cast<uint8_t>(Number + 1u),
+                    TypeList<Numbered..., Paced<Effect, Number>>, Effects...> {
+};
+
 /*
  * The animations, the effects by their numbers first, then the texts by their
  * kinds, then the clocks, as `List<...>`: a Playlist and a Player of them, as
  * a type of the tests.
  */
 template <template <typename...> class List>
-using WithAnimations =
-    List<Paced<ledcube::SineWave, 0u>, Paced<ledcube::BouncingPlane, 1u>,
-         Paced<ledcube::PulsingCube, 2u>, Paced<ledcube::PulsingSphere, 3u>,
-         Paced<ledcube::CosineSurface, 4u>, Paced<ledcube::SpinningPlane, 5u>,
-         Paced<ledcube::Helix, 6u>, Paced<ledcube::PendulumWave, 7u>,
-         Paced<ledcube::BouncingBall, 8u>, Paced<ledcube::Heartbeat, 9u>,
-         Paced<ledcube::Rain, 10u>, Paced<ledcube::RandomFill, 11u>,
-         Paced<ledcube::Lightning, 12u>, Paced<ledcube::Splash, 13u>,
-         Paced<ledcube::DigitalRain, 14u>, Paced<ledcube::UpAndDown, 15u>,
-         Paced<ledcube::Hourglass, 16u>, Paced<ledcube::Equalizer, 17u>,
-         Paced<ledcube::FallingBlocks, 18u>, Paced<ledcube::GrowingBox, 19u>,
-         Paced<ledcube::BouncingBox, 20u>, Paced<ledcube::DiagonalPlane, 21u>,
-         Paced<ledcube::NestedCubes, 22u>, Paced<ledcube::Tornado, 23u>,
-         Paced<ledcube::Fire, 24u>, Paced<ledcube::BitPatterns, 25u>,
-         Paced<ledcube::TurningWireframe, 26u>, Paced<ledcube::Fountain, 27u>,
-         Paced<ledcube::SettlingSnow, 28u>, Paced<ledcube::Bubbles, 29u>,
-         Paced<ledcube::SlidingCubes, 30u>, Paced<ledcube::LifeHistory, 31u>,
-         Paced<ledcube::TurningSlices, 32u>, Paced<ledcube::Swarm, 33u>,
-         Paced<ledcube::SoundWave, 34u>, Paced<ledcube::Dice, 35u>,
-         Paced<ledcube::Pong, 36u>, Paced<ledcube::SpinningSlab, 37u>,
-         Scrolling, Flying, Circling, Turning, Arriving, Clock, Time>;
+using WithAnimations = typename NumberEffects<
+    List, 0u, TypeList<>, ledcube::SineWave, ledcube::BouncingPlane,
+    ledcube::PulsingCube, ledcube::PulsingSphere, ledcube::CosineSurface,
+    ledcube::SpinningPlane, ledcube::Helix, ledcube::PendulumWave,
+    ledcube::BouncingBall, ledcube::Heartbeat, ledcube::Rain,
+    ledcube::RandomFill, ledcube::Lightning, ledcube::Splash,
+    ledcube::DigitalRain, ledcube::UpAndDown, ledcube::Hourglass,
+    ledcube::Equalizer, ledcube::FallingBlocks, ledcube::GrowingBox,
+    ledcube::BouncingBox, ledcube::DiagonalPlane, ledcube::NestedCubes,
+    ledcube::Tornado, ledcube::Fire, ledcube::BitPatterns,
+    ledcube::TurningWireframe, ledcube::Fountain, ledcube::SettlingSnow,
+    ledcube::Bubbles, ledcube::SlidingCubes, ledcube::LifeHistory,
+    ledcube::TurningSlices, ledcube::Swarm, ledcube::SoundWave, ledcube::Dice,
+    ledcube::Pong, ledcube::SpinningSlab>::
+    template Then<Scrolling, Flying, Circling, Turning, Arriving, Clock, Time>;
 
 /*
  * The show of examples/Effects, each effect after a dissolve or a wipe of

@@ -88,6 +88,68 @@ TEST_F(SimulationTest, UpdatesTheCube800TimesASecond) {
 }
 
 /*!
+ * Test that an advance of 25 ms, two refreshes of 10 ms and half of a third,
+ * runs the two whole refreshes, the half of the third waiting.
+ */
+TEST_F(SimulationTest, AdvancesByTheWholeRefreshesOfTheTimeGiven) {
+  CubeSimulation simulation;
+
+  simulation.Advance(25, DoNothing);
+
+  EXPECT_EQ(simulation.now(), 20u);
+}
+
+/*!
+ * Test that 5 ms after 25 ms complete the third refresh.
+ */
+TEST_F(SimulationTest, RunsTheRestOfARefreshAtTheNextAdvance) {
+  CubeSimulation simulation;
+  simulation.Advance(25, DoNothing);
+
+  simulation.Advance(5, DoNothing);
+
+  EXPECT_EQ(simulation.now(), 30u);
+}
+
+/*!
+ * Test that 5 s at once, as a browser in the background for long passes
+ * them, are cut to the second that an advance runs at most.
+ */
+TEST_F(SimulationTest, RunsASecondAtMostAtOnce) {
+  CubeSimulation simulation;
+
+  simulation.Advance(5000, DoNothing);
+
+  EXPECT_EQ(simulation.now(), 1000u);
+}
+
+/*!
+ * Test that of 1005 ms and then 5 ms, the 5 ms beyond the second are
+ * dropped, so that the second advance has no whole refresh to run.
+ */
+TEST_F(SimulationTest, DropsWhatIsBeyondASecondInsteadOfKeepingIt) {
+  CubeSimulation simulation;
+  simulation.Advance(1005, DoNothing);
+
+  simulation.Advance(5, DoNothing);
+
+  EXPECT_EQ(simulation.now(), 1000u);
+}
+
+/*!
+ * Test that the largest time after a rest of 5 ms, which must not overflow
+ * when the rest is added, runs one second.
+ */
+TEST_F(SimulationTest, RunsASecondOfTheLargestTimeWithTheRestBefore) {
+  CubeSimulation simulation;
+  simulation.Advance(5, DoNothing);
+
+  simulation.Advance(UINT32_MAX, DoNothing);
+
+  EXPECT_EQ(simulation.now(), 1000u);
+}
+
+/*!
  * Test that a refresh, 8 layers at 800 a second, is 10 ms long, where the
  * compiler computes it and at run time.
  */

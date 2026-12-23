@@ -9,6 +9,8 @@
 
 #include <stdint.h>
 
+#include <algorithm>
+
 #include "Arduino.h"
 #include "ledcube/Frame.h"
 #include "ledcube/LedCube.h"
@@ -28,12 +30,14 @@ constexpr uint32_t kMillisecondsPerSecond{1000u};
  * cube shows, not what it holds.
  *
  * It reads the writes of the mock, mock_pins, and empties them: one
- * Simulation at a time.
+ * Simulation at a time. The cube takes `Timer` as its timer, one that does
+ * not dim unless given, or DimmingTimer, which needs no clock of its own.
  */
-template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin>
+template <uint8_t DataPin, uint8_t ClockPin, uint8_t StoragePin,
+          typename Timer = internal::NoDimming>
 class Simulation {
  public:
-  using Cube = LedCube<DataPin, ClockPin, StoragePin>;
+  using Cube = LedCube<DataPin, ClockPin, StoragePin, Timer>;
 
   // As ledcube::Timer calls Update(), whose rate it keeps to itself: 100
   // refreshes of 8 layers. Changed with it, or the simulation runs off.
@@ -41,6 +45,12 @@ class Simulation {
   // A refresh: the calls of Update() that show each layer once.
   static constexpr uint32_t kMillisecondsPerRefresh{
       (kLayers * kMillisecondsPerSecond) / kUpdatesPerSecond};
+  /*
+   * The most an advance runs: a browser that was in the background for
+   * minutes would otherwise compute all of them before it shows the next
+   * look.
+   */
+  static constexpr uint32_t kMaxMillisecondsPerAdvance{1000u};
 
   // The cube, which the sketch begins, starts and draws on.
   Cube& cube() & { return cube_; }
@@ -59,6 +69,22 @@ class Simulation {
       ++elapsed_;
       UpdateAsDue();
     }
+  }
+
+  /*
+   * Runs on by `milliseconds` of the host's time, as Run(), but
+   * kMaxMillisecondsPerAdvance at most and in whole refreshes, so that each
+   * look shows every layer of the frames it saw; the rest of a refresh is run
+   * at a later advance.
+   */
+  template <typename Loop>
+  void Advance(uint32_t milliseconds, Loop const& loop) {
+    uint32_t const capped{std::min(milliseconds, kMaxMillisecondsPerAdvance)};
+    uint32_t const passed{pending_ + capped};
+    uint32_t const run{(passed / kMillisecondsPerRefresh) *
+                       kMillisecondsPerRefresh};
+    pending_ = passed - run;
+    Run(run, loop);
   }
 
   // Returns what the cube lit since the last look, and starts over.
@@ -95,6 +121,8 @@ class Simulation {
   // The milliseconds run, and the calls of Update() made in them.
   uint64_t elapsed_{0u};
   uint64_t updates_{0u};
+  // The milliseconds passed but not run, less than a refresh.
+  uint32_t pending_{0u};
 };
 
 }  // namespace ledcube::sim

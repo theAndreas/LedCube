@@ -7,3 +7,7 @@
 #       file: .devcontainer/apt-packages.txt
 #
 # The template wrote this file once; it is the project's, and `copier update` leaves it alone.
+
+# wxWidgets, for the window of the control program in extras/control/ (roadmap.md W-3), which the
+# tests' build compiles and clang-tidy reads.
+libwxgtk3.2-dev

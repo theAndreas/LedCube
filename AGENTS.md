@@ -145,6 +145,16 @@ it, so that the note is given its id and reason or is taken out.
   `sim/web/` builds it for the browser, `make web`, through an emsdk of 1.8 GB that `make check`
   does not install: after a change of `sim/` or `src/`, run `make web-build`, whose smoke test in
   Node.js checks the WebAssembly; the workflow `web.yml` runs it for every pull request.
+- **`extras/control/`, the control program** (roadmap.md W-3), `HOST_CODE` as `sim/` is: the
+  firmware on a simulated board, in a window of wxWidgets, by `make control`. Its tests lie in
+  `test/unit/control/` and, those that hold the catalog of the messages to the firmware,
+  `test/multi_unit/control/`; a change of the firmware's messages changes the catalog with them.
+  `window/` alone includes wxWidgets, and no test reaches it: what can be tested lies in the
+  folders beside it.
+  M-1: `window/` makes its windows, controls and sizers by `new`, as wxWidgets takes them so and
+  the parent of each deletes it; nothing else there, nor in the folders beside it, uses the heap
+  by hand. Its `.clang-tidy` turns off `cppcoreguidelines-owning-memory` for this, and
+  `bugprone-signed-bitwise`, as wxWidgets gives its styles as signed ints to be or'ed.
 - **An effect's settings**, what may be changed of it, as its counts, times, chances and speeds,
   lie in a struct `internal::<Effect>Settings` before its class in its header, the time of a step
   among them; a value that breaks the effect beyond a bound, as one that never ends, reads out of
