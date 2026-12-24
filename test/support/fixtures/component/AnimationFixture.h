@@ -13,7 +13,7 @@
 
 namespace ledcube {
 
-// The README's animation: the whole cube on and off, a step each 500 ms,
+// docs/effects.md's animation: the whole cube on and off, a step each 500 ms,
 // dark before the first.
 class Blink {
  public:

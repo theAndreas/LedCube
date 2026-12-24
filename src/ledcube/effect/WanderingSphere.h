@@ -21,8 +21,8 @@ namespace internal {
 
 /*
  * The configuration of WanderingSphere: a value is changed here, and the
- * class's block and the README with it. A static_assert checks the bound of
- * each value that has one, beside it, or in the source file where the bound
+ * class's block and docs/effects.md with it. A static_assert checks the bound
+ * of each value that has one, beside it, or in the source file where the bound
  * needs the constants of that file.
  */
 struct WanderingSphereSettings {

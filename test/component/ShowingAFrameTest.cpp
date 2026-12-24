@@ -185,8 +185,8 @@ TEST_F(ShowingAFrameTest, RefusesAVoxelBeyondTheCube) {
 #if LEDCUBE_USE_SPI
 
 /*!
- * Test that in the variant that builds with the README's "Hardware SPI" the
- * frame the cube shows went out over the SPI, not by the pins alone.
+ * Test that in the variant that builds with docs/display.md's "Hardware SPI"
+ * the frame the cube shows went out over the SPI, not by the pins alone.
  */
 TEST_F(ShowingAFrameTest, ShiftsTheFrameShownOverTheSpi) {
   Board board;

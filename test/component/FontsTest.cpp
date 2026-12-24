@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// A sketch that shows the glyphs of the library's fonts: the README's
+// A sketch that shows the glyphs of the library's fonts: docs/effects.md's
 // "Fonts", kFontPc8x8 read from flash and kFontSprite5x8 by ReadGlyph().
 
 #include <Arduino.h>

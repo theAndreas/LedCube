@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// A sketch that plays an animation by a Player: the README's "Animations"
+// A sketch that plays an animation by a Player: docs/effects.md's "Animations"
 // with its Blink, and examples/SineWave.
 
 #include <gtest/gtest.h>
@@ -19,7 +19,7 @@ namespace ledcube {
 namespace {
 
 /*!
- * Test that the README's Blink, played by a Player from loop(), lights and
+ * Test that docs/effects.md's Blink, played by a Player from loop(), lights and
  * darkens the whole cube in turn.
  *
  * - Before its first step, at 500 ms, the cube is dark.

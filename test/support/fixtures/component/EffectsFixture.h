@@ -81,7 +81,7 @@
 
 namespace ledcube {
 
-// The effects of the README's "Effects", SineWave and those of its table.
+// The effects of docs/effects.md's "Effects", SineWave and those of its table.
 using Effects = ::testing::Types<
     SineWave, CosineSurface, BouncingPlane, PulsingCube, PulsingSphere,
     SpinningPlane, Helix, PendulumWave, BouncingBall, Heartbeat, Rain,
@@ -96,8 +96,8 @@ using Effects = ::testing::Types<
     ChristmasTree, SpinningSmiley, CirclingArrow, WanderingLine, Ripples,
     SidewaysWave, LissajousTrail, HilbertCurve>;
 
-// An effect, and the milliseconds after which the README's table says it is
-// done.
+// An effect, and the milliseconds after which docs/effects.md's table says it
+// is done.
 template <typename EffectType, uint32_t DoneAfter>
 struct Finite {
   using Effect = EffectType;

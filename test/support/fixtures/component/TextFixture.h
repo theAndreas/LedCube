@@ -57,7 +57,7 @@ class TextTest : public CleanBoard {
       {kFront, kLeft, kBack, kRight}};
 
   /*
-   * The loop() the README gives ScrollingText, FlyingText, CirclingText,
+   * The loop() docs/effects.md gives ScrollingText, FlyingText, CirclingText,
    * TurningCharacters and ArrivingText: it starts `Text` of `args` on `player`
    * at the start and each time it is done, and updates it on the cube of
    * `board`.

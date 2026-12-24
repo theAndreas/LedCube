@@ -249,8 +249,8 @@ TEST_F(PongTest, MovesAPaddleAVoxelAtMostAStep) {
 }
 
 /*!
- * Test that of 200 games most, some 9 in 10, are done within 8 to 53 s, 200
- * to 1325 steps, as the README gives.
+ * Test that of 200 games most, some 9 in 10, are done within 8 to 53 s, 200 to
+ * 1325 steps, as docs/effects.md gives.
  */
 TEST_F(PongTest, IsDoneMostlyWithin8To53Seconds) {
   PongGames const games{GamesOf(200u, PongStepsWithin{200u, 1325u})};

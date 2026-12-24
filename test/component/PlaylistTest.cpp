@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /*
- * A sketch that plays animations one after another by a Playlist: the
- * README's "Animations", its table of entries, Shuffle(), the favourites and
- * the transitions.
+ * A sketch that plays animations one after another by a Playlist:
+ * docs/effects.md's "Animations", its table of entries, Shuffle(), the
+ * favourites and the transitions.
  */
 
 #include "ledcube/animation/Playlist.h"

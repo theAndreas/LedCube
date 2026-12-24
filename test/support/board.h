@@ -35,7 +35,8 @@ namespace ledcube {
  */
 using Board = sim::Simulation<11, 13, 10>;
 
-// The pin of OE where a cube dims by it, D9, as the README's example has it.
+// The pin of OE where a cube dims by it, D9, as docs/display.md's example has
+// it.
 constexpr uint8_t kOutputEnablePin{9u};
 
 /*

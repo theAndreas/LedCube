@@ -30,7 +30,7 @@
 namespace ledcube {
 
 using LevelsCube = LedCube<11, 13, 10, BamTimer<1>>;
-// The same with OE at D9, as the README shows it.
+// The same with OE at D9, as docs/display.md shows it.
 using OeLevelsTimer = OeBamTimer<1, kOutputEnablePin>;
 using OeLevelsCube = LedCube<11, 13, 10, OeLevelsTimer>;
 
