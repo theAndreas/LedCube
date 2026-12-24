@@ -11,6 +11,9 @@
 #ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_BAM_H_
 #define LEDCUBE_SRC_LEDCUBE_HARDWARE_BAM_H_
 
+// Nothing on a board without an AVR; the tests on the host define no ARDUINO.
+#if defined(__AVR__) || !defined(ARDUINO)
+
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/bit.h>
@@ -92,5 +95,7 @@ uint8_t ShowLongSlice(Picture const& picture, uint8_t layer, LongSlice slice) {
 /*! \endcond */
 
 }  // namespace ledcube
+
+#endif  // defined(__AVR__) || !defined(ARDUINO)
 
 #endif  // LEDCUBE_SRC_LEDCUBE_HARDWARE_BAM_H_

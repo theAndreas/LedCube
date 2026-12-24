@@ -79,7 +79,8 @@ int_fast8_t Toward(int_fast16_t difference) {
 // The corner along one axis a voxel nearer to `centred`, where it centres the
 // paddle on the ball.
 uint8_t Nearer(uint8_t corner, int_fast16_t centred) {
-  return static_cast<uint8_t>(corner + Toward(centred - corner));
+  auto const difference{static_cast<int_fast16_t>(centred - corner)};
+  return static_cast<uint8_t>(corner + Toward(difference));
 }
 
 void DrawPaddle(Frame& frame, internal::Paddle paddle, uint8_t y) {

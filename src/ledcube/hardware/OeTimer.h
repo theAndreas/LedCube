@@ -10,6 +10,9 @@
 #ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_OETIMER_H_
 #define LEDCUBE_SRC_LEDCUBE_HARDWARE_OETIMER_H_
 
+// Nothing on a board without an AVR; the tests on the host define no ARDUINO.
+#if defined(__AVR__) || !defined(ARDUINO)
+
 #include <Arduino.h>
 #include <Utl.h>
 #include <stdint.h>
@@ -230,5 +233,7 @@ class OeTimer {
 };
 
 }  // namespace ledcube
+
+#endif  // defined(__AVR__) || !defined(ARDUINO)
 
 #endif  // LEDCUBE_SRC_LEDCUBE_HARDWARE_OETIMER_H_

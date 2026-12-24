@@ -25,7 +25,9 @@ void DiagonalPlane::Draw(Frame& frame) const {
   int_fast8_t const sum{static_cast<int_fast8_t>(sum_.position())};
   for (uint_fast8_t y{0u}; y < kLedsPerSide; y++) {
     for (uint_fast8_t x{0u}; x < kLedsPerSide; x++) {
-      auto const z{static_cast<int_fast8_t>(sum - x - y)};
+      // Signed before the sum, as uint_fast8_t is an unsigned int on an ARM.
+      auto const x_and_y{static_cast<int_fast8_t>(x + y)};
+      auto const z{static_cast<int_fast8_t>(sum - x_and_y)};
       bool const within{(z >= 0) && (z <= kLastCoordinate)};
       if (within) {
         frame.SetVoxel(static_cast<uint8_t>(x), static_cast<uint8_t>(y),

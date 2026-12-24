@@ -143,7 +143,7 @@ Flock FlockOf(Boids const& boids) {
     int_fast16_t speeds{0};
     for (Boid const& boid : boids) {
       places += boid.position[axis];
-      speeds += boid.speed[axis];
+      speeds = static_cast<int_fast16_t>(speeds + boid.speed[axis]);
     }
     flock.center[axis] = static_cast<uint8_t>(places / Settings::kBoids);
     flock.heading[axis] = static_cast<int8_t>(speeds / Settings::kBoids);
@@ -161,8 +161,9 @@ SwarmSpeed AwayFrom(uint8_t index, Boids const& boids) {
       if ((other != index) && AreNear(position, there)) {
         auto const distance{
             static_cast<int_fast16_t>(position[axis] - there[axis])};
-        push += (distance / Settings::kSeparation) +
-                PartAway(distance, index < other);
+        auto const apart{(distance / Settings::kSeparation) +
+                         PartAway(distance, index < other)};
+        push = static_cast<int_fast16_t>(push + apart);
       }
     }
     away[axis] = static_cast<int8_t>(AtMostTheTopSpeed(push));

@@ -26,10 +26,10 @@ void BouncingBall::Step() {
   if (done_) {
     return;
   }
-  // The speed a byte, which avr-gcc warns of narrowing to even compound; the
-  // height an int16_t, which is the AVR's int, so compound with no cast.
+  // Not compound: avr-gcc warns of narrowing to the speed's byte, and where an
+  // int has 32 bits, the height narrows as well.
   speed_ = static_cast<int8_t>(speed_ - Settings::kGravity);
-  height_ += speed_;
+  height_ = static_cast<int16_t>(height_ + speed_);
   if (height_ <= 0) {
     Bounce();
   }

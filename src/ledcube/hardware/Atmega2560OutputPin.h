@@ -6,14 +6,15 @@
  * \brief A pin of a board with an ATmega2560 as an output, written through its
  *        port register.
  *
- * On another AVR, which lacks ports A and E to L, this header declares
- * nothing; on the host the tests take it against the mock of the registers.
+ * On any other board, as an AVR that lacks ports A and E to L, this header
+ * declares nothing; on the host the tests take it against the mock of the
+ * registers.
  */
 
 #ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_ATMEGA2560OUTPUTPIN_H_
 #define LEDCUBE_SRC_LEDCUBE_HARDWARE_ATMEGA2560OUTPUTPIN_H_
 
-#if defined(__AVR_ATmega2560__) || !defined(__AVR__)
+#if defined(__AVR_ATmega2560__) || !defined(ARDUINO)
 
 #include <Arduino.h>
 #include <Utl.h>
