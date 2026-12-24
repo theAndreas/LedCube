@@ -26,10 +26,10 @@ namespace ledcube {
 namespace internal {
 
 /*
- * The timer of the chip that `Number` names, TIM1 to TIM5: those with four
- * compares, of which not every chip has each. Which ones the core takes for its
- * tone() and Servo, the board's variant says: TIM10 and TIM11 on the Black
- * Pill, but TIM2 and TIM3 on the Blue Pill.
+ * The timer of the chip that `Number` names, TIM1 to TIM5, each with
+ * four compares, of which not every chip has each. Which ones the core takes
+ * for its tone() and Servo, the board's variant says: TIM10 and TIM11 on the
+ * Black Pill, but TIM2 and TIM3 on the Blue Pill.
  */
 template <uint8_t Number>
 struct Stm32TimerOf {
@@ -142,7 +142,7 @@ class Stm32LayerClock {
     return utl::Status::Ok();
   }
 
-  // Stops the timer, and its interrupts with it.
+  // Stops the timer, and its interrupts with it. Pre: Begin() was called.
   static void Stop() { CoreTimer().pause(); }
 
   /*

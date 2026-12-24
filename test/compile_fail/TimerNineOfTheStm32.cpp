@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// TIM9 of an STM32, which is none of its general-purpose timers.
+// TIM9 of an STM32, which the library does not take, though a chip may have it.
 //
 // Expected: the timer is one of TIM1 to TIM5 that the chip has
 

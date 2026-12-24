@@ -115,10 +115,15 @@ class Timer {
    *
    * \return Ok, or Error::kWrongState where the timer runs already, started by
    *         another than the cube.
+   * \pre Begin() was called.
    */
   static utl::Status Start() { return Clock::Start(); }
 
-  /*! \brief Stops the timer. LedCube::Stop() calls it. */
+  /*!
+   * \brief Stops the timer. LedCube::Stop() calls it.
+   *
+   * \pre Begin() was called.
+   */
   static void Stop() { Clock::Stop(); }
 
   /*!
