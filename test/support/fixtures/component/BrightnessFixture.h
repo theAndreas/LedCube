@@ -17,8 +17,8 @@
 #include "ledcube/Frame.h"
 #include "ledcube/LedCube.h"
 #include "ledcube/attributes.h"
+#include "ledcube/hardware/Timer.h"
 #include "ledcube/platform/avr/OeTimer.h"
-#include "ledcube/platform/avr/Timer.h"
 #include "sim/Hc595Chain.h"
 #include "test/support/board.h"
 

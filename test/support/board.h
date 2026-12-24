@@ -18,11 +18,11 @@
 #include "ledcube/animation/Player.h"
 #include "ledcube/attributes.h"
 #include "ledcube/effect/random.h"
+#include "ledcube/hardware/Timer.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/platform/avr/BamTimer.h"
 #include "ledcube/platform/avr/OeBamTimer.h"
 #include "ledcube/platform/avr/OeTimer.h"
-#include "ledcube/platform/avr/Timer.h"
 #include "sim/Simulation.h"
 #include "test/support/timer1.h"
 

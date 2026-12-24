@@ -50,8 +50,8 @@ add_library(utl INTERFACE)
 target_include_directories(utl SYSTEM INTERFACE ${utl_SOURCE_DIR}/src)
 
 # The mock of the Arduino core and of the registers, which the library and AtmegaTimer share.
-add_library(ledcube_mock STATIC test/mock/Arduino.cpp test/mock/avr/eeprom.cpp
-                               test/mock/avr/io.cpp)
+add_library(ledcube_mock STATIC test/mock/Arduino.cpp test/mock/HardwareTimer.cpp
+                               test/mock/avr/eeprom.cpp test/mock/avr/io.cpp)
 target_include_directories(ledcube_mock PUBLIC test/mock)
 target_link_libraries(ledcube_mock PUBLIC utl)
 target_compile_options(ledcube_mock PRIVATE -std=${library_standard} ${CHECK_WARNINGS}

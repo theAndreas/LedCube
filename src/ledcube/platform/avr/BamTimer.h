@@ -21,6 +21,7 @@
 
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/hardware/layer_callbacks.h"
+#include "ledcube/hardware/layer_state.h"
 #include "ledcube/math/divide_up.h"
 #include "ledcube/picture/Picture.h"
 #include "ledcube/platform/avr/bam.h"

@@ -89,18 +89,19 @@
 
 NAMESPACE="ledcube"
 # The Mega 2560 for the firmware of M10, which does not fit the Uno (roadmap.md U-6, W-1), and the
-# Black Pill, an STM32F411CE, without dimming (U-1).
+# Black Pill, an STM32F411CE (U-1, U-3).
 TARGETS=(uno mega stm32)
-# The STM32 is left out of the README's table: its example is one no AVR compiles.
+# The STM32 is left out of the README's table until it has run on the board.
 SIZES_TARGETS=(uno mega)
-# The examples of the AVRs: all but Stm32, which takes a timer of the STM32's core.
-AVR_EXAMPLES=(AnalogClock Brightness CirclingTime Demo Effects Levels SelfCheck SineWave Texts)
+# The examples every board runs: those of Timer alone. Demo reaches into AtmegaTimer, Levels takes
+# BamTimer, and SelfCheck the registers of the AVR.
+COMMON_EXAMPLES=(AnalogClock Brightness CirclingTime Effects SineWave Texts)
 target_settings() {
   # select_target() sets the variants back for no target, so each gets its own here. The STM32 has
   # no spi, as AvrSpi writes the registers of an AVR.
   VARIANTS=(default spi)
   TIDY_VARIANTS=(default spi)
-  EXAMPLES=("${AVR_EXAMPLES[@]}")
+  EXAMPLES=()  # all of them
   case "$1" in
     mega)
       FQBN="arduino:avr:mega"
@@ -112,8 +113,8 @@ target_settings() {
       ARDUINO_BOARD_URLS="https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectronics_index.json"
       # simavr runs an AVR alone.
       SIMAVR_MCU=""
-      DATABASE_EXAMPLE="Stm32"
-      EXAMPLES=(Stm32)
+      DATABASE_EXAMPLE="Brightness"
+      EXAMPLES=("${COMMON_EXAMPLES[@]}")
       VARIANTS=(default)
       TIDY_VARIANTS=(default)
       ;;
