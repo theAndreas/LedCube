@@ -20,7 +20,7 @@ LedCube at its release and the others at the versions that release is built agai
 ```bash
 git clone --branch v0.13.3 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
 git clone --branch v0.3.0 https://github.com/theAndreas/AtmegaTimer ~/Arduino/libraries/AtmegaTimer
-git clone --branch v0.3.0 https://github.com/theAndreas/LedCube ~/Arduino/libraries/LedCube
+git clone --branch v0.4.0 https://github.com/theAndreas/LedCube ~/Arduino/libraries/LedCube
 ```
 
 It is built and checked for the Arduino Uno (`arduino:avr:uno`) and the Arduino Mega 2560

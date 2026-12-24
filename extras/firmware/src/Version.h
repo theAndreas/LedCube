@@ -9,6 +9,6 @@
 
 // A macro, as tools/changelog.py writes a release's version into a #define.
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage): T-6, see above
-#define LEDCUBE_FIRMWARE_VERSION "0.3.0"
+#define LEDCUBE_FIRMWARE_VERSION "0.4.0"
 
 #endif  // LEDCUBE_EXTRAS_FIRMWARE_SRC_VERSION_H_
