@@ -57,8 +57,8 @@ inline constexpr uint16_t kMillisecondsPerArrivingStep{60u};
 
 /*
  * What the firmware starts with: each effect at its own time of a step, in the
- * order of the animations, the texts as their examples run, "LedCube", and
- * midnight.
+ * order of the animations, the texts as examples/Texts runs them, "LedCube",
+ * and midnight.
  */
 inline constexpr Settings kDefaultSettings{
     {{ledcube::internal::SineWaveSettings::kMillisecondsPerStep,

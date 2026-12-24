@@ -580,7 +580,7 @@ void loop() {
 }
 ```
 
-`examples/Texts` plays these five texts one after another.
+`examples/Texts` plays the five that run a text, all but `CirclingTime`, one after another.
 
 Each of these texts runs a text in RAM as well, as one a sketch writes or a message brings:
 `ledcube::RamScrollingText`, `RamFlyingText`, `RamCirclingText`, `RamTurningCharacters` and

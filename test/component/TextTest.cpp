@@ -106,7 +106,7 @@ TEST_F(TextTest, ScrollsInATextInRam) {
  * - Four steps into its second run the cube shows what it showed four steps
  *   into its first.
  */
-TEST_F(TextTest, ScrollsInAgainOnceStartedAnewAsTheExampleDoes) {
+TEST_F(TextTest, ScrollsInAgainOnceStartedAnewAsTheReadmeDoes) {
   Board board;
   Start(board);
   TextPlayer player;
@@ -187,7 +187,7 @@ TEST_F(TextTest, IsDoneOnceTheLastCharacterHasHeld) {
  * - Four steps into its second run the cube shows what it showed four steps
  *   into its first.
  */
-TEST_F(TextTest, FliesInAgainOnceStartedAnewAsTheExampleDoes) {
+TEST_F(TextTest, FliesInAgainOnceStartedAnewAsTheReadmeDoes) {
   Board board;
   Start(board);
   TextPlayer player;
@@ -231,7 +231,7 @@ TEST_F(TextTest, RunsRoundTheSideFacesInTurn) {
  * - Four steps into its second run the cube shows what it showed four steps
  *   into its first.
  */
-TEST_F(TextTest, RunsRoundAgainOnceStartedAnewAsTheExampleDoes) {
+TEST_F(TextTest, RunsRoundAgainOnceStartedAnewAsTheReadmeDoes) {
   Board board;
   Start(board);
   TextPlayer player;
@@ -362,7 +362,7 @@ TEST_F(TextTest, TurnsAPairOnOppositeFacesAQuarterAtATime) {
  * - Four steps into its second run the cube shows what it showed four steps
  *   into its first.
  */
-TEST_F(TextTest, TurnsAgainOnceStartedAnewAsTheExampleDoes) {
+TEST_F(TextTest, TurnsAgainOnceStartedAnewAsTheReadmeDoes) {
   Board board;
   Start(board);
   TextPlayer player;
@@ -424,7 +424,7 @@ TEST_F(TextTest, BringsEachCharacterInRoundTheLeftToTheFront) {
  * - Four steps into its second run the cube shows what it showed four steps
  *   into its first.
  */
-TEST_F(TextTest, ArrivesAgainOnceStartedAnewAsTheExampleDoes) {
+TEST_F(TextTest, ArrivesAgainOnceStartedAnewAsTheReadmeDoes) {
   Board board;
   Start(board);
   TextPlayer player;

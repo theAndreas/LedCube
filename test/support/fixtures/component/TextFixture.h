@@ -6,6 +6,7 @@
 #ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_COMPONENT_TEXTFIXTURE_H_
 #define LEDCUBE_TEST_SUPPORT_FIXTURES_COMPONENT_TEXTFIXTURE_H_
 
+#include <Arduino.h>
 #include <stdint.h>
 #include <utl/array.h>
 #include <utl/bit.h>
@@ -25,7 +26,8 @@
 
 namespace ledcube {
 
-// A Player of the texts, as a sketch that plays one of them.
+// A Player of the texts, as a sketch that plays one of them, or several in
+// turn.
 using TextPlayer = Player<ScrollingText, FlyingText, CirclingText, CirclingTime,
                           TurningCharacters, ArrivingText, RamScrollingText>;
 
