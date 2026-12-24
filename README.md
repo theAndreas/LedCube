@@ -24,12 +24,12 @@ git clone --branch v0.4.0 https://github.com/theAndreas/LedCube ~/Arduino/librar
 ```
 
 It is built and checked for the Arduino Uno (`arduino:avr:uno`) and the Arduino Mega 2560
-(`arduino:avr:mega`). On a board with an ATmega328P, as the Uno and the Nano, or an ATmega2560, as
-the Mega, it writes the pins through their port registers; on any other AVR it calls the core's
-`digitalWrite()`, which is slower, and has no timer: the sketch calls `Update()`. On the Mega the
-chain keeps to its time at pins of ports A to G alone: ports H to L, D6 to D9, D14 to D17, D42 to
-D49 and A8 to A15, take a write some 8 cycles rather than 2, and a bit-banged `Update()` 4056
-cycles rather than 1864.
+(`arduino:avr:mega`), and built for an STM32, the [Black Pill](#on-an-stm32). On a board with an
+ATmega328P, as the Uno and the Nano, or an ATmega2560, as the Mega, it writes the pins through their
+port registers; on any other AVR it calls the core's `digitalWrite()`, which is slower, and has no
+timer: the sketch calls `Update()`. On the Mega the chain keeps to its time at pins of ports A to G
+alone: ports H to L, D6 to D9, D14 to D17, D42 to D49 and A8 to A15, take a write some 8 cycles
+rather than 2, and a bit-banged `Update()` 4056 cycles rather than 1864.
 
 ## Using it
 
@@ -63,6 +63,35 @@ and 3 for Timer3, 6, 7 and 8 for Timer4, 46, 45 and 44 for Timer5. The Servo lib
 first, then Timer1, Timer3 and Timer4, twelve servos each, so that a cube on Timer4 leaves it 36
 servos and one on Timer3 24. A cube without a timer, `ledcube::LedCube<11, 13, 10>`, leaves the
 calls of `Update()` to the sketch, at a steady pace, as on another board.
+
+### On an STM32
+
+The library compiles for the Black Pill, an STM32F411CE, with the core
+[STM32duino](https://github.com/stm32duino/Arduino_Core_STM32) 3.1.0: every effect, text and
+transition, as on the AVR. It has not run on the board yet. It has no timer of its own there, so the
+cube shows each layer at the full brightness, without `SetBrightness()` or levels per voxel, and
+the sketch calls `Update()` from a `HardwareTimer` of the core; `examples/Stm32` does:
+
+```cpp
+ledcube::LedCube<PA7, PA5, PA4> cube;
+HardwareTimer layer_timer;
+
+void ShowLayer() { cube.Update(); }
+
+void setup() {
+  cube.Begin();
+  ledcube::Discard(cube.Start());  // cannot fail after Begin()
+  layer_timer.setup(TIM3);
+  layer_timer.setOverflow(800, HERTZ_FORMAT);  // a layer each: 100 frames a second
+  layer_timer.attachInterrupt(ShowLayer);
+  layer_timer.resume();
+}
+```
+
+The pins go through the core's `digitalWrite()`, and `LEDCUBE_USE_SPI` stays 0, as it takes the SPI of
+an AVR. The 74HC595 at 5 V take more for HIGH than the 3.3 V of an STM32: SER, SRCLK and RCLK each
+go through a buffer with TTL inputs at 5 V, as a 74AHCT125. The Arduino IDE warns that Utl names the
+AVR alone as its architecture; it compiles all the same.
 
 ### Hardware SPI
 

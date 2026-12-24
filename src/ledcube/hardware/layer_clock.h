@@ -10,6 +10,9 @@
 #ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_LAYER_CLOCK_H_
 #define LEDCUBE_SRC_LEDCUBE_HARDWARE_LAYER_CLOCK_H_
 
+// Nothing on a board without an AVR; the tests on the host define no ARDUINO.
+#if defined(__AVR__) || !defined(ARDUINO)
+
 #include <AtmegaTimer.h>
 #include <Utl.h>
 #include <stdint.h>
@@ -225,5 +228,7 @@ inline bool volatile& LayerWaitingFlag() {
 
 }  // namespace internal
 }  // namespace ledcube
+
+#endif  // defined(__AVR__) || !defined(ARDUINO)
 
 #endif  // LEDCUBE_SRC_LEDCUBE_HARDWARE_LAYER_CLOCK_H_

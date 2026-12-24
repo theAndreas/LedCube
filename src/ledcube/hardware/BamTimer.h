@@ -10,6 +10,9 @@
 #ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_BAMTIMER_H_
 #define LEDCUBE_SRC_LEDCUBE_HARDWARE_BAMTIMER_H_
 
+// Nothing on a board without an AVR; the tests on the host define no ARDUINO.
+#if defined(__AVR__) || !defined(ARDUINO)
+
 #include <Utl.h>
 #include <stdint.h>
 #include <util/atomic.h>
@@ -274,5 +277,7 @@ class BamTimer {
 };
 
 }  // namespace ledcube
+
+#endif  // defined(__AVR__) || !defined(ARDUINO)
 
 #endif  // LEDCUBE_SRC_LEDCUBE_HARDWARE_BAMTIMER_H_

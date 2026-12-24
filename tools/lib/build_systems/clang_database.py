@@ -14,7 +14,8 @@ declared in a header it did not read is "infinite", branches whose types it neve
   header that asks __GNUC__ takes the branch the compiler takes, as the ETL keeps Arduino's
   macros min() and max() out of its own functions of those names only from GCC 4.6 on;
 - the compiler is asked where its headers are, and those folders are passed instead of clang's
-  guesses for the host, in GCC's order, which #include_next depends on;
+  guesses for the host, in GCC's order, which #include_next depends on; but for GCC's own
+  folder on an ARM, whose <arm_acle.h> calls builtins clang lacks, where clang takes its own;
 - the flags clang does not know are dropped: options of code generation, none of which changes
   what a header declares;
 - a relative include folder is made absolute, as a header known by a relative path escapes the
@@ -94,7 +95,9 @@ def system_includes(compiler):
                             capture_output=True, text=True, check=True).stderr.splitlines()
     start = output.index('#include <...> search starts here:') + 1
     end = output.index('End of search list.')
-    return [os.path.normpath(line.strip()) for line in output[start:end]]
+    folders = [os.path.normpath(line.strip()) for line in output[start:end]]
+    return [folder for folder in folders
+            if not os.path.exists(os.path.join(folder, 'arm_acle.h'))]
 
 
 def absolute_includes(arguments, directory):
@@ -114,10 +117,26 @@ def absolute_includes(arguments, directory):
     return result
 
 
+def without_params(arguments):
+    """Without --param and the value after it, a limit of GCC's optimizer: clang takes the pair and
+    warns that it is unused."""
+    result = []
+    skip = False
+    for argument in arguments:
+        if skip:
+            skip = False
+        elif argument == '--param':
+            skip = True
+        else:
+            result.append(argument)
+    return result
+
+
 def clang_arguments(arguments, target, version, includes):
     """-nostdlibinc rather than -nostdinc: it drops the host's /usr/include and keeps clang's own
     builtin headers, which GCC's include folders rely on for stdarg and the like as clang's do."""
-    kept = [argument for argument in arguments[1:] if argument not in GCC_ONLY_FLAGS
+    kept = [argument for argument in without_params(arguments[1:])
+            if argument not in GCC_ONLY_FLAGS
             and not (argument.startswith('-D') and argument[2:].split('=')[0] in UNREAD_DEFINES)]
     flags = [flag for directory in includes for flag in ('-isystem', directory)]
     return ([arguments[0], f'--target={target}', f'-fgnuc-version={version}', '-nostdlibinc',

@@ -25,7 +25,8 @@
  * three when compiling. SS, D10 on the Uno and D53 on the Mega, is best for
  * RCLK: SS must stay an output, or the SPI stops being the master of its bus
  * and the next Update() waits for ever. The cube then takes the bus for
- * itself, at 8 MHz: no other device may share it.
+ * itself, at 8 MHz: no other device may share it. For an AVR alone: on another
+ * board `1` does not compile.
  */
 #ifndef LEDCUBE_USE_SPI
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage): T-6, T-27, #if reads it

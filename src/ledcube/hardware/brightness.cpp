@@ -37,7 +37,7 @@ uint16_t ToLitFraction(uint8_t level) {
 uint16_t ToFineLitFraction(uint8_t level) {
   uint_fast8_t const level_below{static_cast<uint_fast8_t>(level / kFineSteps)};
   uint_fast8_t const steps_above{static_cast<uint_fast8_t>(level % kFineSteps)};
-  uint16_t const below{ToLitFraction(level_below)};
+  uint16_t const below{ToLitFraction(static_cast<uint8_t>(level_below))};
   if (steps_above == 0u) {
     // The full level among them, which has no level above.
     return below;
