@@ -6,8 +6,8 @@
  * \brief A timer of AtmegaTimer as the clock of LedCube::Update().
  */
 
-#ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_TIMER_H_
-#define LEDCUBE_SRC_LEDCUBE_HARDWARE_TIMER_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_PLATFORM_AVR_TIMER_H_
+#define LEDCUBE_SRC_LEDCUBE_PLATFORM_AVR_TIMER_H_
 
 // Nothing on a board without an AVR; the tests on the host define no ARDUINO.
 #if defined(__AVR__) || !defined(ARDUINO)
@@ -19,7 +19,7 @@
 #include "ledcube/Frame.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/hardware/layer_callbacks.h"
-#include "ledcube/hardware/layer_clock.h"
+#include "ledcube/platform/avr/layer_clock.h"
 
 namespace ledcube {
 
@@ -157,4 +157,4 @@ class Timer {
 
 #endif  // defined(__AVR__) || !defined(ARDUINO)
 
-#endif  // LEDCUBE_SRC_LEDCUBE_HARDWARE_TIMER_H_
+#endif  // LEDCUBE_SRC_LEDCUBE_PLATFORM_AVR_TIMER_H_

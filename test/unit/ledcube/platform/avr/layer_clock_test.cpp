@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "ledcube/hardware/layer_clock.h"
+#include "ledcube/platform/avr/layer_clock.h"
 
 #include <avr/interrupt.h>
 #include <avr/io.h>
@@ -11,7 +11,7 @@
 
 #include "ledcube/Error.h"
 #include "ledcube/hardware/layer_callbacks.h"
-#include "test/support/fixtures/unit/ledcube/hardware/layer_clock_fixture.h"
+#include "test/support/fixtures/unit/ledcube/platform/avr/layer_clock_fixture.h"
 #include "test/support/timer1.h"
 
 namespace ledcube::internal {

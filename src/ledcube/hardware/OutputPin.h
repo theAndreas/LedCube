@@ -12,9 +12,9 @@
 #include <stdint.h>
 
 #ifdef __AVR_ATmega328P__
-#include "ledcube/hardware/Atmega328pOutputPin.h"
+#include "ledcube/platform/avr/Atmega328pOutputPin.h"
 #elif defined(__AVR_ATmega2560__)
-#include "ledcube/hardware/Atmega2560OutputPin.h"
+#include "ledcube/platform/avr/Atmega2560OutputPin.h"
 #else
 #include <Arduino.h>
 #endif

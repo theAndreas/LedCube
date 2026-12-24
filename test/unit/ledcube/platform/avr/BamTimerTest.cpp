@@ -16,7 +16,7 @@
 #include "ledcube/picture/Picture.h"
 #include "ledcube/picture/level.h"
 #include "sim/Hc595Chain.h"
-#include "test/support/fixtures/unit/ledcube/hardware/BamTimerFixture.h"
+#include "test/support/fixtures/unit/ledcube/platform/avr/BamTimerFixture.h"
 #include "test/support/timer1.h"
 
 namespace ledcube {

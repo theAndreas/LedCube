@@ -10,7 +10,7 @@
 #define LEDCUBE_USE_SPI 1
 
 #include "ledcube/LedCube.h"
-#include "ledcube/hardware/OeTimer.h"
+#include "ledcube/platform/avr/OeTimer.h"
 
 void Case() {
   ledcube::LedCube<11, 13, 10, ledcube::OeTimer<1, 12>> cube;

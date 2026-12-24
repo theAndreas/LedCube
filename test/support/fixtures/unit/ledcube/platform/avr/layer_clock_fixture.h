@@ -1,16 +1,16 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// What the tests of test/unit/ledcube/hardware/layer_clock_test.cpp share.
+// What the tests of test/unit/ledcube/platform/avr/layer_clock_test.cpp share.
 
-#ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_LAYER_CLOCK_FIXTURE_H_
-#define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_LAYER_CLOCK_FIXTURE_H_
+#ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_PLATFORM_AVR_LAYER_CLOCK_FIXTURE_H_
+#define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_PLATFORM_AVR_LAYER_CLOCK_FIXTURE_H_
 
 #include <gtest/gtest.h>
 #include <stdint.h>
 
 #include "ledcube/hardware/layer_callbacks.h"
-#include "ledcube/hardware/layer_clock.h"
+#include "ledcube/platform/avr/layer_clock.h"
 #include "test/support/timer1.h"
 
 namespace ledcube::internal {
@@ -51,4 +51,4 @@ class LayerClockTest : public ::testing::Test {
 
 }  // namespace ledcube::internal
 
-#endif  // LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_LAYER_CLOCK_FIXTURE_H_
+#endif  // LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_PLATFORM_AVR_LAYER_CLOCK_FIXTURE_H_

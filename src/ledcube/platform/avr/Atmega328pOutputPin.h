@@ -7,8 +7,8 @@
  *        port register.
  */
 
-#ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_ATMEGA328POUTPUTPIN_H_
-#define LEDCUBE_SRC_LEDCUBE_HARDWARE_ATMEGA328POUTPUTPIN_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_PLATFORM_AVR_ATMEGA328POUTPUTPIN_H_
+#define LEDCUBE_SRC_LEDCUBE_PLATFORM_AVR_ATMEGA328POUTPUTPIN_H_
 
 // Nothing on a board without an AVR; the tests on the host define no ARDUINO.
 #if defined(__AVR__) || !defined(ARDUINO)
@@ -104,4 +104,4 @@ class Atmega328pOutputPin {
 
 #endif  // defined(__AVR__) || !defined(ARDUINO)
 
-#endif  // LEDCUBE_SRC_LEDCUBE_HARDWARE_ATMEGA328POUTPUTPIN_H_
+#endif  // LEDCUBE_SRC_LEDCUBE_PLATFORM_AVR_ATMEGA328POUTPUTPIN_H_

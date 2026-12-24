@@ -12,7 +12,7 @@
 #include <vector>
 
 #include "Arduino.h"
-#include "test/support/fixtures/unit/ledcube/hardware/OeTimerFixture.h"
+#include "test/support/fixtures/unit/ledcube/platform/avr/OeTimerFixture.h"
 #include "test/support/timer1.h"
 
 namespace ledcube {

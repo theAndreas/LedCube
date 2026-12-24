@@ -8,8 +8,8 @@
  *        interrupt to the next.
  */
 
-#ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_BAM_H_
-#define LEDCUBE_SRC_LEDCUBE_HARDWARE_BAM_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_PLATFORM_AVR_BAM_H_
+#define LEDCUBE_SRC_LEDCUBE_PLATFORM_AVR_BAM_H_
 
 // Nothing on a board without an AVR; the tests on the host define no ARDUINO.
 #if defined(__AVR__) || !defined(ARDUINO)
@@ -20,9 +20,9 @@
 
 // For LEDCUBE_USE_SPI.
 #include "ledcube/config.h"  // IWYU pragma: keep
-#include "ledcube/hardware/layer_clock.h"
 #include "ledcube/picture/Picture.h"
 #include "ledcube/picture/level.h"
+#include "ledcube/platform/avr/layer_clock.h"
 
 namespace ledcube {
 
@@ -98,4 +98,4 @@ uint8_t ShowLongSlice(Picture const& picture, uint8_t layer, LongSlice slice) {
 
 #endif  // defined(__AVR__) || !defined(ARDUINO)
 
-#endif  // LEDCUBE_SRC_LEDCUBE_HARDWARE_BAM_H_
+#endif  // LEDCUBE_SRC_LEDCUBE_PLATFORM_AVR_BAM_H_

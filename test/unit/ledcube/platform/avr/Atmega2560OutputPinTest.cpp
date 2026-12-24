@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "ledcube/hardware/Atmega2560OutputPin.h"
+#include "ledcube/platform/avr/Atmega2560OutputPin.h"
 
 #include <avr/interrupt.h>
 #include <avr/io.h>
@@ -9,7 +9,7 @@
 #include <stdint.h>
 
 #include "Arduino.h"
-#include "test/support/fixtures/unit/ledcube/hardware/Atmega2560OutputPinFixture.h"
+#include "test/support/fixtures/unit/ledcube/platform/avr/Atmega2560OutputPinFixture.h"
 
 namespace ledcube::internal {
 namespace {

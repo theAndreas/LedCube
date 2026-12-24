@@ -5,6 +5,6 @@
 //
 // Expected: Atmega2560OutputPin: the pins of an ATmega2560 board are 0 to 69
 
-#include "ledcube/hardware/Atmega2560OutputPin.h"
+#include "ledcube/platform/avr/Atmega2560OutputPin.h"
 
 void Case() { ledcube::internal::Atmega2560OutputPin<70>::Begin(); }

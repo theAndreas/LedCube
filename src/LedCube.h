@@ -81,10 +81,10 @@
 #include "ledcube/text/TurningCharacters.h"   // IWYU pragma: export
 // The controllers whose timers AtmegaTimer drives: the Uno's and the Mega's.
 #if defined(__AVR_ATmega328P__) || defined(__AVR_ATmega2560__)
-#include "ledcube/hardware/BamTimer.h"    // IWYU pragma: export
-#include "ledcube/hardware/OeBamTimer.h"  // IWYU pragma: export
-#include "ledcube/hardware/OeTimer.h"     // IWYU pragma: export
-#include "ledcube/hardware/Timer.h"       // IWYU pragma: export
+#include "ledcube/platform/avr/BamTimer.h"    // IWYU pragma: export
+#include "ledcube/platform/avr/OeBamTimer.h"  // IWYU pragma: export
+#include "ledcube/platform/avr/OeTimer.h"     // IWYU pragma: export
+#include "ledcube/platform/avr/Timer.h"       // IWYU pragma: export
 #endif
 
 #endif  // LEDCUBE_SRC_LEDCUBE_H_

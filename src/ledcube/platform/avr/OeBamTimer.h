@@ -8,8 +8,8 @@
  *        OE for every level of the brightness.
  */
 
-#ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_OEBAMTIMER_H_
-#define LEDCUBE_SRC_LEDCUBE_HARDWARE_OEBAMTIMER_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_PLATFORM_AVR_OEBAMTIMER_H_
+#define LEDCUBE_SRC_LEDCUBE_PLATFORM_AVR_OEBAMTIMER_H_
 
 // Nothing on a board without an AVR; the tests on the host define no ARDUINO.
 #if defined(__AVR__) || !defined(ARDUINO)
@@ -26,13 +26,13 @@
 // For LEDCUBE_USE_SPI.
 #include "ledcube/config.h"  // IWYU pragma: keep
 #include "ledcube/hardware/OutputPin.h"
-#include "ledcube/hardware/bam.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/hardware/layer_callbacks.h"
-#include "ledcube/hardware/layer_clock.h"
 #include "ledcube/hardware/oe_pulse.h"
 #include "ledcube/picture/Picture.h"
 #include "ledcube/picture/level.h"
+#include "ledcube/platform/avr/bam.h"
+#include "ledcube/platform/avr/layer_clock.h"
 
 namespace ledcube {
 
@@ -404,4 +404,4 @@ class OeBamTimer {
 
 #endif  // defined(__AVR__) || !defined(ARDUINO)
 
-#endif  // LEDCUBE_SRC_LEDCUBE_HARDWARE_OEBAMTIMER_H_
+#endif  // LEDCUBE_SRC_LEDCUBE_PLATFORM_AVR_OEBAMTIMER_H_

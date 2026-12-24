@@ -19,11 +19,11 @@
 #include "ledcube/Frame.h"
 #include "ledcube/LedCube.h"
 #include "ledcube/attributes.h"
-#include "ledcube/hardware/BamTimer.h"
-#include "ledcube/hardware/OeBamTimer.h"
 #include "ledcube/picture/Pen.h"
 #include "ledcube/picture/Picture.h"
 #include "ledcube/picture/level.h"
+#include "ledcube/platform/avr/BamTimer.h"
+#include "ledcube/platform/avr/OeBamTimer.h"
 #include "sim/Hc595Chain.h"
 #include "test/support/board.h"
 

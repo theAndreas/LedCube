@@ -7,8 +7,8 @@
  *        a Picture at a level per voxel by bit angle modulation.
  */
 
-#ifndef LEDCUBE_SRC_LEDCUBE_HARDWARE_BAMTIMER_H_
-#define LEDCUBE_SRC_LEDCUBE_HARDWARE_BAMTIMER_H_
+#ifndef LEDCUBE_SRC_LEDCUBE_PLATFORM_AVR_BAMTIMER_H_
+#define LEDCUBE_SRC_LEDCUBE_PLATFORM_AVR_BAMTIMER_H_
 
 // Nothing on a board without an AVR; the tests on the host define no ARDUINO.
 #if defined(__AVR__) || !defined(ARDUINO)
@@ -19,12 +19,12 @@
 #include <utl/min_max.h>
 #include <utl/status.h>
 
-#include "ledcube/hardware/bam.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/hardware/layer_callbacks.h"
-#include "ledcube/hardware/layer_clock.h"
 #include "ledcube/math/divide_up.h"
 #include "ledcube/picture/Picture.h"
+#include "ledcube/platform/avr/bam.h"
+#include "ledcube/platform/avr/layer_clock.h"
 
 namespace ledcube {
 
@@ -280,4 +280,4 @@ class BamTimer {
 
 #endif  // defined(__AVR__) || !defined(ARDUINO)
 
-#endif  // LEDCUBE_SRC_LEDCUBE_HARDWARE_BAMTIMER_H_
+#endif  // LEDCUBE_SRC_LEDCUBE_PLATFORM_AVR_BAMTIMER_H_
