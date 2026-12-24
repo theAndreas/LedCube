@@ -29,6 +29,9 @@ constexpr uint16_t kMagic{0x4C43u};
  */
 constexpr uint8_t kVersion{3u};
 
+// Where avr-libc begins its CRC, so that zeros at the front count too.
+constexpr uint16_t kCrcStart{0xFFFFu};
+
 // Where the block lies in the EEPROM.
 constexpr uintptr_t kAddress{0u};
 
@@ -57,8 +60,7 @@ uint16_t ChecksumOf(StoredSettings const& stored) {
   constexpr size_t kFirst{offsetof(StoredSettings, checksum)};
   constexpr size_t kBehind{kFirst + sizeof(stored.checksum)};
   utl::span<uint8_t const> const bytes{BytesOf(stored)};
-  // Where avr-libc begins this CRC, so that zeros at the front count too.
-  uint16_t crc{0xFFFFu};
+  uint16_t crc{kCrcStart};
   for (size_t index{0u}; index < bytes.size(); index++) {
     bool const own{(index >= kFirst) && (index < kBehind)};
     if (!own) {

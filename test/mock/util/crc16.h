@@ -11,17 +11,21 @@
 #ifndef LEDCUBE_TEST_MOCK_UTIL_CRC16_H_
 #define LEDCUBE_TEST_MOCK_UTIL_CRC16_H_
 
+#include <stddef.h>
 #include <stdint.h>
 
 #include <bitset>
 
-// avr-libc's name, which the firmware calls.
-// NOLINTNEXTLINE(readability-identifier-naming,bugprone-reserved-identifier)
+// avr-libc's name and its order of the parameters, which the firmware calls: a
+// swap of the two gives another CRC, which the test of the check value notices.
+// NOLINTNEXTLINE(readability-identifier-naming,bugprone-reserved-identifier,bugprone-easily-swappable-parameters)
 inline uint16_t _crc_ccitt_update(uint16_t crc, uint8_t data) {
   constexpr uint16_t kPolynomial{0x8408u};
-  std::bitset<16u> bits{crc};
+  constexpr size_t kBitsOfCrc{16u};
+  constexpr uint8_t kBitsOfByte{8u};
+  std::bitset<kBitsOfCrc> bits{crc};
   bits ^= data;
-  for (uint8_t bit{0u}; bit < 8u; bit++) {
+  for (uint8_t bit{0u}; bit < kBitsOfByte; bit++) {
     bool const carry{bits.test(0u)};
     bits >>= 1u;
     if (carry) {
