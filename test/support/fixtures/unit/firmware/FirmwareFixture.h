@@ -21,6 +21,7 @@
 
 #include <algorithm>
 #include <array>
+#include <initializer_list>
 #include <memory>
 #include <string>
 #include <tuple>
@@ -116,6 +117,32 @@ class FirmwareTest : public ::testing::Test {
     return stored;
   }
 
+  /*
+   * Writes the settings the firmware starts with, then those `changes`, the
+   * messages sent, leave, and returns after how many of the bytes of this
+   * second write a cut would leave a block that is read though it is neither
+   * the one before nor the new one.
+   */
+  size_t CountMixedBlocks(std::initializer_list<char const*> changes) {
+    SaveAndChange(changes);
+    KeepAt(2000u);
+    auto const after{mock_eeprom.bytes};
+
+    SaveAndChange(changes);
+    auto const before{mock_eeprom.bytes};
+    size_t mixed{0u};
+    for (size_t pass{0u}; pass <= sizeof(StoredSettings); pass++) {
+      persistence().Update(2000u);
+      StoredSettings stored{};
+      bool const known{(mock_eeprom.bytes == before) ||
+                       (mock_eeprom.bytes == after)};
+      if (!known && ReadStored(stored)) {
+        mixed++;
+      }
+    }
+    return mixed;
+  }
+
   // Updates the persistence at `now` as often as loop() does until a whole
   // block is written, a byte at a time.
   void KeepAt(uint32_t now) {
@@ -125,6 +152,16 @@ class FirmwareTest : public ::testing::Test {
   }
 
  private:
+  // A new board that has saved the settings it starts with and then read
+  // `changes`, not yet written.
+  void SaveAndChange(std::initializer_list<char const*> changes) {
+    SetUp();
+    Send("1 -A5");
+    for (char const* const change : changes) {
+      Send(change);
+    }
+  }
+
   std::string SendLine(char const* line, bool too_long, uint32_t now) {
     MockSerial out;
     utl::CommandAnswer answer{out};

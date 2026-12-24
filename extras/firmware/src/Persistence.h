@@ -25,7 +25,7 @@ namespace firmware {
  * playlist's favourites, which no message changes.
  *
  * One block of a fixed size, the text in the full size of its buffer, so that
- * it is compared and summed as bytes. The widest members first, so that it has
+ * it is compared and checked as bytes. The widest members first, so that it has
  * no padding but at its end; each is made of zeros first, so that the padding
  * is a value too.
  */
@@ -33,6 +33,7 @@ struct StoredSettings {
   utl::array<uint16_t, kEffects> effect_speeds;
   utl::array<uint16_t, kTextKinds> text_speeds;
   uint16_t magic;
+  uint16_t checksum;
   utl::array<char, kTextCapacity> text;
   uint8_t version;
   uint8_t text_length;
@@ -40,8 +41,15 @@ struct StoredSettings {
   uint8_t playlist_shown;  // 1 for the playlist, 0 for the effect alone
   uint8_t shuffled;
   uint8_t effect;
-  uint8_t checksum;
 };
+
+/*
+ * The CRC of 16 bits of the bytes of `stored` but the checksum's own, which
+ * tells a block of a write cut short, some bytes new and some of before: all
+ * but one in 65536 of them, where a sum of the bytes misses each change that
+ * another makes up for.
+ */
+uint16_t ChecksumOf(StoredSettings const& stored);
 
 // Marks `stored` as a block of this firmware: its magic, its version and its
 // checksum.
@@ -89,7 +97,7 @@ class StoredWrite {
  * Keeps the settings of a Show and of TheSettings() in the EEPROM: they are
  * read from where they are kept, rather than marked as changed, so that none
  * is forgotten, and compared with what the EEPROM holds, so that the bytes
- * that differ alone are written. It takes 205 bytes of RAM on the AVR, 197 of
+ * that differ alone are written. It takes 206 bytes of RAM on the AVR, 198 of
  * them the block of a write under way.
  */
 template <typename Show>
