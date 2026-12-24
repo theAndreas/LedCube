@@ -108,6 +108,7 @@ file(GLOB firmware_sources CONFIGURE_DEPENDS extras/firmware/src/*.cpp)
 # that the tests reach it; its window, of wxWidgets, is ledcube_control below.
 file(GLOB control_sources CONFIGURE_DEPENDS extras/control/board/*.cpp
                                             extras/control/messages/*.cpp
+                                            extras/control/serial/*.cpp
                                             extras/control/view/*.cpp)
 
 # One library and its test programs, one per level of test (add_host_tests() of

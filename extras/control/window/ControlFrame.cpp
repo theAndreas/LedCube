@@ -3,6 +3,7 @@
 
 #include "extras/control/window/ControlFrame.h"
 
+#include <stddef.h>
 #include <stdint.h>
 #include <wx/button.h>
 #include <wx/defs.h>
@@ -11,18 +12,24 @@
 #include <wx/frame.h>
 #include <wx/gdicmn.h>
 #include <wx/sizer.h>
+#include <wx/strconv.h>
 #include <wx/string.h>
 #include <wx/textctrl.h>
 #include <wx/timer.h>
 
 #include <algorithm>
 #include <chrono>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <system_error>
+#include <utility>
 
 #include "extras/control/messages/compose_line.h"
 #include "extras/control/messages/describe_answer.h"
 #include "extras/control/messages/message_catalog.h"
+#include "extras/control/serial/MessageLink.h"
+#include "extras/control/window/ConnectionBar.h"
 #include "extras/control/window/ControlPanel.h"
 #include "extras/control/window/CubeView.h"
 #include "extras/control/window/MessageBuilder.h"
@@ -46,12 +53,24 @@ constexpr int kOutputStyle{wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP};
 // What stands before a line sent, in the console.
 constexpr std::string_view kSent{"> "};
 constexpr std::string_view kLineEnd{"\r\n"};
+constexpr std::string_view kNoAnswer{"(no answer)"};
+constexpr char const* kSimulationStatus{"Simulated board"};
+
+// The time as a SerialBoard counts it, which may overflow.
+uint32_t ToMilliseconds(std::chrono::steady_clock::time_point time) {
+  return static_cast<uint32_t>(
+      std::chrono::duration_cast<std::chrono::milliseconds>(
+          time.time_since_epoch())
+          .count());
+}
 
 }  // namespace
 
 ControlFrame::ControlFrame(uint32_t seed)
     : wxFrame{nullptr, wxID_ANY, "LedCube"},
       cube_view_{new CubeView{this}},
+      connection_{new ConnectionBar{
+          this, [this](std::string const& path) { Connect(path); }}},
       panel_{new ControlPanel{this,
                               [this](std::string const& line) { Send(line); }}},
       builder_{new MessageBuilder{
@@ -61,9 +80,12 @@ ControlFrame::ControlFrame(uint32_t seed)
   auto* const sizer{new wxBoxSizer{wxHORIZONTAL}};
   sizer->Add(cube_view_, wxSizerFlags{1}.Expand());
   auto* const side{new wxBoxSizer{wxVERTICAL}};
+  side->Add(connection_, wxSizerFlags{}.Expand());
   side->Add(panel_, wxSizerFlags{}.Expand());
   AddConsole(*side);
   sizer->Add(side, wxSizerFlags{}.Expand());
+  CreateStatusBar();
+  SetStatusText(kSimulationStatus);
   SetSizerAndFit(sizer);
   Bind(wxEVT_TIMER, &ControlFrame::OnTimer, this);
   Bind(wxEVT_CLOSE_WINDOW, &ControlFrame::OnClose, this);
@@ -117,47 +139,137 @@ void ControlFrame::SendInput() {
   Send(line);
 }
 
-/*
- * Sends `line`, and prints it, the answer as it came, and the answer read back
- * into names. A message may change what another answers, as an effect chosen
- * ends the playlist, so the panel asks for all anew.
- */
+// Sends `line` to the board there is: the simulated one answers at once, the
+// one at the serial port at a later tick.
 void ControlFrame::Send(std::string const& line) {
-  std::string const answered{Exchange(line)};
+  Request request{line, true};
+  if (serial_board_.IsOpen()) {
+    serial_board_.Queue(std::move(request));
+  } else {
+    ShowExchange(AskSimulation(std::move(request)));
+  }
+}
+
+/*
+ * Shows an answer in the panel and, where somebody sent the message, prints the
+ * two, the answer as it came and then read back into names. Such a message may
+ * change what another answers, as an effect chosen ends the playlist, so the
+ * panel asks for all anew.
+ */
+void ControlFrame::ShowExchange(Exchange const& exchange) {
+  if (exchange.answer.has_value()) {
+    panel_->Enable();
+    panel_->Take(*exchange.answer);
+  }
+  if (!exchange.request.typed) {
+    return;
+  }
   std::string text{kSent};
-  text += line;
+  text += exchange.request.line;
   text += '\n';
-  text += answered;
+  text += exchange.answer.value_or(std::string{kNoAnswer});
   text += '\n';
-  text += DescribeAnswer(answered);
+  text += DescribeAnswer(exchange.answer.value_or(""));
   Print(text);
   RefreshPanel();
 }
 
-// Sends `line` to the board, shows the answer in the panel, and returns it
-// without its line's end.
-std::string ControlFrame::Exchange(std::string const& line) {
-  std::string answer{board_.Send(line)};
+Exchange ControlFrame::AskSimulation(Request request) {
+  std::string answer{board_.Send(request.line)};
   answer.erase(std::min(answer.find(kLineEnd), answer.size()));
-  panel_->Take(answer);
-  return answer;
+  return Exchange{std::move(request), std::move(answer)};
 }
 
-// Asks for the values of every message, unprinted, as nobody typed it.
+// Asks for the values of every message, unprinted, as nobody typed it: the
+// simulated board at once, the one at the serial port tick by tick.
 void ControlFrame::RefreshPanel() {
-  for (Message const& message : message_catalog::Messages()) {
-    Exchange(ComposeLine(message.number, {}));
-  }
   refreshed_ = Clock::now();
+  if (serial_board_.IsOpen()) {
+    round_.Restart(ToMilliseconds(refreshed_));
+    return;
+  }
+  for (Message const& message : message_catalog::Messages()) {
+    Request const request{ComposeLine(message.number, {}), false};
+    panel_->Take(AskSimulation(request).answer.value_or(""));
+  }
 }
 
+// Connects to the serial port at `path`, or to the simulated board where it is
+// empty.
+void ControlFrame::Connect(std::string const& path) {
+  if (path.empty()) {
+    ReturnToSimulation("Simulated board");
+    return;
+  }
+  GiveUpQueued();
+  std::error_code const error{
+      serial_board_.Open(path, ToMilliseconds(Clock::now()))};
+  if (error) {
+    ReturnToSimulation(path + ": " + error.message());
+    return;
+  }
+  port_ = path;
+  Print("Connected to " + port_ + "\n");
+  SetStatusText(wxString::FromUTF8(port_ + ": waiting for the board to start"));
+  // Until the board answers, as it shows the values of the one before.
+  panel_->Disable();
+  ShowCube(false);
+  RefreshPanel();
+}
+
+// Goes on with the simulated board from where it stood, and prints `reason`.
+void ControlFrame::ReturnToSimulation(std::string const& reason) {
+  GiveUpQueued();
+  serial_board_.Close();
+  panel_->Enable();
+  connection_->ShowSimulation();
+  Print(reason + '\n');
+  SetStatusText(kSimulationStatus);
+  ShowCube(true);
+  advanced_ = Clock::now();
+  RefreshPanel();
+}
+
+// Prints what was sent to the serial board and not answered, before it is left.
+void ControlFrame::GiveUpQueued() {
+  std::optional<Exchange> exchange{serial_board_.GiveUp()};
+  while (exchange.has_value()) {
+    ShowExchange(*exchange);
+    exchange = serial_board_.GiveUp();
+  }
+}
+
+// Shows or hides the cube, and fits the window to what is left.
+void ControlFrame::ShowCube(bool shown) {
+  if (cube_view_->IsShown() != shown) {
+    cube_view_->Show(shown);
+    GetSizer()->SetSizeHints(this);
+  }
+}
+
+// As Latin-1 where it is no UTF-8, as the bytes of another sketch or at
+// another baud rate may be, which would print nothing otherwise.
 void ControlFrame::Print(std::string const& text) {
-  output_->AppendText(wxString::FromUTF8(text));
+  wxString const decoded{wxString::FromUTF8(text)};
+  bool const is_utf8{!decoded.empty() || text.empty()};
+  output_->AppendText(
+      is_utf8 ? decoded : wxString{text.c_str(), wxConvISO8859_1, text.size()});
+}
+
+void ControlFrame::OnTimer(wxTimerEvent& /*event*/) {
+  Clock::time_point const now{Clock::now()};
+  if (serial_board_.IsOpen()) {
+    PollSerialBoard(now);
+    return;
+  }
+  AdvanceSimulation(now);
+  if ((now - refreshed_) >= kRefreshPanelEvery) {
+    RefreshPanel();
+  }
 }
 
 // Runs the board on by the time since the last tick, and shows what it lit.
-void ControlFrame::OnTimer(wxTimerEvent& /*event*/) {
-  Clock::time_point const now{Clock::now()};
+void ControlFrame::AdvanceSimulation(Clock::time_point now) {
   auto const passed{
       std::chrono::duration_cast<std::chrono::milliseconds>(now - advanced_)};
   // The milliseconds not run stay for the next tick, as the board runs in
@@ -172,8 +284,28 @@ void ControlFrame::OnTimer(wxTimerEvent& /*event*/) {
   if (board_.now() != before) {
     cube_view_->Draw(board_.Look(), board_.brightness());
   }
-  if ((now - refreshed_) >= kRefreshPanelEvery) {
-    RefreshPanel();
+}
+
+// Shows what the board at the serial port answered, and asks it for the values
+// of the panel in turn.
+void ControlFrame::PollSerialBoard(Clock::time_point now) {
+  std::optional<Exchange> const exchange{
+      serial_board_.Poll(ToMilliseconds(now))};
+  if (exchange.has_value()) {
+    ShowExchange(*exchange);
+    std::string const state{exchange->answer.has_value() ? ": connected"
+                                                         : ": no answer"};
+    SetStatusText(wxString::FromUTF8(port_ + state));
+  }
+  if (!serial_board_.IsOpen()) {
+    ReturnToSimulation(port_ + ": the connection is lost");
+    return;
+  }
+  std::optional<size_t> const question{
+      round_.TakeNext(ToMilliseconds(now), serial_board_.IsIdle())};
+  if (question.has_value()) {
+    Message const& message{message_catalog::Messages()[*question]};
+    serial_board_.Queue(Request{ComposeLine(message.number, {}), false});
   }
 }
 

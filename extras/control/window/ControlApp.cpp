@@ -3,8 +3,9 @@
 
 /*
  * The control program (roadmap.md W-3): the firmware of extras/firmware/ on a
- * simulated board, its cube drawn in 3D and a console for its messages, in a
- * window of wxWidgets. `make control` builds and starts it.
+ * simulated board, its cube drawn in 3D, or on a real one at a serial port,
+ * with a panel and a console for its messages, in a window of wxWidgets. `make
+ * control` builds and starts it.
  */
 
 #include "extras/control/window/ControlApp.h"
