@@ -19,6 +19,8 @@
 #include <utl/status.h>
 #include <utl/string_view.h>
 
+#include <algorithm>
+#include <array>
 #include <memory>
 #include <string>
 #include <tuple>
@@ -126,9 +128,14 @@ using AnimationTuple = WithAnimations<std::tuple>;
 // settings as the firmware starts give it, its own.
 template <size_t... Numbers>
 bool StartAtTheirOwnTimes(std::index_sequence<Numbers...> /*numbers*/) {
-  return (... && (typename std::tuple_element_t<Numbers, AnimationTuple>::Base{}
-                      .GetMillisecondsPerStep() ==
-                  kDefaultSettings.effect_speeds[Numbers]));
+  // Into an array first: GCC measures no decision of more than 64 conditions,
+  // which a fold by && over the effects would be.
+  std::array<uint16_t, sizeof...(Numbers)> const own{
+      typename std::tuple_element_t<Numbers, AnimationTuple>::Base{}
+          .GetMillisecondsPerStep()...};
+  return std::equal(own.begin(), own.end(),
+                    kDefaultSettings.effect_speeds.begin(),
+                    kDefaultSettings.effect_speeds.end());
 }
 
 // Whether any voxel of `frame` is lit.

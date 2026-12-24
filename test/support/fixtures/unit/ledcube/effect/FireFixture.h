@@ -17,6 +17,7 @@
 #include "ledcube/effect/Fire.h"
 #include "ledcube/effect/random.h"
 #include "ledcube/picture/Picture.h"
+#include "test/support/frames.h"
 
 namespace ledcube {
 
@@ -32,17 +33,6 @@ inline uint8_t SparksAt(Frame const& frame, uint8_t x, uint8_t y) {
   constexpr uint8_t kAboveTheBottom{0xFEu};
   return utl::Bit<uint8_t>::ReadBitGroup(frame.GetVoxelsZ(x, y),
                                          kAboveTheBottom);
-}
-
-// The voxels lit in layer `z` of `frame`.
-inline uint8_t CountLitInLayer(Frame const& frame, uint8_t z) {
-  uint8_t lit{0u};
-  for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    for (uint8_t x{0u}; x < kLedsPerSide; x++) {
-      lit = static_cast<uint8_t>(lit + frame.GetVoxel(x, y, z));
-    }
-  }
-  return lit;
 }
 
 // Steps `fire` `steps` times and returns how many voxels each layer above the

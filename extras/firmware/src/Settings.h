@@ -19,8 +19,8 @@
 
 namespace firmware {
 
-// The effects of the show, by their number in a message, 0 to 37.
-inline constexpr uint8_t kEffects{38u};
+// The effects of the show, by their number in a message, 0 to 65.
+inline constexpr uint8_t kEffects{66u};
 // The kinds a text runs in, by their number in a message: scrolling, flying,
 // circling, turning and arriving.
 inline constexpr uint8_t kTextKinds{5u};
@@ -98,7 +98,35 @@ inline constexpr Settings kDefaultSettings{
       ledcube::internal::SoundWaveSettings::kMillisecondsPerStep,
       ledcube::internal::DiceSettings::kMillisecondsPerStep,
       ledcube::internal::PongSettings::kMillisecondsPerStep,
-      ledcube::internal::SpinningSlabSettings::kMillisecondsPerStep}},
+      ledcube::internal::SpinningSlabSettings::kMillisecondsPerStep,
+      ledcube::internal::TwistedPlaneSettings::kMillisecondsPerStep,
+      ledcube::internal::SpinningFrameSettings::kMillisecondsPerStep,
+      ledcube::internal::WindingPlaneSettings::kMillisecondsPerStep,
+      ledcube::internal::TippingPlaneSettings::kMillisecondsPerStep,
+      ledcube::internal::FoldingPlaneSettings::kMillisecondsPerStep,
+      ledcube::internal::FillingPlanesSettings::kMillisecondsPerStep,
+      ledcube::internal::FillingBoxSettings::kMillisecondsPerStep,
+      ledcube::internal::UnfoldingVoxelSettings::kMillisecondsPerStep,
+      ledcube::internal::RisingPyramidSettings::kMillisecondsPerStep,
+      ledcube::internal::SparkleSettings::kMillisecondsPerStep,
+      ledcube::internal::TogglingPointSettings::kMillisecondsPerStep,
+      ledcube::internal::EraserSettings::kMillisecondsPerStep,
+      ledcube::internal::PressedVoxelsSettings::kMillisecondsPerStep,
+      ledcube::internal::DroppingLayerSettings::kMillisecondsPerStep,
+      ledcube::internal::SwingingBallsSettings::kMillisecondsPerStep,
+      ledcube::internal::WanderingSphereSettings::kMillisecondsPerStep,
+      ledcube::internal::LoopingBallSettings::kMillisecondsPerStep,
+      ledcube::internal::CornerCubesSettings::kMillisecondsPerStep,
+      ledcube::internal::NewtonsCradleSettings::kMillisecondsPerStep,
+      ledcube::internal::AtomSettings::kMillisecondsPerStep,
+      ledcube::internal::ChristmasTreeSettings::kMillisecondsPerStep,
+      ledcube::internal::SpinningSmileySettings::kMillisecondsPerStep,
+      ledcube::internal::CirclingArrowSettings::kMillisecondsPerStep,
+      ledcube::internal::WanderingLineSettings::kMillisecondsPerStep,
+      ledcube::internal::RipplesSettings::kMillisecondsPerStep,
+      ledcube::internal::SidewaysWaveSettings::kMillisecondsPerStep,
+      ledcube::internal::LissajousTrailSettings::kMillisecondsPerStep,
+      ledcube::internal::HilbertCurveSettings::kMillisecondsPerStep}},
     {{kMillisecondsPerScrollingColumn, kMillisecondsPerFlyingStep,
       kMillisecondsPerCirclingColumn, kMillisecondsPerTurningStep,
       kMillisecondsPerArrivingStep}},

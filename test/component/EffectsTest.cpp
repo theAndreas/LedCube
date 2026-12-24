@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // A sketch that plays the library's effects: the README's "Effects", its
-// table and the seed of their chance, and the playlist of examples/Effects.
+// table and the seed of their chance, and the playlists of the two examples.
 
 #include <avr/pgmspace.h>
 #include <gtest/gtest.h>
@@ -288,6 +288,66 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
   EXPECT_EQ(CountColumnsLighting(wave, 1u, 2u), 64u);
   EXPECT_EQ(LitLayers(plane), 0x40u);
   EXPECT_EQ(CountLit(plane), 64u);
+}
+
+/*!
+ * Test that the playlist of examples/MoreEffects, played from its loop(),
+ * plays its effects in turn, each after its transition.
+ *
+ * - 5 s in, the twisted plane lights a row of each layer, 6 voxels or more.
+ * - 12 s in, after its 8 s and a wipe of half a second, the spinning frame
+ *   lights a row of the bottom layer, and its two uprights alone of layer 3, 4
+ *   voxels at most as it moves on in a refresh.
+ */
+TEST_F(PlayingEffectsTest, PlaysTheShowOfMoreEffectsInTurn) {
+  // The table of examples/MoreEffects.
+  static constexpr utl::array<PlaylistEntry, 28> kMoreEffectsShow PROGMEM{
+      {{0u, 8u, 0u, Transition::kDissolve, 5u},
+       {1u, 8u, 0u, Transition::kWipeUp, 5u},
+       {2u, 0u, 1u, Transition::kDissolve, 5u},
+       {3u, 8u, 0u, Transition::kWipeAlongX, 5u},
+       {4u, 0u, 2u, Transition::kDissolve, 5u},
+       {5u, 0u, 1u, Transition::kWipeDown, 5u},
+       {6u, 0u, 4u, Transition::kDissolve, 5u},
+       {7u, 0u, 2u, Transition::kWipeAlongY, 5u},
+       {8u, 0u, 3u, Transition::kDissolve, 5u},
+       {9u, 0u, 2u, Transition::kWipeUp, 5u},
+       {10u, 15u, 0u, Transition::kDissolve, 5u},
+       {11u, 0u, 1u, Transition::kWipeAlongX, 5u},
+       {12u, 0u, 3u, Transition::kDissolve, 5u},
+       {13u, 0u, 2u, Transition::kWipeDown, 5u},
+       {14u, 8u, 0u, Transition::kDissolve, 5u},
+       {15u, 10u, 0u, Transition::kWipeAlongY, 5u},
+       {16u, 8u, 0u, Transition::kDissolve, 5u},
+       {17u, 0u, 3u, Transition::kWipeUp, 5u},
+       {18u, 0u, 8u, Transition::kDissolve, 5u},
+       {19u, 8u, 0u, Transition::kWipeAlongX, 5u},
+       {20u, 10u, 0u, Transition::kDissolve, 5u},
+       {21u, 10u, 0u, Transition::kWipeDown, 5u},
+       {22u, 8u, 0u, Transition::kDissolve, 5u},
+       {23u, 10u, 0u, Transition::kWipeAlongY, 5u},
+       {24u, 10u, 0u, Transition::kDissolve, 5u},
+       {25u, 8u, 0u, Transition::kWipeUp, 5u},
+       {26u, 10u, 0u, Transition::kDissolve, 5u},
+       {27u, 0u, 1u, Transition::kWipeAlongX, 5u}}};
+  Board board;
+  Start(board);
+  MoreEffectsShow show{utl::flash_span<PlaylistEntry>{kMoreEffectsShow}};
+  show.UseTransitions();
+  auto const loop{[&show, &board](uint32_t now) {
+    Discard(show.Update(board.cube(), now));
+  }};
+
+  board.Run(5000u, loop);
+  Frame const twisted{SeenOverARefresh(board, loop)};
+  board.Run(12000u - board.now(), loop);
+  Frame const outline{SeenOverARefresh(board, loop)};
+
+  EXPECT_GE(CountLitInLayer(twisted, 0u), 6u);
+  EXPECT_GE(CountLitInLayer(twisted, 3u), 6u);
+  EXPECT_GE(CountLitInLayer(outline, 0u), 6u);
+  EXPECT_GE(CountLitInLayer(outline, 3u), 2u);
+  EXPECT_LE(CountLitInLayer(outline, 3u), 4u);
 }
 
 /*!

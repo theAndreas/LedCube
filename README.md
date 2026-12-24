@@ -427,6 +427,34 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Dice` | a die of the cube's size, its twelve edges and the pips of each face, that tumbles by quarter turns about x or y, 8 to 12 of them, ever slower, and rests 3 s with a number of chance on top | by chance, 5.25 to 7.55 s |
 | `ledcube::Pong` | a ball of a voxel between two paddles of 3 x 3 voxels on the left and the right face, which follow it once it comes near and now and then miss it; the face of a miss flashes twice and the ball is served anew, until three are missed | by chance, mostly 8 to 53 s, now and then longer |
 | `ledcube::SpinningSlab` | an upright slab about two voxels thick through the central axis, symmetric about it, reaching to the walls, that turns about it | never |
+| `ledcube::TwistedPlane` | an upright plane through the central axis, twisted as a corkscrew, that turns about it | never |
+| `ledcube::SpinningFrame` | the outline of an upright plane through the central axis that turns about it | never |
+| `ledcube::WindingPlane` | an upright plane whose layers start to turn one after another and stop so too, then turn back | 5.46 s |
+| `ledcube::TippingPlane` | a plane through the center that turns about a horizontal axis, tipping over and over | never |
+| `ledcube::FoldingPlane` | an upright plane that folds as a door from one side face to the next, round the cube | 1.92 s |
+| `ledcube::FillingPlanes` | the cube filled plane by plane and emptied again, along z, then x, then y | 3.84 s |
+| `ledcube::FillingBox` | a solid box that grows from a corner, an edge or a side of chance until the cube is full, and shrinks into another | 1.5 s |
+| `ledcube::UnfoldingVoxel` | a voxel drawn out to a line, the line to a plane and the plane to the whole cube, and back | 2.1 s |
+| `ledcube::RisingPyramid` | a stepped pyramid that pushes up out of the bottom layer and sinks back into it | 1.2 s |
+| `ledcube::Sparkle` | voxels of chance that flash up, two at first, then ever more, up to 20 at once, and fewer again | 3.04 s |
+| `ledcube::TogglingPoint` | a point that wanders by chance and switches each voxel it passes, on or off | never |
+| `ledcube::Eraser` | an eraser of 2 x 2 x 2 voxels that wanders through the full cube by chance and puts out what it touches | 12 s |
+| `ledcube::PressedVoxels` | a voxel in each column, drawn apart from the bottom layer to heights of chance and pressed flat again | 1.4 s |
+| `ledcube::DroppingLayer` | the top layer that drops to the bottom row by row and rises again from its middle outward | 2.1 s |
+| `ledcube::SwingingBalls` | three balls of 2 x 2 x 2 voxels that swing through the center, one along each axis | never |
+| `ledcube::WanderingSphere` | the shell of a sphere that circles about the central axis and grows and shrinks on its way | never |
+| `ledcube::LoopingBall` | a ball of 2 x 2 x 2 voxels that falls, leaves at the bottom and comes back at the top at a place of chance | never |
+| `ledcube::CornerCubes` | eight cubes of 2 x 2 x 2 voxels in the corners that slide along the edges and pass one another | 1.44 s |
+| `ledcube::NewtonsCradle` | Newton's cradle: four balls in a row under a beam, of which the first and the last swing out in turn | 0.98 s |
+| `ledcube::Atom` | a nucleus of 2 x 2 x 2 voxels and three electrons, each on a circle across an axis of its own | never |
+| `ledcube::ChristmasTree` | a Christmas tree that turns, its lights blinking and a star at its top | never |
+| `ledcube::SpinningSmiley` | a smiley on an upright plane through the central axis that turns about it | never |
+| `ledcube::CirclingArrow` | an arrow that runs around the four side faces | never |
+| `ledcube::WanderingLine` | a line of 20 voxels that runs around the four side faces, its height wandering by chance | never |
+| `ledcube::Ripples` | three drops that fall at places of chance and spread as rings across the bottom | never |
+| `ledcube::SidewaysWave` | an upright curtain across the cube that waves sideways | never |
+| `ledcube::LissajousTrail` | a point that runs along a Lissajous curve through the cube, with a trail behind it | never |
+| `ledcube::HilbertCurve` | a Hilbert curve, one path through all the voxels, that fills the cube and then draws itself in | 10.24 s |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`
@@ -442,7 +470,8 @@ the effects place a voxel on a circle; `ledcube::ToCoordinateOnACircle()` does s
 circle about the middle, of a diameter of 0 to 7 voxels.
 
 An effect that is done ends its playlist entry, or starts anew for the entry's next run.
-`examples/Effects` plays them all in a playlist, each after a transition.
+`examples/Effects` plays those up to `SpinningSlab` in a playlist, `examples/MoreEffects` those from
+`TwistedPlane` on, as all together do not fit into the Uno's flash; each after a transition.
 
 `ledcube::AnalogClock` shows a time of day as an analog clock, upright on the front face, read
 from the front: 12 at the top, a mark at 12, 3, 6 and 9, the minute hand to the edge and the hour
@@ -654,8 +683,9 @@ What the examples take on the Uno and the Mega:
 | Brightness | 2204 | 2166 | 2454 | 2416 | 172 | 172 | 172 | 172 |
 | CirclingTime | 4404 | 4366 | 4656 | 4618 | 191 | 191 | 191 | 191 |
 | Demo | 4416 | 4378 | 4654 | 4616 | 155 | 155 | 155 | 155 |
-| Effects | 24816 | 24736 | 25092 | 25012 | 294 | 294 | 294 | 294 |
+| Effects | 24848 | 24864 | 25124 | 25140 | 294 | 294 | 294 | 294 |
 | Levels | 2792 | 2730 | 3042 | 2980 | 564 | 564 | 564 | 564 |
+| MoreEffects | 13022 | 13034 | 13286 | 13298 | 314 | 314 | 314 | 314 |
 | SelfCheck | 18652 | 14002 | 22058 | 14402 | 519 | 504 | 549 | 504 |
 | SineWave | 2234 | 2196 | 2482 | 2444 | 164 | 164 | 164 | 164 |
 | Texts | 6618 | 6580 | 6868 | 6830 | 191 | 191 | 191 | 191 |

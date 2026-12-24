@@ -69,6 +69,40 @@ inline uint8_t LitLayers(Frame const& frame) {
   return layers;
 }
 
+// The voxels `frame` lights in the layer `z`.
+inline uint8_t CountLitInLayer(Frame const& frame, uint8_t z) {
+  uint8_t lit{0u};
+  for (uint8_t y{0u}; y < kLedsPerSide; y++) {
+    for (uint8_t x{0u}; x < kLedsPerSide; x++) {
+      lit = static_cast<uint8_t>(lit + frame.GetVoxel(x, y, z));
+    }
+  }
+  return lit;
+}
+
+// The voxels of the layer `z` that both `a` and `b` light.
+inline uint8_t CountInBoth(Frame const& a, Frame const& b, uint8_t z) {
+  uint8_t lit{0u};
+  for (uint8_t y{0u}; y < kLedsPerSide; y++) {
+    for (uint8_t x{0u}; x < kLedsPerSide; x++) {
+      bool const both{(a.GetVoxel(x, y, z) != 0u) &&
+                      (b.GetVoxel(x, y, z) != 0u)};
+      lit = static_cast<uint8_t>(lit + (both ? 1u : 0u));
+    }
+  }
+  return lit;
+}
+
+// The layers in which `frame` lights the whole row along x at `y`.
+inline uint8_t CountRowsLit(Frame const& frame, uint8_t y) {
+  uint8_t rows{0u};
+  for (uint8_t z{0u}; z < kLedsPerSide; z++) {
+    bool const whole{frame.GetVoxelsX(y, z) == 0xFFu};
+    rows = static_cast<uint8_t>(rows + (whole ? 1u : 0u));
+  }
+  return rows;
+}
+
 // The planes along x `frame` lights a voxel in, plane x as bit x.
 inline uint8_t LitPlanesAlongX(Frame const& frame) {
   uint8_t planes{0u};
@@ -80,6 +114,28 @@ inline uint8_t LitPlanesAlongX(Frame const& frame) {
     }
   }
   return planes;
+}
+
+// The voxels `frame` lights in the plane across x at `x`.
+inline uint8_t CountLitAtX(Frame const& frame, uint8_t x) {
+  uint8_t lit{0u};
+  for (uint8_t z{0u}; z < kLedsPerSide; z++) {
+    for (uint8_t y{0u}; y < kLedsPerSide; y++) {
+      lit = static_cast<uint8_t>(lit + frame.GetVoxel(x, y, z));
+    }
+  }
+  return lit;
+}
+
+// The voxels `frame` lights in the plane across y at `y`.
+inline uint8_t CountLitAtY(Frame const& frame, uint8_t y) {
+  uint8_t lit{0u};
+  for (uint8_t z{0u}; z < kLedsPerSide; z++) {
+    for (uint8_t x{0u}; x < kLedsPerSide; x++) {
+      lit = static_cast<uint8_t>(lit + frame.GetVoxel(x, y, z));
+    }
+  }
+  return lit;
 }
 
 // The columns along z of `frame` that light at least `least` voxels and at
