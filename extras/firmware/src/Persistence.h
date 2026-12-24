@@ -55,14 +55,42 @@ void Seal(StoredSettings& stored);
 bool ReadStored(StoredSettings& stored);
 
 // Writes `stored` to the EEPROM, the bytes that differ alone, as each write
-// wears a cell.
+// wears a cell, and waits for it: 3.4 ms a byte, some 0.7 s for a whole block.
 void WriteStored(StoredSettings const& stored);
+
+/*
+ * A write of a block that waits for nothing: a byte a step, so that the show
+ * goes on and the serial port is read meanwhile (H-1). It keeps the block, so
+ * that what is written is of one moment.
+ */
+class StoredWrite {
+ public:
+  // Begins to write `stored`, in place of a write under way.
+  void Start(StoredSettings const& stored);
+
+  // Writes the next byte that differs, if there is one, and none while the
+  // EEPROM is busy with the one before.
+  void Step();
+
+  // Leaves what is not yet written of a write under way.
+  void Stop() { next_ = sizeof(StoredSettings); }
+
+  LEDCUBE_NODISCARD bool IsDone() const {
+    return next_ == sizeof(StoredSettings);
+  }
+
+ private:
+  StoredSettings stored_{};
+  // The index of the byte to compare next, the block's size once done.
+  size_t next_{sizeof(StoredSettings)};
+};
 
 /*
  * Keeps the settings of a Show and of TheSettings() in the EEPROM: they are
  * read from where they are kept, rather than marked as changed, so that none
- * is forgotten, and written to the bytes that differ, which the EEPROM's
- * update compares itself, so that no copy of what was written is kept.
+ * is forgotten, and compared with what the EEPROM holds, so that the bytes
+ * that differ alone are written. It takes 205 bytes of RAM on the AVR, 197 of
+ * them the block of a write under way.
  */
 template <typename Show>
 class Persistence {
@@ -82,19 +110,27 @@ class Persistence {
   }
 
   /*
-   * Every 2 s of `now`, a time of millis(), writes the settings, so that a
-   * burst of messages is one write. A new EEPROM, or one of a block this
-   * firmware does not read, takes the settings it started with at the first.
+   * Every 2 s of `now`, a time of millis(), begins to write the settings, so
+   * that a burst of messages is one write, and goes on by a byte an update; a
+   * write that takes longer than 2 s is ended first. A new EEPROM, or one of a
+   * block this firmware does not read, takes the settings it started with at
+   * the first.
    */
   void Update(uint32_t now) {
-    if ((now - checked_) >= kMillisecondsPerCheck) {
+    bool const due{(now - checked_) >= kMillisecondsPerCheck};
+    if (due && write_.IsDone()) {
       checked_ = now;
-      Save();
+      write_.Start(Gather());
     }
+    write_.Step();
   }
 
-  // Writes the settings at once, as before the cube is unplugged.
-  void Save() { WriteStored(Gather()); }
+  // Writes the settings at once, as before the cube is unplugged, and returns
+  // once they are written, so that the answer to the message says so.
+  void Save() {
+    write_.Stop();
+    WriteStored(Gather());
+  }
 
  private:
   static constexpr uint32_t kMillisecondsPerCheck{2000u};
@@ -140,6 +176,7 @@ class Persistence {
 
   utl::reference_wrapper<Show> show_;
   uint32_t checked_{0u};
+  StoredWrite write_;
 };
 
 }  // namespace firmware

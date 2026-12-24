@@ -104,6 +104,26 @@ class FirmwareTest : public ::testing::Test {
   TestShow& show() { return board_->show; }
   TestPersistence& persistence() { return board_->persistence; }
 
+  // Updates the persistence at `now` until the EEPROM holds a whole block, and
+  // returns that block: the first a write under way leaves.
+  StoredSettings FirstWholeAt(uint32_t now) {
+    StoredSettings stored{};
+    bool whole{false};
+    for (size_t pass{0u}; !whole && (pass <= sizeof(StoredSettings)); pass++) {
+      persistence().Update(now);
+      whole = ReadStored(stored);
+    }
+    return stored;
+  }
+
+  // Updates the persistence at `now` as often as loop() does until a whole
+  // block is written, a byte at a time.
+  void KeepAt(uint32_t now) {
+    for (size_t pass{0u}; pass <= sizeof(StoredSettings); pass++) {
+      persistence().Update(now);
+    }
+  }
+
  private:
   std::string SendLine(char const* line, bool too_long, uint32_t now) {
     MockSerial out;

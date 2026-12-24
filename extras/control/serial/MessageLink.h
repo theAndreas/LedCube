@@ -35,10 +35,10 @@ struct Exchange {
  * count of milliseconds, which may overflow.
  *
  * A request is sent once the one before is answered or given up after 1 s:
- * the board's port holds 64 bytes, which two lines would overrun while the
- * firmware writes its EEPROM, half a second at most. The first is sent 2 s
- * after the port was opened, as that resets an Arduino, whose bootloader reads
- * the port first.
+ * the board's port holds 63 bytes, which two lines would overrun while an
+ * effect draws, or the action save writes the EEPROM, 0.7 s at most. The first
+ * is sent 2 s after the port was opened, as that resets an Arduino, whose
+ * bootloader reads the port first.
  *
  * An answer that names another message than the one sent is dropped, as it
  * came too late for its own. Of a line longer than the firmware reads one
