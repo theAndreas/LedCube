@@ -39,6 +39,10 @@ struct Exchange {
  * firmware writes its EEPROM, half a second at most. The first is sent 2 s
  * after the port was opened, as that resets an Arduino, whose bootloader reads
  * the port first.
+ *
+ * An answer that names another message than the one sent is dropped, as it
+ * came too late for its own. Of a line longer than the firmware reads one
+ * character more than that is sent, which it answers as too long as well.
  */
 class MessageLink {
  public:
@@ -57,11 +61,17 @@ class MessageLink {
   // Returns the request that is done, once; none while it waits.
   std::optional<Exchange> TakeExchange(uint32_t now);
 
+  // Returns the first request not done, without an answer, for a board that is
+  // left; none once all are given up.
+  std::optional<Exchange> GiveUp();
+
   // Returns the next line to send, with its LF; empty while none may be sent.
   std::string TakeBytes(uint32_t now);
 
  private:
   [[nodiscard]] bool HasStarted(uint32_t now);
+  std::optional<std::string> TakeAnswer();
+  Exchange TakeFirst();
 
   // The first is the one sent, while is_waiting_.
   std::deque<Request> requests_;

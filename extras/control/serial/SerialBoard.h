@@ -36,6 +36,9 @@ class SerialBoard {
 
   [[nodiscard]] bool IsIdle() const { return link_.IsIdle(); }
 
+  // As MessageLink::GiveUp(), also once the port is closed.
+  std::optional<Exchange> GiveUp() { return link_.GiveUp(); }
+
   // Receives and sends what there is, and returns the request that is done,
   // if one is. Closes the port where its device is gone.
   std::optional<Exchange> Poll(uint32_t now);

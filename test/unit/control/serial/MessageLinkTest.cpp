@@ -125,8 +125,8 @@ TEST(MessageLinkTest, GivesAMessageUpThatIsNotAnswered) {
 }
 
 /*!
- * Test that what the board sends unasked, as an answer that comes too late,
- * is not taken for the answer to the next message.
+ * Test that what the board sends while no message waits is not taken for the
+ * answer to the next.
  */
 TEST(MessageLinkTest, DropsWhatNoMessageWaitsFor) {
   MessageLink link{Started()};
@@ -155,6 +155,76 @@ TEST(MessageLinkTest, DropsWhatFollowsAnAnswer) {
   link.Receive("2 B=7\r\n");
 
   EXPECT_EQ(AnswerOf(link.TakeExchange(kStarted)), "2 B=7");
+}
+
+/*!
+ * Test that an answer that comes too late is not taken for that of the next
+ * message, already sent, whose own answer follows.
+ */
+TEST(MessageLinkTest, SkipsTheAnswerOfAMessageGivenUp) {
+  MessageLink link{Started()};
+  link.Queue(Typed("1"));
+  link.Queue(Typed("2"));
+  ASSERT_EQ(link.TakeBytes(kStarted), "1\n");
+  ASSERT_TRUE(link.TakeExchange(kStarted + 1000u).has_value());
+  ASSERT_EQ(link.TakeBytes(kStarted + 1000u), "2\n");
+
+  link.Receive("1 R=1\r\n");
+  EXPECT_FALSE(link.TakeExchange(kStarted + 1010u).has_value());
+
+  link.Receive("2 B=7\r\n");
+  EXPECT_EQ(AnswerOf(link.TakeExchange(kStarted + 1020u)), "2 B=7");
+}
+
+/*!
+ * Test that an error without the number of a message answers the one sent.
+ */
+TEST(MessageLinkTest, TakesAnErrorAsAnAnswer) {
+  MessageLink link{Started()};
+  link.Queue(Typed("9"));
+  ASSERT_EQ(link.TakeBytes(kStarted), "9\n");
+
+  link.Receive("Error=2\r\n");
+
+  EXPECT_EQ(AnswerOf(link.TakeExchange(kStarted)), "Error=2");
+}
+
+/*!
+ * Test that of a line longer than the 50 characters the firmware reads 51 are
+ * sent, which it answers as too long as well, and that the whole line comes
+ * back with the answer.
+ */
+TEST(MessageLinkTest, CutsALineTooLongForTheBoard) {
+  MessageLink link{Started()};
+  link.Queue(Typed(std::string(20000, '2')));
+
+  EXPECT_EQ(link.TakeBytes(kStarted), std::string(51, '2') + "\n");
+
+  link.Receive("Error=1\r\n");
+  std::optional<Exchange> const exchange{link.TakeExchange(kStarted)};
+  ASSERT_TRUE(exchange.has_value());
+  EXPECT_EQ(exchange->request.line.size(), 20000u);
+}
+
+/*!
+ * Test that the messages not yet done are given up in their order, the one
+ * sent among them, each without an answer, until none is left.
+ */
+TEST(MessageLinkTest, GivesUpWhatIsNotDone) {
+  MessageLink link{Started()};
+  link.Queue(Typed("1"));
+  link.Queue(Typed("2"));
+  ASSERT_EQ(link.TakeBytes(kStarted), "1\n");
+
+  std::optional<Exchange> const first{link.GiveUp()};
+  std::optional<Exchange> const second{link.GiveUp()};
+
+  ASSERT_TRUE(first.has_value());
+  EXPECT_EQ(first->request.line, "1");
+  EXPECT_FALSE(first->answer.has_value());
+  ASSERT_TRUE(second.has_value());
+  EXPECT_EQ(second->request.line, "2");
+  EXPECT_FALSE(link.GiveUp().has_value());
 }
 
 /*!

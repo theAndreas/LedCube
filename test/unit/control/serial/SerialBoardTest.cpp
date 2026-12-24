@@ -60,6 +60,24 @@ TEST(SerialBoardTest, ClosesOnceTheDeviceIsGone) {
 }
 
 /*!
+ * Test that a message not sent before the device was gone can still be given
+ * up, so that it is not lost without a word.
+ */
+TEST(SerialBoardTest, GivesUpAMessageOnceTheDeviceIsGone) {
+  SerialDeviceFake device;
+  SerialBoard board;
+  ASSERT_FALSE(board.Open(device.path(), 0u));
+  board.Queue(Request{"2 -B7", true});
+  device.Unplug();
+  ASSERT_FALSE(board.Poll(10u).has_value());
+
+  std::optional<Exchange> const exchange{board.GiveUp()};
+
+  ASSERT_TRUE(exchange.has_value());
+  EXPECT_EQ(exchange->request.line, "2 -B7");
+}
+
+/*!
  * Test that a board opened again waits for the start again and has forgotten
  * the message not sent before.
  */

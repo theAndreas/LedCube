@@ -146,7 +146,8 @@ it, so that the note is given its id and reason or is taken out.
   does not install: after a change of `sim/` or `src/`, run `make web-build`, whose smoke test in
   Node.js checks the WebAssembly; the workflow `web.yml` runs it for every pull request.
 - **`extras/control/`, the control program** (roadmap.md W-3), `HOST_CODE` as `sim/` is: the
-  firmware on a simulated board, in a window of wxWidgets, by `make control`. Its tests lie in
+  firmware on a simulated board, or on a real one at a serial port, in a window of wxWidgets, by
+  `make control`. Its tests lie in
   `test/unit/control/` and, those that hold the catalog of the messages to the firmware,
   `test/multi_unit/control/`; a change of the firmware's messages changes the catalog with them.
   `window/` alone includes wxWidgets, and no test reaches it: what can be tested lies in the

@@ -3,8 +3,8 @@
 
 /*
  * Fuzzes what a board sends. What must hold for all bytes: a request sent
- * comes back exactly once, with the first line received as its answer, which
- * holds no LF, or with none only where no line ended.
+ * comes back exactly once, with a line received as its answer, which holds no
+ * LF, or with none, as it must where no line ended.
  */
 
 #include <stddef.h>
@@ -40,7 +40,7 @@ bool HoldsFor(std::string const& bytes) {
                       bytes.end()};
   bool const is_line{exchange->answer.value_or("").find('\n') ==
                      std::string::npos};
-  return is_line && (exchange->answer.has_value() == has_line);
+  return is_line && (has_line || !exchange->answer.has_value());
 }
 
 }  // namespace

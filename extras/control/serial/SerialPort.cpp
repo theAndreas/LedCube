@@ -73,6 +73,8 @@ std::error_code SerialPort::Open(std::string const& path) {
 
 void SerialPort::Close() {
   if (IsOpen()) {
+    // Else the host waits for a device that takes no more bytes.
+    ::tcflush(file_, TCOFLUSH);
     ::close(file_);
     file_ = -1;
   }

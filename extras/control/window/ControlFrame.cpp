@@ -158,6 +158,7 @@ void ControlFrame::Send(std::string const& line) {
  */
 void ControlFrame::ShowExchange(Exchange const& exchange) {
   if (exchange.answer.has_value()) {
+    panel_->Enable();
     panel_->Take(*exchange.answer);
   }
   if (!exchange.request.typed) {
@@ -183,8 +184,8 @@ Exchange ControlFrame::AskSimulation(Request request) {
 // simulated board at once, the one at the serial port tick by tick.
 void ControlFrame::RefreshPanel() {
   refreshed_ = Clock::now();
-  next_asked_ = 0u;
   if (serial_board_.IsOpen()) {
+    round_.Restart(ToMilliseconds(refreshed_));
     return;
   }
   for (Message const& message : message_catalog::Messages()) {
@@ -200,6 +201,7 @@ void ControlFrame::Connect(std::string const& path) {
     ReturnToSimulation("Simulated board");
     return;
   }
+  GiveUpQueued();
   std::error_code const error{
       serial_board_.Open(path, ToMilliseconds(Clock::now()))};
   if (error) {
@@ -209,19 +211,32 @@ void ControlFrame::Connect(std::string const& path) {
   port_ = path;
   Print("Connected to " + port_ + "\n");
   SetStatusText(wxString::FromUTF8(port_ + ": waiting for the board to start"));
+  // Until the board answers, as it shows the values of the one before.
+  panel_->Disable();
   ShowCube(false);
   RefreshPanel();
 }
 
 // Goes on with the simulated board from where it stood, and prints `reason`.
 void ControlFrame::ReturnToSimulation(std::string const& reason) {
+  GiveUpQueued();
   serial_board_.Close();
+  panel_->Enable();
   connection_->ShowSimulation();
   Print(reason + '\n');
   SetStatusText(kSimulationStatus);
   ShowCube(true);
   advanced_ = Clock::now();
   RefreshPanel();
+}
+
+// Prints what was sent to the serial board and not answered, before it is left.
+void ControlFrame::GiveUpQueued() {
+  std::optional<Exchange> exchange{serial_board_.GiveUp()};
+  while (exchange.has_value()) {
+    ShowExchange(*exchange);
+    exchange = serial_board_.GiveUp();
+  }
 }
 
 // Shows or hides the cube, and fits the window to what is left.
@@ -237,8 +252,8 @@ void ControlFrame::ShowCube(bool shown) {
 void ControlFrame::Print(std::string const& text) {
   wxString const decoded{wxString::FromUTF8(text)};
   bool const is_utf8{!decoded.empty() || text.empty()};
-  output_->AppendText(is_utf8 ? decoded
-                              : wxString{text.c_str(), wxConvISO8859_1});
+  output_->AppendText(
+      is_utf8 ? decoded : wxString{text.c_str(), wxConvISO8859_1, text.size()});
 }
 
 void ControlFrame::OnTimer(wxTimerEvent& /*event*/) {
@@ -271,12 +286,8 @@ void ControlFrame::AdvanceSimulation(Clock::time_point now) {
   }
 }
 
-/*
- * Shows what the board at the serial port answered. The panel asks for one
- * message at a time and only while nothing else is on its way, so that a
- * message somebody sends waits for one answer at most, and a board that does
- * not answer has no round begun anew before it is through.
- */
+// Shows what the board at the serial port answered, and asks it for the values
+// of the panel in turn.
 void ControlFrame::PollSerialBoard(Clock::time_point now) {
   std::optional<Exchange> const exchange{
       serial_board_.Poll(ToMilliseconds(now))};
@@ -290,16 +301,11 @@ void ControlFrame::PollSerialBoard(Clock::time_point now) {
     ReturnToSimulation(port_ + ": the connection is lost");
     return;
   }
-  auto const& messages{message_catalog::Messages()};
-  bool const all_asked{next_asked_ >= messages.size()};
-  if (all_asked && ((now - refreshed_) >= kRefreshPanelEvery)) {
-    RefreshPanel();
-  } else if (!all_asked && serial_board_.IsIdle()) {
-    std::string const line{ComposeLine(messages[next_asked_].number, {})};
-    serial_board_.Queue(Request{line, false});
-    ++next_asked_;
-  } else {
-    // An answer is on its way, or the values shown are fresh.
+  std::optional<size_t> const question{
+      round_.TakeNext(ToMilliseconds(now), serial_board_.IsIdle())};
+  if (question.has_value()) {
+    Message const& message{message_catalog::Messages()[*question]};
+    serial_board_.Queue(Request{ComposeLine(message.number, {}), false});
   }
 }
 

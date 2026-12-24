@@ -7,7 +7,6 @@
 #ifndef LEDCUBE_EXTRAS_CONTROL_WINDOW_CONTROLFRAME_H_
 #define LEDCUBE_EXTRAS_CONTROL_WINDOW_CONTROLFRAME_H_
 
-#include <stddef.h>
 #include <stdint.h>
 #include <wx/event.h>
 #include <wx/frame.h>
@@ -19,7 +18,9 @@
 #include <string>
 
 #include "extras/control/board/SimulatedBoard.h"
+#include "extras/control/messages/message_catalog.h"
 #include "extras/control/serial/MessageLink.h"
+#include "extras/control/serial/QuestionRound.h"
 #include "extras/control/serial/SerialBoard.h"
 #include "extras/control/window/ConnectionBar.h"
 #include "extras/control/window/ControlPanel.h"
@@ -57,6 +58,7 @@ class ControlFrame : public wxFrame {
   void RefreshPanel();
   void Connect(std::string const& path);
   void ReturnToSimulation(std::string const& reason);
+  void GiveUpQueued();
   void ShowCube(bool shown);
   void AdvanceSimulation(Clock::time_point now);
   void PollSerialBoard(Clock::time_point now);
@@ -76,9 +78,8 @@ class ControlFrame : public wxFrame {
   wxTimer timer_;
   Clock::time_point advanced_{Clock::now()};
   Clock::time_point refreshed_{Clock::now()};
-  // The message the panel asks the serial board for next, of the catalog; its
-  // size once all are asked.
-  size_t next_asked_{0u};
+  // The messages of the catalog the panel asks the serial board for.
+  QuestionRound round_{message_catalog::Messages().size()};
 };
 
 }  // namespace control
