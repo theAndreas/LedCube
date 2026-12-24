@@ -15,12 +15,13 @@ namespace internal {
 /*
  * What the interrupts of a LedCube's timer call. Apart from the timers, so that
  * a cube without one, whose sketch calls Update(), takes nothing of
- * AtmegaTimer, which has no timer on most AVRs.
+ * AtmegaTimer, which has no timer on most AVRs, nor of the STM32's
+ * HardwareTimer.
  */
 struct LayerCallbacks {
   // At the top of each count: LedCube::Update().
   void (*update)();
-  // At the count of compare match B: LedCube::Light().
+  // At the compare match, B on an AVR and 1 on an STM32: LedCube::Light().
   void (*light)();
 };
 

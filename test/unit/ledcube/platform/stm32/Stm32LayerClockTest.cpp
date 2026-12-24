@@ -134,6 +134,20 @@ TEST_F(Stm32LayerClockTest, CallsTheLightAtTheCountItIsGiven) {
 }
 
 /*!
+ * Test that LightLate() lights nothing by itself, though the count passed the
+ * compare while its interrupt was off, which leaves its flag raised.
+ */
+TEST_F(Stm32LayerClockTest, LightsNothingForAMatchBeforeTheLightWasOn) {
+  Clock::Begin(Counting());
+  EXPECT_EQ(Clock::Start(), utl::Status::Ok());
+  FireCompare(*TIM3);
+
+  Clock::LightLate(29999u);
+
+  EXPECT_EQ(lights(), 0u);
+}
+
+/*!
  * Test that a level set before Start() dims from Start() on, as the core turns
  * the interrupt of the compare off with the timer, and not on again.
  */

@@ -83,7 +83,8 @@ struct Stm32TimerOf<5u> {  // NOLINT(readability-magic-numbers)
  * AVR's LayerClock that Timer calls: its interrupt at the overflow shows a
  * layer, kLayersPerSecond times a second, and that of compare 1 lights it
  * late. The core gives both the same priority, so that neither interrupts the
- * other, as on the AVR.
+ * other, as on the AVR. Where interrupts are held off until both wait, the core
+ * calls the light first, and that layer stays dark until the next.
  *
  * The functions keep their bodies here, against F-2, as those of LayerClock: a
  * source would take a timer of the chip for every sketch.

@@ -76,6 +76,9 @@ using BoardLayerClock = LayerClock<Number>;
  * timer to a frequency of its own. The Servo library and `tone()` take the
  * timers that the board's variant names TIMER_SERVO and TIMER_TONE, TIM11 and
  * TIM10 on the Black Pill; a cube takes another.
+ * `noTone(pin, true)` turns off the interrupt that TIM10 shares with TIM1, and
+ * stops a cube on `Timer<1>` there: call `noTone(pin)`, or take another timer
+ * for the cube.
  *
  * It dims the cube as well: its interrupt of a compare match lights each layer
  * late, for the time the brightness asks, and calls Light(), see
