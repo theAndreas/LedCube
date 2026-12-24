@@ -28,6 +28,7 @@
 #include "ledcube/hardware/OutputPin.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/hardware/layer_callbacks.h"
+#include "ledcube/hardware/layer_state.h"
 #include "ledcube/hardware/oe_pulse.h"
 #include "ledcube/picture/Picture.h"
 #include "ledcube/picture/level.h"

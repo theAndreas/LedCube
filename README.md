@@ -66,30 +66,25 @@ calls of `Update()` to the sketch, at a steady pace, as on another board.
 
 ### On an STM32
 
-The library compiles for the Black Pill, an STM32F411CE, with the core
+The library is built for the Black Pill, an STM32F411CE, with the core
 [STM32duino](https://github.com/stm32duino/Arduino_Core_STM32) 3.1.0: every effect, text and
-transition, as on the AVR. It has not run on the board yet. It has no timer of its own there, so the
-cube shows each layer at the full brightness, without `SetBrightness()` or levels per voxel, and
-the sketch calls `Update()` from a `HardwareTimer` of the core; `examples/Stm32` does:
+transition, as on the AVR. It has not run on the board yet. A sketch is the same as on the Uno:
+`ledcube::Timer<1>` is TIM1 there, calls `Update()` and dims the cube through `SetBrightness()`,
+and `ledcube::Timer<2>` to `ledcube::Timer<5>` take TIM2 to TIM5, where the chip has them.
+With the chain at the core's `MOSI`, `SCK` and `SS`, PA7, PA5 and PA4 on the Black Pill, the
+examples run on either board without a change, but for `Demo`, `Levels` and `SelfCheck`, which
+take what only an AVR has:
 
 ```cpp
-ledcube::LedCube<PA7, PA5, PA4> cube;
-HardwareTimer layer_timer;
-
-void ShowLayer() { cube.Update(); }
-
-void setup() {
-  cube.Begin();
-  ledcube::Discard(cube.Start());  // cannot fail after Begin()
-  layer_timer.setup(TIM3);
-  layer_timer.setOverflow(800, HERTZ_FORMAT);  // a layer each: 100 frames a second
-  layer_timer.attachInterrupt(ShowLayer);
-  layer_timer.resume();
-}
+ledcube::LedCube<MOSI, SCK, SS, ledcube::Timer<1>> cube;
 ```
 
-The pins go through the core's `digitalWrite()`, and `LEDCUBE_USE_SPI` stays 0, as it takes the SPI of
-an AVR. The 74HC595 at 5 V take more for HIGH than the 3.3 V of an STM32: SER, SRCLK and RCLK each
+The levels per voxel of `BamTimer`, the finer brightness of `OeTimer` and `LEDCUBE_USE_SPI` stay
+the AVR's. The pins go through the core's `digitalWrite()`; how long `Update()` takes by it, and so
+how dark the lowest levels get, is still to be measured. `analogWrite()` no longer works on the pins
+of the timer taken; `tone()` and the Servo library take others.
+
+The 74HC595 at 5 V take more for HIGH than the 3.3 V of an STM32: SER, SRCLK and RCLK each
 go through a buffer with TTL inputs at 5 V, as a 74AHCT125. The Arduino IDE warns that Utl names the
 AVR alone as its architecture; it compiles all the same.
 
@@ -109,7 +104,7 @@ define to a library, so set the switch in `src/ledcube/config.h`; with arduino-c
 
 ### Brightness
 
-A cube given a timer that dims, `ledcube::Timer<1>` on the Uno, takes 16 levels of
+A cube given a timer that dims, `ledcube::Timer<1>`, takes 16 levels of
 brightness, from 0, dark, to `ledcube::kMaxBrightness`, 15, the full, which it starts at. Each level
 lights a layer for a share of its 1.25 ms, by the lightness of CIE 1931, so that each step looks as
 large as the one before: level 8 lights it a fifth of the time, level 1 for 9 µs. Below the full,

@@ -1,0 +1,98 @@
+// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include "HardwareTimer.h"
+
+#include <stdint.h>
+
+#include <array>
+#include <cstdlib>
+#include <utility>
+
+std::array<TIM_TypeDef, 5> mock_timers{};
+
+namespace {
+
+constexpr uint32_t kTimerClock{96000000u};
+constexpr uint32_t kCountsOf16Bits{0x10000u};
+
+// As the core's Error_Handler(), which never returns.
+void Require(bool holds) {
+  if (!holds) {
+    // NOLINTNEXTLINE(bugprone-unsafe-functions): 18.5.2, a test has to fail
+    std::abort();
+  }
+}
+
+}  // namespace
+
+void FireUpdate(TIM_TypeDef const& timer) {
+  if (timer.counts && timer.update_interrupts) {
+    timer.on_update();
+  }
+}
+
+void FireCompare(TIM_TypeDef const& timer) {
+  if (timer.counts && timer.compare_interrupts) {
+    timer.on_compare();
+  }
+}
+
+void HardwareTimer::setup(TIM_TypeDef* instance) {
+  Require(timer_ == nullptr);
+  timer_ = instance;
+}
+
+void HardwareTimer::pause() {
+  timer_->counts = false;
+  timer_->update_interrupts = false;
+  timer_->compare_interrupts = false;
+}
+
+void HardwareTimer::resume() {
+  timer_->update_interrupts = static_cast<bool>(timer_->on_update);
+  timer_->counts = true;
+}
+
+// The smallest prescaler whose count holds the period, as the core takes it.
+void HardwareTimer::setOverflow(uint32_t overflow, TimerFormat_t format) {
+  Require(format == HERTZ_FORMAT);
+  uint32_t const cycles{kTimerClock / overflow};
+  uint32_t const prescaler{(cycles / kCountsOf16Bits) + 1u};
+  timer_->ARR = (cycles / prescaler) - 1u;
+}
+
+uint32_t HardwareTimer::getOverflow() { return timer_->ARR + 1u; }
+
+void HardwareTimer::setCount(uint32_t counter) { timer_->CNT = counter; }
+
+void HardwareTimer::setCaptureCompare(uint32_t channel, uint32_t compare) {
+  Require(channel == 1u);
+  timer_->CCR1 = compare;
+}
+
+void HardwareTimer::attachInterrupt(callback_function_t callback) {
+  if (!timer_->on_update) {
+    timer_->update_interrupts = true;
+  }
+  timer_->on_update = std::move(callback);
+}
+
+void HardwareTimer::attachInterrupt(uint32_t channel,
+                                    callback_function_t callback) {
+  Require(channel == 1u);
+  if (!timer_->on_compare) {
+    timer_->compare_interrupts = true;
+  }
+  timer_->on_compare = std::move(callback);
+}
+
+bool HardwareTimer::manageIT(uint32_t channel, ChannelITConfig_t config) {
+  Require(channel == 1u);
+  if (config != CLEAR_IT) {
+    timer_->compare_interrupts = (config == ENABLE_IT);
+  }
+  return timer_->compare_interrupts;
+}
+
+bool HardwareTimer::isRunning() { return timer_->counts; }

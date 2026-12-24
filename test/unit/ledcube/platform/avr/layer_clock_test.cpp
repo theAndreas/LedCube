@@ -1,8 +1,6 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "ledcube/platform/avr/layer_clock.h"
-
 #include <avr/interrupt.h>
 #include <avr/io.h>
 #include <gtest/gtest.h>
@@ -199,7 +197,7 @@ TEST_F(LayerClockTest, ReadsTheCount) {
  * Test that a share of 0 is lit at the top, where the next layer darkens it.
  */
 TEST_F(LayerClockTest, LightsALayerOfNoTimeAtTheEndOfTheCount) {
-  EXPECT_EQ(ToLightAt(0u), 19999u);
+  EXPECT_EQ(Clock::ToLightAt(0u), 19999u);
 }
 
 /*!
@@ -207,7 +205,7 @@ TEST_F(LayerClockTest, LightsALayerOfNoTimeAtTheEndOfTheCount) {
  * the top.
  */
 TEST_F(LayerClockTest, LightsALayerOfHalfTheTimeInTheMiddleOfTheCount) {
-  EXPECT_EQ(ToLightAt(32768u), 9999u);
+  EXPECT_EQ(Clock::ToLightAt(32768u), 9999u);
 }
 
 /*!
@@ -215,7 +213,7 @@ TEST_F(LayerClockTest, LightsALayerOfHalfTheTimeInTheMiddleOfTheCount) {
  * from 0 on.
  */
 TEST_F(LayerClockTest, LightsALayerOfTheLongestTimeAtTheStartOfTheCount) {
-  EXPECT_EQ(ToLightAt(65535u), 0u);
+  EXPECT_EQ(Clock::ToLightAt(65535u), 0u);
 }
 
 }  // namespace

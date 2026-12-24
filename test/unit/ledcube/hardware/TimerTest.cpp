@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "ledcube/platform/avr/Timer.h"
+#include "ledcube/hardware/Timer.h"
 
 #include <avr/interrupt.h>
 #include <avr/io.h>
@@ -11,7 +11,7 @@
 
 #include "ledcube/Error.h"
 #include "ledcube/hardware/brightness.h"
-#include "test/support/fixtures/unit/ledcube/platform/avr/TimerFixture.h"
+#include "test/support/fixtures/unit/ledcube/hardware/TimerFixture.h"
 #include "test/support/timer1.h"
 
 namespace ledcube {

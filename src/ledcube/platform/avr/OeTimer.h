@@ -24,6 +24,7 @@
 #include "ledcube/hardware/OutputPin.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/hardware/layer_callbacks.h"
+#include "ledcube/hardware/layer_state.h"
 #include "ledcube/hardware/oe_pulse.h"
 #include "ledcube/platform/avr/layer_clock.h"
 
@@ -115,7 +116,7 @@ class OeTimer {
     // then all of the new one at once.
     uint16_t const lit_fraction{internal::ToFineLitFraction(level)};
     uint8_t const pulse_loops{ToPulseLoops(lit_fraction)};
-    uint16_t const light_at{internal::ToLightAt(lit_fraction)};
+    uint16_t const light_at{Clock::ToLightAt(lit_fraction)};
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
       internal::LevelsBelowFull() =
           static_cast<uint8_t>(kMaxBrightness - level);
