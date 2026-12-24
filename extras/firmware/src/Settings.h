@@ -48,8 +48,7 @@ struct Settings {
   }
 };
 
-// The times of a step of the kinds of text, as examples/ScrollingText and its
-// like run them.
+// The times of a step of the kinds of text, as examples/Texts runs them.
 inline constexpr uint16_t kMillisecondsPerScrollingColumn{80u};
 inline constexpr uint16_t kMillisecondsPerFlyingStep{60u};
 inline constexpr uint16_t kMillisecondsPerCirclingColumn{80u};

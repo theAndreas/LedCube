@@ -480,8 +480,8 @@ the front face from the right to the left, a column each step, and is done once 
 front and the left are those the transformations name: `ShiftForward()` moves towards x = 0, the
 front, and `ShiftLeft()` towards y = 0, the left, so the text comes in at y = 7. It draws in
 `kFontSprite5x8`, a dark column after each glyph; the text is UTF-8, so the umlauts and the degree
-sign are written as they are, and a character the font lacks is left out. `examples/ScrollingText`
-plays it, again each time it is done:
+sign are written as they are, and a character the font lacks is left out. A sketch plays it, again
+each time it is done:
 
 ```cpp
 ledcube::Player<ledcube::ScrollingText> player;
@@ -497,7 +497,7 @@ void loop() {
 `ledcube::FlyingText`, beside it, flies the characters of a text one after another from the back of
 the cube to its front: each appears in the middle of the back plane, flies a plane forward each
 step, holds at the front for 8 steps, and the next appears at the back; once the last has held, it
-is done. It draws in the same font, from the same UTF-8. `examples/FlyingText` plays it:
+is done. It draws in the same font, from the same UTF-8:
 
 ```cpp
 ledcube::Player<ledcube::FlyingText> player;
@@ -513,8 +513,7 @@ void loop() {
 `ledcube::CirclingText` runs a text once round the cube as a belt, across its four side faces: it
 comes in at the right of the front face as `ScrollingText` does, runs on round the corner across
 the left side, the back and the right side, so that it reads from outside on each face, and is done
-once it has gone round and left where it came in. It draws in the same font, from the same UTF-8.
-`examples/CirclingText` plays it:
+once it has gone round and left where it came in. It draws in the same font, from the same UTF-8:
 
 ```cpp
 ledcube::Player<ledcube::CirclingText> player;
@@ -550,8 +549,7 @@ the pair about the cube's upright axis: it holds for 8 steps, then turns a quart
 step along the belt `CirclingText` runs on, so that in 7 steps each character has gone round a
 corner onto the next side face. After four quarters the pair is back where it started, and the
 next takes its place; the last character of an odd number turns alone. Once the last pair has gone
-round, it is done. It draws in the same font, from the same UTF-8. `examples/TurningCharacters`
-plays it:
+round, it is done. It draws in the same font, from the same UTF-8:
 
 ```cpp
 ledcube::Player<ledcube::TurningCharacters> player;
@@ -569,8 +567,7 @@ corner of the front and the left face, runs a column each step along the left si
 corner onto the back, along the belt `CirclingText` runs on, until it stands in the middle of the
 back, read from the front. From there it flies to the front as with `FlyingText`, and flashes
 there three times, each a step dark and a step lit; then the next comes in. Once the last has
-flashed, it is done. It draws in the same font, from the same UTF-8. `examples/ArrivingText` plays
-it:
+flashed, it is done. It draws in the same font, from the same UTF-8:
 
 ```cpp
 ledcube::Player<ledcube::ArrivingText> player;
@@ -582,6 +579,8 @@ void loop() {
   ledcube::Discard(player.Update(cube, millis()));
 }
 ```
+
+`examples/Texts` plays these five texts one after another.
 
 Each of these texts runs a text in RAM as well, as one a sketch writes or a message brings:
 `ledcube::RamScrollingText`, `RamFlyingText`, `RamCirclingText`, `RamTurningCharacters` and
@@ -654,18 +653,14 @@ What the examples take on the Uno and the Mega:
 | Example | Flash, uno/default | Flash, uno/spi | Flash, mega/default | Flash, mega/spi | RAM, uno/default | RAM, uno/spi | RAM, mega/default | RAM, mega/spi |
 |---|---|---|---|---|---|---|---|---|
 | AnalogClock | 3166 | 3128 | 3418 | 3380 | 172 | 172 | 172 | 172 |
-| ArrivingText | 3778 | 3740 | 4026 | 3988 | 179 | 179 | 179 | 179 |
 | Brightness | 2204 | 2166 | 2454 | 2416 | 172 | 172 | 172 | 172 |
-| CirclingText | 4150 | 4112 | 4398 | 4360 | 182 | 182 | 182 | 182 |
 | CirclingTime | 4404 | 4366 | 4656 | 4618 | 191 | 191 | 191 | 191 |
 | Demo | 4416 | 4378 | 4654 | 4616 | 155 | 155 | 155 | 155 |
 | Effects | 24816 | 24736 | 25092 | 25012 | 294 | 294 | 294 | 294 |
-| FlyingText | 3576 | 3538 | 3824 | 3786 | 178 | 178 | 178 | 178 |
 | Levels | 2792 | 2730 | 3042 | 2980 | 564 | 564 | 564 | 564 |
-| ScrollingText | 4212 | 4174 | 4456 | 4418 | 182 | 182 | 182 | 182 |
 | SelfCheck | 18652 | 14002 | 22058 | 14402 | 519 | 504 | 549 | 504 |
 | SineWave | 2234 | 2196 | 2482 | 2444 | 164 | 164 | 164 | 164 |
-| TurningCharacters | 3864 | 3826 | 4112 | 4074 | 184 | 184 | 184 | 184 |
+| Texts | 6618 | 6580 | 6868 | 6830 | 191 | 191 | 191 | 191 |
 <!-- /sizes -->
 
 ## Developing

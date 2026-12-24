@@ -29,6 +29,15 @@ namespace ledcube {
 using TextPlayer = Player<ScrollingText, FlyingText, CirclingText, CirclingTime,
                           TurningCharacters, ArrivingText, RamScrollingText>;
 
+// The texts examples/Texts plays, in its order.
+enum class ExampleText : uint8_t {
+  kScrolling,
+  kFlying,
+  kCircling,
+  kTurning,
+  kArriving
+};
+
 // What a cube shows at each of the first 40 steps of a text.
 using Steps = utl::array<Frame, 40>;
 
@@ -46,7 +55,7 @@ class TextTest : public CleanBoard {
       {kFront, kLeft, kBack, kRight}};
 
   /*
-   * The loop() of examples/ScrollingText, FlyingText, CirclingText,
+   * The loop() the README gives ScrollingText, FlyingText, CirclingText,
    * TurningCharacters and ArrivingText: it starts `Text` of `args` on `player`
    * at the start and each time it is done, and updates it on the cube of
    * `board`.
@@ -60,6 +69,42 @@ class TextTest : public CleanBoard {
       }
       Discard(player.Update(board.cube(), now));
     };
+  }
+
+  /*
+   * The loop() of examples/Texts: at the start and each time a text is done, it
+   * starts the text `next` names on `player`, each of `args`, and names the one
+   * after it, and updates it on the cube of `board`.
+   */
+  template <typename... Args>
+  static auto StartingTheNextOnceDone(Board& board, TextPlayer& player,
+                                      ExampleText& next, Args... args) {
+    return [&board, &player, &next, args...](uint32_t now) {
+      if (player.IsDone()) {
+        next = StartExampleText(player, next, args...);
+      }
+      Discard(player.Update(board.cube(), now));
+    };
+  }
+
+  // Runs `board` with `loop` until the text `player` plays is done and ten
+  // steps of 100 ms into the next, and returns what the cube shows there.
+  template <typename Loop>
+  static Frame SeeTenStepsIntoTheNext(Board& board, TextPlayer const& player,
+                                      Loop const& loop) {
+    RunUntilDone(board, player, loop);
+    board.Run(1050u, loop);
+    return SeenOverARefresh(board, loop);
+  }
+
+  // What a board of its own shows ten steps of 100 ms into `Text` of an "A".
+  template <typename Text>
+  static Frame SeeTenStepsAlone() {
+    Board board;
+    Start(board);
+    TextPlayer player;
+    player.Start<Text>(F("A"), uint16_t{100u});
+    return SeeAtStep(board, player, 100u, 10u);
   }
 
   // The loop() of examples/CirclingTime: as above, CirclingTime started with
@@ -140,6 +185,36 @@ class TextTest : public CleanBoard {
   }
 
  private:
+  // Starts `text` of `args` on `player`, and returns the one after it.
+  template <typename... Args>
+  static ExampleText StartExampleText(TextPlayer& player, ExampleText text,
+                                      Args... args) {
+    ExampleText next{ExampleText::kScrolling};
+    switch (text) {
+      case ExampleText::kScrolling:
+        player.Start<ScrollingText>(args...);
+        next = ExampleText::kFlying;
+        break;
+      case ExampleText::kFlying:
+        player.Start<FlyingText>(args...);
+        next = ExampleText::kCircling;
+        break;
+      case ExampleText::kCircling:
+        player.Start<CirclingText>(args...);
+        next = ExampleText::kTurning;
+        break;
+      case ExampleText::kTurning:
+        player.Start<TurningCharacters>(args...);
+        next = ExampleText::kArriving;
+        break;
+      case ExampleText::kArriving:
+        player.Start<ArrivingText>(args...);
+        next = ExampleText::kScrolling;
+        break;
+    }
+    return next;
+  }
+
   // `face` if the column at `x` and `y` of `frame` lights a voxel, else 0.
   static uint8_t Lit(Frame const& frame, uint8_t x, uint8_t y, uint8_t face) {
     return (GlyphColumnAt(frame, x, y) != 0u) ? face : 0u;
