@@ -51,8 +51,10 @@ struct Ball {
 
 void DrawBall(Frame& frame, Ball ball) {
   auto const z{static_cast<uint8_t>(kRestingZ + ball.up)};
-  DrawBar(frame, Voxel{kFirstX, ball.y, z},
-          Voxel{kLastX, ball.y, static_cast<uint8_t>(z + 1u)});
+  auto const above{static_cast<uint8_t>(z + 1u)};
+  Voxel const from{kFirstX, ball.y, z};
+  Voxel const to{kLastX, ball.y, above};
+  DrawBar(frame, from, to);
 }
 
 }  // namespace

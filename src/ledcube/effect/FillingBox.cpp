@@ -30,8 +30,8 @@ void DrawBoxAt(Frame& frame, internal::BoxPlace place, uint8_t size) {
     return whole ? kLastCoordinate : static_cast<uint8_t>(size - 1u);
   }};
   Voxel const corner{internal::CornerVoxel(place.corner)};
-  Voxel const opposite{internal::Opposite(
-      corner, Voxel{reach(Axis::kX), reach(Axis::kY), reach(Axis::kZ)})};
+  Voxel const inward{reach(Axis::kX), reach(Axis::kY), reach(Axis::kZ)};
+  Voxel const opposite{internal::Opposite(corner, inward)};
   // Cannot fail: both corners lie within the cube, and the style is named.
   DrawBox(frame, corner, opposite, BoxStyle::kFilled);
 }
