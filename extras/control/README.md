@@ -2,9 +2,8 @@
 
 A program for the PC, in a window of wxWidgets, that controls the firmware of
 [extras/firmware](../firmware) by the messages of
-[docs/serial-commands.md](../../docs/serial-commands.md). For now it runs the firmware itself, on
-a simulated board, as Wordclock's simulator runs its own; the serial port to a real cube is the
-next step (roadmap.md W-4).
+[docs/serial-commands.md](../../docs/serial-commands.md): the firmware on a simulated board, which
+it runs itself, or that on a real cube, through a serial port.
 
 ```bash
 make control
@@ -54,6 +53,27 @@ values that are one of several, as the effects, the kinds of text and the action
 **Insert** writes the line into the console's input, where it can still be changed before it is
 sent.
 
+## A real cube
+
+**Board**, above the panel, chooses what the messages go to: the simulated board, with which the
+program starts, or a serial port. The list shows the ports at USB, `/dev/ttyACM0` or
+`/dev/ttyUSB0` on Linux, `/dev/cu.usbmodem...` or `/dev/cu.usbserial...` on macOS; the path of
+another can be typed. **Connect** opens the port shown, and the status bar says whether the board
+answers.
+
+Opening the port resets an Arduino, so the cube starts anew, with the settings its EEPROM keeps,
+and the first message goes 2 s later. The panel and the console then work as with the simulated
+board, which stands still meanwhile; its cube is hidden, as the firmware does not send what the
+real one shows. A message the board does not answer within a second is printed with
+`(no answer)`. Where the cable is pulled, the program says so and goes back to the simulated
+board, which goes on from where it stood.
+
+- **Permission denied:** on Linux the user has to be in the group of the port, `dialout` on
+  Debian and Ubuntu.
+- **One program at a time:** close the Serial Monitor, or the two take each other's answers.
+- **In the dev container** a port is there only where the container was given it, as the variant
+  "LedCube (Linux, with the Arduino)" does with `/dev/ttyUSB0`.
+
 ## How it works
 
 - [board/](board) runs the firmware's show, messages and settings, the same code as on the Mega,
@@ -66,6 +86,10 @@ sent.
   the panel and the dialog are built from and the answers are read back through; the numbers of the messages and
   the counts of the effects and of the kinds of text are the firmware's own, the names are
   written beside them, and the tests hold them to the firmware.
+- [serial/](serial) talks to a real board: the port by the terminals of POSIX, and the messages one
+  after another, each once the one before is answered or given up, as the board's port holds 64
+  bytes and the firmware reads none while it writes its EEPROM. The tests reach it through a
+  pseudo-terminal of the host in place of a board.
 - [view/](view) computes where each voxel lies in the window and its colour.
 - [window/](window) is the window of wxWidgets, the one part the tests do not reach.
 
@@ -73,6 +97,8 @@ The tests lie in [test/unit/control/](../../test/unit/control), and those that h
 the firmware in [test/multi_unit/control/](../../test/multi_unit/control).
 
 ## What it cannot show
+
+With the simulated board:
 
 - **No real time.** The board runs as fast as the host computes it, paced by a timer of the
   window, which a desktop keeps to as it can; what happens within a layer, as the pulse at OE,
