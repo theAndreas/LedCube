@@ -11,7 +11,6 @@
 #include <stdint.h>
 #include <utl/bit.h>
 
-#include <bitset>
 #include <string>
 
 #include "ledcube/Frame.h"
@@ -88,16 +87,6 @@ inline Frame DrawnAfter(Pong& pong, uint16_t steps) {
   Frame frame;
   pong.Draw(frame);
   return frame;
-}
-
-// The voxels lit in the plane at `y`.
-inline uint8_t CountLitAtY(Frame const& frame, uint8_t y) {
-  uint8_t lit{0u};
-  for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    lit = static_cast<uint8_t>(
-        lit + std::bitset<kLedsPerSide>{frame.GetVoxelsX(y, z)}.count());
-  }
-  return lit;
 }
 
 // Of `serves` serves of a new Pong each, those toward either face.

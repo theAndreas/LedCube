@@ -3,7 +3,8 @@
 
 /*!
  * \file
- * \brief OnTheCircle(), the voxel on a circle about the central axis.
+ * \brief OnTheCircle(), the voxel on a circle about the central axis, and
+ *        DrawDiameter(), the line across it.
  */
 
 #ifndef LEDCUBE_SRC_LEDCUBE_EFFECT_CIRCLE_H_
@@ -22,6 +23,13 @@ namespace internal {
  * effects that turn about the axis.
  */
 Voxel OnTheCircle(uint8_t angle, uint8_t z);
+
+/*
+ * Lights the line of layer `z` through the central axis from `angle` to the
+ * angle opposite, for the planes that turn about the axis. Pre: `z` lies
+ * within the cube.
+ */
+void DrawDiameter(Frame& frame, uint8_t angle, uint8_t z);
 
 }  // namespace internal
 }  // namespace ledcube

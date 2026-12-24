@@ -11,58 +11,90 @@
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Playlist.h"
+#include "ledcube/effect/Atom.h"
 #include "ledcube/effect/BitPatterns.h"
 #include "ledcube/effect/BouncingBall.h"
 #include "ledcube/effect/BouncingBox.h"
 #include "ledcube/effect/BouncingPlane.h"
 #include "ledcube/effect/Bubbles.h"
+#include "ledcube/effect/ChristmasTree.h"
+#include "ledcube/effect/CirclingArrow.h"
+#include "ledcube/effect/CornerCubes.h"
 #include "ledcube/effect/CosineSurface.h"
 #include "ledcube/effect/DiagonalPlane.h"
 #include "ledcube/effect/Dice.h"
 #include "ledcube/effect/DigitalRain.h"
+#include "ledcube/effect/DroppingLayer.h"
 #include "ledcube/effect/Equalizer.h"
+#include "ledcube/effect/Eraser.h"
 #include "ledcube/effect/FallingBlocks.h"
+#include "ledcube/effect/FillingBox.h"
+#include "ledcube/effect/FillingPlanes.h"
 #include "ledcube/effect/Fire.h"
+#include "ledcube/effect/FoldingPlane.h"
 #include "ledcube/effect/Fountain.h"
 #include "ledcube/effect/GrowingBox.h"
 #include "ledcube/effect/Heartbeat.h"
 #include "ledcube/effect/Helix.h"
+#include "ledcube/effect/HilbertCurve.h"
 #include "ledcube/effect/Hourglass.h"
 #include "ledcube/effect/LifeHistory.h"
 #include "ledcube/effect/Lightning.h"
+#include "ledcube/effect/LissajousTrail.h"
+#include "ledcube/effect/LoopingBall.h"
 #include "ledcube/effect/NestedCubes.h"
+#include "ledcube/effect/NewtonsCradle.h"
 #include "ledcube/effect/PendulumWave.h"
 #include "ledcube/effect/Pong.h"
+#include "ledcube/effect/PressedVoxels.h"
 #include "ledcube/effect/PulsingCube.h"
 #include "ledcube/effect/PulsingSphere.h"
 #include "ledcube/effect/Rain.h"
 #include "ledcube/effect/RandomFill.h"
+#include "ledcube/effect/Ripples.h"
+#include "ledcube/effect/RisingPyramid.h"
 #include "ledcube/effect/SettlingSnow.h"
+#include "ledcube/effect/SidewaysWave.h"
 #include "ledcube/effect/SineWave.h"
 #include "ledcube/effect/SlidingCubes.h"
 #include "ledcube/effect/SoundWave.h"
+#include "ledcube/effect/Sparkle.h"
+#include "ledcube/effect/SpinningFrame.h"
 #include "ledcube/effect/SpinningPlane.h"
 #include "ledcube/effect/SpinningSlab.h"
+#include "ledcube/effect/SpinningSmiley.h"
 #include "ledcube/effect/Splash.h"
 #include "ledcube/effect/Swarm.h"
+#include "ledcube/effect/SwingingBalls.h"
+#include "ledcube/effect/TippingPlane.h"
+#include "ledcube/effect/TogglingPoint.h"
 #include "ledcube/effect/Tornado.h"
 #include "ledcube/effect/TurningSlices.h"
 #include "ledcube/effect/TurningWireframe.h"
+#include "ledcube/effect/TwistedPlane.h"
+#include "ledcube/effect/UnfoldingVoxel.h"
 #include "ledcube/effect/UpAndDown.h"
+#include "ledcube/effect/WanderingLine.h"
+#include "ledcube/effect/WanderingSphere.h"
+#include "ledcube/effect/WindingPlane.h"
 #include "test/support/board.h"
 
 namespace ledcube {
 
 // The effects of the README's "Effects", SineWave and those of its table.
-using Effects =
-    ::testing::Types<SineWave, CosineSurface, BouncingPlane, PulsingCube,
-                     PulsingSphere, SpinningPlane, Helix, PendulumWave,
-                     BouncingBall, Heartbeat, Rain, RandomFill, Lightning,
-                     Splash, DigitalRain, UpAndDown, Hourglass, Equalizer,
-                     FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane,
-                     NestedCubes, Tornado, Fire, BitPatterns, TurningWireframe,
-                     Fountain, SettlingSnow, Bubbles, SlidingCubes, LifeHistory,
-                     TurningSlices, Swarm, SoundWave, Dice, Pong, SpinningSlab>;
+using Effects = ::testing::Types<
+    SineWave, CosineSurface, BouncingPlane, PulsingCube, PulsingSphere,
+    SpinningPlane, Helix, PendulumWave, BouncingBall, Heartbeat, Rain,
+    RandomFill, Lightning, Splash, DigitalRain, UpAndDown, Hourglass, Equalizer,
+    FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane, NestedCubes, Tornado,
+    Fire, BitPatterns, TurningWireframe, Fountain, SettlingSnow, Bubbles,
+    SlidingCubes, LifeHistory, TurningSlices, Swarm, SoundWave, Dice, Pong,
+    SpinningSlab, TwistedPlane, SpinningFrame, WindingPlane, TippingPlane,
+    FoldingPlane, FillingPlanes, FillingBox, UnfoldingVoxel, RisingPyramid,
+    Sparkle, TogglingPoint, Eraser, PressedVoxels, DroppingLayer, SwingingBalls,
+    WanderingSphere, LoopingBall, CornerCubes, NewtonsCradle, Atom,
+    ChristmasTree, SpinningSmiley, CirclingArrow, WanderingLine, Ripples,
+    SidewaysWave, LissajousTrail, HilbertCurve>;
 
 // An effect, and the milliseconds after which the README's table says it is
 // done.
@@ -82,14 +114,23 @@ using FiniteEffects =
                      Finite<Hourglass, 6600u>, Finite<GrowingBox, 1500u>,
                      Finite<BouncingBox, 5000u>, Finite<DiagonalPlane, 2100u>,
                      Finite<NestedCubes, 560u>, Finite<BitPatterns, 12800u>,
-                     Finite<TurningWireframe, 20480u>>;
+                     Finite<TurningWireframe, 20480u>,
+                     Finite<WindingPlane, 5460u>, Finite<FoldingPlane, 1920u>,
+                     Finite<FillingPlanes, 3840u>, Finite<FillingBox, 1500u>,
+                     Finite<UnfoldingVoxel, 2100u>,
+                     Finite<RisingPyramid, 1200u>, Finite<Sparkle, 3040u>,
+                     Finite<Eraser, 12000u>, Finite<PressedVoxels, 1400u>,
+                     Finite<DroppingLayer, 2100u>, Finite<CornerCubes, 1440u>,
+                     Finite<NewtonsCradle, 980u>, Finite<HilbertCurve, 10240u>>;
 
 // The effects the table says are never done.
-using EndlessEffects =
-    ::testing::Types<SineWave, CosineSurface, SpinningPlane, Helix, Rain,
-                     DigitalRain, Equalizer, FallingBlocks, Tornado, Fire,
-                     Fountain, Bubbles, LifeHistory, TurningSlices, Swarm,
-                     SoundWave, SpinningSlab>;
+using EndlessEffects = ::testing::Types<
+    SineWave, CosineSurface, SpinningPlane, Helix, Rain, DigitalRain, Equalizer,
+    FallingBlocks, Tornado, Fire, Fountain, Bubbles, LifeHistory, TurningSlices,
+    Swarm, SoundWave, SpinningSlab, TwistedPlane, SpinningFrame, TippingPlane,
+    TogglingPoint, SwingingBalls, WanderingSphere, LoopingBall, Atom,
+    ChristmasTree, SpinningSmiley, CirclingArrow, WanderingLine, Ripples,
+    SidewaysWave, LissajousTrail>;
 
 // The playlist of examples/Effects, its effects in its order.
 using EffectsShow =
@@ -100,6 +141,16 @@ using EffectsShow =
              NestedCubes, Tornado, Fire, BitPatterns, TurningWireframe,
              Fountain, SettlingSnow, Bubbles, SlidingCubes, LifeHistory,
              TurningSlices, Swarm, SoundWave, Dice, Pong, SpinningSlab>;
+
+// The playlist of examples/MoreEffects, its effects in its order.
+using MoreEffectsShow =
+    Playlist<TwistedPlane, SpinningFrame, WindingPlane, TippingPlane,
+             FoldingPlane, FillingPlanes, FillingBox, UnfoldingVoxel,
+             RisingPyramid, Sparkle, TogglingPoint, Eraser, PressedVoxels,
+             DroppingLayer, SwingingBalls, WanderingSphere, LoopingBall,
+             CornerCubes, NewtonsCradle, Atom, ChristmasTree, SpinningSmiley,
+             CirclingArrow, WanderingLine, Ripples, SidewaysWave,
+             LissajousTrail, HilbertCurve>;
 
 template <typename Effect>
 class EffectsTest : public CleanBoard {};
