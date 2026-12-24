@@ -27,18 +27,19 @@ namespace internal {
 
 /*
  * The timer of the chip that `Number` names, TIM1 to TIM5: those with four
- * compares, of which not every chip has each. The core keeps others for its
- * tone() and Servo, TIM10 and TIM11 on the STM32F411CE.
+ * compares, of which not every chip has each. Which ones the core takes for its
+ * tone() and Servo, the board's variant says: TIM10 and TIM11 on the Black
+ * Pill, but TIM2 and TIM3 on the Blue Pill.
  */
 template <uint8_t Number>
 struct Stm32TimerOf {
-  static_assert(Number == 0u,
-                "LedCube: the timer is one of TIM1 to TIM5 that the chip has");
+  static constexpr bool kExists{false};
 };
 
 #ifdef TIM1
 template <>
 struct Stm32TimerOf<1u> {
+  static constexpr bool kExists{true};
   static void SetUp(HardwareTimer& timer) { timer.setup(TIM1); }
 };
 #endif
@@ -46,6 +47,7 @@ struct Stm32TimerOf<1u> {
 #ifdef TIM2
 template <>
 struct Stm32TimerOf<2u> {
+  static constexpr bool kExists{true};
   static void SetUp(HardwareTimer& timer) { timer.setup(TIM2); }
 };
 #endif
@@ -53,6 +55,7 @@ struct Stm32TimerOf<2u> {
 #ifdef TIM3
 template <>
 struct Stm32TimerOf<3u> {
+  static constexpr bool kExists{true};
   static void SetUp(HardwareTimer& timer) { timer.setup(TIM3); }
 };
 #endif
@@ -60,6 +63,7 @@ struct Stm32TimerOf<3u> {
 #ifdef TIM4
 template <>
 struct Stm32TimerOf<4u> {
+  static constexpr bool kExists{true};
   static void SetUp(HardwareTimer& timer) { timer.setup(TIM4); }
 };
 #endif
@@ -69,6 +73,7 @@ struct Stm32TimerOf<4u> {
 // constant kTimer5 would say no more (T-11).
 template <>
 struct Stm32TimerOf<5u> {  // NOLINT(readability-magic-numbers)
+  static constexpr bool kExists{true};
   static void SetUp(HardwareTimer& timer) { timer.setup(TIM5); }
 };
 #endif
@@ -85,6 +90,9 @@ struct Stm32TimerOf<5u> {  // NOLINT(readability-magic-numbers)
  */
 template <uint8_t Number>
 class Stm32LayerClock {
+  static_assert(Stm32TimerOf<Number>::kExists,
+                "LedCube: the timer is one of TIM1 to TIM5 that the chip has");
+
  public:
   /*
    * Sets the timer up for the layers, stopped, with what its two interrupts
@@ -100,8 +108,11 @@ class Stm32LayerClock {
     }
     timer.pause();
     timer.setOverflow(kLayersPerSecond, HERTZ_FORMAT);
+    Callbacks() = callbacks;
+    // The first light turns its interrupt on with the flag as it stands, raised
+    // since the count and the compare met at 0.
+    timer.manageIT(kLight, CLEAR_IT);
     // A function is kept within the std::function: no heap (M-1).
-    timer.attachInterrupt(callbacks.update);
     timer.attachInterrupt(kLight, callbacks.light);
     // On from the first light on, though nothing may dim; Start() turns it on
     // where a layer is lit late.
@@ -118,6 +129,10 @@ class Stm32LayerClock {
       return Error::kWrongState;
     }
     timer.setCount(0u);
+    // Attached anew, which clears the flag that a compare or an overflow set
+    // while the timer stood has raised: the first layer would come at once.
+    timer.detachInterrupt();
+    timer.attachInterrupt(Callbacks().update);
     timer.resume();
     // Turned off by pause(), and not on again by resume().
     if (LightsLate()) {
@@ -176,6 +191,12 @@ class Stm32LayerClock {
     // NOLINTNEXTLINE(bugprone-dynamic-static-initializers): M-5, as said above
     static HardwareTimer timer;
     return timer;
+  }
+
+  // What the interrupts call, kept for Start().
+  static LayerCallbacks& Callbacks() {
+    static LayerCallbacks callbacks{nullptr, nullptr};
+    return callbacks;
   }
 
   static bool& IsSetUp() {

@@ -81,8 +81,9 @@ ledcube::LedCube<MOSI, SCK, SS, ledcube::Timer<1>> cube;
 
 The levels per voxel of `BamTimer`, the finer brightness of `OeTimer` and `LEDCUBE_USE_SPI` stay
 the AVR's. The pins go through the core's `digitalWrite()`; how long `Update()` takes by it, and so
-how dark the lowest levels get, is still to be measured. `analogWrite()` no longer works on the pins
-of the timer taken; `tone()` and the Servo library take others.
+how dark the lowest levels get, is still to be measured. Leave the pins of the timer taken without
+`analogWrite()`: it sets the timer to a frequency of its own, and the cube's pace and brightness
+with it. `tone()` and the Servo library take other timers on the Black Pill, TIM10 and TIM11.
 
 The 74HC595 at 5 V take more for HIGH than the 3.3 V of an STM32: SER, SRCLK and RCLK each
 go through a buffer with TTL inputs at 5 V, as a 74AHCT125. The Arduino IDE warns that Utl names the

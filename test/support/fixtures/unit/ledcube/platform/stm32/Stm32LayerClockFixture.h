@@ -32,10 +32,13 @@ bool Takes(TIM_TypeDef const& timer) {
 class Stm32LayerClockTest : public ::testing::Test {
  protected:
   using Clock = Stm32LayerClock<3u>;
+  using ClockOfTim4 = Stm32LayerClock<4u>;
 
   void SetUp() override {
     updates() = 0u;
     lights() = 0u;
+    // TearDown() resets it, whichever timer the test takes.
+    Clock::Begin(Ignoring());
   }
 
   void TearDown() override { ResetStm32Timer<Clock>(*TIM3); }

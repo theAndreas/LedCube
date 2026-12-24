@@ -70,6 +70,31 @@ TEST_F(Stm32LayerClockTest, StartsAtTheBottomOfTheCount) {
 }
 
 /*!
+ * Test that Start() calls no update by itself, though the core left the flag of
+ * one behind: a compare set while the timer stands makes it.
+ */
+TEST_F(Stm32LayerClockTest, ShowsTheFirstLayerOnlyAtTheFirstOverflow) {
+  Clock::Begin(Counting());
+  Clock::Stop();
+  Clock::LightLate(29999u);
+
+  EXPECT_EQ(Clock::Start(), utl::Status::Ok());
+
+  EXPECT_EQ(updates(), 0u);
+}
+
+/*!
+ * Test that the first Begin() of a timer calls no light, though the count and
+ * the compare match at 0: the cube is not ready for it yet. TIM4, as a timer
+ * is begun for the first time but once in a program.
+ */
+TEST_F(Stm32LayerClockTest, LightsNoLayerInTheFirstBegin) {
+  ClockOfTim4::Begin(Counting());
+
+  EXPECT_EQ(lights(), 0u);
+}
+
+/*!
  * Test that Start() on a timer that runs already fails.
  */
 TEST_F(Stm32LayerClockTest, RefusesToStartATimerThatRuns) {

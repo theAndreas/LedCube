@@ -24,23 +24,39 @@ void Require(bool holds) {
   }
 }
 
-}  // namespace
-
-void FireUpdate(TIM_TypeDef const& timer) {
-  if (timer.counts && timer.update_interrupts) {
+// Calls for each flag whose interrupt is on, and clears it, as the chip does
+// once either comes.
+void Serve(TIM_TypeDef& timer) {
+  if (timer.compare_flag && timer.compare_interrupts) {
+    timer.compare_flag = false;
+    timer.on_compare();
+  }
+  if (timer.update_flag && timer.update_interrupts) {
+    timer.update_flag = false;
     timer.on_update();
   }
 }
 
-void FireCompare(TIM_TypeDef const& timer) {
-  if (timer.counts && timer.compare_interrupts) {
-    timer.on_compare();
+}  // namespace
+
+void FireUpdate(TIM_TypeDef& timer) {
+  if (timer.counts) {
+    timer.update_flag = true;
+    Serve(timer);
+  }
+}
+
+void FireCompare(TIM_TypeDef& timer) {
+  if (timer.counts) {
+    timer.compare_flag = true;
+    Serve(timer);
   }
 }
 
 void HardwareTimer::setup(TIM_TypeDef* instance) {
   Require(timer_ == nullptr);
   timer_ = instance;
+  RefreshIfNotRunning();
 }
 
 void HardwareTimer::pause() {
@@ -52,6 +68,7 @@ void HardwareTimer::pause() {
 void HardwareTimer::resume() {
   timer_->update_interrupts = static_cast<bool>(timer_->on_update);
   timer_->counts = true;
+  Serve(*timer_);
 }
 
 // The smallest prescaler whose count holds the period, as the core takes it.
@@ -60,6 +77,7 @@ void HardwareTimer::setOverflow(uint32_t overflow, TimerFormat_t format) {
   uint32_t const cycles{kTimerClock / overflow};
   uint32_t const prescaler{(cycles / kCountsOf16Bits) + 1u};
   timer_->ARR = (cycles / prescaler) - 1u;
+  RefreshIfNotRunning();
 }
 
 uint32_t HardwareTimer::getOverflow() { return timer_->ARR + 1u; }
@@ -69,30 +87,54 @@ void HardwareTimer::setCount(uint32_t counter) { timer_->CNT = counter; }
 void HardwareTimer::setCaptureCompare(uint32_t channel, uint32_t compare) {
   Require(channel == 1u);
   timer_->CCR1 = compare;
+  RefreshIfNotRunning();
 }
 
 void HardwareTimer::attachInterrupt(callback_function_t callback) {
-  if (!timer_->on_update) {
+  bool const is_first{!timer_->on_update};
+  timer_->on_update = std::move(callback);
+  if (is_first) {
+    timer_->update_flag = false;
     timer_->update_interrupts = true;
   }
-  timer_->on_update = std::move(callback);
 }
 
 void HardwareTimer::attachInterrupt(uint32_t channel,
                                     callback_function_t callback) {
   Require(channel == 1u);
-  if (!timer_->on_compare) {
-    timer_->compare_interrupts = true;
-  }
+  bool const is_first{!timer_->on_compare};
   timer_->on_compare = std::move(callback);
+  if (is_first) {
+    timer_->compare_interrupts = true;
+    Serve(*timer_);
+  }
+}
+
+void HardwareTimer::detachInterrupt() {
+  timer_->update_interrupts = false;
+  timer_->on_update = nullptr;
 }
 
 bool HardwareTimer::manageIT(uint32_t channel, ChannelITConfig_t config) {
   Require(channel == 1u);
-  if (config != CLEAR_IT) {
+  if (config == CLEAR_IT) {
+    timer_->compare_flag = false;
+  } else {
     timer_->compare_interrupts = (config == ENABLE_IT);
+    Serve(*timer_);
   }
   return timer_->compare_interrupts;
 }
 
 bool HardwareTimer::isRunning() { return timer_->counts; }
+
+void HardwareTimer::RefreshIfNotRunning() {
+  if (timer_->counts) {
+    return;
+  }
+  timer_->CNT = 0u;
+  timer_->compare_flag = timer_->compare_flag || (timer_->CCR1 == 0u);
+  // The core keeps the update quiet where its interrupt is on.
+  timer_->update_flag = !timer_->update_interrupts;
+  Serve(*timer_);
+}

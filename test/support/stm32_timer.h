@@ -23,6 +23,8 @@ void ResetStm32Timer(TIM_TypeDef& timer) {
   Clock::Stop();
   timer.CNT = 0u;
   timer.CCR1 = 0u;
+  timer.update_flag = false;
+  timer.compare_flag = false;
 }
 
 }  // namespace ledcube

@@ -18,7 +18,8 @@
 /*
  * A timer of the chip: the registers the library writes, by ST's names, and
  * its two interrupts, the update at the overflow and that of compare 1, each
- * whether it is on and what it calls.
+ * whether it is on, its flag and what it calls. A flag raised while its
+ * interrupt is off stays, and calls once the interrupt is turned on.
  */
 // NOLINTNEXTLINE(readability-identifier-naming)
 struct TIM_TypeDef {
@@ -31,6 +32,8 @@ struct TIM_TypeDef {
   bool counts{false};
   bool update_interrupts{false};
   bool compare_interrupts{false};
+  bool update_flag{false};
+  bool compare_flag{false};
   std::function<void()> on_update;
   std::function<void()> on_compare;
 };
@@ -50,9 +53,10 @@ extern std::array<TIM_TypeDef, 5> mock_timers;
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define TIM5 (&std::get<4>(mock_timers))
 
-// The interrupts, as the chip raises them: only where they are on.
-void FireUpdate(TIM_TypeDef const& timer);
-void FireCompare(TIM_TypeDef const& timer);
+// The overflow and the match of compare 1, as a timer that counts comes to
+// them: each raises its flag, and calls where its interrupt is on.
+void FireUpdate(TIM_TypeDef& timer);
+void FireCompare(TIM_TypeDef& timer);
 
 // The core's names, of which the library uses these alone.
 // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class,readability-identifier-naming)
@@ -65,7 +69,10 @@ using callback_function_t = std::function<void()>;
  * As the core's: setup() once, or the program ends, as its Error_Handler()
  * does; pause() turns every interrupt off, and resume() turns that of the
  * update alone on again; a first callback turns its interrupt on, a later one
- * leaves it as it is. The channel is 1, the one the library takes.
+ * leaves it as it is, and neither resume() nor the first callback of a compare
+ * clears the flag. A new overflow or compare of a timer that stands makes an
+ * update, which raises the flag of the update, and that of a compare at 0. The
+ * channel is 1, the one the library takes.
  */
 class HardwareTimer {
  public:
@@ -86,11 +93,16 @@ class HardwareTimer {
   // NOLINTNEXTLINE(readability-identifier-naming)
   void attachInterrupt(uint32_t channel, callback_function_t callback);
   // NOLINTNEXTLINE(readability-identifier-naming)
+  void detachInterrupt();
+  // NOLINTNEXTLINE(readability-identifier-naming)
   bool manageIT(uint32_t channel, ChannelITConfig_t config);
   // NOLINTNEXTLINE(readability-identifier-naming)
   bool isRunning();
 
  private:
+  // As the core's refresh() where the timer stands.
+  void RefreshIfNotRunning();
+
   TIM_TypeDef* timer_{nullptr};
 };
 
