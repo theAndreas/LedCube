@@ -60,10 +60,10 @@ class ControlFrame : public wxFrame {
   void ReturnToSimulation(std::string const& reason);
   void GiveUpQueued();
   void ShowCube(bool shown);
-  void AdvanceSimulation(Clock::time_point now);
-  void PollSerialBoard(Clock::time_point now);
   void Print(std::string const& text);
   void OnTimer(wxTimerEvent& event);
+  void AdvanceSimulation(Clock::time_point now);
+  void PollSerialBoard(Clock::time_point now);
   void OnClose(wxCloseEvent& event);
 
   SimulatedBoard board_;

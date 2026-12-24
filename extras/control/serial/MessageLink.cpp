@@ -45,8 +45,17 @@ void MessageLink::Queue(Request request) {
 }
 
 void MessageLink::Receive(std::string_view bytes) {
+  std::string_view rest{bytes};
+  if (is_skipping_) {
+    size_t const end{rest.find('\n')};
+    if (end == std::string_view::npos) {
+      return;
+    }
+    rest.remove_prefix(end + 1u);
+    is_skipping_ = false;
+  }
   if (is_waiting_) {
-    received_ += bytes;
+    received_ += rest;
   }
 }
 
@@ -59,6 +68,8 @@ std::optional<Exchange> MessageLink::TakeExchange(uint32_t now) {
   if (!answer.has_value() && !is_late) {
     return std::nullopt;
   }
+  // What is left without an answer is a line cut by the end of its time.
+  is_skipping_ = !answer.has_value() && !received_.empty();
   Exchange exchange{TakeFirst()};
   exchange.answer = std::move(answer);
   return exchange;
@@ -71,13 +82,21 @@ std::optional<Exchange> MessageLink::GiveUp() {
   return TakeFirst();
 }
 
-// Ends the first request, of which there has to be one, without an answer.
-Exchange MessageLink::TakeFirst() {
-  Exchange exchange{std::move(requests_.front()), std::nullopt};
-  requests_.pop_front();
-  received_.clear();
-  is_waiting_ = false;
-  return exchange;
+std::string MessageLink::TakeBytes(uint32_t now) {
+  if (is_waiting_ || requests_.empty() || !HasStarted(now)) {
+    return "";
+  }
+  is_waiting_ = true;
+  sent_at_ = now;
+  std::string bytes{requests_.front().line.substr(0u, kMostSent)};
+  bytes += '\n';
+  return bytes;
+}
+
+// Kept once true, as the clock comes round to the time of the opening again.
+bool MessageLink::HasStarted(uint32_t now) {
+  has_started_ = has_started_ || ((now - opened_at_) >= kMillisecondsToStart);
+  return has_started_;
 }
 
 // Takes the lines received up to the one that answers the request sent.
@@ -98,21 +117,13 @@ std::optional<std::string> MessageLink::TakeAnswer() {
   return std::nullopt;
 }
 
-std::string MessageLink::TakeBytes(uint32_t now) {
-  if (is_waiting_ || requests_.empty() || !HasStarted(now)) {
-    return "";
-  }
-  is_waiting_ = true;
-  sent_at_ = now;
-  std::string bytes{requests_.front().line.substr(0u, kMostSent)};
-  bytes += '\n';
-  return bytes;
-}
-
-// Kept once true, as the clock comes round to the time of the opening again.
-bool MessageLink::HasStarted(uint32_t now) {
-  has_started_ = has_started_ || ((now - opened_at_) >= kMillisecondsToStart);
-  return has_started_;
+// Ends the first request, of which there has to be one, without an answer.
+Exchange MessageLink::TakeFirst() {
+  Exchange exchange{std::move(requests_.front()), std::nullopt};
+  requests_.pop_front();
+  received_.clear();
+  is_waiting_ = false;
+  return exchange;
 }
 
 }  // namespace control

@@ -80,6 +80,8 @@ class MessageLink {
   uint32_t sent_at_{0u};
   bool has_started_{false};
   bool is_waiting_{false};
+  // Up to the end of the line, the rest of an answer that came too late.
+  bool is_skipping_{false};
 };
 
 }  // namespace control

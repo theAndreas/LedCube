@@ -177,6 +177,26 @@ TEST(MessageLinkTest, SkipsTheAnswerOfAMessageGivenUp) {
 }
 
 /*!
+ * Test that the rest of an answer cut by the end of its time is dropped, not
+ * taken for the answer to the next message, as it no longer begins with a
+ * number.
+ */
+TEST(MessageLinkTest, SkipsTheRestOfAnAnswerCutByItsTime) {
+  MessageLink link{Started()};
+  link.Queue(Typed("1"));
+  link.Queue(Typed("2"));
+  ASSERT_EQ(link.TakeBytes(kStarted), "1\n");
+  link.Receive("1 R");
+  ASSERT_TRUE(link.TakeExchange(kStarted + 1000u).has_value());
+  ASSERT_EQ(link.TakeBytes(kStarted + 1000u), "2\n");
+
+  link.Receive("=");
+  link.Receive("1\r\n2 B=7\r\n");
+
+  EXPECT_EQ(AnswerOf(link.TakeExchange(kStarted + 1010u)), "2 B=7");
+}
+
+/*!
  * Test that an error without the number of a message answers the one sent.
  */
 TEST(MessageLinkTest, TakesAnErrorAsAnAnswer) {
