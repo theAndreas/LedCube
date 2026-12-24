@@ -4,6 +4,80 @@ What changed in each version of LedCube, and what a user of the library has to d
 What the next version brings is in `changelog.d/`, an entry for each change, until its release
 gathers them here: `make changelog`, with `VERSION=` for the first one.
 
+## v0.4.0
+
+Against v0.3.0, two changes ask a sketch to change: the timers of a cube are renamed and come from
+AtmegaTimer, which a sketch installs beside Utl and which owns their interrupts, and the time of a
+step is asked of an effect rather than of its class. New are the Arduino Mega 2560 with its Timer3
+to Timer5, a speed for each effect, texts from RAM, and a playlist that shuffles up to 64 entries,
+skips one and goes back to the order of its table.
+
+What a sketch changes:
+
+- **AtmegaTimer 0.3.0:** a sketch installs it, as `library.properties` pins it. It owns the
+  interrupts of the timer it runs: a sketch removes the `ISR(TIMER1_COMPA_vect)` and
+  `ISR(TIMER1_COMPB_vect)` it wrote for the cube, as the second no longer links beside
+  AtmegaTimer's.
+- **The timers:** `ledcube::Atmega328pTimer1` is now `ledcube::Timer<1>`, `Atmega328pTimer1Oe<9>`
+  `OeTimer<1, 9>`, `Atmega328pTimer1Bam` `BamTimer<1>` and `Atmega328pTimer1OeBam<9>`
+  `OeBamTimer<1, 9>`. A sketch no longer calls their `Begin()`: `LedCube::Begin()` sets the timer
+  up, stopped, `Start()` starts it and `Stop()` stops it. A cube that was given no timer and
+  whose sketch called `Update()` from Timer1's interrupt is given `ledcube::Timer<1>` instead.
+- **Begin() of a second cube:** a timer drives the cube `Begin()` was called on last; the one
+  before keeps its state but is no longer updated.
+- **SetBrightness():** before `Begin()` it returns `ledcube::Error::kWrongState`, as the timer takes
+  the level only once it is set up.
+- **Start():** it returns `ledcube::Error::kWrongState` as well where the timer runs already,
+  started by another than the cube.
+- **`GetMillisecondsPerStep()` of an effect** is a member function now, no longer `static` nor
+  `constexpr`: a sketch that called it on the class, as `ledcube::Rain::GetMillisecondsPerStep()`,
+  calls it on an effect.
+
+What is new:
+
+- **The Mega:** the library is built and checked for `arduino:avr:mega` as well as for the Uno, and
+  its timers, `Timer`, `OeTimer`, `BamTimer` and `OeBamTimer`, are there as on the Uno. It writes
+  the pins of the Mega through their port registers, as on the Uno, so that `Update()` keeps to its
+  time.
+- **Timer3 to Timer5:** on the Mega, `Timer<3>`, `Timer<4>` and `Timer<5>`, and the other timers
+  by those numbers, take the timers the ATmega2560 alone has, so that a sketch keeps Timer1 for
+  the Servo library or `analogWrite()` on pins 11 and 12.
+- **The hardware SPI on the Mega:** with `LEDCUBE_USE_SPI`, SER and SRCLK are at D51 and D52, and
+  RCLK at any other pin but D50, best at D53.
+- **The examples:** they take the chain at the core's `MOSI`, `SCK` and `SS`, D11, D13 and D10 on
+  the Uno as before and D51, D52 and D53 on the Mega.
+- **The speed of an effect:** each effect takes the time of a step in milliseconds in its
+  constructor, and keeps its own pace where it is made without one:
+  `player.Start<ledcube::Rain>(uint16_t{30})` lets the rain fall at 30 ms a step rather than its
+  60; 0 steps it at each `Update()`. A playlist makes its effects by their default constructors, at
+  their own pace, as before.
+- **A text in RAM:** `ledcube::RamScrollingText`, `RamFlyingText`, `RamCirclingText`,
+  `RamTurningCharacters` and `RamArrivingText` take a `utl::string_view`, as of a text a sketch
+  writes or a message brings. The text keeps a view of it, not a copy: it stays as it is until the
+  text is done. `ledcube::ScrollingText` and the other four keep their names and read from flash,
+  as `F()` gives it.
+- **A playlist of 64 entries:** `Shuffle()` and `SetFavourite()` take a table of up to 64 entries,
+  rather than 32, and refuse one only beyond that.
+- **Skip:** `Playlist::Skip()` ends the entry that plays, or the transition into it, at the next
+  `Update()`, which starts the next entry, in order or drawn.
+- **Back in order:** `Playlist::PlayInOrder()` plays the entries in the order of the table again
+  once `Shuffle()` played them in an order of chance, from the entry after the one that plays.
+
+What it costs, on the Uno:
+
+- **In all**, the examples take some 710 to 860 bytes more flash than at v0.3.0, `Effects`, which
+  plays the most, some 1460, and 12 to 21 bytes more RAM: most of it is AtmegaTimer's setup of the
+  timer and its two interrupts.
+- **The timers:** Timer1 counts each cycle, 20000 a layer at 16 MHz, rather than 2500 at a prescaler
+  of 8; the levels light as long as before. Level 1 of `Timer<1>` lights a layer some 40 µs
+  bit-banged, not 38, as each interrupt takes some 25 cycles more for the call through
+  AtmegaTimer.
+- **An effect** keeps its time of a step in 2 bytes of RAM.
+- **A playlist** takes 8 bytes more RAM for the entries played and those left out, while a sketch
+  that shuffles takes some 300 bytes of flash less than before.
+- **A text** takes flash only for the kind a sketch uses, from flash or from RAM.
+- The README's table gives each example's flash and RAM, on the Uno and on the Mega.
+
 ## v0.3.0
 
 Against v0.2.0, three changes ask a sketch to change: the functions of a frame that take
