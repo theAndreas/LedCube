@@ -111,15 +111,17 @@ TEST(MessageCatalogTest, FindsNoNameOfAValueBeyondThem) {
 
 /*!
  * Test that the effect is named by one name for each effect of the firmware,
- * the first and the last as examples/Effects plays them.
+ * the first and the last of examples/Effects and the last of
+ * examples/MoreEffects in their places.
  */
 TEST(MessageCatalogTest, NamesEachEffectOfTheFirmware) {
   Option const& effect{EffectOption()};
 
   EXPECT_EQ(effect.value_names.size(), firmware::kEffects);
-  EXPECT_EQ(effect.maximum, 37u);
+  EXPECT_EQ(effect.maximum, 65u);
   EXPECT_EQ(effect.value_names[0], "Sine wave");
   EXPECT_EQ(effect.value_names[37], "Spinning slab");
+  EXPECT_EQ(effect.value_names[65], "Hilbert curve");
 }
 
 /*!

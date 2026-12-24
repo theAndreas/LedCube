@@ -23,8 +23,9 @@ constexpr uint16_t kMagic{0x4C43u};
  * layout is not read as this one; the firmware then starts on its own
  * settings, as it has no way to convert one.
  *   1  the first layout
+ *   2  the speeds of 66 effects, no longer 38
  */
-constexpr uint8_t kVersion{1u};
+constexpr uint8_t kVersion{2u};
 
 // Where the block lies in the EEPROM.
 constexpr uintptr_t kAddress{0u};
