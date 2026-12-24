@@ -1,11 +1,11 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// What the tests of test/unit/ledcube/hardware/OeBamTimerTest.cpp
+// What the tests of test/unit/ledcube/platform/avr/OeBamTimerTest.cpp
 // share.
 
-#ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_OEBAMTIMERFIXTURE_H_
-#define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_OEBAMTIMERFIXTURE_H_
+#ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_PLATFORM_AVR_OEBAMTIMERFIXTURE_H_
+#define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_PLATFORM_AVR_OEBAMTIMERFIXTURE_H_
 
 #include <avr/io.h>
 #include <gtest/gtest.h>
@@ -19,13 +19,13 @@
 #include "Arduino.h"
 // For LEDCUBE_USE_SPI.
 #include "ledcube/config.h"  // IWYU pragma: keep
-#include "ledcube/hardware/BamTimer.h"
-#include "ledcube/hardware/OeBamTimer.h"
 #include "ledcube/hardware/ShiftRegisterChain.h"
 #include "ledcube/hardware/brightness.h"
-#include "ledcube/hardware/layer_clock.h"
 #include "ledcube/picture/Pen.h"
 #include "ledcube/picture/Picture.h"
+#include "ledcube/platform/avr/BamTimer.h"
+#include "ledcube/platform/avr/OeBamTimer.h"
+#include "ledcube/platform/avr/layer_clock.h"
 #include "sim/Hc595Chain.h"
 #include "test/support/timer1.h"
 
@@ -242,4 +242,4 @@ class OeBamTimerSameLevelTest
 
 }  // namespace ledcube
 
-#endif  // LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_OEBAMTIMERFIXTURE_H_
+#endif  // LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_PLATFORM_AVR_OEBAMTIMERFIXTURE_H_

@@ -6,7 +6,7 @@
 // Expected: the timer is one of 16 bits, Timer1, or Timer3 to Timer5
 
 #include "ledcube/LedCube.h"
-#include "ledcube/hardware/Timer.h"
+#include "ledcube/platform/avr/Timer.h"
 
 void Case() {
   ledcube::LedCube<11, 13, 10, ledcube::Timer<2>> cube;

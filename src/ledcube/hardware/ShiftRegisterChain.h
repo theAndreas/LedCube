@@ -19,7 +19,7 @@
 #include "ledcube/config.h"  // IWYU pragma: keep
 #include "ledcube/hardware/OutputPin.h"
 #if LEDCUBE_USE_SPI
-#include "ledcube/hardware/AvrSpi.h"
+#include "ledcube/platform/avr/AvrSpi.h"
 #endif
 
 namespace ledcube {

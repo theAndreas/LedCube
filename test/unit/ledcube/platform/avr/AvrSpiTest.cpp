@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "ledcube/hardware/AvrSpi.h"
+#include "ledcube/platform/avr/AvrSpi.h"
 
 #include <avr/io.h>
 #include <gtest/gtest.h>
@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "Arduino.h"
-#include "test/support/fixtures/unit/ledcube/hardware/AvrSpiFixture.h"
+#include "test/support/fixtures/unit/ledcube/platform/avr/AvrSpiFixture.h"
 
 namespace ledcube::internal {
 namespace {

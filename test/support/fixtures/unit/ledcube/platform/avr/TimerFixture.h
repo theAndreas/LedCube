@@ -1,17 +1,17 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// What the tests of test/unit/ledcube/hardware/TimerTest.cpp share.
+// What the tests of test/unit/ledcube/platform/avr/TimerTest.cpp share.
 
-#ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_TIMERFIXTURE_H_
-#define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_TIMERFIXTURE_H_
+#ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_PLATFORM_AVR_TIMERFIXTURE_H_
+#define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_PLATFORM_AVR_TIMERFIXTURE_H_
 
 #include <gtest/gtest.h>
 #include <stdint.h>
 
-#include "ledcube/hardware/Timer.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/hardware/layer_callbacks.h"
+#include "ledcube/platform/avr/Timer.h"
 #include "test/support/timer1.h"
 
 namespace ledcube {
@@ -42,4 +42,4 @@ class TimerTest : public ::testing::Test {
 
 }  // namespace ledcube
 
-#endif  // LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_TIMERFIXTURE_H_
+#endif  // LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_PLATFORM_AVR_TIMERFIXTURE_H_

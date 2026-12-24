@@ -1,10 +1,10 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// What the tests of test/unit/ledcube/hardware/AvrSpiTest.cpp share.
+// What the tests of test/unit/ledcube/platform/avr/AvrSpiTest.cpp share.
 
-#ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_AVRSPIFIXTURE_H_
-#define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_AVRSPIFIXTURE_H_
+#ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_PLATFORM_AVR_AVRSPIFIXTURE_H_
+#define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_PLATFORM_AVR_AVRSPIFIXTURE_H_
 
 #include <avr/io.h>
 #include <gtest/gtest.h>
@@ -23,4 +23,4 @@ class AvrSpiTest : public ::testing::Test {
 
 }  // namespace ledcube::internal
 
-#endif  // LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_AVRSPIFIXTURE_H_
+#endif  // LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_PLATFORM_AVR_AVRSPIFIXTURE_H_

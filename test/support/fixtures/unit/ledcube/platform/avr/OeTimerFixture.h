@@ -1,11 +1,11 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// What the tests of test/unit/ledcube/hardware/OeTimerTest.cpp
+// What the tests of test/unit/ledcube/platform/avr/OeTimerTest.cpp
 // share.
 
-#ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_OETIMERFIXTURE_H_
-#define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_OETIMERFIXTURE_H_
+#ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_PLATFORM_AVR_OETIMERFIXTURE_H_
+#define LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_PLATFORM_AVR_OETIMERFIXTURE_H_
 
 #include <Utl.h>
 #include <avr/io.h>
@@ -19,7 +19,7 @@
 #include "Arduino.h"
 #include "ledcube/Frame.h"
 #include "ledcube/LedCube.h"
-#include "ledcube/hardware/OeTimer.h"
+#include "ledcube/platform/avr/OeTimer.h"
 #include "sim/Hc595Chain.h"
 #include "test/support/timer1.h"
 
@@ -139,4 +139,4 @@ class OeTimerPulseTest : public OeTimerTest,
 
 }  // namespace ledcube
 
-#endif  // LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_HARDWARE_OETIMERFIXTURE_H_
+#endif  // LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_LEDCUBE_PLATFORM_AVR_OETIMERFIXTURE_H_

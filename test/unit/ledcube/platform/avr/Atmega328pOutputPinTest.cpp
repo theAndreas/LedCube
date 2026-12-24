@@ -1,14 +1,14 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "ledcube/hardware/Atmega328pOutputPin.h"
+#include "ledcube/platform/avr/Atmega328pOutputPin.h"
 
 #include <avr/io.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
 
 #include "Arduino.h"
-#include "test/support/fixtures/unit/ledcube/hardware/Atmega328pOutputPinFixture.h"
+#include "test/support/fixtures/unit/ledcube/platform/avr/Atmega328pOutputPinFixture.h"
 
 namespace ledcube::internal {
 namespace {
