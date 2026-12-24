@@ -69,6 +69,10 @@ Message const* FindMessage(uint8_t number);
 // none.
 Option const* FindOption(Message const& message, char letter);
 
+// Returns the name of `value`, a number as answered, among the values of
+// `option`, or an empty view where it has none.
+std::string_view FindValueName(Option const& option, std::string_view value);
+
 }  // namespace message_catalog
 
 }  // namespace control

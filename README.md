@@ -685,8 +685,9 @@ internet. The first run installs Emscripten into `build/emsdk-<version>`, about 
 
 `make control` opens the control program of [extras/control](extras/control) in a window: the
 firmware of [extras/firmware](extras/firmware) runs on a simulated board, its cube is drawn in 3D
-and turned by dragging, and a console sends it the firmware's messages and reads each answer
-back into names. It needs wxWidgets, which the dev container has.
+and turned by dragging; a panel sets by controls whatever the firmware's messages set, and a
+console sends the messages as lines and reads each answer back into names. It needs wxWidgets,
+which the dev container has.
 
 The checks, the CI and the dev container come from the
 [template](https://github.com/theAndreas/embedded-cpp-template); `uv run copier update` brings
