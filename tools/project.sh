@@ -94,8 +94,7 @@ TARGETS=(uno mega stm32)
 # The STM32 is left out of the README's table: its example is one no AVR compiles.
 SIZES_TARGETS=(uno mega)
 # The examples of the AVRs: all but Stm32, which takes a timer of the STM32's core.
-AVR_EXAMPLES=(AnalogClock ArrivingText Brightness CirclingText CirclingTime Demo Effects FlyingText
-  Levels ScrollingText SelfCheck SineWave TurningCharacters)
+AVR_EXAMPLES=(AnalogClock Brightness CirclingTime Demo Effects Levels SelfCheck SineWave Texts)
 target_settings() {
   # select_target() sets the variants back for no target, so each gets its own here. The STM32 has
   # no spi, as AvrSpi writes the registers of an AVR.

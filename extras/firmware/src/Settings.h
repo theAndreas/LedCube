@@ -48,8 +48,7 @@ struct Settings {
   }
 };
 
-// The times of a step of the kinds of text, as examples/ScrollingText and its
-// like run them.
+// The times of a step of the kinds of text, as examples/Texts runs them.
 inline constexpr uint16_t kMillisecondsPerScrollingColumn{80u};
 inline constexpr uint16_t kMillisecondsPerFlyingStep{60u};
 inline constexpr uint16_t kMillisecondsPerCirclingColumn{80u};
@@ -58,8 +57,8 @@ inline constexpr uint16_t kMillisecondsPerArrivingStep{60u};
 
 /*
  * What the firmware starts with: each effect at its own time of a step, in the
- * order of the animations, the texts as their examples run, "LedCube", and
- * midnight.
+ * order of the animations, the texts as examples/Texts runs them, "LedCube",
+ * and midnight.
  */
 inline constexpr Settings kDefaultSettings{
     {{ledcube::internal::SineWaveSettings::kMillisecondsPerStep,

@@ -4,7 +4,7 @@
 /*
  * A sketch that plays a text by a Player: the README's "Text", with
  * ScrollingText, FlyingText, CirclingText, CirclingTime, TurningCharacters and
- * ArrivingText as their examples play them.
+ * ArrivingText, each alone, and one after another as examples/Texts plays them.
  */
 
 #include <Arduino.h>
@@ -100,13 +100,13 @@ TEST_F(TextTest, ScrollsInATextInRam) {
 }
 
 /*!
- * Test that the loop() of examples/ScrollingText, which starts the text
+ * Test that the README's loop() of ScrollingText, which starts the text
  * anew once it is done, shows in its second run what it showed in its first.
  *
  * - Four steps into its second run the cube shows what it showed four steps
  *   into its first.
  */
-TEST_F(TextTest, ScrollsInAgainOnceStartedAnewAsTheExampleDoes) {
+TEST_F(TextTest, ScrollsInAgainOnceStartedAnewAsTheReadmeDoes) {
   Board board;
   Start(board);
   TextPlayer player;
@@ -181,13 +181,13 @@ TEST_F(TextTest, IsDoneOnceTheLastCharacterHasHeld) {
 }
 
 /*!
- * Test that the loop() of examples/FlyingText, which starts the text anew
+ * Test that the README's loop() of FlyingText, which starts the text anew
  * once it is done, shows in its second run what it showed in its first.
  *
  * - Four steps into its second run the cube shows what it showed four steps
  *   into its first.
  */
-TEST_F(TextTest, FliesInAgainOnceStartedAnewAsTheExampleDoes) {
+TEST_F(TextTest, FliesInAgainOnceStartedAnewAsTheReadmeDoes) {
   Board board;
   Start(board);
   TextPlayer player;
@@ -225,13 +225,13 @@ TEST_F(TextTest, RunsRoundTheSideFacesInTurn) {
 }
 
 /*!
- * Test that the loop() of examples/CirclingText, which starts the text anew
+ * Test that the README's loop() of CirclingText, which starts the text anew
  * once it is done, shows in its second run what it showed in its first.
  *
  * - Four steps into its second run the cube shows what it showed four steps
  *   into its first.
  */
-TEST_F(TextTest, RunsRoundAgainOnceStartedAnewAsTheExampleDoes) {
+TEST_F(TextTest, RunsRoundAgainOnceStartedAnewAsTheReadmeDoes) {
   Board board;
   Start(board);
   TextPlayer player;
@@ -356,13 +356,13 @@ TEST_F(TextTest, TurnsAPairOnOppositeFacesAQuarterAtATime) {
 }
 
 /*!
- * Test that the loop() of examples/TurningCharacters, which starts the text
+ * Test that the README's loop() of TurningCharacters, which starts the text
  * anew once it is done, shows in its second run what it showed in its first.
  *
  * - Four steps into its second run the cube shows what it showed four steps
  *   into its first.
  */
-TEST_F(TextTest, TurnsAgainOnceStartedAnewAsTheExampleDoes) {
+TEST_F(TextTest, TurnsAgainOnceStartedAnewAsTheReadmeDoes) {
   Board board;
   Start(board);
   TextPlayer player;
@@ -418,13 +418,13 @@ TEST_F(TextTest, BringsEachCharacterInRoundTheLeftToTheFront) {
 }
 
 /*!
- * Test that the loop() of examples/ArrivingText, which starts the text anew
+ * Test that the README's loop() of ArrivingText, which starts the text anew
  * once it is done, shows in its second run what it showed in its first.
  *
  * - Four steps into its second run the cube shows what it showed four steps
  *   into its first.
  */
-TEST_F(TextTest, ArrivesAgainOnceStartedAnewAsTheExampleDoes) {
+TEST_F(TextTest, ArrivesAgainOnceStartedAnewAsTheReadmeDoes) {
   Board board;
   Start(board);
   TextPlayer player;
@@ -439,6 +439,42 @@ TEST_F(TextTest, ArrivesAgainOnceStartedAnewAsTheExampleDoes) {
 
   EXPECT_GT(CountLit(first_run), 0u);
   EXPECT_EQ(CountDiffering(first_run, second_run), 0u);
+}
+
+/*!
+ * Test that the loop() of examples/Texts plays its five texts in turn, each
+ * once it finds the one before done, and the first again after the last.
+ *
+ * - Ten steps into each, where all five show an "A" at another place or turned
+ *   another way, the cube shows what it shows of that text played alone.
+ */
+TEST_F(TextTest, PlaysTheFiveTextsInTurnAsTheExampleDoes) {
+  Board board;
+  Start(board);
+  TextPlayer player;
+  ExampleText next{ExampleText::kScrolling};
+  auto const loop{
+      StartingTheNextOnceDone(board, player, next, F("A"), uint16_t{100u})};
+
+  Frame const scrolling{SeeTenStepsIntoTheNext(board, player, loop)};
+  Frame const flying{SeeTenStepsIntoTheNext(board, player, loop)};
+  Frame const circling{SeeTenStepsIntoTheNext(board, player, loop)};
+  Frame const turning{SeeTenStepsIntoTheNext(board, player, loop)};
+  Frame const arriving{SeeTenStepsIntoTheNext(board, player, loop)};
+  Frame const scrolling_again{SeeTenStepsIntoTheNext(board, player, loop)};
+
+  EXPECT_EQ(CountDiffering(scrolling, SeeTenStepsAlone<ScrollingText>()), 0u);
+  EXPECT_EQ(CountDiffering(flying, SeeTenStepsAlone<FlyingText>()), 0u);
+  EXPECT_EQ(CountDiffering(circling, SeeTenStepsAlone<CirclingText>()), 0u);
+  EXPECT_EQ(CountDiffering(turning, SeeTenStepsAlone<TurningCharacters>()), 0u);
+  EXPECT_EQ(CountDiffering(arriving, SeeTenStepsAlone<ArrivingText>()), 0u);
+  EXPECT_EQ(CountDiffering(scrolling_again, scrolling), 0u);
+  // Else one text could stand for the next.
+  EXPECT_GT(CountDiffering(scrolling, flying), 0u);
+  EXPECT_GT(CountDiffering(flying, circling), 0u);
+  EXPECT_GT(CountDiffering(circling, turning), 0u);
+  EXPECT_GT(CountDiffering(turning, arriving), 0u);
+  EXPECT_GT(CountDiffering(arriving, scrolling), 0u);
 }
 
 }  // namespace
