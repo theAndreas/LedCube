@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /*
- * A sketch that plays a text by a Player: the README's "Text", with
+ * A sketch that plays a text by a Player: docs/effects.md's "Text", with
  * ScrollingText, FlyingText, CirclingText, CirclingTime, TurningCharacters and
  * ArrivingText, each alone, and one after another as examples/Texts plays them.
  */
@@ -100,7 +100,7 @@ TEST_F(TextTest, ScrollsInATextInRam) {
 }
 
 /*!
- * Test that the README's loop() of ScrollingText, which starts the text
+ * Test that docs/effects.md's loop() of ScrollingText, which starts the text
  * anew once it is done, shows in its second run what it showed in its first.
  *
  * - Four steps into its second run the cube shows what it showed four steps
@@ -181,7 +181,7 @@ TEST_F(TextTest, IsDoneOnceTheLastCharacterHasHeld) {
 }
 
 /*!
- * Test that the README's loop() of FlyingText, which starts the text anew
+ * Test that docs/effects.md's loop() of FlyingText, which starts the text anew
  * once it is done, shows in its second run what it showed in its first.
  *
  * - Four steps into its second run the cube shows what it showed four steps
@@ -225,8 +225,8 @@ TEST_F(TextTest, RunsRoundTheSideFacesInTurn) {
 }
 
 /*!
- * Test that the README's loop() of CirclingText, which starts the text anew
- * once it is done, shows in its second run what it showed in its first.
+ * Test that docs/effects.md's loop() of CirclingText, which starts the text
+ * anew once it is done, shows in its second run what it showed in its first.
  *
  * - Four steps into its second run the cube shows what it showed four steps
  *   into its first.
@@ -356,8 +356,9 @@ TEST_F(TextTest, TurnsAPairOnOppositeFacesAQuarterAtATime) {
 }
 
 /*!
- * Test that the README's loop() of TurningCharacters, which starts the text
- * anew once it is done, shows in its second run what it showed in its first.
+ * Test that docs/effects.md's loop() of TurningCharacters, which starts the
+ * text anew once it is done, shows in its second run what it showed in its
+ * first.
  *
  * - Four steps into its second run the cube shows what it showed four steps
  *   into its first.
@@ -418,8 +419,8 @@ TEST_F(TextTest, BringsEachCharacterInRoundTheLeftToTheFront) {
 }
 
 /*!
- * Test that the README's loop() of ArrivingText, which starts the text anew
- * once it is done, shows in its second run what it showed in its first.
+ * Test that docs/effects.md's loop() of ArrivingText, which starts the text
+ * anew once it is done, shows in its second run what it showed in its first.
  *
  * - Four steps into its second run the cube shows what it showed four steps
  *   into its first.

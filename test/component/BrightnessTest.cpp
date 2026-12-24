@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// A sketch that dims the cube, by Timer1 alone or by OE at a pin: the
-// README's "Brightness", and examples/Brightness.
+// A sketch that dims the cube, by Timer1 alone or by OE at a pin:
+// docs/display.md's "Brightness", and examples/Brightness.
 
 #include <Utl.h>
 #include <avr/io.h>
@@ -37,7 +37,7 @@ TEST_F(BrightnessTest, ShowsEachLayerAtOnceAtTheFullItStartsAt) {
 }
 
 /*!
- * Test that at the README's level 8 of 16, as its sketch sets it, a layer
+ * Test that at docs/display.md's level 8 of 16, as its sketch sets it, a layer
  * is lit by the second interrupt of the two.
  *
  * - The interrupt at the top darkens the cube and leaves the layer.
@@ -58,9 +58,9 @@ TEST_F(BrightnessTest, LightsEachLayerOnTheSecondInterruptBelowTheFull) {
 }
 
 /*!
- * Test that the README's level 8 lights a layer a fifth of its 1.25 ms, as
- * it promises: of the 20000 counts of Timer1, those from compare match B to
- * the top are between 18% and 23% of them, as the lightness of CIE 1931 gives
+ * Test that docs/display.md's level 8 lights a layer a fifth of its 1.25 ms, as
+ * it promises: of the 20000 counts of Timer1, those from compare match B to the
+ * top are between 18% and 23% of them, as the lightness of CIE 1931 gives
  * 21.3%.
  */
 TEST_F(BrightnessTest, LightsALayerAFifthOfItsTimeAtLevel8) {
@@ -75,7 +75,7 @@ TEST_F(BrightnessTest, LightsALayerAFifthOfItsTimeAtLevel8) {
 }
 
 /*!
- * Test that the README's level 1 lights a layer for 9 us, 147 counts of
+ * Test that docs/display.md's level 1 lights a layer for 9 us, 147 counts of
  * Timer1 at 16 MHz.
  */
 TEST_F(BrightnessTest, LightsALayerFor9MicrosecondsAtLevel1) {
@@ -89,11 +89,11 @@ TEST_F(BrightnessTest, LightsALayerFor9MicrosecondsAtLevel1) {
 }
 
 /*!
- * Test that the timer's setting at a level lights a layer for fewer counts
- * of Timer1 than the level above, so that a fade up never steps back in the
- * time the timer gives. The light seen of the lowest levels is alike, as the
- * README says: a layer stays lit at least while the zeros that darken it are
- * shifted in.
+ * Test that the timer's setting at a level lights a layer for fewer counts of
+ * Timer1 than the level above, so that a fade up never steps back in the time
+ * the timer gives. The light seen of the lowest levels is alike, as
+ * docs/display.md says: a layer stays lit at least while the zeros that darken
+ * it are shifted in.
  */
 TEST_P(BrightnessLevelTest, SetsFewerCountsLitThanTheLevelAbove) {
   DimmedCube cube;
@@ -170,7 +170,7 @@ TEST_F(BrightnessTest, FadesTheCubeUpAndDownAsTheExampleDoes) {
 }
 
 /*!
- * Test that the README's cube that dims by OE at D9, at level 1 of 256,
+ * Test that docs/display.md's cube that dims by OE at D9, at level 1 of 256,
  * lights a layer for a pulse of OE and nothing after it.
  *
  * - The interrupt at the top shows the layer for a pulse of OE alone,
@@ -194,7 +194,7 @@ TEST_F(BrightnessTest, LightsALayerForAPulseOfOutputEnableAtLevel1) {
 
 /*!
  * Test that level 136 of OE's lights a layer as long as level 8 of Timer1
- * alone, as the README's "each 17th level is as bright as one of the 16"
+ * alone, as docs/display.md's "each 17th level is as bright as one of the 16"
  * says.
  */
 TEST_F(BrightnessTest, LightsLevel136OfOutputEnableAsLevel8OfSixteen) {

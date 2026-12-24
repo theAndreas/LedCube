@@ -48,7 +48,7 @@ void DrawWave(Wave wave, Frame& frame);
 
 /*
  * The configuration of SoundWave: a value is changed here, and the class's
- * block and the README with it.
+ * block and docs/effects.md with it.
  */
 struct SoundWaveSettings {
   static constexpr uint16_t kMillisecondsPerStep{60u};

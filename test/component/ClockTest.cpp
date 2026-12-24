@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /*
- * A sketch that shows the time as an analog clock: the README's
+ * A sketch that shows the time as an analog clock: docs/effects.md's
  * AnalogClock, as examples/AnalogClock plays it.
  */
 

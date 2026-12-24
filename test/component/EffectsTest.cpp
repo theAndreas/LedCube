@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// A sketch that plays the library's effects: the README's "Effects", its
+// A sketch that plays the library's effects: docs/effects.md's "Effects", its
 // table and the seed of their chance, and the playlists of the two examples.
 
 #include <avr/pgmspace.h>
@@ -56,7 +56,7 @@ TYPED_TEST(EffectsTest, LightsTheCubeWithinASecond) {
  * - 50 ms before it, the Player's effect is not done.
  * - 50 ms after it, it is.
  */
-TYPED_TEST(FiniteEffectsTest, IsDoneAfterTheTimeTheReadmeGives) {
+TYPED_TEST(FiniteEffectsTest, IsDoneAfterTheTimeTheDocumentationGives) {
   using Effect = typename TypeParam::Effect;
   Board board;
   this->Start(board);
@@ -127,7 +127,8 @@ TEST_F(PlayingEffectsTest, ShowsTheSameOfASeedAndOtherOfAnother) {
 
 /*!
  * Test that an effect made with a time of a step steps at it: the bouncing
- * plane, made with 30 ms, half its own, is done after half the README's 2.6 s.
+ * plane, made with 30 ms, half its own, is done after half docs/effects.md's
+ * 2.6 s.
  *
  * - 50 ms before 1.3 s, the Player's plane is not done.
  * - 50 ms after it, it is.
@@ -147,11 +148,11 @@ TEST_F(PlayingEffectsTest, StepsAnEffectAtTheTimeItIsMadeWith) {
 }
 
 /*!
- * Test that the settling snow, whose end the README gives as one of chance,
- * is done within it, at most 30 s, and not before 22 s: seeded with 1, it
- * fills the cube and sinks away in time.
+ * Test that the settling snow, whose end docs/effects.md gives as one of
+ * chance, is done within it, at most 30 s, and not before 22 s: seeded with 1,
+ * it fills the cube and sinks away in time.
  */
-TEST_F(PlayingEffectsTest, SettlesTheSnowWithinTheTimeTheReadmeGives) {
+TEST_F(PlayingEffectsTest, SettlesTheSnowWithinTheTimeTheDocumentationGives) {
   Board board;
   Start(board);
   Player<SettlingSnow> player;
@@ -166,11 +167,11 @@ TEST_F(PlayingEffectsTest, SettlesTheSnowWithinTheTimeTheReadmeGives) {
 }
 
 /*!
- * Test that the sliding cubes, whose end the README gives as one of chance,
- * are done within it, at most 33 s, and not before 25 s: seeded with 1, they
- * slide 200 times in time.
+ * Test that the sliding cubes, whose end docs/effects.md gives as one of
+ * chance, are done within it, at most 33 s, and not before 25 s: seeded with 1,
+ * they slide 200 times in time.
  */
-TEST_F(PlayingEffectsTest, SlidesTheCubesWithinTheTimeTheReadmeGives) {
+TEST_F(PlayingEffectsTest, SlidesTheCubesWithinTheTimeTheDocumentationGives) {
   Board board;
   Start(board);
   Player<SlidingCubes> player;
@@ -185,11 +186,11 @@ TEST_F(PlayingEffectsTest, SlidesTheCubesWithinTheTimeTheReadmeGives) {
 }
 
 /*!
- * Test that the die, whose end the README gives as one of chance, is done
+ * Test that the die, whose end docs/effects.md gives as one of chance, is done
  * within it, at most 7.55 s, and not before 5.25 s: seeded with 1, it tumbles
  * and rests in time.
  */
-TEST_F(PlayingEffectsTest, ThrowsTheDieWithinTheTimeTheReadmeGives) {
+TEST_F(PlayingEffectsTest, ThrowsTheDieWithinTheTimeTheDocumentationGives) {
   Board board;
   Start(board);
   Player<Dice> player;
@@ -204,11 +205,11 @@ TEST_F(PlayingEffectsTest, ThrowsTheDieWithinTheTimeTheReadmeGives) {
 }
 
 /*!
- * Test that a game of pong, whose end the README gives as one of chance, is
- * done within the time it mostly takes, 8 to 53 s: seeded with 1, the third
+ * Test that a game of pong, whose end docs/effects.md gives as one of chance,
+ * is done within the time it mostly takes, 8 to 53 s: seeded with 1, the third
  * ball is missed in time.
  */
-TEST_F(PlayingEffectsTest, PlaysPongWithinTheTimeTheReadmeGives) {
+TEST_F(PlayingEffectsTest, PlaysPongWithinTheTimeTheDocumentationGives) {
   Board board;
   Start(board);
   Player<Pong> player;
@@ -352,7 +353,7 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfMoreEffectsInTurn) {
 
 /*!
  * Test that an entry of two runs of Lightning, 0.5 s each, before the wave
- * starts its effect anew for the second run, as the README's "an effect
+ * starts its effect anew for the second run, as docs/effects.md's "an effect
  * that is done ... starts anew for the entry's next run" says.
  *
  * - In its second run, from 0.5 s to 1 s, the cube shows a bolt from the

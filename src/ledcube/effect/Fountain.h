@@ -58,9 +58,9 @@ FountainDrop Flown(FountainDrop drop);
 
 /*
  * The configuration of Fountain: a value is changed here, and the class's block
- * and the README with it. A static_assert checks the bound of each value that
- * has one, beside it, or in the source file where the bound needs the constants
- * of that file.
+ * and docs/effects.md with it. A static_assert checks the bound of each value
+ * that has one, beside it, or in the source file where the bound needs the
+ * constants of that file.
  */
 struct FountainSettings {
   static constexpr uint16_t kMillisecondsPerStep{20u};

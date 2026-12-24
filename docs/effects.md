@@ -1,0 +1,354 @@
+# Animations, effects and texts
+
+How a sketch plays an animation, its own or one of the library's, one after another from a
+playlist, and which effects, fonts and texts the library brings. The [README](../README.md) shows
+the cube and the frames they draw on.
+
+## Animations
+
+An animation is a class of its own with four functions, as Wordclock writes its own: `Step()` moves
+it on by one step, `Draw(frame) const` draws it, `IsDone() const` says whether it has come to its
+end, and `GetMillisecondsPerStep() const` how long a step takes. A `ledcube::Player` plays one of
+the animations it is given at a time, holding it in place, so that it takes the RAM of the largest
+alone; `Start<T>()` makes a new one, and `Update()`, called from `loop()`, steps it once a step is
+due and draws it whenever the cube is ready for the next frame. That frame starts as a copy of the
+one shown, so an animation that draws only what moves clears it first:
+
+```cpp
+class Blink {
+ public:
+  void Step() { lit_ = !lit_; }
+  void Draw(ledcube::Frame& frame) const {
+    if (lit_) {
+      frame.SetVoxels();
+    } else {
+      frame.ClearVoxels();
+    }
+  }
+  static bool IsDone() { return false; }  // blinks on and on
+  static uint16_t GetMillisecondsPerStep() { return 500u; }
+
+ private:
+  bool lit_{false};
+};
+
+ledcube::Player<Blink> player;  // in setup(): player.Start<Blink>();
+
+void loop() {
+  // kWrongState while the frame drawn before waits to be shown: drawn at the next call.
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```
+
+An animation of more than one phase is a state machine, as Wordclock's are: its phases in an `enum
+class`, `Step()` going to the function of the phase it is in, each change of phase a function with
+a name, and `IsDone()` true in its last; `ledcube::BouncingPlane` is one.
+
+A `ledcube::Playlist` plays animations one after another from a table in flash, and from the first
+again after the last; its animations are made by their default constructors. Each entry is an
+animation's index among those it is given, the seconds it plays at most, and how often it runs to
+its end: 0 s set no limit, and runs 0 start it anew at each end until its seconds. An entry takes 6
+bytes of flash:
+
+```cpp
+constexpr utl::array<ledcube::PlaylistEntry, 2> kShow PROGMEM{
+    {{0, 30, 0}, {1, 20, 0}}};  // the wave for 30 s, the blinking for 20 s
+ledcube::Playlist<ledcube::SineWave, Blink> playlist{
+    utl::flash_span<ledcube::PlaylistEntry>{kShow}};
+
+void loop() { ledcube::Discard(playlist.Update(cube, millis())); }  // as the Player's
+```
+
+`Shuffle()` plays the entries in an order of chance instead, each once a round and in another order
+each round, the first of a round never the last of the one before where there are two or more, for a
+table of up to 64 entries.
+The order comes from `ledcube::Xorshift32`, a small generator of pseudo-random numbers of the
+library, seeded by the sketch, as from the noise of a pin that is not connected:
+
+```cpp
+void setup() {
+  // ... cube.Begin() and cube.Start()
+  // Cannot fail: kShow has fewer than 65 entries.
+  ledcube::Discard(playlist.Shuffle(static_cast<uint32_t>(analogRead(A0))));
+}
+```
+
+`PlayInOrder()` plays them in the order of the table again, from the entry after the one that
+plays, and `Skip()` ends the entry that plays at the next `Update()`, which starts the next, as from
+a button or a message.
+
+Every entry is a favourite until `SetFavourite()` leaves it out, for a table of up to 64 entries:
+the playlist plays the favourites alone, in order and shuffled, so that a sketch chooses its
+entries while it runs, as from a button or a message, with the table in flash as it is. An entry
+left out while it plays plays on to its end, and the last favourite cannot be left out, which
+`kWrongState` says:
+
+```cpp
+// Cannot fail: kShow has an entry 1 and another favourite.
+ledcube::Discard(playlist.SetFavourite(1, false));  // the blinking no more
+```
+
+An entry may say how the playlist passes into it, and in how many tenths of a second: the picture
+shown before turns into the first picture of the entry's animation, which stands still until the
+transition is over, and then starts to move, its seconds counted from there. A dissolve takes the
+voxels over one by one in an order of chance, each exactly once, from a 9-bit LFSR; a wipe takes
+them over plane by plane, down or up through the layers, or along x or y. An entry that names none
+cuts, as before; the next run of an entry starts with none. A playlist plays them once
+`UseTransitions()` is called, as `Shuffle()` is, which links their code, some 700 to 800 bytes of
+flash; a sketch that never calls it cuts into every entry. After a transition the animation goes on
+from its own picture on dark:
+
+```cpp
+constexpr utl::array<ledcube::PlaylistEntry, 2> kShow PROGMEM{
+    {{0, 30, 0, ledcube::Transition::kDissolve, 10},    // into the wave in 1 s
+     {1, 20, 0, ledcube::Transition::kWipeDown, 8}}};  // a curtain into the blinking
+
+void setup() {
+  // ... cube.Begin() and cube.Start()
+  playlist.UseTransitions();
+}
+```
+
+## Effects
+
+The library brings animations of its own, in `ledcube/effect/`, each for a `Player`.
+`ledcube::SineWave` is a wave that runs out from the cube's central axis, a crest each 4 voxels and
+one passing each second, on and on; `examples/SineWave` plays it. The others:
+
+| Effect | What it shows | Done after |
+|---|---|---|
+| `ledcube::CosineSurface` | a surface at the height of cos(x) + cos(y), a wave along each axis | never |
+| `ledcube::BouncingPlane` | a plane that moves through the cube and back, along z, then x, then y | 2.6 s |
+| `ledcube::PulsingCube` | the edges of a cube that grows from the center to the cube's edges and back | 0.6 s |
+| `ledcube::PulsingSphere` | the shell of a sphere that grows from the center to the faces and back | 0.8 s |
+| `ledcube::SpinningPlane` | an upright plane through the central axis that turns about it | never |
+| `ledcube::Helix` | a double helix, a turn over the cube's height, that turns about the axis | never |
+| `ledcube::PendulumWave` | eight pendulums of slightly different paces that fall in and out of step | 10.2 s |
+| `ledcube::BouncingBall` | a small ball that falls and bounces off the bottom, each time lower | 2 s |
+| `ledcube::Heartbeat` | the shell of a sphere that pulses in a double beat, "ba-dum" | 0.8 s |
+| `ledcube::Rain` | twelve drops that fall through the cube, in columns of chance | never |
+| `ledcube::RandomFill` | voxels lit at random until the cube is full, then darkened at random | 3.8 s |
+| `ledcube::Lightning` | a zigzag bolt from the top to the bottom that flashes twice and goes out | 0.5 s |
+| `ledcube::Splash` | a drop that falls down the axis and splashes a ring across the bottom | 0.66 s |
+| `ledcube::DigitalRain` | the drops of the rain with a tail of two voxels, as in "The Matrix"; with levels a tail of four that fades | never |
+| `ledcube::UpAndDown` | the voxels of the top layer dropping one by one to the bottom and rising again, in orders of chance | 8.65 s |
+| `ledcube::Hourglass` | sand that trickles from the top half through the middle and piles up in the bottom half, then the hourglass turns over | 6.6 s |
+| `ledcube::Equalizer` | sixteen bars that jump to heights of chance and spring back, as those of a spectrum | never |
+| `ledcube::FallingBlocks` | flat blocks that fall and stack up, and a full layer that flashes and disappears: a game of falling blocks that plays itself | never |
+| `ledcube::GrowingBox` | the edges of a box that grows from a corner to the cube's edges and shrinks into another corner | 1.5 s |
+| `ledcube::BouncingBox` | the edges of a small box that flies through the cube at a speed of its own along each axis and bounces off the faces | 5 s |
+| `ledcube::DiagonalPlane` | a plane across the diagonal, x + y + z the same, that moves from a corner to the opposite one and back | 2.1 s |
+| `ledcube::NestedCubes` | the edges of four cubes one in another, lit from the inside out, a step behind each other, and put out again | 0.56 s |
+| `ledcube::Tornado` | a funnel of four strands, a point at the bottom and the cube's width at the top, that twists upward and turns about the axis | never |
+| `ledcube::Fire` | embers that flicker on the bottom, and six sparks that rise from them and go out the sooner the higher they get; with levels each ember glows at a level of chance and a spark dims as it rises | never |
+| `ledcube::BitPatterns` | four patterns of bit operations on a voxel's coordinates and the time, 3.2 s each: bands of x ^ y ^ z that move along the diagonal, a Sierpinski tetrahedron that rises, a checkerboard of squares 1, 2 and 4 voxels wide, and planes across the diagonal that move toward a corner | 12.8 s |
+| `ledcube::TurningWireframe` | the edges of a cube, then of an octahedron, each tumbling about its center for 10.24 s, twice about z and three times about x at once | 20.48 s |
+| `ledcube::Fountain` | eight drops that shoot up from the middle of the bottom in directions of chance, fly outward on parabolas and fall back, each shot up anew once it lands | never |
+| `ledcube::SettlingSnow` | sixteen flakes that drift down in a wind that turns now and then and pile up where they land, nothing falling through, until the cube is full; then the snow sinks away a layer each 320 ms | by chance, 22 to 30 s, mostly 23 to 27 s |
+| `ledcube::Bubbles` | four small cubes of 2 x 2 x 2 voxels that come up through the bottom at places of chance, rise and wobble aside on the way, each coming up anew once it has risen out | never |
+| `ledcube::SlidingCubes` | 24 small cubes of 2 x 2 x 2 voxels on a grid of 4 x 4 x 4 cells, of which one at a time slides a way of chance until it meets a wall or another cube, 200 slides | by chance, some 25 to 33 s, mostly 27 to 30 s |
+| `ledcube::LifeHistory` | Conway's Game of Life on the 8 x 8 cells of the bottom layer, whose edges wrap around, a generation each 150 ms, the generations before it rising a layer a step, so that the height shows the time; it starts anew with cells of chance where life dies out or stands still | never |
+| `ledcube::TurningSlices` | about a voxel in 4 lit by chance, of which a slice of 2 planes across an axis of chance turns a quarter in a direction of chance, step by step in 280 ms, the outer circle of each plane moving 7 voxels and the inner ones fewer, so that all arrive together; then a rest of 200 ms and the next slice, as the layers of a puzzle cube turn | never |
+| `ledcube::Swarm` | ten points that fly together as a flock of birds does, each turning toward the heading and the center of the swarm and away from one that comes too near, drawn through the cube by a goal that moves to a place of chance every 3.2 s; each with a tail a voxel behind it at its top speed | never |
+| `ledcube::SoundWave` | a wall of 1 to 8 layers, a height of chance, that spreads from an upright edge of chance as a quarter circle to the opposite edge, a voxel wider each 60 ms, and the next wave at once | never |
+| `ledcube::Dice` | a die of the cube's size, its twelve edges and the pips of each face, that tumbles by quarter turns about x or y, 8 to 12 of them, ever slower, and rests 3 s with a number of chance on top | by chance, 5.25 to 7.55 s |
+| `ledcube::Pong` | a ball of a voxel between two paddles of 3 x 3 voxels on the left and the right face, which follow it once it comes near and now and then miss it; the face of a miss flashes twice and the ball is served anew, until three are missed | by chance, mostly 8 to 53 s, now and then longer |
+| `ledcube::SpinningSlab` | an upright slab about two voxels thick through the central axis, symmetric about it, reaching to the walls, that turns about it | never |
+| `ledcube::TwistedPlane` | an upright plane through the central axis, twisted as a corkscrew, that turns about it | never |
+| `ledcube::SpinningFrame` | the outline of an upright plane through the central axis that turns about it | never |
+| `ledcube::WindingPlane` | an upright plane whose layers start to turn one after another and stop so too, then turn back | 5.46 s |
+| `ledcube::TippingPlane` | a plane through the center that turns about a horizontal axis, tipping over and over | never |
+| `ledcube::FoldingPlane` | an upright plane that folds as a door from one side face to the next, round the cube | 1.92 s |
+| `ledcube::FillingPlanes` | the cube filled plane by plane and emptied again, along z, then x, then y | 3.84 s |
+| `ledcube::FillingBox` | a solid box that grows from a corner, an edge or a side of chance until the cube is full, and shrinks into another | 1.5 s |
+| `ledcube::UnfoldingVoxel` | a voxel drawn out to a line, the line to a plane and the plane to the whole cube, and back | 2.1 s |
+| `ledcube::RisingPyramid` | a stepped pyramid that pushes up out of the bottom layer and sinks back into it | 1.2 s |
+| `ledcube::Sparkle` | voxels of chance that flash up, two at first, then ever more, up to 20 at once, and fewer again | 3.04 s |
+| `ledcube::TogglingPoint` | a point that wanders by chance and switches each voxel it passes, on or off | never |
+| `ledcube::Eraser` | an eraser of 2 x 2 x 2 voxels that wanders through the full cube by chance and puts out what it touches | 12 s |
+| `ledcube::PressedVoxels` | a voxel in each column, drawn apart from the bottom layer to heights of chance and pressed flat again | 1.4 s |
+| `ledcube::DroppingLayer` | the top layer that drops to the bottom row by row and rises again from its middle outward | 2.1 s |
+| `ledcube::SwingingBalls` | three balls of 2 x 2 x 2 voxels that swing through the center, one along each axis | never |
+| `ledcube::WanderingSphere` | the shell of a sphere that circles about the central axis and grows and shrinks on its way | never |
+| `ledcube::LoopingBall` | a ball of 2 x 2 x 2 voxels that falls, leaves at the bottom and comes back at the top at a place of chance | never |
+| `ledcube::CornerCubes` | eight cubes of 2 x 2 x 2 voxels in the corners that slide along the edges and pass one another | 1.44 s |
+| `ledcube::NewtonsCradle` | Newton's cradle: four balls in a row under a beam, of which the first and the last swing out in turn | 0.98 s |
+| `ledcube::Atom` | a nucleus of 2 x 2 x 2 voxels and three electrons, each on a circle across an axis of its own | never |
+| `ledcube::ChristmasTree` | a Christmas tree that turns, its lights blinking and a star at its top | never |
+| `ledcube::SpinningSmiley` | a smiley on an upright plane through the central axis that turns about it | never |
+| `ledcube::CirclingArrow` | an arrow that runs around the four side faces | never |
+| `ledcube::WanderingLine` | a line of 20 voxels that runs around the four side faces, its height wandering by chance | never |
+| `ledcube::Ripples` | three drops that fall at places of chance and spread as rings across the bottom | never |
+| `ledcube::SidewaysWave` | an upright curtain across the cube that waves sideways | never |
+| `ledcube::LissajousTrail` | a point that runs along a Lissajous curve through the cube, with a trail behind it | never |
+| `ledcube::HilbertCurve` | a Hilbert curve, one path through all the voxels, that fills the cube and then draws itself in | 10.24 s |
+
+Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
+in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`
+bounces the plane at twice its pace, done after 1.3 s. A playlist makes its effects by their
+default constructors, at their own pace.
+
+The effects of chance draw from one generator, which a sketch seeds once in `setup()`, as from
+the noise of a pin that is not connected: `ledcube::SeedEffects(analogRead(A0))`. Without it they
+draw from a seed of 1, and show the same at each start.
+
+`ledcube::ToCoordinate()` turns a value of `Sine()` or `Cosine()` into a coordinate of the cube, as
+the effects place a voxel on a circle; `ledcube::ToCoordinateOnACircle()` does so on a smaller
+circle about the middle, of a diameter of 0 to 7 voxels.
+
+An effect that is done ends its playlist entry, or starts anew for the entry's next run.
+`examples/Effects` plays those up to `SpinningSlab` in a playlist, `examples/MoreEffects` those from
+`TwistedPlane` on, as all together do not fit into the Uno's flash; each after a transition.
+
+`ledcube::AnalogClock` shows a time of day as an analog clock, upright on the front face, read
+from the front: 12 at the top, a mark at 12, 3, 6 and 9, the minute hand to the edge and the hour
+hand two voxels and a half from the middle, so that it points to each of the 12 hours apart. It
+shows the time it is made with, a `TimeOfDay` as `CirclingTime` takes it, for 10 s and is then
+done; a time beyond the day shows the marks alone. As it needs a time, it is not among the effects
+of a playlist: the sketch starts it anew with the time of then.
+`examples/AnalogClock` keeps a clock by `millis()` from a time set in the sketch:
+
+```cpp
+ledcube::Player<ledcube::AnalogClock> player;
+
+void loop() {
+  if (player.IsDone()) {  // at the start, and each 10 s
+    player.Start<ledcube::AnalogClock>(ledcube::TimeOfDay{hours, minutes});
+  }
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```
+
+## Fonts
+
+`ledcube::kFontPc8x8`, in `ledcube/font/FontPc8x8.h`, holds a glyph of 8x8 pixels for each
+character code of the IBM PC, read with `pgm_read_byte()`. `ledcube::kFontSprite5x8`, in
+`ledcube/font/FontSprite5x8.h`, is a proportional font of the ASCII characters, the umlauts and
+the degree sign, 1 to 5 columns wide; `ledcube::ReadGlyph()` reads the glyph of a character, by
+its code point: `0xE4` for ae, `0xB0` for the degree sign. Both lie in flash.
+
+## Text
+
+`ledcube::ScrollingText`, in `ledcube/text/`, is an animation that runs a text in flash once across
+the front face from the right to the left, a column each step, and is done once it has left. The
+front and the left are those the transformations name: `ShiftForward()` moves towards x = 0, the
+front, and `ShiftLeft()` towards y = 0, the left, so the text comes in at y = 7. It draws in
+`kFontSprite5x8`, a dark column after each glyph; the text is UTF-8, so the umlauts and the degree
+sign are written as they are, and a character the font lacks is left out. A sketch plays it, again
+each time it is done:
+
+```cpp
+ledcube::Player<ledcube::ScrollingText> player;
+
+void loop() {
+  if (player.IsDone()) {  // at the start, and once the text has left
+    player.Start<ledcube::ScrollingText>(F("Hello, cube: 23\xC2\xB0" "C"), uint16_t{80u});
+  }
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```
+
+`ledcube::FlyingText`, beside it, flies the characters of a text one after another from the back of
+the cube to its front: each appears in the middle of the back plane, flies a plane forward each
+step, holds at the front for 8 steps, and the next appears at the back; once the last has held, it
+is done. It draws in the same font, from the same UTF-8:
+
+```cpp
+ledcube::Player<ledcube::FlyingText> player;
+
+void loop() {
+  if (player.IsDone()) {  // at the start, and after the last character
+    player.Start<ledcube::FlyingText>(F("LedCube"), uint16_t{60u});
+  }
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```
+
+`ledcube::CirclingText` runs a text once round the cube as a belt, across its four side faces: it
+comes in at the right of the front face as `ScrollingText` does, runs on round the corner across
+the left side, the back and the right side, so that it reads from outside on each face, and is done
+once it has gone round and left where it came in. It draws in the same font, from the same UTF-8:
+
+```cpp
+ledcube::Player<ledcube::CirclingText> player;
+
+void loop() {
+  if (player.IsDone()) {  // at the start, and once the text has gone round
+    player.Start<ledcube::CirclingText>(F("Round the LedCube"), uint16_t{80u});
+  }
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```
+
+`ledcube::CirclingTime` runs a time of day round the cube the same way, as "HH:MM" in 24 hours,
+"09:05" with its leading zeros; a time beyond the day, as from a clock that is not set, runs as
+"--:--". It shows the time it is given and does not count on: where the time comes from, a clock
+chip, `millis()` or the network, is the sketch's, which starts it anew with the time of then once it
+is done. `examples/CirclingTime` keeps a clock by `millis()` from a time set in the sketch:
+
+```cpp
+ledcube::Player<ledcube::CirclingTime> player;
+
+void loop() {
+  if (player.IsDone()) {  // at the start, and once the time has gone round
+    player.Start<ledcube::CirclingTime>(ledcube::TimeOfDay{hours, minutes}, uint16_t{80u});
+  }
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```
+
+`ledcube::TurningCharacters` shows the characters of a text two at a time, the first in the middle
+of the front face and the second in the middle of the back, each reading from outside, and turns
+the pair about the cube's upright axis: it holds for 8 steps, then turns a quarter, a column each
+step along the belt `CirclingText` runs on, so that in 7 steps each character has gone round a
+corner onto the next side face. After four quarters the pair is back where it started, and the
+next takes its place; the last character of an odd number turns alone. Once the last pair has gone
+round, it is done. It draws in the same font, from the same UTF-8:
+
+```cpp
+ledcube::Player<ledcube::TurningCharacters> player;
+
+void loop() {
+  if (player.IsDone()) {  // at the start, and after the last pair
+    player.Start<ledcube::TurningCharacters>(F("LedCube"), uint16_t{60u});
+  }
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```
+
+`ledcube::ArrivingText` brings the characters of a text in one after another: each comes in at the
+corner of the front and the left face, runs a column each step along the left side and round the
+corner onto the back, along the belt `CirclingText` runs on, until it stands in the middle of the
+back, read from the front. From there it flies to the front as with `FlyingText`, and flashes
+there three times, each a step dark and a step lit; then the next comes in. Once the last has
+flashed, it is done. It draws in the same font, from the same UTF-8:
+
+```cpp
+ledcube::Player<ledcube::ArrivingText> player;
+
+void loop() {
+  if (player.IsDone()) {  // at the start, and after the last character
+    player.Start<ledcube::ArrivingText>(F("LedCube"), uint16_t{60u});
+  }
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```
+
+`examples/Texts` plays the five that run a text, all but `CirclingTime`, one after another.
+
+Each of these texts runs a text in RAM as well, as one a sketch writes or a message brings:
+`ledcube::RamScrollingText`, `RamFlyingText`, `RamCirclingText`, `RamTurningCharacters` and
+`RamArrivingText` take a `utl::string_view` where the others take `F()`. The text keeps a view of
+it, not a copy, so it stays as it is, where it is, until the text is done:
+
+```cpp
+char message[] = "Hello";  // written by the sketch
+ledcube::Player<ledcube::RamScrollingText> player;
+
+void loop() {
+  if (player.IsDone()) {
+    player.Start<ledcube::RamScrollingText>(utl::string_view{message}, uint16_t{80u});
+  }
+  ledcube::Discard(player.Update(cube, millis()));
+}
+```

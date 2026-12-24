@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// A sketch that lights voxels at levels, by a cube given BamTimer<1>
-// or, with OE at a pin, OeBamTimer: the README's "Levels".
+// A sketch that lights voxels at levels, by a cube given BamTimer<1> or, with
+// OE at a pin, OeBamTimer: docs/display.md's "Levels".
 
 #include <gtest/gtest.h>
 #include <stddef.h>
@@ -43,7 +43,7 @@ TEST_F(LevelsTest, LightsAVoxelInThePlanesOfItsLevel) {
 
 /*!
  * Test that what a drawing of one bit lights the cube shows at the full level,
- * as the README promises a sketch that draws on a Frame.
+ * as docs/display.md promises a sketch that draws on a Frame.
  */
 TEST_F(LevelsTest, ShowsADrawingOfOneBitAtTheFullLevel) {
   LevelsCube cube;
