@@ -88,9 +88,8 @@ TEST(MessageLinkTest, PutsAnAnswerTogetherFromItsParts) {
 }
 
 /*!
- * Test that a second message waits for the answer to the first, as the 64
- * bytes the board's port holds do not take two lines while it writes its
- * EEPROM.
+ * Test that a second message waits for the answer to the first, as the 63
+ * bytes the board's port holds do not take two lines while an effect draws.
  */
 TEST(MessageLinkTest, SendsOneMessageAtATime) {
   MessageLink link{Started()};

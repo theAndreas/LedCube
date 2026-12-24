@@ -23,13 +23,17 @@
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage,modernize-macro-to-enum)
 #define E2END 0x0FFF
 
-// The EEPROM, and the bytes written to it, which an update writes only where
-// they differ, as the cells wear by each write.
+/*
+ * The EEPROM, and the bytes written to it, which an update writes only where
+ * they differ, as the cells wear by each write. A test sets `busy` for the
+ * 3.4 ms the part takes to write a byte.
+ */
 struct MockEeprom {
   std::array<uint8_t, E2END + 1u> bytes{};
   size_t writes{0u};
+  bool busy{false};
 
-  // As a new part: every byte 0xFF, and no write counted.
+  // As a new part: every byte 0xFF, no write counted and none under way.
   void Erase();
 };
 
@@ -46,5 +50,14 @@ extern MockEeprom mock_eeprom;
 void eeprom_read_block(void* ram, void const* eeprom, size_t count);
 // NOLINTNEXTLINE(readability-identifier-naming)
 void eeprom_update_block(void const* ram, void* eeprom, size_t count);
+// NOLINTNEXTLINE(readability-identifier-naming)
+bool eeprom_is_ready();
+// Ends the write under way at once: `busy` is false after it.
+// NOLINTNEXTLINE(readability-identifier-naming)
+void eeprom_busy_wait();
+// NOLINTNEXTLINE(readability-identifier-naming)
+uint8_t eeprom_read_byte(uint8_t const* eeprom);
+// NOLINTNEXTLINE(readability-identifier-naming)
+void eeprom_write_byte(uint8_t* eeprom, uint8_t value);
 
 #endif  // LEDCUBE_TEST_MOCK_AVR_EEPROM_H_

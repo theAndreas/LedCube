@@ -23,6 +23,7 @@ size_t OffsetOf(void const* eeprom) {
 void MockEeprom::Erase() {
   bytes.fill(0xFFu);
   writes = 0u;
+  busy = false;
 }
 
 // avr-libc's signatures, of their order and their constness.
@@ -47,4 +48,18 @@ void eeprom_update_block(void const* ram, void* eeprom, size_t count) {
       mock_eeprom.writes++;
     }
   }
+}
+
+bool eeprom_is_ready() { return !mock_eeprom.busy; }
+
+void eeprom_busy_wait() { mock_eeprom.busy = false; }
+
+uint8_t eeprom_read_byte(uint8_t const* eeprom) {
+  return mock_eeprom.bytes.at(OffsetOf(eeprom));
+}
+
+// NOLINTNEXTLINE(readability-non-const-parameter): avr-libc's signature
+void eeprom_write_byte(uint8_t* eeprom, uint8_t value) {
+  mock_eeprom.bytes.at(OffsetOf(eeprom)) = value;
+  mock_eeprom.writes++;
 }

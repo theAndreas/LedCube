@@ -87,8 +87,8 @@ so and goes back to the simulated board, which goes on from where it stood.
   the counts of the effects and of the kinds of text are the firmware's own, the names are
   written beside them, and the tests hold them to the firmware.
 - [serial/](serial) talks to a real board: the port by the terminals of POSIX, and the messages one
-  after another, each once the one before is answered or given up, as the board's port holds 64
-  bytes and the firmware reads none while it writes its EEPROM. The tests reach it through a
+  after another, each once the one before is answered or given up, as the board's port holds 63
+  bytes and the firmware reads none while an effect draws or the action save writes. The tests reach it through a
   pseudo-terminal of the host in place of a board.
 - [view/](view) computes where each voxel lies in the window and its colour.
 - [window/](window) is the window of wxWidgets, the one part the tests do not reach.

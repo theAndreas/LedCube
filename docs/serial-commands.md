@@ -12,6 +12,11 @@ The answer repeats the number and then gives each value the message is about, as
 message: `2 B=100`. A message without an option changes nothing and so asks for the values: `2`
 answers `2 B=100` as well. The options of a line are carried out in the order they stand in.
 
+Send a message only once the one before is answered, as the control program does. The board keeps
+63 bytes that it has not read yet, which 5.5 ms fill, and an effect may take longer to draw: up to
+25 ms for effect 65. What comes in beyond them is lost, and of two messages cut so one may be left
+that is read as another.
+
 ## Errors
 
 An option that cannot be carried out is answered by `Error=<code>:<option>` before the values,
@@ -31,7 +36,7 @@ message is answered by `Error=<code>` alone.
 
 | Option | Values |
 |---|---|
-| `-A` | 1 start: the cube lights again and goes on with what it showed. 2 stop: the cube goes dark, and what it shows stands still. 3 next: the playlist plays its next entry, and is shown again where an effect, a text or the voxels were. 4 clear: every voxel goes dark, and the cube shows the voxels. 5 save: the settings are written to the EEPROM at once, as before the cube is unplugged, rather than within 2 s. |
+| `-A` | 1 start: the cube lights again and goes on with what it showed. 2 stop: the cube goes dark, and what it shows stands still. 3 next: the playlist plays its next entry, and is shown again where an effect, a text or the voxels were. 4 clear: every voxel goes dark, and the cube shows the voxels. 5 save: the settings are written to the EEPROM at once, as before the cube is unplugged, rather than bit by bit within some seconds; it answers once they are written, up to 0.7 s later, and the cube shows the same picture meanwhile. |
 
 Answers `R`, 1 while the cube runs, 0 once stopped: `1 -A2` answers `1 R=0`.
 
@@ -101,10 +106,13 @@ the bytes of RAM free between the variables and the stack: `8 V=0.3.0 U=3600 F=7
 
 The firmware keeps in the EEPROM, across a reset, the brightness, whether it shows the playlist or
 the effect of message 3 alone, which effect that is, whether the playlist is shuffled, the speed
-of each effect and each kind of text, and the text. It writes them 2 s after a message changed
-them, so that a burst of messages is one write, and only the bytes that differ, as each write
-wears the EEPROM; or at once by the action save. A new board, or one whose EEPROM holds what
-another sketch or version wrote, starts as the sections above give it.
+of each effect and each kind of text, and the text. It begins to write them within 2 s after a
+message changed them, so that a burst of messages is one write, and writes only the bytes that
+differ, as each write wears the EEPROM, one after another while the cube goes on. That takes a
+moment, and some seconds for all of them, as on a new board while an effect draws for long. Where
+the board loses its power meanwhile, it starts as the sections above give it; so send the action
+save before the cube is unplugged. A new board, or one whose EEPROM holds what another sketch or
+version wrote, starts so as well.
 
 It does not keep the time of day, which it would write each minute; whether it runs, as a cube
 that comes back dark would look broken; what message 5 or 6 shows, which comes back as the effect
