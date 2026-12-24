@@ -235,6 +235,8 @@ elf_of() {
 # - -Wall -Wextra, so that clang's own warnings are reported as well.
 # - -Wno-unknown-attributes: clang does not know avr-gcc's attribute __progmem__, which
 #   PROGMEM stands for, and takes the tables as in RAM. That changes nothing clang-tidy checks.
+# - -std becomes gnu++11, the least standard the library is written in: a core of a newer one, as
+#   STM32duino's of gnu++17, would have clang-tidy ask for what C++11 lacks, as [[nodiscard]].
 # Arguments:
 #   variant: one of TIDY_VARIANTS
 #   dir: a folder for arduino-cli's own build and database
@@ -267,6 +269,7 @@ arduino_flags() {
     | map(select(. != $file and . != "-w"))
     | map(if startswith("-I") and (startswith("-I" + $root) | not)
           then "-isystem" + .[2:] else . end)
+    | map(if startswith("-std=gnu++") then "-std=gnu++11" else . end)
     + ["-Wall", "-Wextra", "-Wno-unknown-attributes"]' \
     "${dir}/compile_commands.json"
 }
