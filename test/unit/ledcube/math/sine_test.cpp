@@ -127,5 +127,17 @@ TEST(ToCoordinateOnACircleTest, IsComputedWhenCompiling) {
   EXPECT_EQ(ToCoordinateOnACircle(-127, 3u), 2u);
 }
 
+/*!
+ * Test that Swung() swings about its middle by its reach, and rounds:
+ * 7 + 4 * 64 / 127 is 9.02, and 5 - 2 * 40 / 127 is 4.37.
+ */
+TEST(SwungTest, SwingsAboutItsMiddle) {
+  EXPECT_EQ(internal::Swung(7u, 4u, -127), 3);
+  EXPECT_EQ(internal::Swung(7u, 4u, 0), 7);
+  EXPECT_EQ(internal::Swung(7u, 4u, 64), 9);
+  EXPECT_EQ(internal::Swung(7u, 4u, 127), 11);
+  EXPECT_EQ(internal::Swung(5u, 2u, -40), 4);
+}
+
 }  // namespace
 }  // namespace ledcube
