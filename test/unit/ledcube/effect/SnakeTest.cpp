@@ -113,8 +113,8 @@ TEST(SnakeWayTest, MovesOnWithItsTailBehind) {
  * Test that a snake curled up around its head draws in until a way is free.
  *
  * - After a step its head is where it was, and still no way is free.
- * - After two, its tail has left the voxel above the head, and way 4, up along
- *   z, leads out.
+ * - After two, its tail lies on the voxel above the head, which it leaves with
+ *   the next step, so that way 4, up along z, leads out.
  */
 TEST(SnakeWayTest, DrawsInUntilAWayIsFree) {
   internal::SnakeBody const once{internal::MovedOn(3u, kCurledUp)};

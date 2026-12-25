@@ -30,7 +30,8 @@ struct SnakeSettings {
   static constexpr uint16_t kMillisecondsPerStep{80u};
   static constexpr uint8_t kLength{8u};
   static_assert(kLength > 1u, "a head and a tail at least");
-  // It turns by chance at one step in so many.
+  // It takes a way of chance, which may be the one it goes, at one step in so
+  // many.
   static constexpr uint32_t kTurnsOneIn{4u};
   static_assert(kTurnsOneIn > 0u, "a step to turn at");
 };
@@ -66,12 +67,12 @@ SnakeBody MovedOn(uint8_t way, SnakeBody const& body);
 /*!
  * \brief A snake of eight voxels that wanders through the cube by itself.
  *
- * It comes out of the corner at 0, 0, 0 and moves a voxel a step. It turns by
- * chance at one step in four, and where a wall or its own body lies ahead, so
- * that it never runs through itself. Where it has curled up around its head,
- * the head waits while the body draws in, until a way is free. Its chance is
- * from the generator that SeedEffects() seeds. An animation for a Player. 27
- * bytes of RAM.
+ * It comes out of the corner at 0, 0, 0 and moves a voxel a step. At one step
+ * in four it takes a way of chance, which may be the one it goes, and it turns
+ * where a wall or its own body lies ahead, so that it never runs through
+ * itself. Where it has curled up around its head, the head waits while the body
+ * draws in, until a way is free. Its chance is from the generator that
+ * SeedEffects() seeds. An animation for a Player. 27 bytes of RAM.
  */
 class Snake {
  public:
