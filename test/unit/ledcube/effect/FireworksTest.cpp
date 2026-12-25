@@ -102,7 +102,7 @@ TEST(FireworksRocketTest, LetsItsSparksGoOutOneAfterAnother) {
 
 /*!
  * Test that the last two sparks end where they have flown to, slowed and sunk:
- * 3 voxels aside, one a layer above the burst and one two below.
+ * 2 and 3 voxels aside, one a layer above the burst and one two below.
  */
 TEST(FireworksRocketTest, SlowsAndSinksItsSparks) {
   Frame const last{RocketAfter(Voxel{3u, 3u, 4u}, 28u)};
@@ -179,8 +179,8 @@ TEST_F(FireworksTest, StartsDark) {
 }
 
 /*!
- * Test that the first step launches a rocket at the bottom, and that it bursts
- * into sparks in more than one layer 15 steps on.
+ * Test that the first step launches a rocket at the bottom, and that 15 steps
+ * on it has burst into sparks, at least 15 of them in voxels of their own.
  */
 TEST_F(FireworksTest, LaunchesARocketThatBursts) {
   Fireworks effect;

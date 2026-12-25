@@ -65,6 +65,11 @@ struct FireworksSettings {
   static constexpr uint8_t kShortestBurn{12u};
   static constexpr uint8_t kBurns{9u};
   static_assert(kBurns > 0u, "a time to burn at least");
+  // In 64ths of a voxel: the speed a spark flies off at, a part a step slower
+  // each step, and the share of a part it falls faster each step, a third.
+  static constexpr int16_t kBurstSpeed{21};
+  static constexpr int16_t kFallOf{6};
+  static_assert(kFallOf > 0, "a fall that is a share of its steps");
 };
 
 }  // namespace internal

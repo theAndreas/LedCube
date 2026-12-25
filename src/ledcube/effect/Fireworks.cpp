@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include <utl/array.h>
 #include <utl/flash_span.h>
+#include <utl/limits.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/effect/random.h"
@@ -30,31 +31,28 @@ constexpr utl::array<uint8_t, kSparks> kElevations PROGMEM{
      2u,   6u,   10u,  15u,  19u,  24u,  29u,  35u,  41u,  51u}};
 constexpr uint8_t kGoldenAngle{98u};
 
-// A voxel is 64 parts. A spark flies off at 21 parts a step, a part slower
-// each step, and falls by a third of a part a step more each step.
 constexpr int16_t kPartsPerVoxel{64};
 constexpr int16_t kHalfVoxel{kPartsPerVoxel / 2};
 constexpr int16_t kSide{kLedsPerSide * kPartsPerVoxel};
-constexpr int16_t kBurstSpeed{21};
-constexpr int16_t kFallOf{6};
 
 constexpr int16_t kLongestBurn{Settings::kShortestBurn + Settings::kBurns - 1u};
 constexpr int16_t kHighestBurst{Settings::kLowestBurst + Settings::kBursts -
                                 1u};
-static_assert(kLongestBurn < kBurstSpeed, "a spark slows and does not return");
+static_assert(kLongestBurn < Settings::kBurstSpeed,
+              "a spark slows and does not return");
 static_assert(((kHighestBurst * Settings::kStepsPerLayer) + kLongestBurn) <
                   Settings::kSteps,
               "the last spark is out before the end");
 
 // The way `age` steps take a spark, in parts, at most 210 after 20.
 constexpr int_fast16_t WayAfter(uint8_t age) {
-  return static_cast<int_fast16_t>((kBurstSpeed * age) -
+  return static_cast<int_fast16_t>((Settings::kBurstSpeed * age) -
                                    ((age * (age + 1)) / 2));
 }
 
 // How far a spark has fallen after `age` steps, in parts, at most 70.
 constexpr int_fast16_t FallAfter(uint8_t age) {
-  return static_cast<int_fast16_t>((age * (age + 1)) / kFallOf);
+  return static_cast<int_fast16_t>((age * (age + 1)) / Settings::kFallOf);
 }
 
 /*
@@ -76,28 +74,31 @@ static_assert(((Settings::kLowestBurst * kPartsPerVoxel) + kHalfVoxel -
                WayAfter(kLongestBurn) - FallAfter(kLongestBurn)) >= 0,
               "the lowest spark stays above the bottom");
 
-// The part of `way` that `wave`, a sine or a cosine, leaves of it. At most
-// 210 * 127, within an int of 16 bits (T-19).
-int_fast16_t PartOf(int_fast16_t way, int8_t wave) {
+static_assert(WayAfter(kLongestBurn) <=
+                  (utl::numeric_limits<int16_t>::Max() / internal::kWavePeak),
+              "a way times a wave fits an int of 16 bits (T-19)");
+
+// The part of `way` that `wave`, a sine or a cosine, leaves of it.
+constexpr int_fast16_t PartOf(int_fast16_t way, int8_t wave) {
   return static_cast<int_fast16_t>((way * wave) / internal::kWavePeak);
 }
 
 // The place `aside` parts from the middle of the voxel at `coordinate`.
-int_fast16_t PlaceAt(uint8_t coordinate, int_fast16_t aside) {
+constexpr int_fast16_t PlaceAt(uint8_t coordinate, int_fast16_t aside) {
   return static_cast<int_fast16_t>((coordinate * kPartsPerVoxel) + kHalfVoxel +
                                    aside);
 }
 
-bool IsWithinTheSides(int_fast16_t place) {
+constexpr bool IsWithinTheSides(int_fast16_t place) {
   return (place >= 0) && (place < kSide);
 }
 
-uint8_t VoxelAt(int_fast16_t place) {
+constexpr uint8_t VoxelAt(int_fast16_t place) {
   return static_cast<uint8_t>(place / kPartsPerVoxel);
 }
 
 // The steps the spark `index` burns, its neighbours in height a step apart.
-uint8_t BurnOf(uint8_t index) {
+constexpr uint8_t BurnOf(uint8_t index) {
   return static_cast<uint8_t>(Settings::kShortestBurn +
                               (index % Settings::kBurns));
 }
