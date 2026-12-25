@@ -10,6 +10,24 @@ the next layer latch: it would light them otherwise, a faint ghost one layer off
 dark while the nine bytes are shifted, about 5% of the time between two interrupts, or 1% through
 the SPI.
 
+## Checking the wiring
+
+`examples/WiringCheck` lights each part of the cube in turn, once after each reset, by the
+animation `ledcube::WiringCheck`. The 74HC595 do not report an LED that stays dark, so it takes
+an eye on the cube. It runs for 80 s:
+
+| From | What is lit | What a fault there points to |
+|---|---|---|
+| 0 s | each plane across x, from x = 0, 0.5 s each | the planes out of order: the wires between the outputs of a 74HC595 and the columns are swapped |
+| 4 s | each plane across y, from y = 0 | a whole plane dark: the 74HC595 of that row, or its place in the chain; the planes in another order: the boards chained in another order |
+| 8 s | each layer, from the bottom, z = 0 | a whole layer dark: its transistor, or its output of the last 74HC595 |
+| 12 s | each column along z, 0.2 s each, along x first | a whole column dark: its output, its source driver or its wire; two lit at once: a short between them |
+| 24.8 s | each LED alone, 0.1 s each, along x, then y, then z | one LED dark where its layer and its column light: the LED itself or its two joints; two lit at once: a short |
+| 76 s | the x axis, growing from the voxel at 0, 0, 0, a voxel each 0.5 s | nothing broken, but it shows which corner is 0, 0, 0 and which way x runs: elsewhere than expected, the cube is wired or stands turned or mirrored |
+
+The x axis stays lit at the end. To look more closely, a sketch gives it a longer time of a step
+than its 100 ms: `player.Start<ledcube::WiringCheck>(uint16_t{300})` takes three times as long.
+
 ## The boards
 
 [hardware/](../hardware) holds two boards, each with three 74HC595 chained on the board, as

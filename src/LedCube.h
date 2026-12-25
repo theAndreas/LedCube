@@ -92,6 +92,7 @@
 #include "ledcube/effect/WanderingLine.h"     // IWYU pragma: export
 #include "ledcube/effect/WanderingSphere.h"   // IWYU pragma: export
 #include "ledcube/effect/WindingPlane.h"      // IWYU pragma: export
+#include "ledcube/effect/WiringCheck.h"       // IWYU pragma: export
 #include "ledcube/effect/random.h"            // IWYU pragma: export
 #include "ledcube/graphics/draw.h"            // IWYU pragma: export
 #include "ledcube/graphics/transform.h"       // IWYU pragma: export

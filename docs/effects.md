@@ -200,6 +200,9 @@ An effect that is done ends its playlist entry, or starts anew for the entry's n
 `examples/Effects` plays those up to `SpinningSlab` in a playlist, `examples/MoreEffects` those from
 `TwistedPlane` on, as all together do not fit into the Uno's flash; each after a transition.
 
+`ledcube::WiringCheck` is an animation as the effects are, but no show: it lights each part of the
+cube in turn to find a broken joint, as [wiring.md](wiring.md#checking-the-wiring) says.
+
 `ledcube::AnalogClock` shows a time of day as an analog clock, upright on the front face, read
 from the front: 12 at the top, a mark at 12, 3, 6 and 9, the minute hand to the edge and the hour
 hand two voxels and a half from the middle, so that it points to each of the 12 hours apart. It

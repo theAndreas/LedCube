@@ -178,6 +178,8 @@ with transitions between them, and lists the [effects](docs/effects.md#effects),
 The chain is nine 74HC595: one for the layers and one per row of a layer.
 [docs/wiring.md](docs/wiring.md) gives their order and the bits each takes, and describes the
 boards in [hardware/](hardware), which document this cube and are not for building anew.
+`examples/WiringCheck` lights each part of a cube just built in turn, and
+[docs/wiring.md](docs/wiring.md#checking-the-wiring) says which fault points to which joint or wire.
 
 ## Flash and RAM
 
@@ -196,6 +198,7 @@ What the examples take on the Uno and the Mega:
 | SelfCheck | 18652 | 14002 | 22058 | 14402 | 519 | 504 | 549 | 504 |
 | SineWave | 2234 | 2196 | 2482 | 2444 | 164 | 164 | 164 | 164 |
 | Texts | 6618 | 6580 | 6868 | 6830 | 191 | 191 | 191 | 191 |
+| WiringCheck | 2614 | 2576 | 2862 | 2824 | 179 | 179 | 179 | 179 |
 <!-- /sizes -->
 
 ## Developing
