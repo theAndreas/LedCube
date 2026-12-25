@@ -152,7 +152,7 @@ class Stm32LayerClock {
   /*
    * The counts that `cycles` of the CPU take, rounded up. The timer counts
    * slower than the CPU: its prescaler makes a layer fit 16 bits. Pre: Begin()
-   * was called, and `cycles` is below 65536, so that the product stays within
+   * was called, and `cycles` is at most 32768, so that DivideUp() stays within
    * 32 bits.
    */
   static uint32_t ToCounts(uint32_t cycles) {

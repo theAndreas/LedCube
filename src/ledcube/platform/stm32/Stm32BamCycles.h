@@ -21,8 +21,10 @@ namespace internal {
  * The cycles of the CPU the interrupts of BAM take at most by the SPI, without
  * their entry and return. Not measured, as no board was at hand (roadmap.md
  * U-7): estimated for an STM32F411CE from its instructions and the 64 cycles
- * of a byte on the wire at 12 MHz, some 1900, 1800, 1500 and 700, and half as
- * much again or more on top.
+ * of a byte on the wire at 12 MHz, some 1900, 1800, 1500 and, as the core's
+ * memcpy() copies a byte at a time, 2000, and half as much again or more on
+ * top. On a chip much faster than its 96 MHz the wire takes more cycles than
+ * these.
  */
 struct Stm32BamCycles {
   /*
@@ -38,7 +40,7 @@ struct Stm32BamCycles {
   // Of the LedCube::Light() that shows the last plane and shifts the zeros.
   static constexpr uint16_t kZeros{2400u};
   // Of the copy of a picture.
-  static constexpr uint16_t kCopy{1500u};
+  static constexpr uint16_t kCopy{3000u};
   /*
    * Besides each interrupt's own cycles: its entry and return through the
    * core's HAL, some 200, and those by which the interrupts of millis() and of

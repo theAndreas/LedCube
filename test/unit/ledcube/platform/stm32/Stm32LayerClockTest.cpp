@@ -234,12 +234,12 @@ TEST_F(Stm32LayerClockTest, CountsHalfTheCyclesRoundedUp) {
 }
 
 /*!
- * Test that the greatest cycles it takes, 65535, stay within 32 bits.
+ * Test that the greatest cycles it takes, 32768, stay within 32 bits.
  */
 TEST_F(Stm32LayerClockTest, CountsTheMostCyclesItTakes) {
   Clock::Begin(Counting());
 
-  EXPECT_EQ(Clock::ToCounts(65535u), 32768u);
+  EXPECT_EQ(Clock::ToCounts(32768u), 16384u);
 }
 
 /*!

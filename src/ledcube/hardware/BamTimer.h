@@ -76,8 +76,11 @@ using BoardBamCycles = AvrBamCycles;
  *
  * On an STM32 it needs LEDCUBE_USE_SPI, and does not compile without:
  * the core's `digitalWrite()` takes longer to shift a plane than the shortest
- * slice lasts. It is made for the Black Pill, an STM32F411CE at 96 MHz; below
- * 40 MHz no slice holds its interrupt, and it takes no level but 0.
+ * slice lasts. It is made for the Black Pill, an STM32F411CE at 96 MHz. Below
+ * 40 MHz the shortest slice does not hold its interrupt even at the full level:
+ * the cube starts at it all the same, its darkest levels merge, and
+ * SetBrightness() takes no level but 0. On a chip much faster than 96 MHz the
+ * least levels it takes may merge so as well.
  *
  * The timer is then the cube's, its interrupts AtmegaTimer's or, on an STM32,
  * those of the core's HardwareTimer, whose pins, `tone()` and Servo are as with

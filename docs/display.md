@@ -135,7 +135,9 @@ On an STM32 the same sketch runs with `LEDCUBE_USE_SPI` at `1`, and does not com
 core's `digitalWrite()` takes some 80 us to shift in the zeros, as long as the shortest plane lasts.
 `SetBrightness()` takes no level below 11 there but 0. That bound is estimated, with a margin, and may
 fall once the time of the interrupts is measured on the board. It is made for the 96 MHz of the Black
-Pill; below some 40 MHz no level but 0 is taken.
+Pill. Below some 40 MHz the cube still starts at the full brightness, but the darkest levels of its
+voxels merge, and `SetBrightness()` takes no level but 0; on a much faster chip they may merge at the
+least brightness it takes.
 
 With OE at a pin, `ledcube::OeBamTimer<1, 9>` shows the levels per voxel just so and takes
 every brightness of the 256 of `ledcube::OeTimer`: a plane whose share of the layer is too
