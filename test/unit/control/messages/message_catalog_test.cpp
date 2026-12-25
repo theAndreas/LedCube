@@ -111,7 +111,7 @@ TEST(MessageCatalogTest, FindsNoNameOfAValueBeyondThem) {
 
 /*!
  * Test that the effect is named by one name for each effect of the firmware,
- * the first and the last of examples/Effects and the last of
+ * the first and the last of examples/Effects and the last the firmware has of
  * examples/MoreEffects in their places.
  */
 TEST(MessageCatalogTest, NamesEachEffectOfTheFirmware) {

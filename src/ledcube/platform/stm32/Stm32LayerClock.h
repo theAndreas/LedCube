@@ -156,7 +156,7 @@ class Stm32LayerClock {
    * 32 bits.
    */
   static uint32_t ToCounts(uint32_t cycles) {
-    // S-1: the check asks for the header of the one chip compiled for;
+    // F-5: the check asks for the header of the one chip compiled for;
     // HardwareTimer.h brings that of any, and without it nothing compiles.
     // NOLINTNEXTLINE(misc-include-cleaner)
     uint32_t const cycles_per_layer{SystemCoreClock / kLayersPerSecond};
@@ -166,14 +166,14 @@ class Stm32LayerClock {
   // Calls `action` with the interrupts off, and leaves them as they were.
   template <typename Action>
   static void WithoutInterrupts(Action const& action) {
-    // S-1: the check asks for CMSIS' header of the one compiler, which is not
+    // F-5: the check asks for CMSIS' header of the one compiler, which is not
     // to be included by itself; HardwareTimer.h brings it, or nothing compiles.
     // NOLINTNEXTLINE(misc-include-cleaner)
     uint32_t const mask{__get_PRIMASK()};
-    // NOLINTNEXTLINE(misc-include-cleaner): S-1, as said above
+    // NOLINTNEXTLINE(misc-include-cleaner): F-5, as said above
     __disable_irq();
     action();
-    // NOLINTNEXTLINE(misc-include-cleaner): S-1, as said above
+    // NOLINTNEXTLINE(misc-include-cleaner): F-5, as said above
     __set_PRIMASK(mask);
   }
 

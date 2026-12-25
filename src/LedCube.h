@@ -46,6 +46,7 @@
 #include "ledcube/effect/FillingBox.h"        // IWYU pragma: export
 #include "ledcube/effect/FillingPlanes.h"     // IWYU pragma: export
 #include "ledcube/effect/Fire.h"              // IWYU pragma: export
+#include "ledcube/effect/Fireworks.h"         // IWYU pragma: export
 #include "ledcube/effect/FoldingPlane.h"      // IWYU pragma: export
 #include "ledcube/effect/Fountain.h"          // IWYU pragma: export
 #include "ledcube/effect/GrowingBox.h"        // IWYU pragma: export
