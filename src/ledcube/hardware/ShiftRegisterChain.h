@@ -19,7 +19,11 @@
 #include "ledcube/config.h"  // IWYU pragma: keep
 #include "ledcube/hardware/OutputPin.h"
 #if LEDCUBE_USE_SPI
+#ifdef ARDUINO_ARCH_STM32
+#include "ledcube/platform/stm32/Stm32Spi.h"
+#else
 #include "ledcube/platform/avr/AvrSpi.h"
+#endif
 #endif
 
 namespace ledcube {
@@ -30,6 +34,16 @@ constexpr uint8_t kShiftRegisters{9};
 constexpr uint8_t kShiftRegisterWidth{8};
 
 namespace internal {
+
+#if LEDCUBE_USE_SPI
+// The hardware SPI of the board's controller; in the tests on the host the
+// AVR's.
+#ifdef ARDUINO_ARCH_STM32
+using BoardSpi = Stm32Spi;
+#else
+using BoardSpi = AvrSpi;
+#endif
+#endif
 
 /*
  * The chain of nine 74HC595 on three pins: SER of the first, SRCLK and RCLK of
@@ -65,7 +79,7 @@ class ShiftRegisterChain {
   static void Begin() {
     StorageOutput::Begin();
 #if LEDCUBE_USE_SPI
-    AvrSpi::Begin();
+    BoardSpi::Begin();
 #else
     DataOutput::Begin();
     ClockOutput::Begin();
@@ -88,11 +102,13 @@ class ShiftRegisterChain {
    * it would light the rows of the next layer, a faint ghost one layer off.
    * Dark first, so that it switches off before the rows change; the time to
    * shift the layer, about 1000 cycles, or about 200 through the SPI, 12 us,
-   * is time enough. Only a latch of zeros darkens the cube: the board ties OE
-   * to ground (roadmap.md D-6), and where a board brings it out, OE high
-   * lets go of the gates of the layers rather than switching them off (D-10).
-   * One prepared before takes a pulse on RCLK, so that the edge of a brightness
-   * below the full lies where its interrupt comes.
+   * is time enough. At the 12 MHz of an STM32 the bytes alone take 6 us; that
+   * this is enough too is still to be seen on the board (roadmap.md U-5). Only
+   * a latch of zeros darkens the cube: the board ties OE to ground (roadmap.md
+   * D-6), and where a board brings it out, OE high lets go of the gates of the
+   * layers rather than switching them off (D-10). One prepared before takes a
+   * pulse on RCLK, so that the edge of a brightness below the full lies where
+   * its interrupt comes.
    */
   static void Darken() { Latch(); }
 
@@ -137,8 +153,9 @@ class ShiftRegisterChain {
   }
 
 #if LEDCUBE_USE_SPI
-  // At 8 MHz on the Uno: a 74HC595 shifts at 25 MHz at 4.5 V.
-  static void Send(uint8_t data) { AvrSpi::Send(data); }
+  // At 8 MHz on the Uno, 12 MHz on the Black Pill: a 74HC595 shifts at 25 MHz
+  // at 4.5 V.
+  static void Send(uint8_t data) { BoardSpi::Send(data); }
 #else
   using DataOutput = OutputPin<DataPin>;
   using ClockOutput = OutputPin<ClockPin>;

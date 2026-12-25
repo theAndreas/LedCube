@@ -97,8 +97,7 @@ SIZES_TARGETS=(uno mega)
 # BamTimer, and SelfCheck the registers of the AVR.
 COMMON_EXAMPLES=(AnalogClock Brightness CirclingTime Effects MoreEffects SineWave Texts WiringCheck)
 target_settings() {
-  # select_target() sets the variants back for no target, so each gets its own here. The STM32 has
-  # no spi, as AvrSpi writes the registers of an AVR.
+  # select_target() sets the variants back for no target, so each gets its own here.
   VARIANTS=(default spi)
   TIDY_VARIANTS=(default spi)
   EXAMPLES=()  # all of them
@@ -115,8 +114,6 @@ target_settings() {
       SIMAVR_MCU=""
       DATABASE_EXAMPLE="Brightness"
       EXAMPLES=("${COMMON_EXAMPLES[@]}")
-      VARIANTS=(default)
-      TIDY_VARIANTS=(default)
       ;;
   esac
 }

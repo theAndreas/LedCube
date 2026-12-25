@@ -150,9 +150,9 @@ bool const inside{ledcube::SquaredDistanceToCenter(x, y, z) <= (5 * 5)};  // a s
 ### Boards, brightness and levels
 
 [docs/display.md](docs/display.md) shows what drives the cube beyond this: the
-[Black Pill](docs/display.md#on-an-stm32), an STM32; the AVR's
+[Black Pill](docs/display.md#on-an-stm32), an STM32; the
 [hardware SPI](docs/display.md#hardware-spi), by which `Update()` takes a third to a half of its
-time; the [brightness](docs/display.md#brightness) of the cube, in 16 levels, or in 256 with OE at a
+time on an AVR; the [brightness](docs/display.md#brightness) of the cube, in 16 levels, or in 256 with OE at a
 pin; and [levels per voxel](docs/display.md#levels-per-voxel), 11 of them.
 
 ### Animations, effects and texts
