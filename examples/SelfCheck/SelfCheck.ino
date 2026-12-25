@@ -163,7 +163,7 @@ void SetCountedBrightness(uint8_t level) {
   utl::Discard(cube.SetBrightness(level));
   // Cannot fail: the timer is begun, the callback set, and OCR1B the point
   // SetBrightness() set, at most the top.
-  atmega_timer::Discard(
+  utl::Discard(
       atmega_timer::timer1_ctc.EnableCompareAt<atmega_timer::Channel::kB>(
           OCR1B, CountedLight));
 }
@@ -497,7 +497,7 @@ void CheckLayersOn(CtcTimer& ctc_timer, __FlashStringHelper const* what) {
   mega_cube.Begin();
   update = ctc_timer.GetCallback();
   // Cannot fail: Begin() has begun the timer, and the callback is set.
-  atmega_timer::Discard(ctc_timer.AttachInterrupt(CountedUpdate));
+  utl::Discard(ctc_timer.AttachInterrupt(CountedUpdate));
   // Cannot fail: the cube is ready after Begin(), and its timer stopped.
   utl::Discard(mega_cube.Start());
   interrupts_counted = 0u;
@@ -555,8 +555,7 @@ void setup() {
   // Its interrupt at the top counted, around the cube's Update().
   update = atmega_timer::timer1_ctc.GetCallback();
   // Cannot fail: Begin() has begun the timer, and the callback is set.
-  atmega_timer::Discard(
-      atmega_timer::timer1_ctc.AttachInterrupt(CountedUpdate));
+  utl::Discard(atmega_timer::timer1_ctc.AttachInterrupt(CountedUpdate));
 #if LEDCUBE_USE_SPI
   // What the host's mock cannot show: that avr-libc's bits of SPCR are those
   // the library sets.

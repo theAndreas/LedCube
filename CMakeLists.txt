@@ -71,12 +71,12 @@ FetchContent_Declare(atmega_timer GIT_REPOSITORY https://github.com/theAndreas/A
                                   GIT_TAG v${CMAKE_MATCH_1} GIT_SHALLOW TRUE
                                   SOURCE_SUBDIR headers-only)
 FetchContent_MakeAvailable(atmega_timer)
-set(atmega_timer_sources status.cpp Timer16/timer16_traits.cpp Timer1/timer1_ctc.cpp
+set(atmega_timer_sources Error.cpp Timer16/timer16_traits.cpp Timer1/timer1_ctc.cpp
                          Timer1/timer1_compare_b.cpp)
 list(TRANSFORM atmega_timer_sources PREPEND ${atmega_timer_SOURCE_DIR}/src/atmega_timer/)
 add_library(atmega_timer STATIC ${atmega_timer_sources})
 target_include_directories(atmega_timer SYSTEM PUBLIC ${atmega_timer_SOURCE_DIR}/src)
-target_link_libraries(atmega_timer PUBLIC ledcube_mock)
+target_link_libraries(atmega_timer PUBLIC ledcube_mock utl_sources)
 set(atmega_timer_instrument ${CHECK_INSTRUMENT})
 list(REMOVE_ITEM atmega_timer_instrument --coverage -fcondition-coverage)
 target_compile_options(atmega_timer PRIVATE -std=${library_standard} ${atmega_timer_instrument})
