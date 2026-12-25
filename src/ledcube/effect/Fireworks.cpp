@@ -117,8 +117,10 @@ void DrawSpark(Frame& frame, internal::Rocket rocket, Spark spark) {
       rocket.turn + (spark.index * uint16_t{kGoldenAngle}))};
   int_fast16_t const way{WayAfter(spark.age)};
   int_fast16_t const outward{PartOf(way, Cosine(elevation))};
-  int_fast16_t const upward{PartOf(way, Sine(elevation)) -
-                            FallAfter(spark.age)};
+  // Compound, as the difference is an int, wider than int_fast16_t in the
+  // browser, and a cast to it is none on the AVR.
+  int_fast16_t upward{PartOf(way, Sine(elevation))};
+  upward -= FallAfter(spark.age);
   int_fast16_t const x{PlaceAt(rocket.burst.x, PartOf(outward, Cosine(angle)))};
   int_fast16_t const y{PlaceAt(rocket.burst.y, PartOf(outward, Sine(angle)))};
   int_fast16_t const z{PlaceAt(rocket.burst.z, upward)};
