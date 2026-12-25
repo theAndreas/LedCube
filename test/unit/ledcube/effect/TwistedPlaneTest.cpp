@@ -18,7 +18,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(TwistedPlaneTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<TwistedPlane>::kValue,
+  static_assert(internal::IsAnimation<TwistedPlane>::value,
                 "TwistedPlane is an animation a Player can play");
 }
 

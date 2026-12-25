@@ -8,12 +8,12 @@
 #include <stdint.h>
 #include <utl/array.h>
 #include <utl/bit.h>
+#include <utl/clamp.h>
 #include <utl/flash_span.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/effect/random.h"
 #include "ledcube/graphics/draw.h"
-#include "ledcube/math/clamp.h"
 
 namespace ledcube {
 namespace {
@@ -29,7 +29,7 @@ uint8_t TurnedFrom(uint8_t from) {
   auto const to{
       static_cast<int_fast16_t>(from + turn - Settings::kFarthestTurn)};
   return static_cast<uint8_t>(
-      internal::Clamp(to, int_fast16_t{0}, int_fast16_t{kLastCoordinate}));
+      utl::Clamp(to, int_fast16_t{0}, int_fast16_t{kLastCoordinate}));
 }
 
 }  // namespace

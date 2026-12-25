@@ -34,9 +34,9 @@ else()
 endif()
 
 # Utl, in the version library.properties pins for a sketch, so that the tests compile the
-# library against the same. Its headers alone: its own CMakeLists.txt builds its tests, against
-# a mock of its own, so SOURCE_SUBDIR names a folder it does not have, and FetchContent only
-# fetches. SYSTEM, as its headers are not the project's to warn about.
+# library against the same. Its headers here, its sources below: its own CMakeLists.txt builds
+# its tests, against a mock of its own, so SOURCE_SUBDIR names a folder it does not have, and
+# FetchContent only fetches. SYSTEM, as its headers are not the project's to warn about.
 file(STRINGS library.properties depends REGEX "^depends=")
 string(REGEX MATCH "Utl \\(=([0-9.]+)\\)" utl_depends "${depends}")
 if(NOT utl_depends)
@@ -81,9 +81,9 @@ set(atmega_timer_instrument ${CHECK_INSTRUMENT})
 list(REMOVE_ITEM atmega_timer_instrument --coverage -fcondition-coverage)
 target_compile_options(atmega_timer PRIVATE -std=${library_standard} ${atmega_timer_instrument})
 
-# Utl's sources, which the firmware's messages take, its commands and the parts they call: built
-# for the tests of the firmware, against the mock, as AtmegaTimer is, without its warnings and
-# coverage, as it is not the project's code.
+# Utl's sources, which the library takes, its sine, random numbers and UTF-8, and the firmware's
+# messages, its commands and the parts they call: built against the mock, as AtmegaTimer is,
+# without its warnings and coverage, as it is not the project's code.
 file(GLOB_RECURSE utl_sources CONFIGURE_DEPENDS ${utl_SOURCE_DIR}/src/utl/*.cpp)
 add_library(utl_sources STATIC ${utl_sources})
 target_link_libraries(utl_sources PUBLIC ledcube_mock)
@@ -120,7 +120,7 @@ function(add_variant name)
 
   add_library(ledcube_${name} STATIC ${library_sources})
   target_include_directories(ledcube_${name} PUBLIC src)
-  target_link_libraries(ledcube_${name} PUBLIC ledcube_mock atmega_timer)
+  target_link_libraries(ledcube_${name} PUBLIC ledcube_mock atmega_timer utl_sources)
   target_compile_definitions(ledcube_${name} PUBLIC ${defines})
   target_compile_options(ledcube_${name} PRIVATE -std=${library_standard} ${CHECK_WARNINGS}
                                                   ${CHECK_INSTRUMENT})
@@ -134,7 +134,7 @@ function(add_variant name)
   target_compile_features(ledcube_host_${name} PRIVATE ${test_standard})
   target_include_directories(ledcube_host_${name} PRIVATE ${CMAKE_SOURCE_DIR})
   target_compile_options(ledcube_host_${name} PRIVATE ${CHECK_WARNINGS} ${CHECK_INSTRUMENT})
-  target_link_libraries(ledcube_host_${name} PUBLIC ledcube_${name} utl_sources)
+  target_link_libraries(ledcube_host_${name} PUBLIC ledcube_${name})
 
   add_host_tests(VARIANT ${name} LIBRARY ledcube_host_${name} FEATURE ${test_standard}
                  NO_PRETTY_VALUES)

@@ -81,7 +81,7 @@ TEST_F(PongTest, DrawsSidewaysSpeedsOfUpToThreeQuarters) {
  * names, as the compiler checks.
  */
 TEST_F(PongTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<Pong>::kValue,
+  static_assert(internal::IsAnimation<Pong>::value,
                 "Pong is an animation a Player can play");
 }
 

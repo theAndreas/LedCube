@@ -7,13 +7,14 @@
 #define LEDCUBE_TEST_SUPPORT_FIXTURES_COMPONENT_TEXTFIXTURE_H_
 
 #include <Arduino.h>
+#include <Utl.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/attributes.h>
 #include <utl/bit.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Player.h"
-#include "ledcube/attributes.h"
 #include "ledcube/text/ArrivingText.h"
 #include "ledcube/text/CirclingText.h"
 #include "ledcube/text/CirclingTime.h"
@@ -69,7 +70,7 @@ class TextTest : public CleanBoard {
       if (player.IsDone()) {
         player.Start<Text>(args...);
       }
-      Discard(player.Update(board.cube(), now));
+      utl::Discard(player.Update(board.cube(), now));
     };
   }
 
@@ -85,7 +86,7 @@ class TextTest : public CleanBoard {
       if (player.IsDone()) {
         next = StartExampleText(player, next, args...);
       }
-      Discard(player.Update(board.cube(), now));
+      utl::Discard(player.Update(board.cube(), now));
     };
   }
 
@@ -118,7 +119,7 @@ class TextTest : public CleanBoard {
       if (player.IsDone()) {
         player.Start<CirclingTime>(time, milliseconds_per_column);
       }
-      Discard(player.Update(board.cube(), now));
+      utl::Discard(player.Update(board.cube(), now));
     };
   }
 
@@ -169,7 +170,7 @@ class TextTest : public CleanBoard {
     uint8_t count{0u};
     for (uint32_t played{0u}; (played < milliseconds) && !player.IsDone();
          played += Board::kMillisecondsPerRefresh) {
-      Discard(board.Look());
+      utl::Discard(board.Look());
       Play(board, player, Board::kMillisecondsPerRefresh);
       uint8_t const lit{LitFaces(board.Look())};
       for (uint8_t const face : kFaces) {

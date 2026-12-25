@@ -12,6 +12,7 @@
 
 #include <Arduino.h>
 #include <LedCube.h>
+#include <Utl.h>
 // After LedCube.h, which takes AtmegaTimer in, as arduino-cli finds a library
 // only by a header it has seen.
 #include <AtmegaTimer.h>
@@ -26,7 +27,6 @@
 #include <utl/status.h>
 
 #include "ledcube/animation/Transition.h"
-#include "ledcube/attributes.h"
 // For LEDCUBE_USE_SPI, which only #if reads.
 #include "ledcube/config.h"  // IWYU pragma: keep
 #include "ledcube/font/FontPc8x8.h"
@@ -35,6 +35,7 @@
 #if !LEDCUBE_USE_SPI
 #include <avr/sfr_defs.h>
 #include <util/atomic.h>
+#include <utl/attributes.h>
 #include <utl/min_max.h>
 #endif
 
@@ -132,7 +133,7 @@ void Check(bool passed, __FlashStringHelper const* what) {
 // the eight layers and the one that swaps the frames.
 void ShowNextFrame() {
   // Cannot fail: the cube runs since setup() started it.
-  ledcube::Discard(cube.SetNextFrameReady());
+  utl::Discard(cube.SetNextFrameReady());
   for (uint8_t i{0}; i < 9; i++) {
     cube.Update();
   }
@@ -159,7 +160,7 @@ void CountedLight() {
 // CountedLight() where it called the cube's Light().
 void SetCountedBrightness(uint8_t level) {
   // Cannot fail: the levels below the full are levels.
-  ledcube::Discard(cube.SetBrightness(level));
+  utl::Discard(cube.SetBrightness(level));
   // Cannot fail: the timer is begun, the callback set, and OCR1B the point
   // SetBrightness() set, at most the top.
   atmega_timer::Discard(
@@ -219,7 +220,7 @@ class HalfRow {
 // one shown. Cannot fail: no frame waits to be shown after ShowNextFrame().
 uint8_t NextRowAtZ6() {
   uint8_t row{0u};
-  ledcube::Discard(cube.Draw(
+  utl::Discard(cube.Draw(
       [&row](ledcube::Frame& frame) { row = frame.GetVoxelsX(0, 6); }));
   return row;
 }
@@ -261,7 +262,7 @@ uint16_t CyclesOf(Call const& call) {
 // The cycles of the Update() of `oe_cube` that shows layer 1 at `level`.
 uint16_t CyclesOfUpdateByOe(uint8_t level) {
   // Cannot fail: each of the 256 is a level.
-  ledcube::Discard(oe_cube.SetBrightness(level));
+  utl::Discard(oe_cube.SetBrightness(level));
   while (oe_cube.current_layer() != 1u) {
     oe_cube.Update();
   }
@@ -333,17 +334,17 @@ BamCycles MostCyclesUpToTheEndOfTheRefresh(BamCube& bam_cube) {
 void CheckBamCycles(BamCube& bam_cube) {
   // Cannot fail: the cube is ready after Begin(), and shows nothing yet. Its
   // timer stopped, as the check calls the interrupts' functions itself.
-  ledcube::Discard(bam_cube.Start());
+  utl::Discard(bam_cube.Start());
   BamTimer::Stop();
-  ledcube::Discard(
+  utl::Discard(
       bam_cube.Draw([](ledcube::Picture& picture) { DrawLevels(picture); }));
-  ledcube::Discard(bam_cube.SetNextFrameReady());
+  utl::Discard(bam_cube.SetNextFrameReady());
   while (bam_cube.next_frame_ready()) {
     RunBamLayer(bam_cube);
   }
   // The same once more, so that the Update() at the end of the refresh swaps
   // and the first Light() after it copies.
-  ledcube::Discard(bam_cube.SetNextFrameReady());
+  utl::Discard(bam_cube.SetNextFrameReady());
   while (bam_cube.current_layer() < ledcube::kLayers) {
     RunBamLayer(bam_cube);
   }
@@ -393,18 +394,18 @@ void CheckOeBamCycles(OeBamCube& oe_bam_cube) {
    * is a level. Its timer stopped, as the check calls the interrupts'
    * functions itself.
    */
-  ledcube::Discard(oe_bam_cube.Start());
+  utl::Discard(oe_bam_cube.Start());
   OeBamTimer::Stop();
-  ledcube::Discard(oe_bam_cube.SetBrightness(1u));
-  ledcube::Discard(
+  utl::Discard(oe_bam_cube.SetBrightness(1u));
+  utl::Discard(
       oe_bam_cube.Draw([](ledcube::Picture& picture) { DrawLevels(picture); }));
-  ledcube::Discard(oe_bam_cube.SetNextFrameReady());
+  utl::Discard(oe_bam_cube.SetNextFrameReady());
   while (oe_bam_cube.next_frame_ready()) {
     RunOeBamLayer(oe_bam_cube);
   }
   // The same once more, so that the Update() at the end of the refresh swaps
   // and the last pulse after it copies.
-  ledcube::Discard(oe_bam_cube.SetNextFrameReady());
+  utl::Discard(oe_bam_cube.SetNextFrameReady());
   while (oe_bam_cube.current_layer() < ledcube::kLayers) {
     RunOeBamLayer(oe_bam_cube);
   }
@@ -428,7 +429,7 @@ void CheckOeBamCycles(OeBamCube& oe_bam_cube) {
   // Update() on, as the tests of OeBamTimer show on the host.
   uint8_t const volatile two_pulses{140u};
   // Cannot fail: every level is one.
-  ledcube::Discard(oe_bam_cube.SetBrightness(two_pulses));
+  utl::Discard(oe_bam_cube.SetBrightness(two_pulses));
   uint16_t most_plane{0u};
   uint16_t most_zeros{0u};
   for (uint8_t layer{0u}; layer < ledcube::kLayers; layer++) {
@@ -498,7 +499,7 @@ void CheckLayersOn(CtcTimer& ctc_timer, __FlashStringHelper const* what) {
   // Cannot fail: Begin() has begun the timer, and the callback is set.
   atmega_timer::Discard(ctc_timer.AttachInterrupt(CountedUpdate));
   // Cannot fail: the cube is ready after Begin(), and its timer stopped.
-  ledcube::Discard(mega_cube.Start());
+  utl::Discard(mega_cube.Start());
   interrupts_counted = 0u;
   delay(100);
   uint8_t const counted{interrupts_counted};
@@ -565,7 +566,7 @@ void setup() {
 #endif
 
   // Cannot fail: the cube is ready after Begin(), and Timer1 not yet running.
-  ledcube::Discard(cube.Start());
+  utl::Discard(cube.Start());
   // Stopped again, so that the checks below call Update() themselves, up to
   // the check of the timer.
   Timer::Stop();
@@ -576,29 +577,29 @@ void setup() {
   // None of these can fail: no frame waits to be shown until ShowNextFrame()
   // marks one ready, and shows it, and the voxels lie within the cube.
   uint8_t const volatile x{3};
-  ledcube::Discard(
+  utl::Discard(
       cube.Draw([&x](ledcube::Frame& frame) { frame.SetVoxelAt(x, 1, 0); }));
   ShowNextFrame();
   bool lit{false};
-  ledcube::Discard(cube.Draw([&x, &lit](ledcube::Frame& frame) {
+  utl::Discard(cube.Draw([&x, &lit](ledcube::Frame& frame) {
     lit = frame.GetVoxelAt(x, 1, 0).ValueOr(false);
   }));
   Check(lit, F("LedCube shows the voxel it is given"));
 
   // Cannot fail: no frame waits to be shown.
-  ledcube::Discard(
+  utl::Discard(
       cube.Draw([](ledcube::Frame& frame) { frame.SetVoxel(0, 0, 3); }));
   ShowNextFrame();
   // Neither can fail: ShowNextFrame() above showed the frame it marked ready,
   // and the axis, the direction and the circle are named.
-  ledcube::Discard(cube.Draw([](ledcube::Frame& frame) {
+  utl::Discard(cube.Draw([](ledcube::Frame& frame) {
     ledcube::ShiftCircle(frame, ledcube::Axis::kX,
                          ledcube::RotationDirection::kClockwise, 1);
   }));
   ShowNextFrame();
   bool moved{false};
   // Cannot fail: ShowNextFrame() above showed the frame it marked ready.
-  ledcube::Discard(cube.Draw([&moved](ledcube::Frame& frame) {
+  utl::Discard(cube.Draw([&moved](ledcube::Frame& frame) {
     moved = (frame.GetVoxel(0, 0, 2) == 1u) && (frame.GetVoxel(0, 0, 3) == 0u);
   }));
   Check(moved, F("ShiftCircle turns a circle about X"));
@@ -608,10 +609,10 @@ void setup() {
   ledcube::Player<HalfRow> player;
   uint8_t const volatile half{0x0Fu};
   player.Start<HalfRow>(uint8_t{half});
-  ledcube::Discard(player.Update(cube, millis()));
+  utl::Discard(player.Update(cube, millis()));
   ShowNextFrame();
   bool played{false};
-  ledcube::Discard(cube.Draw([&played](ledcube::Frame& frame) {
+  utl::Discard(cube.Draw([&played](ledcube::Frame& frame) {
     played = frame.GetVoxelsX(0, 7) == 0x0Fu;
   }));
   Check(played, F("Player draws the animation it started"));
@@ -646,15 +647,15 @@ void setup() {
   ledcube::Playlist<LowHalf, HighHalf> playlist{
       utl::flash_span<ledcube::PlaylistEntry>{kHalves}};
   uint32_t const volatile start{0u};
-  ledcube::Discard(playlist.Update(cube, uint32_t{start}));
+  utl::Discard(playlist.Update(cube, uint32_t{start}));
   ShowNextFrame();
   bool const first{NextRowAtZ6() == 0x0Fu};
   uint32_t const volatile last_of_first{69999u};
-  ledcube::Discard(playlist.Update(cube, uint32_t{last_of_first}));
+  utl::Discard(playlist.Update(cube, uint32_t{last_of_first}));
   ShowNextFrame();
   bool const kept{NextRowAtZ6() == 0x0Fu};
   uint32_t const volatile first_of_second{70000u};
-  ledcube::Discard(playlist.Update(cube, uint32_t{first_of_second}));
+  utl::Discard(playlist.Update(cube, uint32_t{first_of_second}));
   ShowNextFrame();
   bool const second{NextRowAtZ6() == 0xF0u};
   Check(first && second, F("Playlist reads its entries from flash"));
@@ -665,10 +666,10 @@ void setup() {
   ledcube::Playlist<LowHalf, HighHalf> wiping{
       utl::flash_span<ledcube::PlaylistEntry>{kWipeIntoLow}};
   wiping.UseTransitions();
-  ledcube::Discard(wiping.Update(cube, uint32_t{start}));
+  utl::Discard(wiping.Update(cube, uint32_t{start}));
   ShowNextFrame();
   uint32_t const volatile a_plane_in{100u};
-  ledcube::Discard(wiping.Update(cube, uint32_t{a_plane_in}));
+  utl::Discard(wiping.Update(cube, uint32_t{a_plane_in}));
   ShowNextFrame();
   Check(NextRowAtZ6() == 0xF1u,
         F("Playlist reads an entry's transition from flash"));
@@ -686,8 +687,8 @@ void setup() {
    * these can fail: the cube runs since setup() started it, and
    * ShowNextFrame() above showed the frame it marked ready.
    */
-  ledcube::Discard(cube.Draw([](ledcube::Frame& frame) { frame.SetVoxels(); }));
-  ledcube::Discard(cube.SetNextFrameReady());
+  utl::Discard(cube.Draw([](ledcube::Frame& frame) { frame.SetVoxels(); }));
+  utl::Discard(cube.SetNextFrameReady());
   RunToTheNextFrame();
   Check(CyclesOf([] { cube.Update(); }) <= kUpdateBudget,
         F("Update shows a layer and swaps the frames in 2500 cycles"));
@@ -697,7 +698,7 @@ void setup() {
    * in 100 ms, one more or less as the count starts in between two. Cannot
    * fail: the timer is stopped.
    */
-  ledcube::Discard(Timer::Start());
+  utl::Discard(Timer::Start());
   interrupts_counted = 0u;
   delay(100);
   uint8_t const counted{interrupts_counted};
@@ -706,7 +707,7 @@ void setup() {
 
   // Cannot fail: the cube runs since setup() started it. A frame takes 8
   // interrupts, 10 ms; after 20 the interrupt has shown it.
-  ledcube::Discard(cube.SetNextFrameReady());
+  utl::Discard(cube.SetNextFrameReady());
   delay(20);
   Check(!cube.next_frame_ready(), F("Timer1's interrupt shows the next frame"));
 
@@ -743,7 +744,7 @@ void setup() {
 #if !LEDCUBE_USE_SPI
   // Cannot fail: the cube is ready after Begin(), and Timer1 stopped. The
   // timer stopped again, as the check calls Update() itself.
-  ledcube::Discard(oe_cube.Start());
+  utl::Discard(oe_cube.Start());
   OeTimer::Stop();
   // 253 loops of 3 cycles at level 58, 2 at level 1; nothing else differs.
   uint16_t const longest{CyclesOfUpdateByOe(58u)};

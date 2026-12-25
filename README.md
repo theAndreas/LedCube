@@ -18,7 +18,7 @@ LedCube at its release and the others at the versions that release is built agai
 `.zip` of a release on GitHub and add it in the Arduino IDE by "Add .ZIP Library":
 
 ```bash
-git clone --branch v0.13.3 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
+git clone --branch v0.14.1 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
 git clone --branch v0.3.0 https://github.com/theAndreas/AtmegaTimer ~/Arduino/libraries/AtmegaTimer
 git clone --branch v0.4.0 https://github.com/theAndreas/LedCube ~/Arduino/libraries/LedCube
 ```
@@ -45,9 +45,9 @@ void setup() {
   // None of these can fail: the cube is ready after Begin(), Timer1 not yet
   // running, the cube running after Start(), no frame waits to be shown yet,
   // and the voxel lies within it.
-  ledcube::Discard(cube.Start());
-  ledcube::Discard(cube.Draw([](ledcube::Frame& frame) { frame.SetVoxelAt(3, 4, 7); }));
-  ledcube::Discard(cube.SetNextFrameReady());
+  utl::Discard(cube.Start());
+  utl::Discard(cube.Draw([](ledcube::Frame& frame) { frame.SetVoxelAt(3, 4, 7); }));
+  utl::Discard(cube.SetNextFrameReady());
 }
 
 void loop() {}
@@ -90,11 +90,11 @@ compare with a Status as they are: `if (drawn == ledcube::Error::kWrongState)`. 
 may drop the Status of a call that draws, which draws nothing beyond the cube. The calls whose
 Status a sketch has to look at warn when it is dropped: `Start()` and `Stop()` of the cube, `Draw()`,
 `SetNextFrameReady()`, `ReadGlyph()`, `StartAt()` and `Update()` of a player, and `Update()`,
-`Shuffle()` and `SetFavourite()` of a playlist. `ledcube::Discard()` drops one on purpose, with the reason in a comment,
+`Shuffle()` and `SetFavourite()` of a playlist. `utl::Discard()` drops one on purpose, with the reason in a comment,
 and a Result gives its value or a fallback:
 
 ```cpp
-ledcube::Discard(cube.Start());  // cannot fail after Begin()
+utl::Discard(cube.Start());  // cannot fail after Begin()
 utl::Result<bool> const lit{frame.GetVoxelAt(3, 4, 7)};  // or Error::kOutOfRange
 bool const on{lit.ValueOr(false)};
 ```
@@ -164,7 +164,7 @@ ledcube::Player<ledcube::SineWave> player;  // in setup(): player.Start<ledcube:
 
 void loop() {
   // kWrongState while the frame drawn before waits to be shown: drawn at the next call.
-  ledcube::Discard(player.Update(cube, millis()));
+  utl::Discard(player.Update(cube, millis()));
 }
 ```
 
@@ -191,11 +191,11 @@ What the examples take on the Uno and the Mega:
 | AnalogClock | 3166 | 3128 | 3418 | 3380 | 172 | 172 | 172 | 172 |
 | Brightness | 2204 | 2166 | 2454 | 2416 | 172 | 172 | 172 | 172 |
 | CirclingTime | 4404 | 4366 | 4656 | 4618 | 191 | 191 | 191 | 191 |
-| Demo | 4416 | 4378 | 4654 | 4616 | 155 | 155 | 155 | 155 |
-| Effects | 24820 | 24870 | 25096 | 25146 | 294 | 294 | 294 | 294 |
+| Demo | 4408 | 4370 | 4646 | 4608 | 155 | 155 | 155 | 155 |
+| Effects | 24820 | 24836 | 25096 | 25112 | 294 | 294 | 294 | 294 |
 | Levels | 2792 | 2730 | 3042 | 2980 | 564 | 564 | 564 | 564 |
-| MoreEffects | 14754 | 14638 | 15016 | 14978 | 314 | 314 | 314 | 314 |
-| SelfCheck | 18652 | 14002 | 22058 | 14402 | 519 | 504 | 549 | 504 |
+| MoreEffects | 14750 | 14760 | 15012 | 14978 | 314 | 314 | 314 | 314 |
+| SelfCheck | 18600 | 13970 | 22006 | 14370 | 519 | 504 | 549 | 504 |
 | SineWave | 2234 | 2196 | 2482 | 2444 | 164 | 164 | 164 | 164 |
 | Texts | 6618 | 6580 | 6868 | 6830 | 191 | 191 | 191 | 191 |
 | WiringCheck | 2614 | 2576 | 2862 | 2824 | 179 | 179 | 179 | 179 |

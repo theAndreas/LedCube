@@ -19,7 +19,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(RipplesTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<Ripples>::kValue,
+  static_assert(internal::IsAnimation<Ripples>::value,
                 "Ripples is an animation a Player can play");
 }
 

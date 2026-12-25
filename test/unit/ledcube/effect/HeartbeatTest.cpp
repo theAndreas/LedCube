@@ -18,7 +18,7 @@ namespace {
  * of the types Animation.h names.
  */
 TEST(HeartbeatTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<Heartbeat>::kValue,
+  static_assert(internal::IsAnimation<Heartbeat>::value,
                 "Heartbeat is an animation a Player can play");
 }
 

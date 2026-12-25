@@ -10,7 +10,7 @@
  * LedCube::Draw():
  *
  * \code{.cpp}
- * ledcube::Discard(cube.Draw([](ledcube::Frame& frame) {
+ * utl::Discard(cube.Draw([](ledcube::Frame& frame) {
  *   ledcube::ShiftUpward(frame, true);  // the top layer comes in at the bottom
  * }));
  * \endcode

@@ -6,10 +6,11 @@
 #ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_COMPONENT_CLOCKFIXTURE_H_
 #define LEDCUBE_TEST_SUPPORT_FIXTURES_COMPONENT_CLOCKFIXTURE_H_
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/attributes.h>
 
 #include "ledcube/animation/Player.h"
-#include "ledcube/attributes.h"
 #include "ledcube/effect/AnalogClock.h"
 #include "ledcube/text/TimeOfDay.h"
 #include "test/support/board.h"
@@ -32,7 +33,7 @@ class ClockTest : public CleanBoard {
       if (player.IsDone()) {
         player.Start<AnalogClock>(time);
       }
-      Discard(player.Update(board.cube(), now));
+      utl::Discard(player.Update(board.cube(), now));
     };
   }
 };

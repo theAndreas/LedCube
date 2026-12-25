@@ -10,13 +10,13 @@
 #include <gtest/gtest.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/attributes.h>
 #include <utl/bit.h>
 
 #include <initializer_list>
 #include <string>
 
 #include "ledcube/Frame.h"
-#include "ledcube/attributes.h"
 #include "ledcube/effect/TurningSlices.h"
 #include "ledcube/effect/random.h"
 #include "ledcube/graphics/transform.h"
@@ -71,7 +71,7 @@ inline Frame ShiftedCircles(Frame frame, internal::Slice slice,
     for (uint8_t circle{1u}; circle <= 4u; circle++) {
       if (utl::Bit<uint8_t>::ReadBit(circles,
                                      static_cast<uint8_t>(circle - 1u))) {
-        Discard(ShiftCircle(frame, plane, slice.direction, circle));
+        utl::Discard(ShiftCircle(frame, plane, slice.direction, circle));
       }
     }
   }
@@ -101,7 +101,7 @@ inline Frame RotatedSlice(Frame frame, internal::Slice slice) {
   for (uint8_t i{0u}; i < kTurningPlanes; i++) {
     Plane const plane{slice.first.axis,
                       static_cast<uint8_t>(slice.first.index + i)};
-    Discard(Rotate(frame, plane, slice.direction));
+    utl::Discard(Rotate(frame, plane, slice.direction));
   }
   return frame;
 }

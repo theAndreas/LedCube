@@ -11,6 +11,14 @@
  * around to 0 by itself, so that a sketch turns on by adding to it. In their
  * results, 127, not 128, stands for 1.
  *
+ * Four of the names are Utl's, of `<utl/sine.h>`, which `ledcube` has as well:
+ *
+ * - `int8_t Sine(uint8_t angle)`: the sine times 127, rounded, -127 to 127; 0
+ *   at 0, 127 at a quarter turn and -127 at three quarters.
+ * - `int8_t Cosine(uint8_t angle)`: the cosine times 127, rounded, -127 to 127;
+ *   127 at 0, 0 at a quarter turn and -127 at a half.
+ * - `kQuarterTurn` and `kHalfTurn`: 64 and 128, the angles.
+ *
  * \code{.cpp}
  * uint8_t phase{0};
  * // A height from 0 to 7 that rises and falls once each 64 calls.
@@ -22,35 +30,20 @@
 #ifndef LEDCUBE_SRC_LEDCUBE_MATH_SINE_H_
 #define LEDCUBE_SRC_LEDCUBE_MATH_SINE_H_
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/sine.h>
 
 #include "ledcube/Frame.h"
 
 namespace ledcube {
 
-/*! \brief A quarter turn, in 256ths of a turn. */
-constexpr uint8_t kQuarterTurn{64u};
-/*! \brief Half a turn, in 256ths of a turn. */
-constexpr uint8_t kHalfTurn{2u * kQuarterTurn};
-
-/*!
- * \brief Returns the sine of `angle` times 127, rounded.
- *
- * Reads a table of a quarter wave, 65 bytes of flash, and takes the other
- * quarters from it by symmetry.
- *
- * \param[in] angle The angle, in 256ths of a turn.
- * \return -127 to 127: 0 at 0, 127 at a quarter turn, -127 at three quarters.
- */
-int8_t Sine(uint8_t angle);
-
-/*!
- * \brief Returns the cosine of `angle` times 127, rounded.
- *
- * \param[in] angle The angle, in 256ths of a turn.
- * \return -127 to 127: 127 at 0, 0 at a quarter turn, -127 at a half.
- */
-int8_t Cosine(uint8_t angle);
+// Utl's, under the names a sketch has for them here; documented above, as
+// Doxygen passes over a using-declaration.
+using utl::Cosine;
+using utl::kHalfTurn;
+using utl::kQuarterTurn;
+using utl::Sine;
 
 /*! \cond */
 namespace internal {

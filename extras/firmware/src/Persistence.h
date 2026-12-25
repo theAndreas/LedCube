@@ -10,11 +10,11 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/attributes.h>
 #include <utl/reference_wrapper.h>
 #include <utl/string_view.h>
 
 #include "Settings.h"
-#include "ledcube/attributes.h"
 
 namespace firmware {
 
@@ -83,9 +83,7 @@ class StoredWrite {
   // Leaves what is not yet written of a write under way.
   void Stop() { next_ = sizeof(StoredSettings); }
 
-  LEDCUBE_NODISCARD bool IsDone() const {
-    return next_ == sizeof(StoredSettings);
-  }
+  UTL_NODISCARD bool IsDone() const { return next_ == sizeof(StoredSettings); }
 
  private:
   StoredSettings stored_{};
@@ -145,7 +143,7 @@ class Persistence {
 
   static uint8_t AsNumber(bool value) { return value ? 1u : 0u; }
 
-  LEDCUBE_NODISCARD StoredSettings Gather() const {
+  UTL_NODISCARD StoredSettings Gather() const {
     Settings const& settings{TheSettings()};
     Show const& show{show_.get()};
     StoredSettings stored{};
@@ -172,7 +170,7 @@ class Persistence {
     settings.text_speeds = stored.text_speeds;
     show.SetText(utl::string_view{stored.text.data(), stored.text_length});
     // Cannot fail: the cube is begun, and dims in 256 levels by OE.
-    ledcube::Discard(show.SetBrightness(stored.brightness));
+    utl::Discard(show.SetBrightness(stored.brightness));
     show.PlayEffect(stored.effect);
     if (stored.playlist_shown != 0u) {
       show.ShowPlaylist();

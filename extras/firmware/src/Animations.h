@@ -11,12 +11,12 @@
 #include <avr/pgmspace.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/attributes.h>
 #include <utl/string_view.h>
 
 #include "LedCube.h"
 #include "Settings.h"
 #include "ledcube/animation/Transition.h"
-#include "ledcube/attributes.h"
 
 namespace firmware {
 
@@ -54,8 +54,8 @@ class ShownText {
 
   void Step() { text_.Step(); }
   void Draw(ledcube::Frame& frame) const { text_.Draw(frame); }
-  LEDCUBE_NODISCARD bool IsDone() const { return text_.IsDone(); }
-  LEDCUBE_NODISCARD uint16_t GetMillisecondsPerStep() const {
+  UTL_NODISCARD bool IsDone() const { return text_.IsDone(); }
+  UTL_NODISCARD uint16_t GetMillisecondsPerStep() const {
     return text_.GetMillisecondsPerStep();
   }
 

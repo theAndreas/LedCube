@@ -12,12 +12,12 @@
 
 #include <Utl.h>
 #include <stdint.h>
+#include <utl/attributes.h>
 #include <utl/status.h>
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"  // IWYU pragma: export
 #include "ledcube/Images.h"
-#include "ledcube/attributes.h"
 #include "ledcube/hardware/ShiftRegisterChain.h"  // IWYU pragma: export
 #include "ledcube/hardware/brightness.h"          // IWYU pragma: export
 #include "ledcube/hardware/layer_callbacks.h"
@@ -197,7 +197,7 @@ class LedCube {
    *   frame.SetVoxel(3, 4, 7);
    *   frame.SetPlane(ledcube::Plane{ledcube::Axis::kZ, 0});
    * })};
-   * ledcube::Discard(cube.SetNextFrameReady());  // drawn: show it
+   * utl::Discard(cube.SetNextFrameReady());  // drawn: show it
    * \endcode
    *
    * With BamTimer or OeBamTimer the cube shows a
@@ -222,7 +222,7 @@ class LedCube {
    *          next swap.
    */
   template <typename Drawing>
-  LEDCUBE_NODISCARD utl::Status Draw(Drawing const& drawing) {
+  UTL_NODISCARD utl::Status Draw(Drawing const& drawing) {
     utl::Status const pending{PendingStatus()};
     if (pending.IsOk()) {
       DrawOn(images_.Next(), drawing, internal::OnTheImage{});
@@ -230,7 +230,7 @@ class LedCube {
     return pending;
   }
 
-  LEDCUBE_NODISCARD utl::Status SetNextFrameReady();
+  UTL_NODISCARD utl::Status SetNextFrameReady();
 
   /*!
    * \brief Sets how many refreshes Update() shows a frame at least, before the
@@ -307,8 +307,8 @@ class LedCube {
   }
 
   void Begin();
-  LEDCUBE_NODISCARD utl::Status Start();
-  LEDCUBE_NODISCARD utl::Status Stop();
+  UTL_NODISCARD utl::Status Start();
+  UTL_NODISCARD utl::Status Stop();
   void Update();
   void Light();
 };

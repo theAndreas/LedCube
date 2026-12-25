@@ -19,7 +19,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(DiagonalPlaneTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<DiagonalPlane>::kValue,
+  static_assert(internal::IsAnimation<DiagonalPlane>::value,
                 "DiagonalPlane is an animation a Player can play");
 }
 

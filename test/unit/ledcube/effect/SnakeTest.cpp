@@ -133,7 +133,7 @@ TEST(SnakeWayTest, DrawsInUntilAWayIsFree) {
  * names, as the compiler checks.
  */
 TEST_F(SnakeTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<Snake>::kValue,
+  static_assert(internal::IsAnimation<Snake>::value,
                 "Snake is an animation a Player can play");
 }
 

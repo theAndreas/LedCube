@@ -18,7 +18,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(SwingingBallsTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<SwingingBalls>::kValue,
+  static_assert(internal::IsAnimation<SwingingBalls>::value,
                 "SwingingBalls is an animation a Player can play");
 }
 

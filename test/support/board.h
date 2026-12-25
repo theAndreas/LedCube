@@ -7,15 +7,16 @@
 #ifndef LEDCUBE_TEST_SUPPORT_BOARD_H_
 #define LEDCUBE_TEST_SUPPORT_BOARD_H_
 
+#include <Utl.h>
 #include <avr/io.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
+#include <utl/attributes.h>
 #include <utl/status.h>
 
 #include "Arduino.h"
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Player.h"
-#include "ledcube/attributes.h"
 #include "ledcube/effect/random.h"
 #include "ledcube/hardware/BamTimer.h"
 #include "ledcube/hardware/Timer.h"
@@ -118,7 +119,7 @@ class CleanBoard : public ::testing::Test {
   template <typename Played>
   static void Play(Board& board, Played& player, uint32_t milliseconds) {
     board.Run(milliseconds, [&player, &board](uint32_t now) {
-      Discard(player.Update(board.cube(), now));
+      utl::Discard(player.Update(board.cube(), now));
     });
   }
 
@@ -127,7 +128,7 @@ class CleanBoard : public ::testing::Test {
   template <typename Played>
   static Frame PlayAndSee(Board& board, Played& player, uint32_t milliseconds) {
     Frame seen{};
-    Discard(board.Look());
+    utl::Discard(board.Look());
     for (uint32_t played{0u}; played < milliseconds;
          played += Board::kMillisecondsPerRefresh) {
       Play(board, player, Board::kMillisecondsPerRefresh);
@@ -149,7 +150,7 @@ class CleanBoard : public ::testing::Test {
                            (milliseconds_per_step / 2u)};
     Play(board, player, halfway - board.now());
     return SeenOverARefresh(board, [&player, &board](uint32_t now) {
-      Discard(player.Update(board.cube(), now));
+      utl::Discard(player.Update(board.cube(), now));
     });
   }
 

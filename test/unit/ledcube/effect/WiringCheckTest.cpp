@@ -20,7 +20,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(WiringCheckTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<WiringCheck>::kValue,
+  static_assert(internal::IsAnimation<WiringCheck>::value,
                 "WiringCheck is an animation a Player can play");
 }
 

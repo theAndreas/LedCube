@@ -137,7 +137,7 @@ TEST(FireworksRocketTest, LeavesOutSparksBeyondTheSides) {
  * names, as the compiler checks.
  */
 TEST_F(FireworksTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<Fireworks>::kValue,
+  static_assert(internal::IsAnimation<Fireworks>::value,
                 "Fireworks is an animation a Player can play");
 }
 

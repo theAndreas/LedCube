@@ -19,7 +19,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(TurningWireframeTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<TurningWireframe>::kValue,
+  static_assert(internal::IsAnimation<TurningWireframe>::value,
                 "TurningWireframe is an animation a Player can play");
 }
 

@@ -19,7 +19,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(NestedCubesTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<NestedCubes>::kValue,
+  static_assert(internal::IsAnimation<NestedCubes>::value,
                 "NestedCubes is an animation a Player can play");
 }
 

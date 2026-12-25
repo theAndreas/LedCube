@@ -52,13 +52,18 @@ main() {
   list_files sources '\.cpp$' 'src/ledcube/*' 'test/mock/*' 'sim/*' ':!sim/main.cpp' \
     ':!sim/web/*'
   mkdir -p "${WEB_DIR}"
+  # Utl's sources, which the library takes, on their own: without the warnings below, as they are
+  # not the project's code; -w leaves the narrowing to an int_fast16_t of 16 bits, as Emscripten
+  # has it, an error.
+  em++ -std=c++17 -O2 -w -Wno-c++11-narrowing -r -isystem "${ROOT_DIR}/test/mock" -isystem "${UTL_DIR}" \
+    "${UTL_DIR}"/utl/*.cpp -o "${WEB_DIR}/utl.o"
   # The warnings of the tests' build, as cmake/checks.cmake sets them, as errors.
   em++ -std=c++17 -O2 -Wall -Wextra -Wconversion -Wsign-conversion -Wshadow -Werror \
     -I "${ROOT_DIR}" -I "${ROOT_DIR}/src" -I "${ROOT_DIR}/test/mock" -isystem "${UTL_DIR}" \
     -sMODULARIZE=1 -sEXPORT_ES6=1 -sEXPORT_NAME=createSimulator -sENVIRONMENT=web,node \
     -sALLOW_MEMORY_GROWTH=1 -sEXPORTED_FUNCTIONS="${EXPORTED_FUNCTIONS}" \
     -sEXPORTED_RUNTIME_METHODS="${EXPORTED_RUNTIME_METHODS}" \
-    "${sources[@]}" -o "${WEB_DIR}/simulator.mjs"
+    "${sources[@]}" "${WEB_DIR}/utl.o" -o "${WEB_DIR}/simulator.mjs"
   cp "${ROOT_DIR}/sim/web/index.html" "${ROOT_DIR}/sim/web/cube.mjs" "${WEB_DIR}/"
 
   node "${ROOT_DIR}/sim/web/smoke_test.mjs" "${WEB_DIR}/simulator.mjs"

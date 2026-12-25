@@ -19,7 +19,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST_F(LightningTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<Lightning>::kValue,
+  static_assert(internal::IsAnimation<Lightning>::value,
                 "Lightning is an animation a Player can play");
 }
 

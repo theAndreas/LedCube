@@ -16,6 +16,7 @@
 
 #include <Utl.h>
 #include <stdint.h>
+#include <utl/divide_up.h>
 #include <utl/min_max.h>
 #include <utl/status.h>
 
@@ -24,7 +25,6 @@
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/hardware/layer_callbacks.h"
 #include "ledcube/hardware/layer_state.h"
-#include "ledcube/math/divide_up.h"
 #include "ledcube/picture/Picture.h"
 #ifdef ARDUINO_ARCH_STM32
 #include "ledcube/platform/stm32/Stm32BamCycles.h"
@@ -62,7 +62,7 @@ using BoardBamCycles = AvrBamCycles;
  *
  * void setup() {
  *   cube.Begin();
- *   ledcube::Discard(cube.Start());  // cannot fail after Begin()
+ *   utl::Discard(cube.Start());  // cannot fail after Begin()
  * }
  * \endcode
  *
@@ -278,10 +278,10 @@ class BamTimer {
   // Plane 1's, twice as long, the shift of the next plane, which plane 2 then
   // holds as well.
   static constexpr uint32_t kPlaneSliceCycles{
-      internal::DivideUp(kPlaneCycles + Cycles::kHeldBack, 2u)};
+      utl::DivideUp<uint32_t>(kPlaneCycles + Cycles::kHeldBack, 2u)};
   // Plane 3's, eight times as long, the copy besides.
-  static constexpr uint32_t kCopySliceCycles{
-      internal::DivideUp(kPlaneCycles + kCopyCycles + Cycles::kHeldBack, 8u)};
+  static constexpr uint32_t kCopySliceCycles{utl::DivideUp<uint32_t>(
+      kPlaneCycles + kCopyCycles + Cycles::kHeldBack, 8u)};
   static constexpr uint32_t kLeastSliceCycles{utl::Max(
       utl::Max(kZerosSliceCycles, kPlaneSliceCycles), kCopySliceCycles)};
 

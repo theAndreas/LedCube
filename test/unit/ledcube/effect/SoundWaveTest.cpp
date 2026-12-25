@@ -168,7 +168,7 @@ INSTANTIATE_TEST_SUITE_P(Edges, WaveFromAnEdgeTest,
  * Animation.h names, as the compiler checks.
  */
 TEST_F(SoundWaveTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<SoundWave>::kValue,
+  static_assert(internal::IsAnimation<SoundWave>::value,
                 "SoundWave is an animation a Player can play");
 }
 

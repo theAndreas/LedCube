@@ -18,7 +18,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(SidewaysWaveTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<SidewaysWave>::kValue,
+  static_assert(internal::IsAnimation<SidewaysWave>::value,
                 "SidewaysWave is an animation a Player can play");
 }
 

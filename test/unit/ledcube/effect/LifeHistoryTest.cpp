@@ -213,7 +213,7 @@ TEST_F(LifeHistoryTest, StartsAnewOnceLifeHasDiedOut) {
  * Animation.h names, as the compiler checks.
  */
 TEST_F(LifeHistoryTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<LifeHistory>::kValue,
+  static_assert(internal::IsAnimation<LifeHistory>::value,
                 "LifeHistory is an animation a Player can play");
 }
 

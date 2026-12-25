@@ -6,11 +6,11 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/attributes.h>
 #include <utl/bit.h>
 #include <utl/limits.h>
 
 #include "ledcube/Frame.h"
-#include "ledcube/attributes.h"
 #include "ledcube/effect/random.h"
 #include "ledcube/graphics/rows.h"
 #include "ledcube/graphics/transform.h"
@@ -84,7 +84,7 @@ void TurnSliceAt(Frame& frame, Slice slice, uint8_t step) {
       auto const circle{static_cast<uint8_t>(nth)};
       if (utl::Bit<uint8_t>::ReadBit(StepsMovingOf(circle), step)) {
         // Cannot fail: the plane lies in the cube, and the circle is one of it.
-        Discard(ShiftCircle(frame, plane, slice.direction, circle));
+        utl::Discard(ShiftCircle(frame, plane, slice.direction, circle));
       }
     }
   }

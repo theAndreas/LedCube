@@ -8,14 +8,14 @@
  */
 
 #include <Arduino.h>
+#include <Utl.h>
 // Before Utl's headers: the library takes Utl in, as arduino-cli finds a
 // library only by a header it has seen.
 #include <LedCube.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/attributes.h>
 #include <utl/status.h>
-
-#include "ledcube/attributes.h"
 
 /*
  * The pins of the chain of 74HC595, adapt them to the board: here the SPI's,
@@ -45,8 +45,7 @@ void DrawTheTrail(ledcube::Picture& picture) {
   for (uint8_t const level : kTrail) {
     picture.Draw(ledcube::Pen{level}, [layer](ledcube::Frame& frame) {
       // Cannot fail: the layer lies within the cube.
-      ledcube::Discard(
-          frame.SetPlane(ledcube::Plane{ledcube::Axis::kZ, layer}));
+      utl::Discard(frame.SetPlane(ledcube::Plane{ledcube::Axis::kZ, layer}));
     });
     // The layer below, the top below the bottom.
     layer =
@@ -59,7 +58,7 @@ void DrawTheTrail(ledcube::Picture& picture) {
 void setup() {
   cube.Begin();
   // Cannot fail: the cube is ready after Begin(), and Timer1 not yet running.
-  ledcube::Discard(cube.Start());
+  utl::Discard(cube.Start());
 }
 
 void loop() {
@@ -70,7 +69,7 @@ void loop() {
     if (drawn.IsOk()) {
       stepped_at = now;
       // Cannot fail: the cube runs since setup() started it.
-      ledcube::Discard(cube.SetNextFrameReady());
+      utl::Discard(cube.SetNextFrameReady());
       top = static_cast<uint8_t>((top + 1u) % ledcube::kLayers);
     }
   }

@@ -4,12 +4,13 @@
 // A sketch that plays an animation by a Player: docs/effects.md's "Animations"
 // with its Blink, and examples/SineWave.
 
+#include <Utl.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
+#include <utl/attributes.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Player.h"
-#include "ledcube/attributes.h"
 #include "ledcube/effect/SineWave.h"
 #include "test/support/board.h"
 #include "test/support/fixtures/component/AnimationFixture.h"
@@ -32,7 +33,7 @@ TEST_F(AnimationTest, BlinksTheCubeEach500Milliseconds) {
   Player<Blink> player;
   player.Start<Blink>();
   auto const loop{[&player, &board](uint32_t now) {
-    Discard(player.Update(board.cube(), now));
+    utl::Discard(player.Update(board.cube(), now));
   }};
 
   board.Run(250u, loop);
@@ -61,7 +62,7 @@ TEST_F(AnimationTest, ShowsTheSineWaveAsAVoxelInEachColumnThatMoves) {
   Player<SineWave> player;
   player.Start<SineWave>();
   auto const loop{[&player, &board](uint32_t now) {
-    Discard(player.Update(board.cube(), now));
+    utl::Discard(player.Update(board.cube(), now));
   }};
 
   board.Run(100u, loop);

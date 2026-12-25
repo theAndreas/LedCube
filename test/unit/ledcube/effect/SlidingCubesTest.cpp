@@ -197,7 +197,7 @@ TEST_F(SlidingCubesTest, SlidesEachOfTheSixWays) {
  * Animation.h names, as the compiler checks.
  */
 TEST_F(SlidingCubesTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<SlidingCubes>::kValue,
+  static_assert(internal::IsAnimation<SlidingCubes>::value,
                 "SlidingCubes is an animation a Player can play");
 }
 

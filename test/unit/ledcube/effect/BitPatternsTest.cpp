@@ -19,7 +19,7 @@ namespace {
  * of the types Animation.h names.
  */
 TEST(BitPatternsTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<BitPatterns>::kValue,
+  static_assert(internal::IsAnimation<BitPatterns>::value,
                 "BitPatterns is an animation a Player can play");
 }
 

@@ -11,10 +11,10 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/attributes.h>
 #include <utl/string_view.h>
 
 #include "LedCube.h"
-#include "ledcube/attributes.h"
 #include "ledcube/text/TimeOfDay.h"
 
 namespace firmware {
@@ -43,7 +43,7 @@ struct Settings {
   ledcube::TimeOfDay time;
 
   // The text, as the texts run it.
-  LEDCUBE_NODISCARD utl::string_view Text() const {
+  UTL_NODISCARD utl::string_view Text() const {
     return utl::string_view{text.data(), text_length};
   }
 };

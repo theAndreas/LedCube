@@ -12,6 +12,7 @@
 #include <Utl.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <utl/attributes.h>
 #include <utl/bitset.h>
 #include <utl/flash_span.h>
 #include <utl/status.h>
@@ -21,7 +22,6 @@
 #include "ledcube/animation/Player.h"
 #include "ledcube/animation/Transition.h"
 #include "ledcube/animation/TransitionRun.h"
-#include "ledcube/attributes.h"
 #include "ledcube/math/Xorshift32.h"
 
 namespace ledcube {
@@ -122,7 +122,7 @@ struct PlaylistEntry {
  *
  * void loop() {
  *   // kWrongState while the frame drawn before waits to be shown.
- *   ledcube::Discard(playlist.Update(cube, millis()));
+ *   utl::Discard(playlist.Update(cube, millis()));
  * }
  * \endcode
  *
@@ -163,7 +163,7 @@ class Playlist {
    *         call; or Error::kWrongState as Player::Update() returns it.
    */
   template <typename Cube>
-  LEDCUBE_NODISCARD utl::Status Update(Cube& cube, uint32_t now) {
+  UTL_NODISCARD utl::Status Update(Cube& cube, uint32_t now) {
     if (entries_.empty()) {
       return utl::Status::Ok();
     }
@@ -236,7 +236,7 @@ class Playlist {
    *   uint32_t const noise{static_cast<uint32_t>(analogRead(A0))};
    *   ledcube::SeedEffects(noise);
    *   // Cannot fail: kShow has fewer than 65 entries.
-   *   ledcube::Discard(playlist.Shuffle(noise));
+   *   utl::Discard(playlist.Shuffle(noise));
    * }
    * \endcode
    *
@@ -244,7 +244,7 @@ class Playlist {
    * \return Ok; or Error::kOutOfRange for a table of more than 64 entries,
    *         whose order stays as it is.
    */
-  LEDCUBE_NODISCARD utl::Status Shuffle(uint32_t seed) {
+  UTL_NODISCARD utl::Status Shuffle(uint32_t seed) {
     if (entries_.size() > kMostMarked) {
       return Error::kOutOfRange;
     }
@@ -271,7 +271,7 @@ class Playlist {
    *
    * \code{.cpp}
    * // Cannot fail: kShow has an entry 1 and another favourite.
-   * ledcube::Discard(playlist.SetFavourite(1, false));
+   * utl::Discard(playlist.SetFavourite(1, false));
    * \endcode
    *
    * \param[in] position The entry's position in the table, from 0.
@@ -280,7 +280,7 @@ class Playlist {
    *         table of more than 64 entries; or Error::kWrongState for the last
    *         favourite left out. The favourites then stay as they are.
    */
-  LEDCUBE_NODISCARD utl::Status SetFavourite(size_t position, bool favourite) {
+  UTL_NODISCARD utl::Status SetFavourite(size_t position, bool favourite) {
     bool const in_table{position < entries_.size()};
     if (!in_table || (entries_.size() > kMostMarked)) {
       return Error::kOutOfRange;
@@ -423,7 +423,7 @@ class Playlist {
   void StartNextRun() {
     runs_ = static_cast<uint8_t>(runs_ + 1u);
     // Cannot fail: the same index started the entry.
-    Discard(player_.StartAt(entries_[position_].animation));
+    utl::Discard(player_.StartAt(entries_[position_].animation));
   }
 
   // Whether the entry it plays has had its seconds, as a difference, which

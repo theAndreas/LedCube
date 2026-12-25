@@ -9,12 +9,12 @@
 #include <Utl.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
+#include <utl/attributes.h>
 #include <utl/status.h>
 
 #include "Arduino.h"
 #include "avr/io.h"
 #include "ledcube/Frame.h"
-#include "ledcube/attributes.h"
 #include "sim/Simulation.h"
 
 namespace ledcube::sim {
@@ -38,10 +38,10 @@ class SimulationTest : public ::testing::Test {
   // does: on the top layer, which a refresh shows last.
   static void DrawAVoxel(CubeSimulation& simulation) {
     // Refused while the frame drawn before waits; it is the same frame.
-    Discard(
+    utl::Discard(
         simulation.cube().Draw([](Frame& frame) { frame.SetVoxel(1, 2, 7); }));
     // Cannot fail: the cube runs.
-    Discard(simulation.cube().SetNextFrameReady());
+    utl::Discard(simulation.cube().SetNextFrameReady());
   }
 
   static void DoNothing(uint32_t /*now*/) {}

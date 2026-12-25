@@ -19,7 +19,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(AnalogClockTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<AnalogClock>::kValue,
+  static_assert(internal::IsAnimation<AnalogClock>::value,
                 "AnalogClock is an animation a Player can play");
 }
 

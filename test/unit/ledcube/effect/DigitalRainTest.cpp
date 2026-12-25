@@ -19,7 +19,7 @@ namespace {
  * of the types Animation.h names.
  */
 TEST_F(DigitalRainTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<DigitalRain>::kValue,
+  static_assert(internal::IsAnimation<DigitalRain>::value,
                 "DigitalRain is an animation a Player can play");
 }
 

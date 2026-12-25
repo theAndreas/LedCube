@@ -18,7 +18,7 @@ namespace {
  * of the types Animation.h names.
  */
 TEST_F(FallingBlocksTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<FallingBlocks>::kValue,
+  static_assert(internal::IsAnimation<FallingBlocks>::value,
                 "FallingBlocks is an animation a Player can play");
 }
 

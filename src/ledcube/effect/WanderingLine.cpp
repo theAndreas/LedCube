@@ -3,11 +3,12 @@
 
 #include "ledcube/effect/WanderingLine.h"
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/clamp.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/effect/random.h"
-#include "ledcube/math/clamp.h"
 #include "ledcube/text/glyph.h"
 #include "ledcube/text/ring.h"
 
@@ -29,7 +30,7 @@ uint8_t HeightBeside(uint8_t height) {
   auto const way{static_cast<int8_t>(internal::EffectRandom().Below(kWays))};
   auto const beside{static_cast<int8_t>((height + way) - 1)};
   return static_cast<uint8_t>(
-      internal::Clamp(beside, int8_t{0}, static_cast<int8_t>(kLastCoordinate)));
+      utl::Clamp(beside, int8_t{0}, static_cast<int8_t>(kLastCoordinate)));
 }
 
 }  // namespace

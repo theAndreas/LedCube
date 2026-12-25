@@ -9,10 +9,11 @@
  */
 
 #include <Arduino.h>
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/attributes.h>
 
 #include "LedCube.h"
-#include "ledcube/attributes.h"
 
 /*
  * The pins of the chain of 74HC595, adapt them to the board: here the SPI's,
@@ -67,7 +68,7 @@ ledcube::TimeOfDay Now() {
 void setup() {
   cube.Begin();
   // Cannot fail: the cube is ready after Begin(), and Timer1 not yet running.
-  ledcube::Discard(cube.Start());
+  utl::Discard(cube.Start());
 }
 
 void loop() {
@@ -78,5 +79,5 @@ void loop() {
   }
   // Refused while the frame drawn before waits to be shown: the time is
   // drawn again at the next call, a column on by then.
-  ledcube::Discard(player.Update(cube, millis()));
+  utl::Discard(player.Update(cube, millis()));
 }

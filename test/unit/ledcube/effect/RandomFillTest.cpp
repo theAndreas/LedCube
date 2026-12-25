@@ -19,7 +19,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST_F(RandomFillTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<RandomFill>::kValue,
+  static_assert(internal::IsAnimation<RandomFill>::value,
                 "RandomFill is an animation a Player can play");
 }
 

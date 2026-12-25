@@ -18,7 +18,7 @@ namespace {
  * of the types Animation.h names.
  */
 TEST(HelixTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<Helix>::kValue,
+  static_assert(internal::IsAnimation<Helix>::value,
                 "Helix is an animation a Player can play");
 }
 

@@ -14,11 +14,11 @@
 #include <avr/io.h>
 #include <avr/pgmspace.h>
 #include <stdint.h>
+#include <utl/attributes.h>
 #include <utl/bit.h>
 #include <utl/status.h>
 
 #include "LedCube.h"
-#include "ledcube/attributes.h"
 #include "ledcube/font/FontPc8x8.h"
 
 // The pins of the chain of 74HC595, adapt them to the board: here the SPI's,
@@ -107,9 +107,9 @@ void setup() {
    * running, the cube running after Start(), and no frame waits to be shown
    * before the first is marked ready.
    */
-  ledcube::Discard(cube.Start());
-  ledcube::Discard(cube.Draw(DrawTheFirstFrame));
-  ledcube::Discard(cube.SetNextFrameReady());
+  utl::Discard(cube.Start());
+  utl::Discard(cube.Draw(DrawTheFirstFrame));
+  utl::Discard(cube.SetNextFrameReady());
   cube.SetFrameDuration(kRefreshesPerTurn);
 }
 
@@ -119,6 +119,6 @@ void loop() {
   utl::Status const drawn{cube.Draw(TurnTheCircles)};
   if (drawn.IsOk()) {
     // Cannot fail: the cube runs since setup().
-    ledcube::Discard(cube.SetNextFrameReady());
+    utl::Discard(cube.SetNextFrameReady());
   }
 }

@@ -18,7 +18,7 @@ namespace {
  * of the types Animation.h names.
  */
 TEST(CosineSurfaceTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<CosineSurface>::kValue,
+  static_assert(internal::IsAnimation<CosineSurface>::value,
                 "CosineSurface is an animation a Player can play");
 }
 

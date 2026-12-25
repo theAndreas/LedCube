@@ -18,7 +18,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(HilbertCurveTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<HilbertCurve>::kValue,
+  static_assert(internal::IsAnimation<HilbertCurve>::value,
                 "HilbertCurve is an animation a Player can play");
 }
 

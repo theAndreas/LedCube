@@ -43,7 +43,7 @@ namespace ledcube {
  *     player.Start<ledcube::CirclingTime>(ledcube::TimeOfDay{hours, minutes},
  *                                         uint16_t{80u});
  *   }
- *   ledcube::Discard(player.Update(cube, millis()));
+ *   utl::Discard(player.Update(cube, millis()));
  * }
  * \endcode
  *

@@ -39,7 +39,7 @@ namespace ledcube {
  *   if (player.IsDone()) {  // at the start, and once the text has gone round
  *     player.Start<ledcube::CirclingText>(F("Hello"), uint16_t{100u});
  *   }
- *   ledcube::Discard(player.Update(cube, millis()));
+ *   utl::Discard(player.Update(cube, millis()));
  * }
  * \endcode
  *

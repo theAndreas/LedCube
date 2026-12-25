@@ -106,7 +106,7 @@ TEST_F(DiceTest, TumblesAQuarterAboutXOrY) {
  * names, as the compiler checks.
  */
 TEST_F(DiceTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<Dice>::kValue,
+  static_assert(internal::IsAnimation<Dice>::value,
                 "Dice is an animation a Player can play");
 }
 

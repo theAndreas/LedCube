@@ -18,7 +18,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST_F(UpAndDownTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<UpAndDown>::kValue,
+  static_assert(internal::IsAnimation<UpAndDown>::value,
                 "UpAndDown is an animation a Player can play");
 }
 

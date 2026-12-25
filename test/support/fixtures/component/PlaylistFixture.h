@@ -6,14 +6,15 @@
 #ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_COMPONENT_PLAYLISTFIXTURE_H_
 #define LEDCUBE_TEST_SUPPORT_FIXTURES_COMPONENT_PLAYLISTFIXTURE_H_
 
+#include <Utl.h>
 #include <avr/pgmspace.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/attributes.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Playlist.h"
 #include "ledcube/animation/Transition.h"
-#include "ledcube/attributes.h"
 #include "test/support/board.h"
 #include "test/support/frames.h"
 
@@ -79,7 +80,7 @@ class PlaylistTest : public CleanBoard {
   static utl::array<uint8_t, 8> LayersEachSecond(Board& board,
                                                  Played& playlist) {
     auto const loop{[&playlist, &board](uint32_t now) {
-      Discard(playlist.Update(board.cube(), now));
+      utl::Discard(playlist.Update(board.cube(), now));
     }};
     utl::array<uint8_t, 8> layers{};
     board.Run(500u, loop);

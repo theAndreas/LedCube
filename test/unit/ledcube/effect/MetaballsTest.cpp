@@ -19,7 +19,7 @@ namespace {
  * names, as the compiler checks.
  */
 TEST(MetaballsTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<Metaballs>::kValue,
+  static_assert(internal::IsAnimation<Metaballs>::value,
                 "Metaballs is an animation a Player can play");
 }
 

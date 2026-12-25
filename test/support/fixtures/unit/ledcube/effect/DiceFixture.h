@@ -10,6 +10,7 @@
 #include <gtest/gtest.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/attributes.h>
 #include <utl/bit.h>
 
 #include <algorithm>
@@ -17,7 +18,6 @@
 #include <string>
 
 #include "ledcube/Frame.h"
-#include "ledcube/attributes.h"
 #include "ledcube/effect/Dice.h"
 #include "ledcube/effect/random.h"
 #include "ledcube/graphics/point.h"
@@ -122,7 +122,7 @@ inline uint8_t TumbleOf(Frame& die) {
          {RotationDirection::kClockwise,
           RotationDirection::kCounterclockwise}) {
       Frame turned{before};
-      Discard(Rotate(turned, axis, direction));
+      utl::Discard(Rotate(turned, axis, direction));
       bool const counterclockwise{direction ==
                                   RotationDirection::kCounterclockwise};
       auto const bit{static_cast<uint8_t>((2u * static_cast<uint8_t>(axis)) +

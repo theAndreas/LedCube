@@ -20,7 +20,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(TogglingPointTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<TogglingPoint>::kValue,
+  static_assert(internal::IsAnimation<TogglingPoint>::value,
                 "TogglingPoint is an animation a Player can play");
 }
 

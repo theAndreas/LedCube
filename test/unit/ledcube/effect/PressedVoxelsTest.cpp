@@ -19,7 +19,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(PressedVoxelsTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<PressedVoxels>::kValue,
+  static_assert(internal::IsAnimation<PressedVoxels>::value,
                 "PressedVoxels is an animation a Player can play");
 }
 

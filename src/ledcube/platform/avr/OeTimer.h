@@ -44,8 +44,8 @@ namespace ledcube {
  *
  * void setup() {
  *   cube.Begin();
- *   ledcube::Discard(cube.Start());  // cannot fail after Begin()
- *   ledcube::Discard(cube.SetBrightness(1));  // cannot fail: 1 is a level
+ *   utl::Discard(cube.Start());  // cannot fail after Begin()
+ *   utl::Discard(cube.SetBrightness(1));  // cannot fail: 1 is a level
  * }
  * \endcode
  *

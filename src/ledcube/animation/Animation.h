@@ -53,10 +53,11 @@
 #ifndef LEDCUBE_SRC_LEDCUBE_ANIMATION_ANIMATION_H_
 #define LEDCUBE_SRC_LEDCUBE_ANIMATION_ANIMATION_H_
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/type_traits.h>
 
 #include "ledcube/Frame.h"
-#include "ledcube/animation/traits.h"
 #include "ledcube/picture/Picture.h"
 
 namespace ledcube {
@@ -93,8 +94,8 @@ class IsAnimation {
             typename StepTimeResult =
                 decltype(Constant<Candidate>().GetMillisecondsPerStep())>
   static constexpr bool Check(uint8_t /*preferred*/) {
-    return IsSame<IsDoneResult, bool>::kValue &&
-           IsSame<StepTimeResult, uint16_t>::kValue;
+    return utl::is_same<IsDoneResult, bool>::value &&
+           utl::is_same<StepTimeResult, uint16_t>::value;
   }
   template <typename Candidate>
   static constexpr bool Check(uint16_t /*otherwise*/) {
@@ -102,7 +103,9 @@ class IsAnimation {
   }
 
  public:
-  static constexpr bool kValue{Check<Type>(uint8_t{0u})};
+  // Named as the standard's traits name it, for utl::conjunction (N-4).
+  // NOLINTNEXTLINE(readability-identifier-naming)
+  static constexpr bool value{Check<Type>(uint8_t{0u})};
 };
 
 // Whether Type has Draw(Picture&) const, with which a Player draws it at

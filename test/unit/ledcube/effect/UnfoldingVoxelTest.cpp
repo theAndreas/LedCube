@@ -18,7 +18,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(UnfoldingVoxelTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<UnfoldingVoxel>::kValue,
+  static_assert(internal::IsAnimation<UnfoldingVoxel>::value,
                 "UnfoldingVoxel is an animation a Player can play");
 }
 

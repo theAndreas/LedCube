@@ -18,7 +18,7 @@ namespace {
  * of the types Animation.h names.
  */
 TEST(HourglassTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<Hourglass>::kValue,
+  static_assert(internal::IsAnimation<Hourglass>::value,
                 "Hourglass is an animation a Player can play");
 }
 

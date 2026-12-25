@@ -3,24 +3,25 @@
 
 #include "ledcube/text/glyph.h"
 
+#include <Utl.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <utl/bit.h>
 #include <utl/flash_string_view.h>
 #include <utl/status.h>
 #include <utl/string_view.h>
+#include <utl/utf8.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/font/FontSprite5x8.h"
-#include "ledcube/text/utf8.h"
 
 namespace ledcube {
 namespace internal {
 namespace {
 
 template <typename Text>
-bool ReadNext(Text text, size_t* position, SpriteGlyph* glyph) {
-  uint32_t const code_point{DecodeUtf8(text, position)};
+bool ReadNext(Text text, size_t& position, SpriteGlyph* glyph) {
+  uint32_t const code_point{utl::DecodeUtf8(text, position)};
   return ReadGlyph(code_point, glyph).IsOk();
 }
 
@@ -28,12 +29,12 @@ bool ReadNext(Text text, size_t* position, SpriteGlyph* glyph) {
 
 bool ReadNextGlyph(utl::flash_string_view text, size_t* position,
                    SpriteGlyph* glyph) {
-  return ReadNext(text, position, glyph);
+  return ReadNext(text, *position, glyph);
 }
 
 bool ReadNextGlyph(utl::string_view text, size_t* position,
                    SpriteGlyph* glyph) {
-  return ReadNext(text, position, glyph);
+  return ReadNext(text, *position, glyph);
 }
 
 void DrawGlyphColumn(Frame& frame, ColumnAt at, uint8_t pixels) {

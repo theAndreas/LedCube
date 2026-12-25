@@ -3,10 +3,11 @@
 
 #include "ledcube/effect/Pong.h"
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/attributes.h>
 
 #include "ledcube/Frame.h"
-#include "ledcube/attributes.h"
 #include "ledcube/effect/motion.h"
 #include "ledcube/effect/random.h"
 #include "ledcube/graphics/draw.h"
@@ -88,7 +89,7 @@ void DrawPaddle(Frame& frame, internal::Paddle paddle, uint8_t y) {
   Voxel const opposite{static_cast<uint8_t>(paddle.x + kPaddleReach), y,
                        static_cast<uint8_t>(paddle.z + kPaddleReach)};
   // Cannot fail: both corners lie within the face, and the style is named.
-  Discard(DrawBox(frame, corner, opposite, BoxStyle::kFilled));
+  utl::Discard(DrawBox(frame, corner, opposite, BoxStyle::kFilled));
 }
 
 }  // namespace
@@ -150,7 +151,7 @@ void Pong::Draw(Frame& frame) const {
     if (lit) {
       uint8_t const face{flash_right_ ? kLastCoordinate : uint8_t{0u}};
       // Cannot fail: the face lies within the cube.
-      Discard(frame.SetPlane(Plane{Axis::kY, face}));
+      utl::Discard(frame.SetPlane(Plane{Axis::kY, face}));
     }
     return;
   }

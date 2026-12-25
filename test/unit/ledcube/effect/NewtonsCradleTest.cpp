@@ -18,7 +18,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(NewtonsCradleTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<NewtonsCradle>::kValue,
+  static_assert(internal::IsAnimation<NewtonsCradle>::value,
                 "NewtonsCradle is an animation a Player can play");
 }
 

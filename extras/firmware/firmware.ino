@@ -70,7 +70,7 @@ void setup() {
   ledcube::SeedEffects(noise);
   cube.Begin();
   // Cannot fail: the cube is ready after Begin(), and Timer1 not yet running.
-  ledcube::Discard(cube.Start());
+  utl::Discard(cube.Start());
   show.Begin();
   persistence.Load(noise);
 }
@@ -83,6 +83,6 @@ void loop() {
   }
   // Refused while the frame drawn before waits to be shown: drawn again at
   // the next call.
-  ledcube::Discard(show.Update(millis()));
+  utl::Discard(show.Update(millis()));
   persistence.Update(millis());
 }

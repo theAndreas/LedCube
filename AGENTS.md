@@ -162,3 +162,6 @@ it, so that the note is given its id and reason or is taken out.
   range or overflows, has the bound checked by a `static_assert` beside it, or in the source file
   where the bound needs the constants of that file (E-2). What follows from the cube's 8 x 8 x 8
   voxels, and a table in flash, stays in the source file.
+- FN-10: the mark of a result that must not be ignored and `Discard()` are Utl's, `UTL_NODISCARD`
+  and `utl::Discard()` of `<utl/attributes.h>`, not the project's own, as M-3 takes what the
+  library it depends on has.

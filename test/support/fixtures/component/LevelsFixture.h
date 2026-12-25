@@ -6,9 +6,11 @@
 #ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_COMPONENT_LEVELSFIXTURE_H_
 #define LEDCUBE_TEST_SUPPORT_FIXTURES_COMPONENT_LEVELSFIXTURE_H_
 
+#include <Utl.h>
 #include <gtest/gtest.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <utl/attributes.h>
 #include <utl/bit.h>
 #include <utl/status.h>
 
@@ -18,7 +20,6 @@
 #include "Arduino.h"
 #include "ledcube/Frame.h"
 #include "ledcube/LedCube.h"
-#include "ledcube/attributes.h"
 #include "ledcube/hardware/BamTimer.h"
 #include "ledcube/picture/Pen.h"
 #include "ledcube/picture/Picture.h"
@@ -87,7 +88,7 @@ class TrailSketch {
           cube.Draw([top](Picture& picture) { DrawTheTrail(picture, top); })};
       if (drawn.IsOk()) {
         stepped_at_ = now;
-        Discard(cube.SetNextFrameReady());
+        utl::Discard(cube.SetNextFrameReady());
         top_ = static_cast<uint8_t>((top_ + 1u) % kLayers);
       }
     }
@@ -102,7 +103,7 @@ class TrailSketch {
     uint8_t layer{top};
     for (uint8_t const level : kTrail) {
       picture.Draw(Pen{level}, [layer](Frame& frame) {
-        Discard(frame.SetPlane(Plane{Axis::kZ, layer}));
+        utl::Discard(frame.SetPlane(Plane{Axis::kZ, layer}));
       });
       layer = static_cast<uint8_t>((layer + kLayers - 1) % kLayers);
     }
@@ -118,7 +119,7 @@ class LevelsTest : public CleanBoard {
   template <typename Timer>
   static void StartLevels(LedCube<11, 13, 10, Timer>& cube) {
     cube.Begin();
-    Discard(cube.Start());
+    utl::Discard(cube.Start());
   }
 
   /*

@@ -326,7 +326,7 @@ TEST_F(SettlingSnowTest, DriftsAllFlakesWithTheOneWind) {
  * Animation.h names, as the compiler checks.
  */
 TEST_F(SettlingSnowTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<SettlingSnow>::kValue,
+  static_assert(internal::IsAnimation<SettlingSnow>::value,
                 "SettlingSnow is an animation a Player can play");
 }
 
