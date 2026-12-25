@@ -18,9 +18,10 @@ take what only an AVR has:
 ledcube::LedCube<MOSI, SCK, SS, ledcube::Timer<1>> cube;
 ```
 
-The levels per voxel of `BamTimer`, the finer brightness of `OeTimer` and `LEDCUBE_USE_SPI` stay
-the AVR's. The pins go through the core's `digitalWrite()`; how long `Update()` takes by it, and so
-how dark the lowest levels get, is still to be measured. Leave the pins of the timer taken without
+The levels per voxel of `BamTimer` and the finer brightness of `OeTimer` stay the AVR's. The pins go
+through the core's `digitalWrite()`, or, with `LEDCUBE_USE_SPI`, the bytes through the
+[hardware SPI](#hardware-spi), which should be quicker; how long `Update()` takes by either, and so how
+dark the lowest levels get, is still to be measured. Leave the pins of the timer taken without
 `analogWrite()`: it sets the timer to a frequency of its own, and the cube's pace and brightness
 with it. `tone()` and the Servo library take other timers on the Black Pill, TIM10 and TIM11. But
 `noTone(pin, true)`, which gives the timer of `tone()` back, turns off the interrupt that TIM10
@@ -33,14 +34,16 @@ AVR alone as its architecture; it compiles all the same.
 ## Hardware SPI
 
 By default `Update()` shifts the chain out bit by bit, on any three pins. With `LEDCUBE_USE_SPI` at
-`1` the AVR's hardware SPI shifts it out instead, at 8 MHz on the Uno, and `Update()` takes a
+`1` the hardware SPI shifts it out instead, at 8 MHz on the Uno, and `Update()` takes a
 third to a half of its time: some 540 to 1020 cycles rather than 1635 to 2120, 3 to 5% of the CPU
 at 800 calls a second, derived from simavr, whose SPI is slower than the chip's, and still to be
 measured on the board. SER is then at MOSI and SRCLK at SCK, D11 and D13 on the Uno and D51 and D52
 on the Mega, as the examples wire them, and RCLK at any other pin but MISO, D12 and D50, which the
 SPI makes an input; LedCube refuses other pins when compiling. SS, D10 and D53, is best for RCLK:
 SS must stay an output, or the SPI stops being the master of its bus and `Update()` waits for
-ever. The cube takes the bus for itself: no other device may share it. The Arduino IDE passes no
+ever. On an STM32 it is the core's `SPI`, at 12 MHz at most, on the Black Pill with SER at PA7, SRCLK
+at PA5 and RCLK at any pin but PA6, its MISO; SS, PA4, is free there, and the examples take it for
+RCLK. The cube takes the bus for itself: no other device may share it. The Arduino IDE passes no
 define to a library, so set the switch in `src/ledcube/config.h`; with arduino-cli,
 `--build-property "compiler.cpp.extra_flags=-DLEDCUBE_USE_SPI=1"` sets it without a change.
 

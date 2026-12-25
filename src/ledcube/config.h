@@ -20,13 +20,14 @@
  *        any three pins. Any other value fails when compiling.
  *
  * With `1`, SER takes the pin MOSI and SRCLK the pin SCK, D11 and D13 on the
- * Uno, D51 and D52 on the Mega, and RCLK any other pin but MISO, D12 on the
- * Uno and D50 on the Mega, which the SPI makes an input; LedCube checks all
- * three when compiling. SS, D10 on the Uno and D53 on the Mega, is best for
- * RCLK: SS must stay an output, or the SPI stops being the master of its bus
- * and the next Update() waits for ever. The cube then takes the bus for
- * itself, at 8 MHz: no other device may share it. For an AVR alone: on another
- * board `1` does not compile.
+ * Uno, D51 and D52 on the Mega, PA7 and PA5 on the Black Pill, and RCLK any
+ * other pin but MISO, D12 on the Uno, D50 on the Mega and PA6 on the Black
+ * Pill, which the SPI makes an input; LedCube checks all three when compiling.
+ * On an AVR SS, D10 on the Uno and D53 on the Mega, is best for RCLK: SS must
+ * stay an output, or the SPI stops being the master of its bus and the next
+ * Update() waits for ever. The cube then takes the bus for itself, at 8 MHz on
+ * an AVR of 16 MHz and at most 12 MHz on an STM32: no other device may share
+ * it. For an AVR and an STM32: on another board `1` does not compile.
  */
 #ifndef LEDCUBE_USE_SPI
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage): T-6, T-27, #if reads it
