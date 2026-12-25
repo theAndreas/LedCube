@@ -32,7 +32,7 @@ namespace {
  * Those that run on and on for 8 to 15 s each, the others once to eight times,
  * each after a dissolve or a wipe of half a second.
  */
-constexpr utl::array<ledcube::PlaylistEntry, 28> kShow PROGMEM{
+constexpr utl::array<ledcube::PlaylistEntry, 29> kShow PROGMEM{
     {{0u, 8u, 0u, ledcube::Transition::kDissolve, 5u},
      {1u, 8u, 0u, ledcube::Transition::kWipeUp, 5u},
      {2u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
@@ -60,7 +60,8 @@ constexpr utl::array<ledcube::PlaylistEntry, 28> kShow PROGMEM{
      {24u, 10u, 0u, ledcube::Transition::kDissolve, 5u},
      {25u, 8u, 0u, ledcube::Transition::kWipeUp, 5u},
      {26u, 10u, 0u, ledcube::Transition::kDissolve, 5u},
-     {27u, 0u, 1u, ledcube::Transition::kWipeAlongX, 5u}}};
+     {27u, 0u, 1u, ledcube::Transition::kWipeAlongX, 5u},
+     {28u, 0u, 6u, ledcube::Transition::kDissolve, 5u}}};
 
 // Timer1 calls its Update() 800 times a second from Start() on, a layer each:
 // 100 frames a second.
@@ -75,7 +76,7 @@ ledcube::Playlist<
     ledcube::NewtonsCradle, ledcube::Atom, ledcube::ChristmasTree,
     ledcube::SpinningSmiley, ledcube::CirclingArrow, ledcube::WanderingLine,
     ledcube::Ripples, ledcube::SidewaysWave, ledcube::LissajousTrail,
-    ledcube::HilbertCurve>
+    ledcube::HilbertCurve, ledcube::Fireworks>
     playlist{utl::flash_span<ledcube::PlaylistEntry>{kShow}};
 
 }  // namespace
