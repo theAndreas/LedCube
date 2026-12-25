@@ -8,6 +8,7 @@
 #include <utl/bit.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/columns.h"
 #include "ledcube/effect/random.h"
 #include "ledcube/graphics/ColumnOrder.h"
 #include "ledcube/math/Xorshift32.h"
@@ -56,12 +57,9 @@ void UpAndDown::Step() {
 
 void UpAndDown::Draw(Frame& frame) const {
   frame.ClearVoxels();
-  for (uint_fast8_t y{0u}; y < kLedsPerSide; y++) {
-    for (uint_fast8_t x{0u}; x < kLedsPerSide; x++) {
-      Voxel const column{static_cast<uint8_t>(x), static_cast<uint8_t>(y), 0u};
-      frame.SetVoxel(column.x, column.y, LayerOf(column));
-    }
-  }
+  internal::ForEachColumn([this, &frame](Voxel column) {
+    frame.SetVoxel(column.x, column.y, LayerOf(column));
+  });
 }
 
 bool UpAndDown::IsDone() const { return steps_ == kDone; }

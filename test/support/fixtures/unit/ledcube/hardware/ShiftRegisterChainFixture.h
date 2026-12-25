@@ -10,8 +10,6 @@
 #include <gtest/gtest.h>
 #include <stdint.h>
 
-#include <vector>
-
 #include "Arduino.h"
 #include "avr/io.h"
 #include "ledcube/hardware/ShiftRegisterChain.h"
@@ -37,12 +35,7 @@ class ShiftRegisterChainTest : public ::testing::Test {
     ResetMockSpi();
   }
 
-  // What the shift registers took over since the last ForgetWrites().
-  static std::vector<Bytes> Latched() {
-    return sim::Hc595Chain<kDataPin, kClockPin, kStoragePin>{mock_pins.writes}
-        .latched();
-  }
-
+  // Latched() returns from here on only what is latched after.
   static void ForgetWrites() { mock_pins.writes.clear(); }
 };
 

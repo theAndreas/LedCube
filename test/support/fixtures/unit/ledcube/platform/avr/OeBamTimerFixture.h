@@ -13,7 +13,6 @@
 #include <stdint.h>
 
 #include <algorithm>
-#include <cstddef>
 #include <vector>
 
 #include "Arduino.h"
@@ -22,11 +21,11 @@
 #include "ledcube/hardware/BamTimer.h"
 #include "ledcube/hardware/ShiftRegisterChain.h"
 #include "ledcube/hardware/brightness.h"
-#include "ledcube/picture/Pen.h"
 #include "ledcube/picture/Picture.h"
 #include "ledcube/platform/avr/OeBamTimer.h"
 #include "ledcube/platform/avr/layer_clock.h"
 #include "sim/Hc595Chain.h"
+#include "test/support/layer_planes.h"
 #include "test/support/timer1.h"
 
 namespace ledcube {
@@ -57,14 +56,9 @@ inline std::vector<uint8_t> EveryLevel() {
 
 }  // namespace oe_bam_test
 
-class OeBamTimerTest : public ::testing::Test {
+class OeBamTimerTest : public LayerPlanes {
  protected:
   using Timer = OeBamTimer<1, 9>;
-  using Chain = internal::ShiftRegisterChain<11, 13, 10>;
-
-  // The layer the tests show, and its byte in the chain.
-  static constexpr uint8_t kLayer{2u};
-  static constexpr uint8_t kLayerByte{0x04u};
 
   // One interrupt of compare match B, as LightPlane() ran it.
   struct Interrupt {
@@ -73,8 +67,6 @@ class OeBamTimerTest : public ::testing::Test {
     bool holds_copy;       // What LightPlane() returned
     bool shifted_a_plane;  // Whether a plane waits after it
   };
-
-  void SetUp() override { Chain::Begin(); }
 
   void TearDown() override {
     mock_pins = MockPins{};
@@ -86,41 +78,8 @@ class OeBamTimerTest : public ::testing::Test {
     BamTimer<1>::SetLayerWaiting(false);
   }
 
-  // What the chain latched so far, in order.
-  static std::vector<sim::Bytes> Latched() {
-    return sim::Hc595Chain<11, 13, 10>{mock_pins.writes}.latched();
-  }
-
-  // What the chain latched from the latch `before` on, in order.
-  static std::vector<sim::Bytes> LatchedFrom(size_t before) {
-    std::vector<sim::Bytes> const latched{Latched()};
-    return std::vector<sim::Bytes>(
-        latched.begin() + static_cast<std::ptrdiff_t>(before), latched.end());
-  }
-
-  // What the chain latches of layer kLayer with `row` at y 0 and the rest
-  // dark.
-  static sim::Bytes LayerWithRow0(uint8_t row) {
-    sim::Bytes bytes(kShiftRegisters, 0u);
-    bytes[0] = kLayerByte;
-    bytes[1] = row;
-    return bytes;
-  }
-
   // What the chain latches to darken the cube.
   static sim::Bytes Dark() { return sim::Bytes(kShiftRegisters, 0u); }
-
-  // A picture whose row at y 0 of layer kLayer holds `levels`, from x 0 on,
-  // and the rest dark.
-  static Picture RowAt(std::vector<uint8_t> const& levels) {
-    Picture picture{};
-    uint8_t x{0u};
-    for (uint8_t const level : levels) {
-      picture.SetVoxel(x, 0u, kLayer, Pen{level});
-      x++;
-    }
-    return picture;
-  }
 
   /*
    * Runs layer kLayer of `picture` through `Bam`'s ShowPlanes() and

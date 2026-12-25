@@ -72,21 +72,6 @@ class OeTimerTest : public ::testing::Test {
     ResetTimer1();
   }
 
-  // Starts the cube at `level`, which it does not refuse, with every voxel of
-  // its frame lit, up to its first layer.
-  static void StartLitAt(OeCube& cube, uint8_t level) {
-    cube.Begin();
-    ASSERT_EQ(cube.Start(), utl::Status::Ok());
-    ASSERT_EQ(cube.SetBrightness(level), utl::Status::Ok());
-    ASSERT_EQ(cube.Draw([](Frame& frame) { frame.SetVoxels(); }),
-              utl::Status::Ok());
-    ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
-    for (uint8_t i{0}; i < 9; ++i) {
-      cube.Update();
-      cube.Light();
-    }
-  }
-
   // Each latch since the start, in order.
   static std::vector<Latch> Latches() {
     std::vector<Latch> latches;

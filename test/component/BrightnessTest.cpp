@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "Arduino.h"
+#include "test/support/chain.h"
 #include "test/support/fixtures/component/BrightnessFixture.h"
 
 namespace ledcube {

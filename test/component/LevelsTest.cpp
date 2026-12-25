@@ -17,6 +17,7 @@
 #include "ledcube/picture/Pen.h"
 #include "ledcube/picture/Picture.h"
 #include "ledcube/picture/level.h"
+#include "test/support/chain.h"
 #include "test/support/fixtures/component/LevelsFixture.h"
 
 namespace ledcube {

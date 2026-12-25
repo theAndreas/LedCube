@@ -14,7 +14,6 @@
 #include <stdint.h>
 #include <utl/status.h>
 
-#include <cstddef>
 #include <vector>
 
 #include "Arduino.h"
@@ -23,12 +22,11 @@
 #include "ledcube/hardware/BamTimer.h"
 #include "ledcube/hardware/ShiftRegisterChain.h"
 #include "ledcube/hardware/layer_callbacks.h"
-#include "ledcube/picture/Pen.h"
 #include "ledcube/picture/Picture.h"
 #include "ledcube/platform/avr/layer_clock.h"
 #include "ledcube/platform/stm32/Stm32BamCycles.h"
 #include "ledcube/platform/stm32/Stm32LayerClock.h"
-#include "sim/Hc595Chain.h"
+#include "test/support/layer_planes.h"
 #include "test/support/stm32_timer.h"
 #include "test/support/timer1.h"
 
@@ -42,16 +40,9 @@ constexpr uint8_t kLeastLevel{LEDCUBE_USE_SPI ? 10u : 13u};
 
 }  // namespace bam_test
 
-class BamTimerTest : public ::testing::Test {
+class BamTimerTest : public LayerPlanes {
  protected:
   using Timer = BamTimer<1>;
-  using Chain = internal::ShiftRegisterChain<11, 13, 10>;
-
-  // The layer the tests show, and its byte in the chain.
-  static constexpr uint8_t kLayer{2u};
-  static constexpr uint8_t kLayerByte{0x04u};
-
-  void SetUp() override { Chain::Begin(); }
 
   void TearDown() override {
     mock_pins = MockPins{};
@@ -59,27 +50,6 @@ class BamTimerTest : public ::testing::Test {
     ResetTimer1();
     Timer::SetBrightness(Timer::kMaxBrightness);
     Timer::SetLayerWaiting(false);
-  }
-
-  // What the chain latched so far, in order.
-  static std::vector<sim::Bytes> Latched() {
-    return sim::Hc595Chain<11, 13, 10>{mock_pins.writes}.latched();
-  }
-
-  // What the chain latched from the latch `before` on, in order.
-  static std::vector<sim::Bytes> LatchedFrom(size_t before) {
-    std::vector<sim::Bytes> const latched{Latched()};
-    return std::vector<sim::Bytes>(
-        latched.begin() + static_cast<std::ptrdiff_t>(before), latched.end());
-  }
-
-  // What the chain latches of layer kLayer with `row` at y 0 and the rest
-  // dark.
-  static sim::Bytes LayerWithRow0(uint8_t row) {
-    sim::Bytes bytes(kShiftRegisters, 0u);
-    bytes[0] = kLayerByte;
-    bytes[1] = row;
-    return bytes;
   }
 
   /*
@@ -111,18 +81,6 @@ class BamTimerTest : public ::testing::Test {
       slices.push_back(static_cast<uint16_t>(matches[i] - matches[i - 1u]));
     }
     return slices;
-  }
-
-  // A picture whose row at y 0 of layer kLayer holds `levels`, from x 0 on,
-  // and the rest dark.
-  static Picture RowAt(std::vector<uint8_t> const& levels) {
-    Picture picture{};
-    uint8_t x{0u};
-    for (uint8_t const level : levels) {
-      picture.SetVoxel(x, 0u, kLayer, Pen{level});
-      x++;
-    }
-    return picture;
   }
 };
 

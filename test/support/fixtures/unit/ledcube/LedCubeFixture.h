@@ -24,6 +24,7 @@
 #include "ledcube/picture/Picture.h"
 #include "ledcube/platform/avr/OeBamTimer.h"
 #include "sim/Hc595Chain.h"
+#include "test/support/chain.h"
 #include "test/support/timer1.h"
 
 namespace ledcube {
@@ -66,40 +67,8 @@ class LedCubeTest : public ::testing::Test {
     ResetTimer1();
   }
 
-  // Starts a cube that dims, at `level`, which it does not refuse, with every
-  // voxel of its frame lit.
-  static void StartLitAt(DimmedCube& cube, uint8_t level) {
-    cube.Begin();
-    ASSERT_EQ(cube.Start(), utl::Status::Ok());
-    ASSERT_EQ(cube.SetBrightness(level), utl::Status::Ok());
-    ASSERT_EQ(cube.Draw([](Frame& frame) { frame.SetVoxels(); }),
-              utl::Status::Ok());
-    ASSERT_EQ(cube.SetNextFrameReady(), utl::Status::Ok());
-    for (uint8_t i{0}; i < 9; ++i) {
-      cube.Update();
-      cube.Light();
-    }
-  }
-
-  // What the shift registers took over since the last ForgetWrites().
-  static std::vector<Bytes> Latched() {
-    return sim::Hc595Chain<kDataPin, kClockPin, kStoragePin>{mock_pins.writes}
-        .latched();
-  }
-
+  // Latched() returns from here on only what is latched after.
   static void ForgetWrites() { mock_pins.writes.clear(); }
-
-  /*
-   * What the shift registers took over from the latch `first` on. Of every
-   * write since the start, as the chain latches again what it shifted in
-   * before, which ForgetWrites() would leave the model of it without.
-   */
-  static std::vector<Bytes> LatchedFrom(size_t first) {
-    std::vector<Bytes> const all{Latched()};
-    // Parentheses: braces would take the two iterators as elements (T-3).
-    return std::vector<Bytes>(all.begin() + static_cast<ptrdiff_t>(first),
-                              all.end());
-  }
 
   /*
    * What the chain's outputs show after the last latch; none before the

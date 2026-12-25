@@ -21,6 +21,7 @@
 #include "ledcube/platform/avr/OeTimer.h"
 #include "sim/Hc595Chain.h"
 #include "test/support/board.h"
+#include "test/support/chain.h"
 
 namespace ledcube {
 
@@ -125,11 +126,6 @@ class BrightnessTest : public CleanBoard {
       lighting += LightsAVoxel(latched[i]) ? 1u : 0u;
     }
     return lighting;
-  }
-
-  // The latches of the chain so far, in order.
-  static std::vector<Bytes> Latched() {
-    return Chain{mock_pins.writes}.latched();
   }
 
   // Whether `shown` lights any voxel: a layer's byte set, and a row's.

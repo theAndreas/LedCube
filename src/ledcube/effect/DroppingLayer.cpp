@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/columns.h"
 #include "ledcube/effect/edge.h"
 #include "ledcube/effect/progress.h"
 
@@ -28,12 +29,9 @@ void DroppingLayer::Step() {
 
 void DroppingLayer::Draw(Frame& frame) const {
   frame.ClearVoxels();
-  for (uint_fast8_t y{0u}; y < kLedsPerSide; y++) {
-    for (uint_fast8_t x{0u}; x < kLedsPerSide; x++) {
-      Voxel const column{static_cast<uint8_t>(x), static_cast<uint8_t>(y), 0u};
-      frame.SetVoxel(column.x, column.y, LayerOf(column));
-    }
-  }
+  internal::ForEachColumn([this, &frame](Voxel column) {
+    frame.SetVoxel(column.x, column.y, LayerOf(column));
+  });
 }
 
 uint8_t DroppingLayer::LayerOf(Voxel column) const {

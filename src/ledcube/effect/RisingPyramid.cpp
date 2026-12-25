@@ -9,6 +9,7 @@
 #include <utl/min_max.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/columns.h"
 #include "ledcube/effect/edge.h"
 
 namespace ledcube {
@@ -33,15 +34,12 @@ void RisingPyramid::Step() {
 void RisingPyramid::Draw(Frame& frame) const {
   // Each column is written, which darkens what the frame held before.
   auto const risen{static_cast<uint8_t>(position_.position() + 1u)};
-  for (uint_fast8_t y{0u}; y < kLedsPerSide; y++) {
-    for (uint_fast8_t x{0u}; x < kLedsPerSide; x++) {
-      Voxel const column{static_cast<uint8_t>(x), static_cast<uint8_t>(y), 0u};
-      uint8_t const height{utl::Min(FullHeight(column), risen)};
-      auto const dark{static_cast<uint8_t>(kLedsPerSide - height)};
-      frame.SetVoxelsZ(column.x, column.y,
-                       utl::Bit<uint8_t>::ShiftDown(internal::kRowLit, dark));
-    }
-  }
+  internal::ForEachColumn([&frame, risen](Voxel column) {
+    uint8_t const height{utl::Min(FullHeight(column), risen)};
+    auto const dark{static_cast<uint8_t>(kLedsPerSide - height)};
+    frame.SetVoxelsZ(column.x, column.y,
+                     utl::Bit<uint8_t>::ShiftDown(internal::kRowLit, dark));
+  });
 }
 
 }  // namespace ledcube
