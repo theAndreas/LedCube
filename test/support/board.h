@@ -10,7 +10,6 @@
 #include <avr/io.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
-#include <utl/bit.h>
 #include <utl/status.h>
 
 #include "Arduino.h"
@@ -24,6 +23,7 @@
 #include "ledcube/platform/avr/OeBamTimer.h"
 #include "ledcube/platform/avr/OeTimer.h"
 #include "sim/Simulation.h"
+#include "test/support/frames.h"
 #include "test/support/timer1.h"
 
 namespace ledcube {
@@ -131,14 +131,7 @@ class CleanBoard : public ::testing::Test {
     for (uint32_t played{0u}; played < milliseconds;
          played += Board::kMillisecondsPerRefresh) {
       Play(board, player, Board::kMillisecondsPerRefresh);
-      Frame const refresh{board.Look()};
-      for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-        for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-          uint8_t const row{utl::Bit<uint8_t>::Combine(
-              seen.GetVoxelsX(y, z), refresh.GetVoxelsX(y, z))};
-          seen.SetVoxelsX(y, z, row);
-        }
-      }
+      AddLit(seen, board.Look());
     }
     return seen;
   }

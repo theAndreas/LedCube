@@ -56,6 +56,17 @@ inline uint16_t CountDiffering(Frame const& a, Frame const& b) {
   return differing;
 }
 
+// Lights in `seen` each voxel that `frame` lights, beside those it lights.
+inline void AddLit(Frame& seen, Frame const& frame) {
+  for (uint8_t z{0u}; z < kLedsPerSide; z++) {
+    for (uint8_t y{0u}; y < kLedsPerSide; y++) {
+      uint8_t const row{utl::Bit<uint8_t>::Combine(seen.GetVoxelsX(y, z),
+                                                   frame.GetVoxelsX(y, z))};
+      seen.SetVoxelsX(y, z, row);
+    }
+  }
+}
+
 // The layers `frame` lights a voxel in, layer z as bit z.
 inline uint8_t LitLayers(Frame const& frame) {
   uint8_t layers{0u};
