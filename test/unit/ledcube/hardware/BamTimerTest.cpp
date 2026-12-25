@@ -1,7 +1,6 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include <HardwareTimer.h>
 #include <avr/io.h>
 #include <gtest/gtest.h>
 #include <stddef.h>
@@ -21,6 +20,10 @@
 #include "sim/Hc595Chain.h"
 #include "test/support/fixtures/unit/ledcube/hardware/BamTimerFixture.h"
 #include "test/support/timer1.h"
+
+#if LEDCUBE_USE_SPI
+#include <HardwareTimer.h>
+#endif
 
 namespace ledcube {
 namespace {

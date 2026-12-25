@@ -6,14 +6,17 @@
 #include <stdint.h>
 #include <utl/status.h>
 
-#include <vector>
-
 #include "ledcube/Error.h"
-#include "ledcube/LedCube.h"
 // For LEDCUBE_USE_SPI.
 #include "ledcube/config.h"  // IWYU pragma: keep
-#include "ledcube/picture/Picture.h"
 #include "test/support/fixtures/multi_unit/ledcube/CubeOnAnStm32Fixture.h"
+
+#if LEDCUBE_USE_SPI
+#include <vector>
+
+#include "ledcube/LedCube.h"
+#include "ledcube/picture/Picture.h"
+#endif
 
 namespace ledcube {
 namespace {
