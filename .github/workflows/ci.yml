@@ -11,7 +11,8 @@
 #                  toolchain builds the code than the C++11 or C++17 of the other jobs
 #   examples       SelfCheck in simavr, and every example for every target and variant, without a
 #                  warning; flash and RAM into the job's summary; the deepest stack of each on an
-#                  AVR that CMake builds
+#                  AVR that CMake builds. The targets the table of flash and RAM leaves out are
+#                  compiled in a job of their own beside it, as one after the other took 15 minutes
 #   arduino-lint   the rules of the Arduino Library Manager, for an Arduino library
 #
 # Every job carries a timeout-minutes well above what it takes, for a job that has stopped
@@ -200,13 +201,34 @@ jobs:
         run: make self-check
 
       - name: Compile
-        run: make examples
+        run: make examples PART=sizes
 
       - name: The sizes in the README
         run: make sizes
 
       - name: The deepest stack against the RAM
         run: make stack
+
+  examples-others:
+    name: Examples for the other targets
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      # For a target CMake builds, CMake and the toolchain apt-packages.txt names.
+      - name: Install the toolchain
+        uses: ./.github/actions/apt-install
+        with:
+          packages: cmake ninja-build
+          file: .devcontainer/apt-packages.txt
+
+      - uses: ./.github/actions/target-setup
+
+      - name: Compile
+        run: make examples PART=others
 
   arduino-lint:
     name: arduino-lint

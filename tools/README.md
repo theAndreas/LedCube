@@ -9,7 +9,7 @@ through.
 |---|---|
 | `setup.sh` | `make setup`: the submodules a clone left empty, the skills, agents, rules and hooks of `grimoire.lock` where grim is, what each target needs, as its pinned Arduino core, and what `prepare()` of `project.sh` builds |
 | `lint.sh` | `make lint` and `make fmt`: clang-format, cpplint, the Doxygen indent, shellcheck, actionlint, ruff, and that every source is ASCII |
-| `compile_examples.sh` | `make examples`: every example for each target and variant; the table of flash and RAM |
+| `compile_examples.sh` | `make examples`: every example for each target and variant; the table of flash and RAM; `PART=sizes` for the targets in the table alone, `PART=others` for the rest |
 | `documented_sizes.py` | `make sizes`: the README's table against the last `make examples` |
 | `self_check.sh` | `make self-check`: examples/SelfCheck in simavr, on each target simavr runs |
 | `fuzz.sh` | `make fuzz`: every fuzzer of `test/fuzz/` side by side, `FUZZ_SECONDS` each, from the corpus of the last run |

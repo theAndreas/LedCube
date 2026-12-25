@@ -106,8 +106,10 @@ coverage: ## The tests with --coverage, and what they reach of src/
 	    { echo '```text'; cat build/coverage/coverage.txt; echo '```'; } >> "$$GITHUB_STEP_SUMMARY"; \
 	fi
 
+# PART=sizes builds the targets of the table of flash and RAM alone, PART=others the rest: CI
+# runs the two side by side.
 examples: ## Every example for each target and variant, failing on a warning; flash and RAM
-	tools/compile_examples.sh | tee -a "$${GITHUB_STEP_SUMMARY:-/dev/null}"
+	tools/compile_examples.sh $(PART) | tee -a "$${GITHUB_STEP_SUMMARY:-/dev/null}"
 
 # The table of the last `make examples`, not a build of its own, so that `make check` compiles
 # the examples once; FIX=1 writes it into the README.

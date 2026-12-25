@@ -12,6 +12,16 @@
 # what was built. When every example compiles, the table goes to build/sizes.md as well, which
 # tools/documented_sizes.py compares with the README's (`make sizes`); else that file is removed,
 # so that no table of an older build is taken for this one's.
+#
+# One part of the targets alone, for CI, which builds the two side by side:
+#
+#   sizes    those the table shows, and writes the table
+#   others   those it leaves out, and writes no table
+#
+# Together they are all of TARGETS, so that a target added to tools/project.sh is in one of them.
+#
+# Usage:
+#   tools/compile_examples.sh [sizes|others]
 
 set -euo pipefail
 
@@ -19,8 +29,9 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 main() {
-  if [[ $# -gt 0 ]]; then
-    err "Usage: $0"
+  local -r part="${1:-all}"
+  if [[ $# -gt 1 || ! "${part}" =~ ^(all|sizes|others)$ ]]; then
+    err "Usage: $0 [sizes|others]"
     exit 2
   fi
 
@@ -62,6 +73,10 @@ main() {
     shown=0
     if [[ " ${table_targets[*]} " == *" ${target} "* ]]; then
       shown=1
+    fi
+    if [[ "${part}" == "sizes" && "${shown}" == 0 ]] ||
+      [[ "${part}" == "others" && "${shown}" == 1 ]]; then
+      continue
     fi
     for variant in "${VARIANTS[@]}"; do
       label="$(target_label "${variant}")"
@@ -105,6 +120,10 @@ main() {
       done
     done
   done
+
+  if [[ "${part}" == "others" ]]; then
+    exit "${failed}"
+  fi
 
   # Example, as a library's table has always been headed, where there are examples; else what
   # is built is a firmware's image.
