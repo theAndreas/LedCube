@@ -43,6 +43,7 @@
 #include "ledcube/effect/Lightning.h"
 #include "ledcube/effect/LissajousTrail.h"
 #include "ledcube/effect/LoopingBall.h"
+#include "ledcube/effect/Metaballs.h"
 #include "ledcube/effect/NestedCubes.h"
 #include "ledcube/effect/NewtonsCradle.h"
 #include "ledcube/effect/PendulumWave.h"
@@ -96,7 +97,7 @@ using Effects = ::testing::Types<
     Sparkle, TogglingPoint, Eraser, PressedVoxels, DroppingLayer, SwingingBalls,
     WanderingSphere, LoopingBall, CornerCubes, NewtonsCradle, Atom,
     ChristmasTree, SpinningSmiley, CirclingArrow, WanderingLine, Ripples,
-    SidewaysWave, LissajousTrail, HilbertCurve, Fireworks, Snake>;
+    SidewaysWave, LissajousTrail, HilbertCurve, Fireworks, Snake, Metaballs>;
 
 // An effect, and the milliseconds after which docs/effects.md's table says it
 // is done.
@@ -131,7 +132,7 @@ using EndlessEffects = ::testing::Types<
     Swarm, SoundWave, SpinningSlab, TwistedPlane, SpinningFrame, TippingPlane,
     TogglingPoint, SwingingBalls, WanderingSphere, LoopingBall, Atom,
     ChristmasTree, SpinningSmiley, CirclingArrow, WanderingLine, Ripples,
-    SidewaysWave, LissajousTrail, Snake>;
+    SidewaysWave, LissajousTrail, Snake, Metaballs>;
 
 // The playlist of examples/Effects, its effects in its order.
 using EffectsShow =
@@ -151,7 +152,7 @@ using MoreEffectsShow =
              DroppingLayer, SwingingBalls, WanderingSphere, LoopingBall,
              CornerCubes, NewtonsCradle, Atom, ChristmasTree, SpinningSmiley,
              CirclingArrow, WanderingLine, Ripples, SidewaysWave,
-             LissajousTrail, HilbertCurve, Fireworks, Snake>;
+             LissajousTrail, HilbertCurve, Fireworks, Snake, Metaballs>;
 
 template <typename Effect>
 class EffectsTest : public CleanBoard {};
