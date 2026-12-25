@@ -9,4 +9,4 @@
 # The README links to these, and the roadmap to the research notes, so they are pages of the
 # reference as well.
 INPUT                  += docs/effects.md docs/display.md docs/wiring.md docs/developing.md
-INPUT                  += docs/roadmap.md docs/research.md
+INPUT                  += docs/roadmap.md docs/research.md docs/serial-check.md
