@@ -71,6 +71,17 @@ constexpr int_fast16_t ScaledToRound(int8_t wave, uint8_t diameter) {
                                    kWavePeak);
 }
 
+/*
+ * `middle` and `reach` times `wave`, 1 for 127, rounded: a sum of `middle`
+ * first keeps it positive, so that the division rounds down. Pre: `reach` is
+ * at most `middle`, and their sum at most 257, so that the parts stay within an
+ * int of 16 bits (T-19).
+ */
+constexpr int_fast16_t Swung(uint8_t middle, uint8_t reach, int8_t wave) {
+  return static_cast<int_fast16_t>(
+      ((middle * kWavePeak) + (reach * wave) + (kWavePeak / 2)) / kWavePeak);
+}
+
 }  // namespace internal
 /*! \endcond */
 

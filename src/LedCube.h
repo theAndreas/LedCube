@@ -58,6 +58,7 @@
 #include "ledcube/effect/Lightning.h"         // IWYU pragma: export
 #include "ledcube/effect/LissajousTrail.h"    // IWYU pragma: export
 #include "ledcube/effect/LoopingBall.h"       // IWYU pragma: export
+#include "ledcube/effect/Metaballs.h"         // IWYU pragma: export
 #include "ledcube/effect/NestedCubes.h"       // IWYU pragma: export
 #include "ledcube/effect/NewtonsCradle.h"     // IWYU pragma: export
 #include "ledcube/effect/PendulumWave.h"      // IWYU pragma: export
@@ -73,6 +74,7 @@
 #include "ledcube/effect/SidewaysWave.h"      // IWYU pragma: export
 #include "ledcube/effect/SineWave.h"          // IWYU pragma: export
 #include "ledcube/effect/SlidingCubes.h"      // IWYU pragma: export
+#include "ledcube/effect/Snake.h"             // IWYU pragma: export
 #include "ledcube/effect/SoundWave.h"         // IWYU pragma: export
 #include "ledcube/effect/Sparkle.h"           // IWYU pragma: export
 #include "ledcube/effect/SpinningFrame.h"     // IWYU pragma: export

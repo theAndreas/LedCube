@@ -183,6 +183,8 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::LissajousTrail` | a point that runs along a Lissajous curve through the cube, with a trail behind it | never |
 | `ledcube::HilbertCurve` | a Hilbert curve, one path through all the voxels, that fills the cube and then draws itself in | 10.24 s |
 | `ledcube::Fireworks` | a rocket that rises from a place of chance and bursts into 20 sparks, which fly apart as a sphere, slow down, sink and go out one after another | 1.44 s |
+| `ledcube::Snake` | a snake of eight voxels that wanders by itself, turns by chance and away from the walls and its own body, and draws in where it has curled up around its head | never |
+| `ledcube::Metaballs` | three balls that fly through the cube, flow into one another where they come close and part again | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`
