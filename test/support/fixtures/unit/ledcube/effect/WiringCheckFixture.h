@@ -36,15 +36,7 @@ inline uint16_t CountNewVoxelsLitAlone(WiringCheck& check, uint16_t steps) {
     Frame frame;
     check.Draw(frame);
     uint16_t const before{CountLit(seen)};
-    for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-      for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-        for (uint8_t x{0u}; x < kLedsPerSide; x++) {
-          if (frame.GetVoxel(x, y, z) != 0u) {
-            seen.SetVoxel(x, y, z);
-          }
-        }
-      }
-    }
+    AddLit(seen, frame);
     bool const is_new{CountLit(seen) == (before + 1u)};
     bool const alone{CountLit(frame) == 1u};
     fresh = static_cast<uint16_t>(fresh + ((is_new && alone) ? 1u : 0u));
