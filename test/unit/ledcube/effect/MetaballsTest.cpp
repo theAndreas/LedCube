@@ -33,7 +33,7 @@ TEST(MetaballsTest, MeetsTheContractOfAnAnimation) {
 
 /*!
  * Test that a ball whose neighbors are out of its reach lights the voxels
- * about its center, and none 2.5 voxels off on the line to the right.
+ * about its center, and none from 1.75 voxels off on along x to the right.
  */
 TEST(MetaballsDrawTest, DrawsABallAlone) {
   Frame frame;
