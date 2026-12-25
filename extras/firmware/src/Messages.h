@@ -19,6 +19,7 @@
 #include <utl/flash_span.h>
 #include <utl/reference_wrapper.h>
 #include <utl/string_view.h>
+#include <utl/utility.h>
 
 #include "Settings.h"
 #include "Version.h"
@@ -160,8 +161,8 @@ class Messages {
         options, utl::flash_span<utl::Option>{kActionOptions},
         [this, &answer](utl::OptionArgument const& option) {
           uint8_t const value{*option.value.get_if<uint8_t>()};
-          bool const known{(value >= static_cast<uint8_t>(Action::kStart)) &&
-                           (value <= static_cast<uint8_t>(Action::kSave))};
+          bool const known{(value >= utl::to_underlying(Action::kStart)) &&
+                           (value <= utl::to_underlying(Action::kSave))};
           if (!known) {
             answer.PrintError(utl::CommandError::kOutOfRange, option.name);
           } else {

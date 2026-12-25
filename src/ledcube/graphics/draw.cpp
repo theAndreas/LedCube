@@ -7,7 +7,9 @@
 #include <stdint.h>
 #include <utl/array.h>
 #include <utl/bit.h>
+#include <utl/min_max.h>
 #include <utl/status.h>
+#include <utl/utility.h>
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
@@ -28,7 +30,7 @@ constexpr Span SpanOf(uint8_t one, uint8_t other) {
 }
 
 constexpr bool IsNamed(BoxStyle style) {
-  return static_cast<uint8_t>(style) <= static_cast<uint8_t>(BoxStyle::kEdges);
+  return utl::to_underlying(style) <= utl::to_underlying(BoxStyle::kEdges);
 }
 
 constexpr bool IsEnd(Span span, uint8_t coordinate) {
@@ -109,15 +111,13 @@ constexpr uint8_t kVoxelInHalfVoxels{2u};
 constexpr uint8_t kRadiusBeyondTheCorners{13u};
 
 constexpr bool IsNamed(SphereStyle style) {
-  return static_cast<uint8_t>(style) <=
-         static_cast<uint8_t>(SphereStyle::kShell);
+  return utl::to_underlying(style) <= utl::to_underlying(SphereStyle::kShell);
 }
 
 // The square of `radius`, in a byte: a radius beyond the corners holds the
 // same voxels as kRadiusBeyondTheCorners, of the cube and of a plane alike.
 uint8_t SquaredRadius(uint8_t radius) {
-  uint8_t const within{
-      (radius < kRadiusBeyondTheCorners) ? radius : kRadiusBeyondTheCorners};
+  uint8_t const within{utl::Min(radius, kRadiusBeyondTheCorners)};
   return static_cast<uint8_t>(within * within);
 }
 
@@ -213,7 +213,7 @@ constexpr int8_t Direction(uint8_t from, uint8_t to) {
 uint8_t Longest(LengthPerAxis lengths) {
   uint8_t longest{0u};
   for (uint8_t const length : lengths) {
-    longest = (length > longest) ? length : longest;
+    longest = utl::Max(longest, length);
   }
   return longest;
 }
@@ -251,8 +251,7 @@ void LightLine(Frame& frame, Point start, Point end) {
 }
 
 constexpr bool IsNamed(CircleStyle style) {
-  return static_cast<uint8_t>(style) <=
-         static_cast<uint8_t>(CircleStyle::kRing);
+  return utl::to_underlying(style) <= utl::to_underlying(CircleStyle::kRing);
 }
 
 // Whether a voxel `squared` from the center lies within `shell`.

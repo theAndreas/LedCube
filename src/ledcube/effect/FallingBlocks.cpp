@@ -9,6 +9,7 @@
 #include <utl/array.h>
 #include <utl/bit.h>
 #include <utl/flash_span.h>
+#include <utl/min_max.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/effect/random.h"
@@ -193,8 +194,7 @@ uint8_t FallingBlocks::LowestLanding() const {
   uint8_t lowest{kLedsPerSide};
   ForEachPlace([this, &lowest](uint16_t block) {
     if (Enters(block)) {
-      uint8_t const z{LandingOf(block)};
-      lowest = (z < lowest) ? z : lowest;
+      lowest = utl::Min(lowest, LandingOf(block));
     }
   });
   return lowest;

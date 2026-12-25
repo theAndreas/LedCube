@@ -3,7 +3,9 @@
 
 #include "ledcube/effect/Wanderer.h"
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/utility.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/effect/random.h"
@@ -33,9 +35,9 @@ void Wanderer::Step(uint8_t last) {
 }
 
 Voxel Wanderer::place() const {
-  return Voxel{place_[static_cast<uint8_t>(Axis::kX)],
-               place_[static_cast<uint8_t>(Axis::kY)],
-               place_[static_cast<uint8_t>(Axis::kZ)]};
+  return Voxel{place_[utl::to_underlying(Axis::kX)],
+               place_[utl::to_underlying(Axis::kY)],
+               place_[utl::to_underlying(Axis::kZ)]};
 }
 
 }  // namespace internal

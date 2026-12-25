@@ -6,6 +6,7 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/bit.h>
+#include <utl/utility.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/effect/corner.h"
@@ -26,7 +27,7 @@ uint8_t AxesOfChance() {
 void DrawBoxAt(Frame& frame, internal::BoxPlace place, uint8_t size) {
   auto const reach{[place, size](Axis axis) {
     bool const whole{
-        utl::Bit<uint8_t>::ReadBit(place.whole, static_cast<uint8_t>(axis))};
+        utl::Bit<uint8_t>::ReadBit(place.whole, utl::to_underlying(axis))};
     return whole ? kLastCoordinate : static_cast<uint8_t>(size - 1u);
   }};
   Voxel const corner{internal::CornerVoxel(place.corner)};

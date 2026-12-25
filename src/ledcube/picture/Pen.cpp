@@ -3,13 +3,14 @@
 
 #include "ledcube/picture/Pen.h"
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/min_max.h>
 
 #include "ledcube/picture/level.h"
 
 namespace ledcube {
 
-Pen::Pen(uint8_t level)
-    : code_{internal::ToCode((level < kMaxLevel) ? level : kMaxLevel)} {}
+Pen::Pen(uint8_t level) : code_{internal::ToCode(utl::Min(level, kMaxLevel))} {}
 
 }  // namespace ledcube

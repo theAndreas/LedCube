@@ -6,6 +6,7 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/bit.h>
+#include <utl/utility.h>
 
 #include "ledcube/Frame.h"
 
@@ -24,7 +25,7 @@ constexpr uint16_t kCoordinate{0x7u};
 constexpr uint8_t kBitsPerCoordinate{3u};
 
 uint8_t CoordinateOf(uint16_t voxel, Axis axis) {
-  auto const index{static_cast<uint8_t>(axis)};
+  auto const index{utl::to_underlying(axis)};
   auto const shift{static_cast<uint8_t>(index * kBitsPerCoordinate)};
   return static_cast<uint8_t>(Word::ReadBitGroup(voxel, kCoordinate, shift));
 }

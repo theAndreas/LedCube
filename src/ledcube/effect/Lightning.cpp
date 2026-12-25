@@ -13,6 +13,7 @@
 #include "ledcube/Frame.h"
 #include "ledcube/effect/random.h"
 #include "ledcube/graphics/draw.h"
+#include "ledcube/math/clamp.h"
 
 namespace ledcube {
 namespace {
@@ -27,10 +28,8 @@ uint8_t TurnedFrom(uint8_t from) {
       internal::EffectRandom().Below(Settings::kTurns))};
   auto const to{
       static_cast<int_fast16_t>(from + turn - Settings::kFarthestTurn)};
-  if (to < 0) {
-    return 0u;
-  }
-  return (to > kLastCoordinate) ? kLastCoordinate : static_cast<uint8_t>(to);
+  return static_cast<uint8_t>(
+      internal::Clamp(to, int_fast16_t{0}, int_fast16_t{kLastCoordinate}));
 }
 
 }  // namespace
