@@ -51,8 +51,8 @@ constexpr int_fast16_t WayAfter(uint8_t age) {
 }
 
 // How far a spark has fallen after `age` steps, in parts, at most 70.
-constexpr int_fast16_t FallAfter(uint8_t age) {
-  return static_cast<int_fast16_t>((age * (age + 1)) / Settings::kFallOf);
+constexpr uint8_t FallAfter(uint8_t age) {
+  return static_cast<uint8_t>((age * (age + 1)) / Settings::kFallOf);
 }
 
 /*
@@ -117,10 +117,8 @@ void DrawSpark(Frame& frame, internal::Rocket rocket, Spark spark) {
       rocket.turn + (spark.index * uint16_t{kGoldenAngle}))};
   int_fast16_t const way{WayAfter(spark.age)};
   int_fast16_t const outward{PartOf(way, Cosine(elevation))};
-  // Compound, as the difference is an int, wider than int_fast16_t in the
-  // browser, and a cast to it is none on the AVR.
-  int_fast16_t upward{PartOf(way, Sine(elevation))};
-  upward -= FallAfter(spark.age);
+  auto const upward{static_cast<int_fast16_t>(PartOf(way, Sine(elevation)) -
+                                              FallAfter(spark.age))};
   int_fast16_t const x{PlaceAt(rocket.burst.x, PartOf(outward, Cosine(angle)))};
   int_fast16_t const y{PlaceAt(rocket.burst.y, PartOf(outward, Sine(angle)))};
   int_fast16_t const z{PlaceAt(rocket.burst.z, upward)};
