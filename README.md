@@ -19,7 +19,7 @@ LedCube at its release and the others at the versions that release is built agai
 
 ```bash
 git clone --branch v0.14.1 https://github.com/theAndreas/Utl ~/Arduino/libraries/Utl
-git clone --branch v0.3.0 https://github.com/theAndreas/AtmegaTimer ~/Arduino/libraries/AtmegaTimer
+git clone --branch v0.4.0 https://github.com/theAndreas/AtmegaTimer ~/Arduino/libraries/AtmegaTimer
 git clone --branch v0.4.0 https://github.com/theAndreas/LedCube ~/Arduino/libraries/LedCube
 ```
 
@@ -195,7 +195,7 @@ What the examples take on the Uno and the Mega:
 | Effects | 24820 | 24836 | 25096 | 25112 | 294 | 294 | 294 | 294 |
 | Levels | 2792 | 2730 | 3042 | 2980 | 564 | 564 | 564 | 564 |
 | MoreEffects | 14750 | 14760 | 15012 | 14978 | 314 | 314 | 314 | 314 |
-| SelfCheck | 18600 | 13970 | 22006 | 14370 | 519 | 504 | 549 | 504 |
+| SelfCheck | 18650 | 14020 | 22032 | 14420 | 519 | 504 | 549 | 504 |
 | SineWave | 2234 | 2196 | 2482 | 2444 | 164 | 164 | 164 | 164 |
 | Texts | 6618 | 6580 | 6868 | 6830 | 191 | 191 | 191 | 191 |
 | WiringCheck | 2614 | 2576 | 2862 | 2824 | 179 | 179 | 179 | 179 |

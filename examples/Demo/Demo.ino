@@ -98,8 +98,7 @@ void setup() {
     // Begin() gave Timer1 the cube's Update(), which this wraps.
     update = atmega_timer::timer1_ctc.GetCallback();
     // Cannot fail: Begin() has begun the timer, and the callback is set.
-    atmega_timer::Discard(
-        atmega_timer::timer1_ctc.AttachInterrupt(MeasuredUpdate));
+    utl::Discard(atmega_timer::timer1_ctc.AttachInterrupt(MeasuredUpdate));
   }
 
   /*

@@ -200,7 +200,7 @@ TEST_F(LedCubeTest, StopsItsTimerOnStop) {
 TEST_F(LedCubeTest, RefusesToStartWhileItsTimerRunsForAnother) {
   DimmedCube cube;
   cube.Begin();
-  ASSERT_EQ(atmega_timer::timer1_ctc.Start(), atmega_timer::Error::kOk);
+  ASSERT_EQ(atmega_timer::timer1_ctc.Start(), utl::Status::Ok());
 
   utl::Status const started{cube.Start()};
 

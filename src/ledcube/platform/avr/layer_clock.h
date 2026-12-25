@@ -17,6 +17,7 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <util/atomic.h>
+#include <utl/attributes.h>
 #include <utl/status.h>
 
 #include "ledcube/Error.h"
@@ -115,9 +116,9 @@ class LayerClock {
      * already, and Stop() where it does not run; AttachInterrupt() then sets
      * what Begin() did not, and else repeats it.
      */
-    atmega_timer::Discard(timer.Begin(kLayerPeriod, callbacks.update));
-    atmega_timer::Discard(timer.Stop());
-    atmega_timer::Discard(timer.AttachInterrupt(callbacks.update));
+    utl::Discard(timer.Begin(kLayerPeriod, callbacks.update));
+    utl::Discard(timer.Stop());
+    utl::Discard(timer.AttachInterrupt(callbacks.update));
     // Two bytes, which the interrupt of compare match B reads.
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { LightCallback() = callbacks.light; }
   }
@@ -148,7 +149,7 @@ class LayerClock {
   // Stops the timer, and its interrupts with it.
   static void Stop() {
     // Fails where the timer is stopped already, as it then should be.
-    atmega_timer::Discard(CtcTimer<Number>::Get().Stop());
+    utl::Discard(CtcTimer<Number>::Get().Stop());
   }
 
   /*

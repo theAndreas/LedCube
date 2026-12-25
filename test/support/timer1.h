@@ -8,8 +8,10 @@
 #define LEDCUBE_TEST_SUPPORT_TIMER1_H_
 
 #include <AtmegaTimer.h>
+#include <Utl.h>
 #include <avr/io.h>
 #include <stdint.h>
+#include <utl/attributes.h>
 #include <utl/bit.h>
 
 #include "ledcube/hardware/layer_callbacks.h"
@@ -50,7 +52,7 @@ inline bool InterruptsAtCompareB() {
  */
 inline void ResetTimer1() {
   atmega_timer::Timer1Ctc& timer{atmega_timer::timer1_ctc};
-  atmega_timer::Discard(timer.Stop());
+  utl::Discard(timer.Stop());
   timer.DisableCompare<atmega_timer::Channel::kB>();
   timer.DetachInterrupt();
   TIMSK1 = 0u;
