@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/attributes.h"
 
 namespace ledcube {
 namespace {
@@ -29,7 +30,7 @@ void DrawPlane(Frame& frame, uint8_t position) {
   auto const axis{static_cast<Axis>(position / kLedsPerSide)};
   auto const index{static_cast<uint8_t>(position % kLedsPerSide)};
   // Cannot fail: the axis is named and the plane lies within the cube.
-  frame.SetPlane(Plane{axis, index});
+  Discard(frame.SetPlane(Plane{axis, index}));
 }
 
 void DrawColumn(Frame& frame, uint16_t position) {

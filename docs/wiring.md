@@ -18,12 +18,16 @@ an eye on the cube. It runs for 80 s:
 
 | From | What is lit | What a fault there points to |
 |---|---|---|
-| 0 s | each plane across x, from x = 0, 0.5 s each | the planes out of order: the wires between the outputs of a 74HC595 and the columns are swapped |
-| 4 s | each plane across y, from y = 0 | a whole plane dark: the 74HC595 of that row, or its place in the chain; the planes in another order: the boards chained in another order |
-| 8 s | each layer, from the bottom, z = 0 | a whole layer dark: its transistor, or its output of the last 74HC595 |
-| 12 s | each column along z, 0.2 s each, along x first | a whole column dark: its output, its source driver or its wire; two lit at once: a short between them |
-| 24.8 s | each LED alone, 0.1 s each, along x, then y, then z | one LED dark where its layer and its column light: the LED itself or its two joints; two lit at once: a short |
+| 0 s | each plane across x, from x = 0, 0.5 s each | a gap in a plane, and a column lit in another plane instead: two wires between the outputs of that row's 74HC595 and its columns are swapped |
+| 4 s | each plane across y, from y = 0 | a whole plane dark: the 74HC595 of that row or its UDN2981; the planes y = 2 to 4 in the place of 5 to 7: the two `595_3x2891` are swapped in the chain |
+| 8 s | each layer, from the bottom, z = 0 | a whole layer dark: its transistor, or its output of the last 74HC595; the layers out of order: their wires are swapped; two lit at once: a short between them |
+| 12 s | each column along z, 0.2 s each, along x first | a whole column dark: its output, its source driver, its series resistor or its wire; two lit at once: a short between them |
+| 24.8 s | each LED alone, 0.1 s each, along x, then y, then z | one LED dark where its layer and its column light: the LED itself, soldered in the wrong way round or broken, or one of its two joints; two lit at once: a short |
 | 76 s | the x axis, growing from the voxel at 0, 0, 0, a voxel each 0.5 s | nothing broken, but it shows which corner is 0, 0, 0 and which way x runs: elsewhere than expected, the cube is wired or stands turned or mirrored |
+
+Where the whole cube is dark or in disorder from the start, look at the supply and the chain first:
+SER, SRCLK, RCLK, the wire from QH' of each board to SER of the next, and the order of the boards,
+as the layers hang at the end of the chain.
 
 The x axis stays lit at the end. To look more closely, a sketch gives it a longer time of a step
 than its 100 ms: `player.Start<ledcube::WiringCheck>(uint16_t{300})` takes three times as long.

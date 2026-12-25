@@ -4,6 +4,7 @@
 #include "ledcube/effect/WiringCheck.h"
 
 #include <gtest/gtest.h>
+#include <stdint.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Animation.h"
