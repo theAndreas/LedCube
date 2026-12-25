@@ -7,20 +7,12 @@
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Animation.h"
-#include "ledcube/graphics/point.h"
+#include "test/support/fixtures/unit/ledcube/effect/MetaballsFixture.h"
 #include "test/support/frames.h"
 #include "test/support/stepping.h"
 
 namespace ledcube {
 namespace {
-
-// Two centers 4.5 voxels apart on a line along x through the middle, and three
-// in corners, beyond the range of the voxels between the two.
-constexpr internal::Point kLeft{{5u, 14u, 14u}};
-constexpr internal::Point kRight{{23u, 14u, 14u}};
-constexpr internal::Point kBottomCorner{{28u, 0u, 0u}};
-constexpr internal::Point kTopCorner{{0u, 28u, 28u}};
-constexpr internal::Point kFarCorner{{28u, 28u, 28u}};
 
 /*!
  * Test that Metaballs has the members a Player calls, of the types Animation.h
