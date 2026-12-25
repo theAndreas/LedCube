@@ -11,13 +11,19 @@
 #include <string>
 #include <vector>
 
+// For LEDCUBE_USE_SPI.
+#include "ledcube/config.h"  // IWYU pragma: keep
 #include "ledcube/hardware/ShiftRegisterChain.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/picture/Picture.h"
 #include "ledcube/picture/level.h"
 #include "sim/Hc595Chain.h"
-#include "test/support/fixtures/unit/ledcube/platform/avr/BamTimerFixture.h"
+#include "test/support/fixtures/unit/ledcube/hardware/BamTimerFixture.h"
 #include "test/support/timer1.h"
+
+#if LEDCUBE_USE_SPI
+#include <HardwareTimer.h>
+#endif
 
 namespace ledcube {
 namespace {
@@ -190,6 +196,77 @@ INSTANTIATE_TEST_SUITE_P(TakenLevels, BamTimerLevelTest,
                          [](::testing::TestParamInfo<uint8_t> const& level) {
                            return "Level" + std::to_string(level.param);
                          });
+
+#if LEDCUBE_USE_SPI
+
+/*!
+ * Test that on an STM32 the slices of planes 3 to 0 are 8, 4, 2 and 1 times
+ * that of plane 0, which ends at the overflow: 7758 cycles at the full level, a
+ * fifteenth of the 120000 of a layer less the 3600 that Update() is given.
+ */
+TEST_F(BamTimerOnAnStm32Test, LightsThePlanesFor8To1SlicesOfPlane0) {
+  EXPECT_EQ(SliceCycles(),
+            (std::vector<uint32_t>{62064u, 31032u, 15516u, 7758u}));
+}
+
+/*!
+ * Test that at the full level the slices start once Update() has shifted plane
+ * 3 in, though its interrupt was held back.
+ */
+TEST_F(BamTimerOnAnStm32Test, StartsTheSlicesOnceUpdateHasShiftedPlane3) {
+  Timer::ShowPlanes<Chain>(Picture{}, 0u);
+
+  EXPECT_GE(TIM3->CCR1 * kCyclesPerCount, Timer::kUpdateCycles + 600u);
+}
+
+/*!
+ * Test that on an STM32 it takes 0, its least level and the full, but not the
+ * level below the least, whose slices would not hold their interrupts.
+ */
+TEST_F(BamTimerOnAnStm32Test, TakesNoLevelBelowItsLeast) {
+  EXPECT_TRUE(Timer::TakesLevel(0u));
+  EXPECT_FALSE(Timer::TakesLevel(kLeastLevel - 1u));
+  EXPECT_TRUE(Timer::TakesLevel(kLeastLevel));
+  EXPECT_TRUE(Timer::TakesLevel(Timer::kMaxBrightness));
+}
+
+/*!
+ * Test that SetBrightness() on an STM32 turns the compare off until the next
+ * Update(), and leaves the interrupts on.
+ */
+TEST_F(BamTimerOnAnStm32Test, TurnsTheCompareOffUntilTheNextLayer) {
+  Timer::ShowPlanes<Chain>(Picture{}, 0u);
+
+  Timer::SetBrightness(14u);
+
+  EXPECT_FALSE(TIM3->compare_interrupts);
+  EXPECT_EQ(mock_primask, 0u);
+  EXPECT_EQ(Timer::Brightness(), 14u);
+}
+
+/*!
+ * Test that at each level it takes on an STM32, each slice holds the interrupt
+ * that starts it, with the 600 cycles by which it may be late.
+ */
+TEST_P(BamTimerOnAnStm32LevelTest, HoldsTheInterruptOfEachSlice) {
+  Timer::SetBrightness(GetParam());
+
+  std::vector<uint32_t> const slices{SliceCycles()};
+
+  ASSERT_EQ(slices.size(), kBitPlanes);
+  EXPECT_GE(slices[0], Timer::kPlaneCycles + Timer::kCopyCycles + 600u);
+  EXPECT_GE(slices[1], Timer::kPlaneCycles + 600u);
+  EXPECT_GE(slices[2], Timer::kPlaneCycles + 600u);
+  EXPECT_GE(slices[3], Timer::kZerosCycles + 600u);
+}
+
+INSTANTIATE_TEST_SUITE_P(TakenLevels, BamTimerOnAnStm32LevelTest,
+                         ::testing::Range<uint8_t>(11u, kMaxBrightness + 1u),
+                         [](::testing::TestParamInfo<uint8_t> const& level) {
+                           return "Level" + std::to_string(level.param);
+                         });
+
+#endif
 
 }  // namespace
 }  // namespace ledcube

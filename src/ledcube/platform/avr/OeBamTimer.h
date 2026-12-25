@@ -26,13 +26,14 @@
 // For LEDCUBE_USE_SPI.
 #include "ledcube/config.h"  // IWYU pragma: keep
 #include "ledcube/hardware/OutputPin.h"
+#include "ledcube/hardware/bam.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/hardware/layer_callbacks.h"
 #include "ledcube/hardware/layer_state.h"
 #include "ledcube/hardware/oe_pulse.h"
 #include "ledcube/picture/Picture.h"
 #include "ledcube/picture/level.h"
-#include "ledcube/platform/avr/bam.h"
+#include "ledcube/platform/avr/AvrBamCycles.h"
 #include "ledcube/platform/avr/layer_clock.h"
 
 namespace ledcube {
@@ -228,12 +229,14 @@ class OeBamTimer {
 
  private:
   using Clock = internal::LayerClock<Number>;
+  using Cycles = internal::AvrBamCycles;
   using OutputEnable = internal::OutputPin<OutputEnablePin>;
 
   // A loop of _delay_loop_2(), which counts them in 16 bits.
   static constexpr uint8_t kCyclesPerLoop{4u};
   // The count of the first pulse: Update() has shifted plane 0 in by then.
-  static constexpr uint16_t kFirstPulseAt{internal::kBamEarliestCount};
+  static constexpr uint16_t kFirstPulseAt{
+      internal::BamEarliestCount<Clock, Cycles>()};
 
   /*
    * The tests check at 16 MHz that every level holds its interrupts. A faster
@@ -272,14 +275,13 @@ class OeBamTimer {
     uint8_t const first_long{planes.first_long};
     uint16_t own{0u};
     if (plane == first_long) {
-      own = internal::kBamZerosCycles;
+      own = Cycles::kZeros;
     } else if ((plane == internal::kTopPlane) && (first_long == 0u)) {
-      own = static_cast<uint16_t>(internal::kBamPlaneCycles +
-                                  internal::kBamCopyCycles);
+      own = static_cast<uint16_t>(Cycles::kPlane + Cycles::kCopy);
     } else {
-      own = internal::kBamPlaneCycles;
+      own = Cycles::kPlane;
     }
-    return static_cast<uint16_t>(own + internal::kHeldBackCycles);
+    return static_cast<uint16_t>(own + Cycles::kHeldBack);
   }
 
   // Whether the planes of `split` lit from one interrupt to the next each hold
@@ -309,10 +311,8 @@ class OeBamTimer {
 
   // The slice of plane 0 at `level`, in cycles: a fifteenth of the time lit.
   static uint16_t ToSliceUnit(uint8_t level) {
-    uint_fast32_t const lit_cycles{
-        (internal::ToFineLitFraction(level) * internal::kBamLitWindow) /
-        internal::kFractionsPerLayer};
-    return static_cast<uint16_t>(lit_cycles / internal::kSliceUnits);
+    return internal::ToSliceUnit<Clock, Cycles>(
+        internal::ToFineLitFraction(level));
   }
 
   /*
@@ -342,8 +342,7 @@ class OeBamTimer {
       Chain::ShiftLayer(picture.GetBitPlane(next), layer);
       // The wait as it is, a loop at least.
       uint32_t const waited{static_cast<uint32_t>(loops) * kCyclesPerLoop};
-      uint32_t const interrupt{kPulseCycles + internal::kHeldBackCycles +
-                               waited};
+      uint32_t const interrupt{kPulseCycles + Cycles::kHeldBack + waited};
       Clock::LightLate(
           static_cast<uint16_t>(Clock::LastLightPoint() + interrupt));
       WaitingPlane() = next;

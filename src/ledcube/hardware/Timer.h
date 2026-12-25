@@ -18,30 +18,12 @@
 #include <utl/status.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/hardware/board_layer_clock.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/hardware/layer_callbacks.h"
 #include "ledcube/hardware/layer_state.h"
-#ifdef ARDUINO_ARCH_STM32
-#include "ledcube/platform/stm32/Stm32LayerClock.h"
-#else
-#include "ledcube/platform/avr/layer_clock.h"
-#endif
 
 namespace ledcube {
-
-namespace internal {
-
-// The clock of the layers of the board's controller; in the tests on the host
-// the AVR's.
-#ifdef ARDUINO_ARCH_STM32
-template <uint8_t Number>
-using BoardLayerClock = Stm32LayerClock<Number>;
-#else
-template <uint8_t Number>
-using BoardLayerClock = LayerClock<Number>;
-#endif
-
-}  // namespace internal
 
 /*!
  * \brief A timer of the board as the clock of LedCube::Update(): Timer1 on the

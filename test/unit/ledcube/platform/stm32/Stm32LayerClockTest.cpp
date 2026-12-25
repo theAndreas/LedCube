@@ -3,6 +3,7 @@
 
 #include <HardwareTimer.h>
 #include <gtest/gtest.h>
+#include <stdint.h>
 #include <utl/status.h>
 
 #include "ledcube/Error.h"
@@ -198,6 +199,70 @@ TEST_F(Stm32LayerClockTest, TakesATimerThatRunsFromTheCubeBefore) {
   EXPECT_EQ(updates(), 1u);
   EXPECT_EQ(lights(), 1u);
   EXPECT_EQ(TIM3->CCR1, 29999u);
+}
+
+/*!
+ * Test that the last light point is the count LightLate() was given last.
+ */
+TEST_F(Stm32LayerClockTest, KeepsTheCountItLightsAt) {
+  Clock::Begin(Counting());
+
+  Clock::LightLate(1234u);
+  Clock::LightLate(29999u);
+
+  EXPECT_EQ(Clock::LastLightPoint(), 29999u);
+}
+
+/*!
+ * Test that a layer has 60000 counts, for its 120000 cycles at 96 MHz.
+ */
+TEST_F(Stm32LayerClockTest, HasTheCountsOfALayer) {
+  Clock::Begin(Counting());
+
+  EXPECT_EQ(Clock::CountsPerLayer(), 60000u);
+}
+
+/*!
+ * Test that cycles take half as many counts, rounded up, at the prescaler of 2.
+ */
+TEST_F(Stm32LayerClockTest, CountsHalfTheCyclesRoundedUp) {
+  Clock::Begin(Counting());
+
+  EXPECT_EQ(Clock::ToCounts(0u), 0u);
+  EXPECT_EQ(Clock::ToCounts(3600u), 1800u);
+  EXPECT_EQ(Clock::ToCounts(3601u), 1801u);
+}
+
+/*!
+ * Test that the greatest cycles it takes, 32768, stay within 32 bits.
+ */
+TEST_F(Stm32LayerClockTest, CountsTheMostCyclesItTakes) {
+  Clock::Begin(Counting());
+
+  EXPECT_EQ(Clock::ToCounts(32768u), 16384u);
+}
+
+/*!
+ * Test that an action runs with the interrupts off, and they are on after it.
+ */
+TEST_F(Stm32LayerClockTest, HoldsTheInterruptsOffForAnAction) {
+  uint32_t mask_within{0u};
+
+  Clock::WithoutInterrupts([&mask_within] { mask_within = mock_primask; });
+
+  EXPECT_EQ(mask_within, 1u);
+  EXPECT_EQ(mock_primask, 0u);
+}
+
+/*!
+ * Test that interrupts a sketch had turned off stay off after an action.
+ */
+TEST_F(Stm32LayerClockTest, LeavesInterruptsOffThatWereOff) {
+  mock_primask = 1u;
+
+  Clock::WithoutInterrupts([] {});
+
+  EXPECT_EQ(mock_primask, 1u);
 }
 
 /*!

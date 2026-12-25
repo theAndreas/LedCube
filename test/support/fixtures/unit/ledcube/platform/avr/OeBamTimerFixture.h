@@ -19,11 +19,11 @@
 #include "Arduino.h"
 // For LEDCUBE_USE_SPI.
 #include "ledcube/config.h"  // IWYU pragma: keep
+#include "ledcube/hardware/BamTimer.h"
 #include "ledcube/hardware/ShiftRegisterChain.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/picture/Pen.h"
 #include "ledcube/picture/Picture.h"
-#include "ledcube/platform/avr/BamTimer.h"
 #include "ledcube/platform/avr/OeBamTimer.h"
 #include "ledcube/platform/avr/layer_clock.h"
 #include "sim/Hc595Chain.h"

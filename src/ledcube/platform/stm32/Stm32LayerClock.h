@@ -21,6 +21,7 @@
 #include "ledcube/Error.h"
 #include "ledcube/hardware/layer_callbacks.h"
 #include "ledcube/hardware/layer_state.h"
+#include "ledcube/math/divide_up.h"
 
 namespace ledcube {
 namespace internal {
@@ -80,11 +81,11 @@ struct Stm32TimerOf<5u> {  // NOLINT(readability-magic-numbers)
 
 /*
  * The clock of the layers on the timer `Number`, with the functions of the
- * AVR's LayerClock that Timer calls: its interrupt at the overflow shows a
- * layer, kLayersPerSecond times a second, and that of compare 1 lights it
- * late. The core gives both the same priority, so that neither interrupts the
- * other, as on the AVR. Where interrupts are held off until both wait, the core
- * calls the light first, and that layer stays dark until the next.
+ * AVR's LayerClock that Timer and BamTimer call: its interrupt at the overflow
+ * shows a layer, kLayersPerSecond times a second, and that of compare 1 lights
+ * it late. The core gives both the same priority, so that neither interrupts
+ * the other, as on the AVR. Where interrupts are held off until both wait, the
+ * core calls the light first, and that layer stays dark until the next.
  *
  * The functions keep their bodies here, against F-2, as those of LayerClock: a
  * source would take a timer of the chip for every sketch.
@@ -145,6 +146,37 @@ class Stm32LayerClock {
   // Stops the timer, and its interrupts with it. Pre: Begin() was called.
   static void Stop() { CoreTimer().pause(); }
 
+  // The counts of a layer's time, at most 65536. Pre: Begin() was called.
+  static uint32_t CountsPerLayer() { return CoreTimer().getOverflow(); }
+
+  /*
+   * The counts that `cycles` of the CPU take, rounded up. The timer counts
+   * slower than the CPU: its prescaler makes a layer fit 16 bits. Pre: Begin()
+   * was called, and `cycles` is at most 32768, so that DivideUp() stays within
+   * 32 bits.
+   */
+  static uint32_t ToCounts(uint32_t cycles) {
+    // F-5: the check asks for the header of the one chip compiled for;
+    // HardwareTimer.h brings that of any, and without it nothing compiles.
+    // NOLINTNEXTLINE(misc-include-cleaner)
+    uint32_t const cycles_per_layer{SystemCoreClock / kLayersPerSecond};
+    return DivideUp(cycles * CountsPerLayer(), cycles_per_layer);
+  }
+
+  // Calls `action` with the interrupts off, and leaves them as they were.
+  template <typename Action>
+  static void WithoutInterrupts(Action const& action) {
+    // F-5: the check asks for CMSIS' header of the one compiler, which is not
+    // to be included by itself; HardwareTimer.h brings it, or nothing compiles.
+    // NOLINTNEXTLINE(misc-include-cleaner)
+    uint32_t const mask{__get_PRIMASK()};
+    // NOLINTNEXTLINE(misc-include-cleaner): F-5, as said above
+    __disable_irq();
+    action();
+    // NOLINTNEXTLINE(misc-include-cleaner): F-5, as said above
+    __set_PRIMASK(mask);
+  }
+
   /*
    * Returns the count at which a layer is lit, so that it is lit for
    * `lit_fraction` of its time, in kFractionsPerLayer, until the overflow
@@ -153,7 +185,7 @@ class Stm32LayerClock {
    */
   static uint16_t ToLightAt(uint16_t lit_fraction) {
     // At most 65536, so that the product stays within 32 bits.
-    uint32_t const counts{CoreTimer().getOverflow()};
+    uint32_t const counts{CountsPerLayer()};
     uint32_t const lit_counts{(lit_fraction * counts) / kFractionsPerLayer};
     return static_cast<uint16_t>((counts - 1u) - lit_counts);
   }
@@ -164,6 +196,11 @@ class Stm32LayerClock {
     CoreTimer().setCaptureCompare(kLight, point);
     LightsLate() = true;
     EnableLight();
+  }
+
+  // The count LightLate() set last.
+  static uint16_t LastLightPoint() {
+    return static_cast<uint16_t>(CoreTimer().getCaptureCompare(kLight));
   }
 
   // Turns the interrupt of the compare off, which lights a layer late.

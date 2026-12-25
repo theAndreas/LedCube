@@ -89,12 +89,14 @@
 
 NAMESPACE="ledcube"
 # The Mega 2560 for the firmware of M10, which does not fit the Uno (roadmap.md U-6, W-1), and the
-# Black Pill, an STM32F411CE (U-1, U-3).
-TARGETS=(uno mega stm32)
+# Black Pill, an STM32F411CE (U-1, U-3), stm32 with the pins written one by one and stm32-spi through
+# the hardware SPI: a target of its own, as BamTimer, and with it Levels, does not compile there
+# without the SPI (U-7), and a target compiles the same examples in each of its variants.
+TARGETS=(uno mega stm32 stm32-spi)
 # The STM32 is left out of the README's table until it has run on the board.
 SIZES_TARGETS=(uno mega)
-# The examples every board runs: those of Timer alone. Demo reaches into AtmegaTimer, Levels takes
-# BamTimer, and SelfCheck the registers of the AVR.
+# The examples every board runs: those of Timer alone. Demo reaches into AtmegaTimer and SelfCheck
+# into the registers of the AVR; Levels takes BamTimer, on the STM32 only by the SPI.
 COMMON_EXAMPLES=(AnalogClock Brightness CirclingTime Effects MoreEffects SineWave Texts WiringCheck)
 target_settings() {
   # select_target() sets the variants back for no target, so each gets its own here.
@@ -106,7 +108,7 @@ target_settings() {
       FQBN="arduino:avr:mega"
       SIMAVR_MCU="atmega2560"
       ;;
-    stm32)
+    stm32 | stm32-spi)
       FQBN="STMicroelectronics:stm32:GenF4:pnum=BLACKPILL_F411CE"
       ARDUINO_CORE=(STMicroelectronics:stm32@3.1.0)
       ARDUINO_BOARD_URLS="https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectronics_index.json"
@@ -114,6 +116,13 @@ target_settings() {
       SIMAVR_MCU=""
       DATABASE_EXAMPLE="Brightness"
       EXAMPLES=("${COMMON_EXAMPLES[@]}")
+      VARIANTS=(default)
+      TIDY_VARIANTS=(default)
+      if [[ "$1" == "stm32-spi" ]]; then
+        EXAMPLES+=(Levels)
+        VARIANTS=(spi)
+        TIDY_VARIANTS=(spi)
+      fi
       ;;
   esac
 }
