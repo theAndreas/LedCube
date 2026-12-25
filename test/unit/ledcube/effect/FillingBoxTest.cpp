@@ -23,7 +23,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(FillingBoxTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<FillingBox>::kValue,
+  static_assert(internal::IsAnimation<FillingBox>::value,
                 "FillingBox is an animation a Player can play");
 }
 

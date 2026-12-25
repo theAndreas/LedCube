@@ -343,7 +343,7 @@ TEST(BoidTest, KeepsItsTailWithinTheCube) {
  * names, as the compiler checks.
  */
 TEST_F(SwarmTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<Swarm>::kValue,
+  static_assert(internal::IsAnimation<Swarm>::value,
                 "Swarm is an animation a Player can play");
 }
 

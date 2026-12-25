@@ -3,7 +3,9 @@
 
 #include "extras/control/board/SimulatedBoard.h"
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/attributes.h>
 #include <utl/command/command_answer.h>
 #include <utl/function_ref.h>
 
@@ -13,7 +15,6 @@
 #include "extras/control/board/LineInput.h"
 #include "extras/firmware/src/Messages.h"
 #include "extras/firmware/src/Settings.h"
-#include "ledcube/attributes.h"
 #include "ledcube/effect/random.h"
 #include "sim/DimmingTimer.h"
 
@@ -27,7 +28,7 @@ void SimulatedBoard::Begin(uint32_t seed) {
   ledcube::SeedEffects(seed);
   simulation_.cube().Begin();
   // Cannot fail: the cube is ready after Begin().
-  ledcube::Discard(simulation_.cube().Start());
+  utl::Discard(simulation_.cube().Start());
   show_.Begin();
   persistence_.Load(seed);
 }
@@ -51,7 +52,7 @@ void SimulatedBoard::Advance(uint32_t milliseconds) {
   simulation_.Advance(milliseconds, [this](uint32_t now) {
     // Refused while the frame drawn before waits to be shown: drawn again at
     // the next millisecond.
-    ledcube::Discard(show_.Update(now));
+    utl::Discard(show_.Update(now));
     persistence_.Update(now);
   });
 }

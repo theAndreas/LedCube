@@ -18,7 +18,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(AtomTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<Atom>::kValue,
+  static_assert(internal::IsAnimation<Atom>::value,
                 "Atom is an animation a Player can play");
 }
 

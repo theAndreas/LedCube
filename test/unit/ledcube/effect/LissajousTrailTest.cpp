@@ -18,7 +18,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(LissajousTrailTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<LissajousTrail>::kValue,
+  static_assert(internal::IsAnimation<LissajousTrail>::value,
                 "LissajousTrail is an animation a Player can play");
 }
 

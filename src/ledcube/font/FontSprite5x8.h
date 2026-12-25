@@ -13,9 +13,8 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/attributes.h>
 #include <utl/status.h>
-
-#include "ledcube/attributes.h"
 
 namespace ledcube {
 
@@ -68,8 +67,7 @@ extern utl::array<SpriteGlyph, 103> const kFontSprite5x8;
  * \param[out] glyph The glyph; left as it is on an error.
  * \return Ok, or Error::kOutOfRange if the font has no glyph for `code_point`.
  */
-LEDCUBE_NODISCARD utl::Status ReadGlyph(uint32_t code_point,
-                                        SpriteGlyph* glyph);
+UTL_NODISCARD utl::Status ReadGlyph(uint32_t code_point, SpriteGlyph* glyph);
 
 }  // namespace ledcube
 

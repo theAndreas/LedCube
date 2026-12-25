@@ -8,10 +8,11 @@
  */
 
 #include <Arduino.h>
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/attributes.h>
 
 #include "LedCube.h"
-#include "ledcube/attributes.h"
 
 /*
  * The pins of the chain of 74HC595, adapt them to the board: here the SPI's,
@@ -50,10 +51,10 @@ void setup() {
   cube.Begin();
   // None of these can fail: the cube is ready after Begin() and running after
   // Start(), no frame waits to be shown yet, and 0 is a level.
-  ledcube::Discard(cube.Start());
-  ledcube::Discard(cube.Draw([](ledcube::Frame& frame) { frame.SetVoxels(); }));
-  ledcube::Discard(cube.SetNextFrameReady());
-  ledcube::Discard(cube.SetBrightness(level));
+  utl::Discard(cube.Start());
+  utl::Discard(cube.Draw([](ledcube::Frame& frame) { frame.SetVoxels(); }));
+  utl::Discard(cube.SetNextFrameReady());
+  utl::Discard(cube.SetBrightness(level));
 }
 
 void loop() {
@@ -62,6 +63,6 @@ void loop() {
     level_set_at = now;
     StepTheLevel();
     // Cannot fail: StepTheLevel() stays within the levels.
-    ledcube::Discard(cube.SetBrightness(level));
+    utl::Discard(cube.SetBrightness(level));
   }
 }

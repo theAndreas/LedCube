@@ -61,7 +61,7 @@ ledcube::LedCube<11, 13, 10, ledcube::Timer<1>> cube;
 
 void setup() {
   // Begin() and Start() as in the README, then:
-  ledcube::Discard(cube.SetBrightness(8));  // cannot fail after Begin(): 8 is a level
+  utl::Discard(cube.SetBrightness(8));  // cannot fail after Begin(): 8 is a level
 }
 ```
 
@@ -84,7 +84,7 @@ using Timer = ledcube::OeTimer<1, 9>;  // Timer1, OE at D9 or any other free pin
 ledcube::LedCube<11, 13, 10, Timer> cube;
 
 // In setup(), after cube.Begin() and cube.Start():
-ledcube::Discard(cube.SetBrightness(1));  // cannot fail: 1 is a level
+utl::Discard(cube.SetBrightness(1));  // cannot fail: 1 is a level
 ```
 
 Each 17th level is as bright as one of the 16: 136 is their 8. Level 1 lights a layer 0.7 µs, as
@@ -109,14 +109,14 @@ ledcube::LedCube<11, 13, 10, ledcube::BamTimer<1>> cube;
 
 void setup() {
   cube.Begin();
-  ledcube::Discard(cube.Start());  // cannot fail after Begin()
-  ledcube::Discard(cube.Draw([](ledcube::Picture& picture) {
+  utl::Discard(cube.Start());  // cannot fail after Begin()
+  utl::Discard(cube.Draw([](ledcube::Picture& picture) {
     picture.SetVoxel(3, 4, 7, ledcube::Pen{2});  // a dim glow
     picture.Draw(ledcube::Pen{ledcube::kMaxLevel}, [](ledcube::Frame& frame) {
       frame.SetVoxelsX(0, 7, 0xFF);  // a row at the top, at the full
     });
   }));
-  ledcube::Discard(cube.SetNextFrameReady());  // cannot fail: it runs
+  utl::Discard(cube.SetNextFrameReady());  // cannot fail: it runs
 }
 ```
 

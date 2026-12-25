@@ -38,7 +38,7 @@ namespace ledcube {
  *   if (player.IsDone()) {  // at the start, and after the last character
  *     player.Start<ledcube::FlyingText>(F("Hello"), uint16_t{60u});
  *   }
- *   ledcube::Discard(player.Update(cube, millis()));
+ *   utl::Discard(player.Update(cube, millis()));
  * }
  * \endcode
  *

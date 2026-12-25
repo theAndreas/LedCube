@@ -72,7 +72,7 @@ uint8_t MinuteAngleOf(TimeOfDay time);
  *     // hours and minutes, as the sketch's clock keeps them
  *     player.Start<ledcube::AnalogClock>(ledcube::TimeOfDay{hours, minutes});
  *   }
- *   ledcube::Discard(player.Update(cube, millis()));
+ *   utl::Discard(player.Update(cube, millis()));
  * }
  * \endcode
  *

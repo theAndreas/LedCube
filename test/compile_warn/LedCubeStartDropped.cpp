@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The Status of Start() dropped: a cube that did not start shows nothing, so
-// LEDCUBE_NODISCARD marks it, though a utl::Status alone does not warn.
+// UTL_NODISCARD marks it, though a utl::Status alone does not warn.
 //
 // Expected: ignoring return
 

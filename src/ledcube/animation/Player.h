@@ -12,15 +12,15 @@
 #include <Utl.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <utl/attributes.h>
 #include <utl/reference_wrapper.h>
 #include <utl/status.h>
+#include <utl/type_traits.h>
 #include <utl/variant.h>
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Animation.h"
-#include "ledcube/animation/traits.h"
-#include "ledcube/attributes.h"
 #include "ledcube/picture/Picture.h"
 
 namespace ledcube {
@@ -164,7 +164,7 @@ struct DrawPlayed {
  * void loop() {
  *   // kWrongState while the frame drawn before waits to be shown: it is
  *   // drawn again at the next call, with the time then.
- *   ledcube::Discard(player.Update(cube, millis()));
+ *   utl::Discard(player.Update(cube, millis()));
  * }
  * \endcode
  *
@@ -201,10 +201,9 @@ class Player {
    * \pre Each of `Animations` has a default constructor; the build stops where
    *      StartAt() is called otherwise.
    */
-  LEDCUBE_NODISCARD utl::Status StartAt(uint8_t index) {
+  UTL_NODISCARD utl::Status StartAt(uint8_t index) {
     static_assert(
-        internal::AllOf<internal::IsDefaultConstructible,
-                        Animations...>::kValue,
+        utl::conjunction<utl::is_default_constructible<Animations>...>::value,
         "Player: StartAt() makes each animation by its default constructor");
     if (index >= sizeof...(Animations)) {
       return Error::kOutOfRange;
@@ -262,7 +261,7 @@ class Player {
    *         frame drawn before waits to be shown, or the cube does not run.
    */
   template <typename Cube>
-  LEDCUBE_NODISCARD utl::Status Update(Cube& cube, uint32_t now) {
+  UTL_NODISCARD utl::Status Update(Cube& cube, uint32_t now) {
     if (IsPlayingNone()) {
       return utl::Status::Ok();
     }
@@ -281,7 +280,7 @@ class Player {
   }
 
  private:
-  static_assert(internal::AllOf<internal::IsAnimation, Animations...>::kValue,
+  static_assert(utl::conjunction<internal::IsAnimation<Animations>...>::value,
                 "Player: each animation has Step(), Draw(Frame&) const, "
                 "IsDone() const and GetMillisecondsPerStep() const");
 

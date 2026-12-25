@@ -11,6 +11,7 @@
 #include <avr/pgmspace.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/attributes.h>
 #include <utl/command/command_answer.h>
 #include <utl/command/command_error.h>
 #include <utl/command/option.h>
@@ -23,7 +24,6 @@
 
 #include "Settings.h"
 #include "Version.h"
-#include "ledcube/attributes.h"
 #include "ledcube/text/TimeOfDay.h"
 
 namespace firmware {
@@ -176,9 +176,9 @@ class Messages {
   void Do(Action action) {
     if (action == Action::kStart) {
       // Fails only with the cube not begun, which setup() has done.
-      ledcube::Discard(show_.get().Run());
+      utl::Discard(show_.get().Run());
     } else if (action == Action::kStop) {
-      ledcube::Discard(show_.get().Halt());
+      utl::Discard(show_.get().Halt());
     } else if (action == Action::kNext) {
       show_.get().Next();
     } else if (action == Action::kClear) {
@@ -193,7 +193,7 @@ class Messages {
         options, utl::flash_span<utl::Option>{kBrightnessOptions},
         [this](utl::OptionArgument const& option) {
           // Cannot fail: the cube is begun, and dims in 256 levels by OE.
-          ledcube::Discard(
+          utl::Discard(
               show_.get().SetBrightness(*option.value.get_if<uint8_t>()));
         },
         answer);

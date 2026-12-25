@@ -3,10 +3,11 @@
 
 #include "ledcube/effect/Dice.h"
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/attributes.h>
 
 #include "ledcube/Frame.h"
-#include "ledcube/attributes.h"
 #include "ledcube/effect/random.h"
 #include "ledcube/graphics/draw.h"
 #include "ledcube/graphics/point.h"
@@ -106,9 +107,9 @@ void DrawPips(Frame& frame, Plane face, uint8_t number) {
 Frame NewDie() {
   Frame die;
   // Cannot fail: both corners lie within the cube, and the style is named.
-  Discard(DrawBox(die, Voxel{0u, 0u, 0u},
-                  Voxel{kLastCoordinate, kLastCoordinate, kLastCoordinate},
-                  BoxStyle::kEdges));
+  utl::Discard(DrawBox(die, Voxel{0u, 0u, 0u},
+                       Voxel{kLastCoordinate, kLastCoordinate, kLastCoordinate},
+                       BoxStyle::kEdges));
   DrawOppositeFaces(die, Axis::kX, kAtTheFront);
   DrawOppositeFaces(die, Axis::kY, kOnTheLeft);
   DrawOppositeFaces(die, Axis::kZ, kAtTheBottom);
@@ -130,7 +131,7 @@ void TumbleOfChance(Frame& die) {
                                         ? RotationDirection::kClockwise
                                         : RotationDirection::kCounterclockwise};
   // Cannot fail: the axis and the direction are named.
-  Discard(Rotate(die, axis, direction));
+  utl::Discard(Rotate(die, axis, direction));
 }
 
 }  // namespace internal

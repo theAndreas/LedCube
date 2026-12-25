@@ -3,16 +3,16 @@
 
 #include "sim/ShowRunner.h"
 
+#include <Utl.h>
 #include <stdint.h>
-
-#include "ledcube/attributes.h"
+#include <utl/attributes.h>
 
 namespace ledcube::sim {
 
 void ShowRunner::Begin() {
   simulation_.cube().Begin();
   // Cannot fail: the cube is ready after Begin().
-  Discard(simulation_.cube().Start());
+  utl::Discard(simulation_.cube().Start());
 }
 
 void ShowRunner::Advance(uint32_t milliseconds) {

@@ -39,7 +39,7 @@ namespace ledcube {
  *   if (player.IsDone()) {
  *     player.Start<ledcube::ScrollingText>(F("Hello"), uint16_t{100u});
  *   }
- *   ledcube::Discard(player.Update(cube, millis()));
+ *   utl::Discard(player.Update(cube, millis()));
  * }
  * \endcode
  *

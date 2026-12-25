@@ -6,11 +6,11 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/clamp.h>
 #include <utl/limits.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/effect/random.h"
-#include "ledcube/math/clamp.h"
 
 namespace ledcube {
 namespace {
@@ -64,7 +64,7 @@ constexpr int_fast16_t kFastestBack{-Settings::kTopSpeed};
 
 // `value` within the top speed either way.
 constexpr int_fast16_t AtMostTheTopSpeed(int_fast16_t value) {
-  return internal::Clamp<int_fast16_t>(value, kFastestBack, kFastest);
+  return utl::Clamp<int_fast16_t>(value, kFastestBack, kFastest);
 }
 
 // The push back from a wall of a boid at `part` along an axis.
@@ -110,8 +110,7 @@ int_fast8_t PartAway(int_fast16_t distance, bool first) {
 // The voxel along an axis of `part`, kept within the cube.
 uint8_t VoxelOf(int_fast16_t part) {
   return static_cast<uint8_t>(
-      internal::Clamp<int_fast16_t>(part, kFirstPart, kLastPart) /
-      kPartsPerVoxel);
+      utl::Clamp<int_fast16_t>(part, kFirstPart, kLastPart) / kPartsPerVoxel);
 }
 
 }  // namespace
@@ -188,7 +187,7 @@ SwarmSpeed Steered(Boid const& boid, Flock const& flock, SwarmPoint goal,
                                               boid.speed[axis])};
     speed[axis] = static_cast<int8_t>(
         boid.speed[axis] +
-        Clamp<int_fast16_t>(turn, -Settings::kTurn, Settings::kTurn));
+        utl::Clamp<int_fast16_t>(turn, -Settings::kTurn, Settings::kTurn));
   }
   return speed;
 }
@@ -198,7 +197,8 @@ Boid Moved(Boid const& boid) {
   for (uint_fast8_t axis{0u}; axis < kAxes; axis++) {
     auto const part{
         static_cast<int_fast16_t>(boid.position[axis] + boid.speed[axis])};
-    int_fast16_t const kept{Clamp<int_fast16_t>(part, kFirstPart, kLastPart)};
+    int_fast16_t const kept{
+        utl::Clamp<int_fast16_t>(part, kFirstPart, kLastPart)};
     moved.position[axis] = static_cast<uint8_t>(kept);
     if (kept != part) {
       moved.speed[axis] = 0;

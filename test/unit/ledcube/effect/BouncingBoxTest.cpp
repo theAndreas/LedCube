@@ -20,7 +20,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST_F(BouncingBoxTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<BouncingBox>::kValue,
+  static_assert(internal::IsAnimation<BouncingBox>::value,
                 "BouncingBox is an animation a Player can play");
 }
 

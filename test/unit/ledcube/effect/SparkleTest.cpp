@@ -19,7 +19,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(SparkleTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<Sparkle>::kValue,
+  static_assert(internal::IsAnimation<Sparkle>::value,
                 "Sparkle is an animation a Player can play");
 }
 

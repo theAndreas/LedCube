@@ -18,7 +18,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(DroppingLayerTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<DroppingLayer>::kValue,
+  static_assert(internal::IsAnimation<DroppingLayer>::value,
                 "DroppingLayer is an animation a Player can play");
 }
 

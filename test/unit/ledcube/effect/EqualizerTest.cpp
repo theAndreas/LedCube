@@ -18,7 +18,7 @@ namespace {
  * of the types Animation.h names.
  */
 TEST_F(EqualizerTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<Equalizer>::kValue,
+  static_assert(internal::IsAnimation<Equalizer>::value,
                 "Equalizer is an animation a Player can play");
 }
 

@@ -9,11 +9,11 @@
 #include <avr/pgmspace.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/attributes.h>
 #include <utl/flash_span.h>
 
 #include "LedCube.h"
 #include "ledcube/animation/Transition.h"
-#include "ledcube/attributes.h"
 
 /*
  * The pins of the chain of 74HC595, adapt them to the board: here the SPI's,
@@ -89,12 +89,12 @@ void setup() {
   ledcube::SeedEffects(static_cast<uint32_t>(analogRead(kNoisePin)));
   cube.Begin();
   // Cannot fail: the cube is ready after Begin(), and Timer1 not yet running.
-  ledcube::Discard(cube.Start());
+  utl::Discard(cube.Start());
   playlist.UseTransitions();
 }
 
 void loop() {
   // Refused while the frame drawn before waits to be shown: drawn again at
   // the next call.
-  ledcube::Discard(playlist.Update(cube, millis()));
+  utl::Discard(playlist.Update(cube, millis()));
 }

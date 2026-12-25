@@ -3,10 +3,10 @@
 
 #include "ledcube/effect/random.h"
 
+#include <Utl.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
-
-#include "ledcube/attributes.h"
+#include <utl/attributes.h>
 
 namespace ledcube {
 namespace {
@@ -31,7 +31,7 @@ TEST(RandomTest, DrawsFromTheSeedTheSketchGives) {
  */
 TEST(RandomTest, StartsOverWhenSeededAgain) {
   SeedEffects(1u);
-  Discard(internal::EffectRandom().Below(64u));  // A number drawn before
+  utl::Discard(internal::EffectRandom().Below(64u));  // A number drawn before
 
   SeedEffects(1u);
 

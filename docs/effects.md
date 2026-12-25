@@ -36,7 +36,7 @@ ledcube::Player<Blink> player;  // in setup(): player.Start<Blink>();
 
 void loop() {
   // kWrongState while the frame drawn before waits to be shown: drawn at the next call.
-  ledcube::Discard(player.Update(cube, millis()));
+  utl::Discard(player.Update(cube, millis()));
 }
 ```
 
@@ -56,7 +56,7 @@ constexpr utl::array<ledcube::PlaylistEntry, 2> kShow PROGMEM{
 ledcube::Playlist<ledcube::SineWave, Blink> playlist{
     utl::flash_span<ledcube::PlaylistEntry>{kShow}};
 
-void loop() { ledcube::Discard(playlist.Update(cube, millis())); }  // as the Player's
+void loop() { utl::Discard(playlist.Update(cube, millis())); }  // as the Player's
 ```
 
 `Shuffle()` plays the entries in an order of chance instead, each once a round and in another order
@@ -69,7 +69,7 @@ library, seeded by the sketch, as from the noise of a pin that is not connected:
 void setup() {
   // ... cube.Begin() and cube.Start()
   // Cannot fail: kShow has fewer than 65 entries.
-  ledcube::Discard(playlist.Shuffle(static_cast<uint32_t>(analogRead(A0))));
+  utl::Discard(playlist.Shuffle(static_cast<uint32_t>(analogRead(A0))));
 }
 ```
 
@@ -85,7 +85,7 @@ left out while it plays plays on to its end, and the last favourite cannot be le
 
 ```cpp
 // Cannot fail: kShow has an entry 1 and another favourite.
-ledcube::Discard(playlist.SetFavourite(1, false));  // the blinking no more
+utl::Discard(playlist.SetFavourite(1, false));  // the blinking no more
 ```
 
 An entry may say how the playlist passes into it, and in how many tenths of a second: the picture
@@ -221,7 +221,7 @@ void loop() {
   if (player.IsDone()) {  // at the start, and each 10 s
     player.Start<ledcube::AnalogClock>(ledcube::TimeOfDay{hours, minutes});
   }
-  ledcube::Discard(player.Update(cube, millis()));
+  utl::Discard(player.Update(cube, millis()));
 }
 ```
 
@@ -250,7 +250,7 @@ void loop() {
   if (player.IsDone()) {  // at the start, and once the text has left
     player.Start<ledcube::ScrollingText>(F("Hello, cube: 23\xC2\xB0" "C"), uint16_t{80u});
   }
-  ledcube::Discard(player.Update(cube, millis()));
+  utl::Discard(player.Update(cube, millis()));
 }
 ```
 
@@ -266,7 +266,7 @@ void loop() {
   if (player.IsDone()) {  // at the start, and after the last character
     player.Start<ledcube::FlyingText>(F("LedCube"), uint16_t{60u});
   }
-  ledcube::Discard(player.Update(cube, millis()));
+  utl::Discard(player.Update(cube, millis()));
 }
 ```
 
@@ -282,7 +282,7 @@ void loop() {
   if (player.IsDone()) {  // at the start, and once the text has gone round
     player.Start<ledcube::CirclingText>(F("Round the LedCube"), uint16_t{80u});
   }
-  ledcube::Discard(player.Update(cube, millis()));
+  utl::Discard(player.Update(cube, millis()));
 }
 ```
 
@@ -299,7 +299,7 @@ void loop() {
   if (player.IsDone()) {  // at the start, and once the time has gone round
     player.Start<ledcube::CirclingTime>(ledcube::TimeOfDay{hours, minutes}, uint16_t{80u});
   }
-  ledcube::Discard(player.Update(cube, millis()));
+  utl::Discard(player.Update(cube, millis()));
 }
 ```
 
@@ -318,7 +318,7 @@ void loop() {
   if (player.IsDone()) {  // at the start, and after the last pair
     player.Start<ledcube::TurningCharacters>(F("LedCube"), uint16_t{60u});
   }
-  ledcube::Discard(player.Update(cube, millis()));
+  utl::Discard(player.Update(cube, millis()));
 }
 ```
 
@@ -336,7 +336,7 @@ void loop() {
   if (player.IsDone()) {  // at the start, and after the last character
     player.Start<ledcube::ArrivingText>(F("LedCube"), uint16_t{60u});
   }
-  ledcube::Discard(player.Update(cube, millis()));
+  utl::Discard(player.Update(cube, millis()));
 }
 ```
 
@@ -355,6 +355,6 @@ void loop() {
   if (player.IsDone()) {
     player.Start<ledcube::RamScrollingText>(utl::string_view{message}, uint16_t{80u});
   }
-  ledcube::Discard(player.Update(cube, millis()));
+  utl::Discard(player.Update(cube, millis()));
 }
 ```

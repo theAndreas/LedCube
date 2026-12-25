@@ -20,7 +20,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST_F(GrowingBoxTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<GrowingBox>::kValue,
+  static_assert(internal::IsAnimation<GrowingBox>::value,
                 "GrowingBox is an animation a Player can play");
 }
 

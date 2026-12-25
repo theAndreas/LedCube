@@ -18,7 +18,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(CornerCubesTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<CornerCubes>::kValue,
+  static_assert(internal::IsAnimation<CornerCubes>::value,
                 "CornerCubes is an animation a Player can play");
 }
 

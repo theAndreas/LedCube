@@ -9,17 +9,18 @@
 
 #include "ledcube/animation/Playlist.h"
 
+#include <Utl.h>
 #include <avr/pgmspace.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/attributes.h>
 #include <utl/bit.h>
 #include <utl/flash_span.h>
 #include <utl/status.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Transition.h"
-#include "ledcube/attributes.h"
 #include "test/support/board.h"
 #include "test/support/fixtures/component/PlaylistFixture.h"
 #include "test/support/frames.h"
@@ -43,7 +44,7 @@ TEST_F(PlaylistTest, PlaysItsEntriesInTurnAndFromTheFirstAgain) {
       {{0u, 1u, 0u}, {1u, 1u, 0u}}};
   LayerPlaylist playlist{utl::flash_span<PlaylistEntry>{kTwoInTurn}};
   auto const loop{[&playlist, &board](uint32_t now) {
-    Discard(playlist.Update(board.cube(), now));
+    utl::Discard(playlist.Update(board.cube(), now));
   }};
 
   board.Run(500u, loop);
@@ -116,7 +117,7 @@ TEST_F(PlaylistTest, DissolvesIntoTheNextEntryVoxelByVoxel) {
       utl::flash_span<PlaylistEntry>{kDissolveIntoAllLit}};
   playlist.UseTransitions();
   auto const loop{[&playlist, &board](uint32_t now) {
-    Discard(playlist.Update(board.cube(), now));
+    utl::Discard(playlist.Update(board.cube(), now));
   }};
 
   board.Run(1500u, loop);
@@ -150,7 +151,7 @@ TEST_F(PlaylistTest, WipesDownIntoTheNextEntryLayerByLayer) {
       utl::flash_span<PlaylistEntry>{kWipeDownIntoAllLit}};
   playlist.UseTransitions();
   auto const loop{[&playlist, &board](uint32_t now) {
-    Discard(playlist.Update(board.cube(), now));
+    utl::Discard(playlist.Update(board.cube(), now));
   }};
 
   board.Run(1450u, loop);
@@ -180,7 +181,7 @@ TEST_F(PlaylistTest, CountsTheSecondsOfAnEntryFromTheEndOfItsTransition) {
       utl::flash_span<PlaylistEntry>{kWipeDownIntoAllLit}};
   playlist.UseTransitions();
   auto const loop{[&playlist, &board](uint32_t now) {
-    Discard(playlist.Update(board.cube(), now));
+    utl::Discard(playlist.Update(board.cube(), now));
   }};
 
   board.Run(2700u, loop);
@@ -205,7 +206,7 @@ TEST_F(PlaylistTest, CutsIntoEachEntryWithoutUseTransitions) {
   IntoAllLitPlaylist playlist{
       utl::flash_span<PlaylistEntry>{kWipeDownIntoAllLit}};
   auto const loop{[&playlist, &board](uint32_t now) {
-    Discard(playlist.Update(board.cube(), now));
+    utl::Discard(playlist.Update(board.cube(), now));
   }};
 
   board.Run(1050u, loop);
@@ -229,7 +230,7 @@ TEST_F(PlaylistTest, EndsAnEntryAfterItsRuns) {
     void Step() { steps_++; }
     void Draw(Frame& frame) const {
       frame.ClearVoxels();
-      Discard(frame.SetPlane(Plane{Axis::kZ, layer_}));
+      utl::Discard(frame.SetPlane(Plane{Axis::kZ, layer_}));
     }
     [[nodiscard]] bool IsDone() const { return steps_ == 3u; }
     [[nodiscard]] static uint16_t GetMillisecondsPerStep() { return 100u; }
@@ -245,7 +246,7 @@ TEST_F(PlaylistTest, EndsAnEntryAfterItsRuns) {
   Playlist<ThreeStepsOfLayer0, Layer<1>> playlist{
       utl::flash_span<PlaylistEntry>{kTwoRunsThenLayer1}};
   auto const loop{[&playlist, &board](uint32_t now) {
-    Discard(playlist.Update(board.cube(), now));
+    utl::Discard(playlist.Update(board.cube(), now));
   }};
 
   board.Run(450u, loop);

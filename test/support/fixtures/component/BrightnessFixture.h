@@ -6,9 +6,11 @@
 #ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_COMPONENT_BRIGHTNESSFIXTURE_H_
 #define LEDCUBE_TEST_SUPPORT_FIXTURES_COMPONENT_BRIGHTNESSFIXTURE_H_
 
+#include <Utl.h>
 #include <avr/io.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <utl/attributes.h>
 #include <utl/bit.h>
 
 #include <vector>
@@ -16,7 +18,6 @@
 #include "Arduino.h"
 #include "ledcube/Frame.h"
 #include "ledcube/LedCube.h"
-#include "ledcube/attributes.h"
 #include "ledcube/hardware/Timer.h"
 #include "ledcube/platform/avr/OeTimer.h"
 #include "sim/Hc595Chain.h"
@@ -40,7 +41,7 @@ class FadingSketch {
     if ((now - level_set_at_) >= kMillisecondsPerLevel) {
       level_set_at_ = now;
       StepTheLevel();
-      Discard(cube.SetBrightness(level_));
+      utl::Discard(cube.SetBrightness(level_));
     }
   }
 
@@ -93,9 +94,9 @@ class BrightnessTest : public CleanBoard {
   template <typename Cube>
   static void StartAllLit(Cube& cube) {
     cube.Begin();
-    Discard(cube.Start());
-    Discard(cube.Draw([](Frame& frame) { frame.SetVoxels(); }));
-    Discard(cube.SetNextFrameReady());
+    utl::Discard(cube.Start());
+    utl::Discard(cube.Draw([](Frame& frame) { frame.SetVoxels(); }));
+    utl::Discard(cube.SetNextFrameReady());
     for (uint8_t layer{0u}; cube.next_frame_ready() && (layer < (kLayers * 2u));
          layer++) {
       RunLayers(cube, 1u);

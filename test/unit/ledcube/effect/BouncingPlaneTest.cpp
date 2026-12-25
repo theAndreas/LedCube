@@ -18,7 +18,7 @@ namespace {
  * of the types Animation.h names.
  */
 TEST(BouncingPlaneTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<BouncingPlane>::kValue,
+  static_assert(internal::IsAnimation<BouncingPlane>::value,
                 "BouncingPlane is an animation a Player can play");
 }
 

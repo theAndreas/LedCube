@@ -10,7 +10,7 @@
  * draws it in LedCube::Draw(), and leaves every other voxel as it was:
  *
  * \code{.cpp}
- * ledcube::Discard(cube.Draw([](ledcube::Frame& frame) {
+ * utl::Discard(cube.Draw([](ledcube::Frame& frame) {
  *   frame.ClearVoxels();
  *   ledcube::DrawBox(frame, ledcube::Voxel{0, 0, 0}, ledcube::Voxel{7, 7, 7},
  *                    ledcube::BoxStyle::kEdges);

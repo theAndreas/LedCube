@@ -18,7 +18,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(PulsingSphereTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<PulsingSphere>::kValue,
+  static_assert(internal::IsAnimation<PulsingSphere>::value,
                 "PulsingSphere is an animation a Player can play");
 }
 

@@ -19,7 +19,7 @@ namespace {
  * of the types Animation.h names.
  */
 TEST(TornadoTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<Tornado>::kValue,
+  static_assert(internal::IsAnimation<Tornado>::value,
                 "Tornado is an animation a Player can play");
 }
 

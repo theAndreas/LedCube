@@ -44,7 +44,7 @@ namespace ledcube {
  *   if (player.IsDone()) {  // at the start, and after the last pair
  *     player.Start<ledcube::TurningCharacters>(F("Hello"), uint16_t{60u});
  *   }
- *   ledcube::Discard(player.Update(cube, millis()));
+ *   utl::Discard(player.Update(cube, millis()));
  * }
  * \endcode
  *

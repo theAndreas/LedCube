@@ -18,7 +18,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(SpinningFrameTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<SpinningFrame>::kValue,
+  static_assert(internal::IsAnimation<SpinningFrame>::value,
                 "SpinningFrame is an animation a Player can play");
 }
 

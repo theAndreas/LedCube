@@ -41,7 +41,7 @@ namespace ledcube {
  *
  * void setup() {
  *   cube.Begin();
- *   ledcube::Discard(cube.Start());  // cannot fail after Begin()
+ *   utl::Discard(cube.Start());  // cannot fail after Begin()
  * }
  * \endcode
  *

@@ -110,7 +110,7 @@ TEST_F(TurningSlicesTest, LightsAVoxelInFourOfChance) {
  * Animation.h names, as the compiler checks.
  */
 TEST_F(TurningSlicesTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<TurningSlices>::kValue,
+  static_assert(internal::IsAnimation<TurningSlices>::value,
                 "TurningSlices is an animation a Player can play");
 }
 

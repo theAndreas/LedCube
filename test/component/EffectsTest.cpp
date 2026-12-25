@@ -4,17 +4,18 @@
 // A sketch that plays the library's effects: docs/effects.md's "Effects", its
 // table and the seed of their chance, and the playlists of the two examples.
 
+#include <Utl.h>
 #include <avr/pgmspace.h>
 #include <gtest/gtest.h>
 #include <stdint.h>
 #include <utl/array.h>
+#include <utl/attributes.h>
 #include <utl/flash_span.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Player.h"
 #include "ledcube/animation/Playlist.h"
 #include "ledcube/animation/Transition.h"
-#include "ledcube/attributes.h"
 #include "ledcube/effect/BouncingPlane.h"
 #include "ledcube/effect/Dice.h"
 #include "ledcube/effect/Lightning.h"
@@ -278,7 +279,7 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
   EffectsShow show{utl::flash_span<PlaylistEntry>{kEffectsShow}};
   show.UseTransitions();
   auto const loop{[&show, &board](uint32_t now) {
-    Discard(show.Update(board.cube(), now));
+    utl::Discard(show.Update(board.cube(), now));
   }};
 
   board.Run(5000u, loop);
@@ -339,7 +340,7 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfMoreEffectsInTurn) {
   MoreEffectsShow show{utl::flash_span<PlaylistEntry>{kMoreEffectsShow}};
   show.UseTransitions();
   auto const loop{[&show, &board](uint32_t now) {
-    Discard(show.Update(board.cube(), now));
+    utl::Discard(show.Update(board.cube(), now));
   }};
 
   board.Run(5000u, loop);

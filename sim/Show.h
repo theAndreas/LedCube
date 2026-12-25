@@ -6,10 +6,11 @@
 #ifndef LEDCUBE_SIM_SHOW_H_
 #define LEDCUBE_SIM_SHOW_H_
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/attributes.h>
 
 #include "ledcube/animation/Playlist.h"
-#include "ledcube/attributes.h"
 #include "ledcube/effect/Atom.h"
 #include "ledcube/effect/BitPatterns.h"
 #include "ledcube/effect/BouncingBall.h"
@@ -94,7 +95,7 @@ class Show {
   void Update(Cube& cube, uint32_t now) {
     // Refused while the frame drawn before waits to be shown: drawn again at
     // the next call.
-    Discard(playlist_.Update(cube, now));
+    utl::Discard(playlist_.Update(cube, now));
   }
 
  private:

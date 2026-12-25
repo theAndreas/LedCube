@@ -18,7 +18,7 @@ namespace {
  * Animation.h names, as the compiler checks.
  */
 TEST(RisingPyramidTest, MeetsTheContractOfAnAnimation) {
-  static_assert(internal::IsAnimation<RisingPyramid>::kValue,
+  static_assert(internal::IsAnimation<RisingPyramid>::value,
                 "RisingPyramid is an animation a Player can play");
 }
 

@@ -16,12 +16,12 @@
 #include <HardwareTimer.h>
 #include <Utl.h>
 #include <stdint.h>
+#include <utl/divide_up.h>
 #include <utl/status.h>
 
 #include "ledcube/Error.h"
 #include "ledcube/hardware/layer_callbacks.h"
 #include "ledcube/hardware/layer_state.h"
-#include "ledcube/math/divide_up.h"
 
 namespace ledcube {
 namespace internal {
@@ -152,15 +152,15 @@ class Stm32LayerClock {
   /*
    * The counts that `cycles` of the CPU take, rounded up. The timer counts
    * slower than the CPU: its prescaler makes a layer fit 16 bits. Pre: Begin()
-   * was called, and `cycles` is at most 32768, so that DivideUp() stays within
-   * 32 bits.
+   * was called, and `cycles` is at most 32768, so that their product stays
+   * within 32 bits.
    */
   static uint32_t ToCounts(uint32_t cycles) {
     // F-5: the check asks for the header of the one chip compiled for;
     // HardwareTimer.h brings that of any, and without it nothing compiles.
     // NOLINTNEXTLINE(misc-include-cleaner)
     uint32_t const cycles_per_layer{SystemCoreClock / kLayersPerSecond};
-    return DivideUp(cycles * CountsPerLayer(), cycles_per_layer);
+    return utl::DivideUp(cycles * CountsPerLayer(), cycles_per_layer);
   }
 
   // Calls `action` with the interrupts off, and leaves them as they were.

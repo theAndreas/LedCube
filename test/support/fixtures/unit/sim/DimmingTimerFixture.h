@@ -9,12 +9,12 @@
 
 #include <Utl.h>
 #include <gtest/gtest.h>
+#include <utl/attributes.h>
 #include <utl/status.h>
 
 #include "Arduino.h"
 #include "avr/io.h"
 #include "ledcube/Frame.h"
-#include "ledcube/attributes.h"
 #include "sim/DimmingTimer.h"
 #include "sim/Simulation.h"
 
@@ -40,10 +40,10 @@ class DimmingTimerTest : public ::testing::Test {
   static void DrawAVoxel(DimmingSimulation& simulation) {
     simulation.Run(20, [&simulation](uint32_t /*now*/) {
       // Refused while the frame drawn before waits; it is the same frame.
-      Discard(simulation.cube().Draw(
+      utl::Discard(simulation.cube().Draw(
           [](Frame& frame) { frame.SetVoxel(1, 2, 7); }));
       // Cannot fail: the cube runs.
-      Discard(simulation.cube().SetNextFrameReady());
+      utl::Discard(simulation.cube().SetNextFrameReady());
     });
   }
 };
