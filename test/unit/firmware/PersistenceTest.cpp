@@ -296,6 +296,16 @@ TEST_F(FirmwareTest, StartsOnItsDefaultsFromADamagedBlock) {
 }
 
 /*!
+ * Test that a write cut short after any of its bytes, as by a loss of power,
+ * leaves no block that is read with some settings of before and some new. Its
+ * last two bytes, the playlist shown no more and shuffled, go down by 1 and up
+ * by 1, so that a sum would take the block without them for the whole one.
+ */
+TEST_F(FirmwareTest, ReadsNoBlockOfAWriteCutShort) {
+  EXPECT_EQ(CountMixedBlocks({"2 -B100", "4 -M1", "3 -E0"}), 0u);
+}
+
+/*!
  * Test that a block of another sketch, of another magic, is not read.
  */
 TEST_F(FirmwareTest, StartsOnItsDefaultsFromAnotherSketch) {
@@ -303,9 +313,8 @@ TEST_F(FirmwareTest, StartsOnItsDefaultsFromAnotherSketch) {
   ASSERT_EQ(Send("1 -A5"), "1 R=1\r\n");
   StoredSettings stored{};
   ASSERT_TRUE(ReadStored(stored));
-  // The checksum, a sum of the bytes, follows the magic's lower byte.
   stored.magic = static_cast<uint16_t>(stored.magic + 1u);
-  stored.checksum = static_cast<uint8_t>(stored.checksum + 1u);
+  stored.checksum = ChecksumOf(stored);
   WriteStored(stored);
 
   Restart();
@@ -321,9 +330,8 @@ TEST_F(FirmwareTest, StartsOnItsDefaultsFromAnotherVersion) {
   ASSERT_EQ(Send("1 -A5"), "1 R=1\r\n");
   StoredSettings stored{};
   ASSERT_TRUE(ReadStored(stored));
-  // The checksum, a sum of the bytes, follows the version.
   stored.version = static_cast<uint8_t>(stored.version + 1u);
-  stored.checksum = static_cast<uint8_t>(stored.checksum + 1u);
+  stored.checksum = ChecksumOf(stored);
   WriteStored(stored);
 
   Restart();

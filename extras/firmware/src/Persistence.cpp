@@ -7,6 +7,7 @@
 #include <avr/eeprom.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <util/crc16.h>
 #include <utl/span.h>
 
 #include "Settings.h"
@@ -24,8 +25,12 @@ constexpr uint16_t kMagic{0x4C43u};
  * settings, as it has no way to convert one.
  *   1  the first layout
  *   2  the speeds of 66 effects, no longer 38
+ *   3  a CRC of 16 bits, no longer a sum of 8
  */
-constexpr uint8_t kVersion{2u};
+constexpr uint8_t kVersion{3u};
+
+// Where avr-libc begins its CRC, so that zeros at the front count too.
+constexpr uint16_t kCrcStart{0xFFFFu};
 
 // Where the block lies in the EEPROM.
 constexpr uintptr_t kAddress{0u};
@@ -49,34 +54,32 @@ void* Eeprom(size_t index = 0u) {
   return reinterpret_cast<void*>(kAddress + index);
 }
 
-/*
- * The sum of the bytes but the checksum's own, which tells a block cut short
- * or changed, for a byte. Its padding is summed too, as a byte the sum missed
- * could hide a change.
- */
-uint8_t Checksum(StoredSettings const& stored) {
+}  // namespace
+
+uint16_t ChecksumOf(StoredSettings const& stored) {
+  constexpr size_t kFirst{offsetof(StoredSettings, checksum)};
+  constexpr size_t kBehind{kFirst + sizeof(stored.checksum)};
   utl::span<uint8_t const> const bytes{BytesOf(stored)};
-  uint8_t sum{0u};
+  uint16_t crc{kCrcStart};
   for (size_t index{0u}; index < bytes.size(); index++) {
-    if (index != offsetof(StoredSettings, checksum)) {
-      sum = static_cast<uint8_t>(sum + bytes[index]);
+    bool const own{(index >= kFirst) && (index < kBehind)};
+    if (!own) {
+      crc = _crc_ccitt_update(crc, bytes[index]);
     }
   }
-  return sum;
+  return crc;
 }
-
-}  // namespace
 
 void Seal(StoredSettings& stored) {
   stored.magic = kMagic;
   stored.version = kVersion;
-  stored.checksum = Checksum(stored);
+  stored.checksum = ChecksumOf(stored);
 }
 
 bool ReadStored(StoredSettings& stored) {
   eeprom_read_block(&stored, Eeprom(), sizeof(stored));
   bool const sealed{(stored.magic == kMagic) && (stored.version == kVersion)};
-  bool const whole{stored.checksum == Checksum(stored)};
+  bool const whole{stored.checksum == ChecksumOf(stored)};
   bool const in_range{(stored.effect < kEffects) &&
                       (stored.text_length <= kTextCapacity)};
   return sealed && whole && in_range;
