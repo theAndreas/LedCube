@@ -8,6 +8,7 @@
 #include <utl/min_max.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/columns.h"
 #include "ledcube/effect/random.h"
 #include "ledcube/graphics/ColumnOrder.h"
 
@@ -37,15 +38,12 @@ void PressedVoxels::Draw(Frame& frame) const {
   frame.ClearVoxels();
   internal::ColumnOrder const order{key_};
   uint8_t const bound{bound_.position()};
-  for (uint_fast8_t y{0u}; y < kLedsPerSide; y++) {
-    for (uint_fast8_t x{0u}; x < kLedsPerSide; x++) {
-      Voxel const column{static_cast<uint8_t>(x), static_cast<uint8_t>(y), 0u};
-      // Eight columns at each height, as each has a place of its own.
-      auto const height{
-          static_cast<uint8_t>(order.PlaceOf(column) % kLedsPerSide)};
-      frame.SetVoxel(column.x, column.y, utl::Min(height, bound));
-    }
-  }
+  internal::ForEachColumn([&frame, &order, bound](Voxel column) {
+    // Eight columns at each height, as each has a place of its own.
+    auto const height{
+        static_cast<uint8_t>(order.PlaceOf(column) % kLedsPerSide)};
+    frame.SetVoxel(column.x, column.y, utl::Min(height, bound));
+  });
 }
 
 }  // namespace ledcube
