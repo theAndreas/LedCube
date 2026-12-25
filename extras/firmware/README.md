@@ -15,6 +15,8 @@ It keeps what they set in the EEPROM across a reset, but the time of day, as the
 says.
 `src/` holds the code of the messages, which the tests on the host build as well
 (`test/unit/firmware/`).
+[docs/serial-check.md](../../docs/serial-check.md) checks the serial port on a real board, by
+`check_serial.py`.
 
 It is built in gnu++17 while the library stays at C++11:
 
