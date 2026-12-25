@@ -9,6 +9,7 @@
 
 #include "ledcube/Frame.h"
 #include "ledcube/effect/random.h"
+#include "ledcube/graphics/rows.h"
 
 namespace ledcube {
 namespace {
@@ -97,12 +98,8 @@ void LifeHistory::Step() {
 // Every row of every layer is written, so what it found is gone with no
 // ClearVoxels().
 void LifeHistory::Draw(Frame& frame) const {
-  for (uint_fast8_t z{0u}; z < kLedsPerSide; z++) {
-    for (uint_fast8_t y{0u}; y < kLedsPerSide; y++) {
-      frame.SetVoxelsX(static_cast<uint8_t>(y), static_cast<uint8_t>(z),
-                       layers_[z][y]);
-    }
-  }
+  internal::WriteRows(
+      frame, [this](Voxel start) { return layers_[start.z][start.y]; });
 }
 
 }  // namespace ledcube

@@ -6,11 +6,11 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/array.h>
-#include <utl/bit.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/effect/motion.h"
 #include "ledcube/graphics/point.h"
+#include "ledcube/graphics/rows.h"
 #include "ledcube/math/sine.h"
 
 namespace ledcube {
@@ -73,17 +73,14 @@ uint8_t RowThrough(Voxel start, internal::MetaballCenters const& centers) {
                        SquaredFrom(center[2u], start.z)};
     left[ball] = static_cast<int_fast16_t>(kSquaredRange - squared);
   }
-  uint8_t row{0u};
-  for (uint_fast8_t x{0u}; x < kLedsPerSide; x++) {
+  return internal::RowWhere([&left, &centers](uint8_t x) {
     uint_fast16_t field{0u};
     for (uint_fast8_t ball{0u}; ball < internal::kMetaballs; ball++) {
       auto const squared{SquaredFrom(centers[ball][0u], x)};
       field += FieldAt(static_cast<int_fast16_t>(left[ball] - squared));
     }
-    row = utl::Bit<uint8_t>::WriteBit(row, static_cast<uint8_t>(x),
-                                      field >= Settings::kThreshold);
-  }
-  return row;
+    return field >= Settings::kThreshold;
+  });
 }
 
 }  // namespace
@@ -91,11 +88,8 @@ uint8_t RowThrough(Voxel start, internal::MetaballCenters const& centers) {
 namespace internal {
 
 void DrawMetaballs(Frame& frame, MetaballCenters const& centers) {
-  for (uint8_t z{0u}; z < kLedsPerSide; z++) {
-    for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-      frame.SetVoxelsX(y, z, RowThrough(Voxel{0u, y, z}, centers));
-    }
-  }
+  WriteRows(frame,
+            [&centers](Voxel start) { return RowThrough(start, centers); });
 }
 
 }  // namespace internal

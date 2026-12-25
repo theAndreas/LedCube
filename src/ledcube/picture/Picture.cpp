@@ -11,6 +11,7 @@
 
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
+#include "ledcube/graphics/rows.h"
 #include "ledcube/picture/Pen.h"
 #include "ledcube/picture/level.h"
 
@@ -82,18 +83,14 @@ void Picture::LayRow(Frame const& drawn_frame, uint8_t y, uint8_t z, Pen pen) {
 namespace internal {
 
 void ReadLitVoxels(Picture const& picture, Frame& lit) {
-  for (uint_fast8_t z{0u}; z < kLedsPerSide; z++) {
-    for (uint_fast8_t y{0u}; y < kLedsPerSide; y++) {
-      uint8_t row{0u};
-      for (uint_fast8_t bit{0u}; bit < kBitPlanes; bit++) {
-        Frame const& plane{picture.GetBitPlane(static_cast<uint8_t>(bit))};
-        row = utl::Bit<uint8_t>::Combine(
-            row,
-            plane.GetVoxelsX(static_cast<uint8_t>(y), static_cast<uint8_t>(z)));
-      }
-      lit.SetVoxelsX(static_cast<uint8_t>(y), static_cast<uint8_t>(z), row);
+  WriteRows(lit, [&picture](Voxel start) {
+    uint8_t row{0u};
+    for (uint_fast8_t bit{0u}; bit < kBitPlanes; bit++) {
+      Frame const& plane{picture.GetBitPlane(static_cast<uint8_t>(bit))};
+      row = utl::Bit<uint8_t>::Combine(row, plane.GetVoxelsX(start.y, start.z));
     }
-  }
+    return row;
+  });
 }
 
 }  // namespace internal

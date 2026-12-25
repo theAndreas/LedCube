@@ -11,6 +11,7 @@
 #include <utl/flash_span.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/graphics/rows.h"
 
 namespace ledcube {
 namespace {
@@ -81,17 +82,12 @@ void BitPatterns::Draw(Frame& frame) const {
   }
   static_assert(kPatternTable.size() == kPatterns, "a pattern each");
   Pattern const lights{utl::flash_span<Pattern>{kPatternTable}[pattern_]};
-  for (uint_fast8_t z{0u}; z < kLedsPerSide; z++) {
-    for (uint_fast8_t y{0u}; y < kLedsPerSide; y++) {
-      uint8_t row{0u};
-      for (uint_fast8_t x{0u}; x < kLedsPerSide; x++) {
-        Voxel const voxel{static_cast<uint8_t>(x), static_cast<uint8_t>(y),
-                          static_cast<uint8_t>(z)};
-        row = Bits::WriteBit(row, voxel.x, lights(voxel, time_));
-      }
-      frame.SetVoxelsX(static_cast<uint8_t>(y), static_cast<uint8_t>(z), row);
-    }
-  }
+  uint8_t const time{time_};
+  internal::WriteRows(frame, [lights, time](Voxel start) {
+    return internal::RowWhere([lights, time, start](uint8_t x) {
+      return lights(Voxel{x, start.y, start.z}, time);
+    });
+  });
 }
 
 }  // namespace ledcube
