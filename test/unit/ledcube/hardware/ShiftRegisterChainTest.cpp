@@ -11,6 +11,7 @@
 #include "avr/io.h"
 #include "ledcube/Frame.h"
 #include "ledcube/config.h"
+#include "test/support/chain.h"
 #include "test/support/fixtures/unit/ledcube/hardware/ShiftRegisterChainFixture.h"
 
 namespace ledcube::internal {

@@ -26,6 +26,7 @@
 #include "ledcube/platform/avr/OeBamTimer.h"
 #include "sim/Hc595Chain.h"
 #include "test/support/board.h"
+#include "test/support/chain.h"
 
 namespace ledcube {
 
@@ -200,11 +201,6 @@ class LevelsTest : public CleanBoard {
       lit.push_back(LightsTheFirstVoxel(latched[i]));
     }
     return lit;
-  }
-
-  // The latches of the chain so far, in order.
-  static std::vector<sim::Bytes> Latched() {
-    return sim::Hc595Chain<11, 13, 10>{mock_pins.writes}.latched();
   }
 
   // Whether the voxel at x 0 and y 0 of layer 0 is lit in `shown`.

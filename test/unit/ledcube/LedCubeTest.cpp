@@ -24,7 +24,9 @@
 #include "ledcube/picture/Picture.h"
 #include "ledcube/picture/level.h"
 #include "ledcube/platform/avr/OeBamTimer.h"
+#include "test/support/chain.h"
 #include "test/support/fixtures/unit/ledcube/LedCubeFixture.h"
+#include "test/support/lit_cube.h"
 #include "test/support/timer1.h"
 
 namespace ledcube {
