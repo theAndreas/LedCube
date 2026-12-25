@@ -12,6 +12,9 @@
 namespace ledcube {
 namespace internal {
 
+/*! \brief The function the interrupt of a timer calls. */
+using Callback = void (*)();
+
 /*
  * What the interrupts of a LedCube's timer call. Apart from the timers, so that
  * a cube without one, whose sketch calls Update(), takes nothing of
@@ -20,9 +23,9 @@ namespace internal {
  */
 struct LayerCallbacks {
   // At the top of each count: LedCube::Update().
-  void (*update)();
+  Callback update;
   // At the compare match, B on an AVR and 1 on an STM32: LedCube::Light().
-  void (*light)();
+  Callback light;
 };
 
 }  // namespace internal
