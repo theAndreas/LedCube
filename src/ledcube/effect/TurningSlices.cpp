@@ -12,6 +12,7 @@
 #include "ledcube/Frame.h"
 #include "ledcube/attributes.h"
 #include "ledcube/effect/random.h"
+#include "ledcube/graphics/rows.h"
 #include "ledcube/graphics/transform.h"
 
 namespace ledcube {
@@ -53,16 +54,11 @@ Slice SliceOfChance() {
 
 Frame FrameOfChance() {
   Frame frame;
-  for (uint_fast8_t z{0u}; z < kLedsPerSide; z++) {
-    for (uint_fast8_t y{0u}; y < kLedsPerSide; y++) {
-      uint8_t row{0u};
-      for (uint_fast8_t x{0u}; x < kLedsPerSide; x++) {
-        bool const lit{EffectRandom().Below(Settings::kLitOneIn) == 0u};
-        row = utl::Bit<uint8_t>::WriteBit(row, static_cast<uint8_t>(x), lit);
-      }
-      frame.SetVoxelsX(static_cast<uint8_t>(y), static_cast<uint8_t>(z), row);
-    }
-  }
+  WriteRows(frame, [](Voxel /*start*/) {
+    return RowWhere([](uint8_t /*x*/) {
+      return EffectRandom().Below(Settings::kLitOneIn) == 0u;
+    });
+  });
   return frame;
 }
 

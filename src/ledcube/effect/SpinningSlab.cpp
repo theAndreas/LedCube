@@ -4,9 +4,9 @@
 #include "ledcube/effect/SpinningSlab.h"
 
 #include <stdint.h>
-#include <utl/bit.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/graphics/rows.h"
 #include "ledcube/math/sine.h"
 
 namespace ledcube {
@@ -57,11 +57,9 @@ void SpinningSlab::Draw(Frame& frame) const {
   // Each layer the same: a row computed once is written into each, which
   // darkens what the frame held before.
   for (uint_fast8_t y{0u}; y < kLedsPerSide; y++) {
-    uint8_t row{0u};
-    for (uint_fast8_t x{0u}; x < kLedsPerSide; x++) {
-      bool const lit{IsWithinTheSlab(x, y, direction)};
-      row = utl::Bit<uint8_t>::WriteBit(row, static_cast<uint8_t>(x), lit);
-    }
+    uint8_t const row{internal::RowWhere([y, direction](uint8_t x) {
+      return IsWithinTheSlab(x, y, direction);
+    })};
     for (uint_fast8_t z{0u}; z < kLedsPerSide; z++) {
       frame.SetVoxelsX(static_cast<uint8_t>(y), static_cast<uint8_t>(z), row);
     }

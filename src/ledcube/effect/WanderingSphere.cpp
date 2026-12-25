@@ -3,11 +3,10 @@
 
 #include "ledcube/effect/WanderingSphere.h"
 
-#include <Utl.h>
 #include <stdint.h>
-#include <utl/bit.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/graphics/rows.h"
 #include "ledcube/math/sine.h"
 
 namespace ledcube {
@@ -45,21 +44,15 @@ void WanderingSphere::Draw(Frame& frame) const {
       internal::Swung(Settings::kRadius, Settings::kSwing, Sine(swing))};
   auto const inside{radius - kShell};
   // Each row is written, which darkens what the frame held before.
-  for (uint_fast8_t z{0u}; z < kLedsPerSide; z++) {
-    for (uint_fast8_t y{0u}; y < kLedsPerSide; y++) {
-      auto const from_the_line{SquaredFrom(z, kLastCoordinate) +
-                               SquaredFrom(y, center_y)};
-      uint8_t row{0u};
-      for (uint_fast8_t x{0u}; x < kLedsPerSide; x++) {
-        auto const squared{from_the_line + SquaredFrom(x, center_x)};
-        bool const on_the_shell{(squared <= (radius * radius)) &&
-                                (squared > (inside * inside))};
-        row = utl::Bit<uint8_t>::WriteBit(row, static_cast<uint8_t>(x),
-                                          on_the_shell);
-      }
-      frame.SetVoxelsX(static_cast<uint8_t>(y), static_cast<uint8_t>(z), row);
-    }
-  }
+  internal::WriteRows(frame, [center_x, center_y, radius, inside](Voxel start) {
+    auto const from_the_line{SquaredFrom(start.z, kLastCoordinate) +
+                             SquaredFrom(start.y, center_y)};
+    return internal::RowWhere([from_the_line, center_x, radius,
+                               inside](uint8_t x) {
+      auto const squared{from_the_line + SquaredFrom(x, center_x)};
+      return (squared <= (radius * radius)) && (squared > (inside * inside));
+    });
+  });
 }
 
 }  // namespace ledcube
