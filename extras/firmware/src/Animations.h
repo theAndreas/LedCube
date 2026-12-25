@@ -160,7 +160,7 @@ using WithAnimations = typename NumberEffects<
  * or a wipe of half a second to a second, or a cut into what starts dark;
  * after every twelfth effect and the last one of the texts once, and the two
  * clocks at the end. The effects left out play alone, by their number, but
- * Fireworks, which the firmware does not have yet.
+ * those after HilbertCurve, which the firmware does not have yet.
  */
 inline constexpr utl::array<ledcube::PlaylistEntry, 64> kShow PROGMEM{
     {{0u, 10u, 0u, ledcube::Transition::kDissolve, 10u},

@@ -31,9 +31,9 @@ namespace {
  * for 10 s, the swarm for 10 s, the sound waves for 10 s, the die thrown
  * twice, a game of pong of 60 s at most and the spinning slab for 8 s; then
  * the effects of examples/MoreEffects as it plays them, but SpinningFrame,
- * FillingBox, TippingPlane and LoopingBall, the likest to others, as a
- * playlist takes 64 entries at most. Each after a transition of its own, or a
- * cut into what starts dark.
+ * WindingPlane, TippingPlane, FillingBox, WanderingSphere and LoopingBall, the
+ * likest to others, as a playlist takes 64 entries at most. Each after a
+ * transition of its own, or a cut into what starts dark.
  */
 constexpr utl::array<PlaylistEntry, 64> kEntries PROGMEM{
     {{0u, 10u, 0u, Transition::kDissolve, 10u},
@@ -76,30 +76,30 @@ constexpr utl::array<PlaylistEntry, 64> kEntries PROGMEM{
      {37u, 60u, 1u, Transition::kDissolve, 5u},
      {38u, 8u, 0u, Transition::kDissolve, 5u},
      {39u, 8u, 0u, Transition::kDissolve, 5u},
-     {40u, 0u, 1u, Transition::kDissolve, 5u},
-     {41u, 0u, 2u, Transition::kDissolve, 5u},
-     {42u, 0u, 1u, Transition::kWipeDown, 5u},
-     {43u, 0u, 2u, Transition::kWipeAlongY, 5u},
-     {44u, 0u, 3u, Transition::kDissolve, 5u},
-     {45u, 0u, 2u, Transition::kWipeUp, 5u},
-     {46u, 15u, 0u, Transition::kDissolve, 5u},
-     {47u, 0u, 1u, Transition::kWipeAlongX, 5u},
-     {48u, 0u, 3u, Transition::kDissolve, 5u},
-     {49u, 0u, 2u, Transition::kWipeDown, 5u},
-     {50u, 8u, 0u, Transition::kDissolve, 5u},
-     {51u, 10u, 0u, Transition::kWipeAlongY, 5u},
-     {52u, 0u, 3u, Transition::kWipeUp, 5u},
-     {53u, 0u, 8u, Transition::kDissolve, 5u},
-     {54u, 8u, 0u, Transition::kWipeAlongX, 5u},
-     {55u, 10u, 0u, Transition::kDissolve, 5u},
-     {56u, 10u, 0u, Transition::kWipeDown, 5u},
-     {57u, 8u, 0u, Transition::kDissolve, 5u},
-     {58u, 10u, 0u, Transition::kWipeAlongY, 5u},
+     {40u, 0u, 2u, Transition::kDissolve, 5u},
+     {41u, 0u, 1u, Transition::kWipeDown, 5u},
+     {42u, 0u, 2u, Transition::kWipeAlongY, 5u},
+     {43u, 0u, 3u, Transition::kDissolve, 5u},
+     {44u, 0u, 2u, Transition::kWipeUp, 5u},
+     {45u, 15u, 0u, Transition::kDissolve, 5u},
+     {46u, 0u, 1u, Transition::kWipeAlongX, 5u},
+     {47u, 0u, 3u, Transition::kDissolve, 5u},
+     {48u, 0u, 2u, Transition::kWipeDown, 5u},
+     {49u, 8u, 0u, Transition::kDissolve, 5u},
+     {50u, 0u, 3u, Transition::kWipeUp, 5u},
+     {51u, 0u, 8u, Transition::kDissolve, 5u},
+     {52u, 8u, 0u, Transition::kWipeAlongX, 5u},
+     {53u, 10u, 0u, Transition::kDissolve, 5u},
+     {54u, 10u, 0u, Transition::kWipeDown, 5u},
+     {55u, 8u, 0u, Transition::kDissolve, 5u},
+     {56u, 10u, 0u, Transition::kWipeAlongY, 5u},
+     {57u, 10u, 0u, Transition::kDissolve, 5u},
+     {58u, 8u, 0u, Transition::kWipeUp, 5u},
      {59u, 10u, 0u, Transition::kDissolve, 5u},
-     {60u, 8u, 0u, Transition::kWipeUp, 5u},
-     {61u, 10u, 0u, Transition::kDissolve, 5u},
-     {62u, 0u, 1u, Transition::kWipeAlongX, 5u},
-     {63u, 0u, 6u, Transition::kDissolve, 5u}}};
+     {60u, 0u, 1u, Transition::kWipeAlongX, 5u},
+     {61u, 0u, 6u, Transition::kDissolve, 5u},
+     {62u, 15u, 0u, Transition::kWipeUp, 5u},
+     {63u, 15u, 0u, Transition::kDissolve, 5u}}};
 
 }  // namespace
 
