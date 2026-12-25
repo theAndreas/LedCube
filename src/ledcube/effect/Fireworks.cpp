@@ -103,18 +103,22 @@ constexpr uint8_t BurnOf(uint8_t index) {
                               (index % Settings::kBurns));
 }
 
-// Lights the spark `index` of `rocket`, `age` steps after the burst, where it
-// is within the cube.
-void DrawSpark(Frame& frame, internal::Rocket rocket, uint8_t index,
-               uint8_t age) {
+// A spark: its number, and the steps since the burst.
+struct Spark {
+  uint8_t index;
+  uint8_t age;
+};
+
+// Lights `spark` of `rocket` where it is within the cube.
+void DrawSpark(Frame& frame, internal::Rocket rocket, Spark spark) {
   utl::flash_span<uint8_t> const elevations{kElevations};
-  uint8_t const elevation{elevations[index]};
-  auto const angle{
-      static_cast<uint8_t>(rocket.turn + (index * uint16_t{kGoldenAngle}))};
-  int_fast16_t const way{WayAfter(age)};
+  uint8_t const elevation{elevations[spark.index]};
+  auto const angle{static_cast<uint8_t>(
+      rocket.turn + (spark.index * uint16_t{kGoldenAngle}))};
+  int_fast16_t const way{WayAfter(spark.age)};
   int_fast16_t const outward{PartOf(way, Cosine(elevation))};
-  auto const upward{
-      static_cast<int_fast16_t>(PartOf(way, Sine(elevation)) - FallAfter(age))};
+  int_fast16_t const upward{PartOf(way, Sine(elevation)) -
+                            FallAfter(spark.age)};
   int_fast16_t const x{PlaceAt(rocket.burst.x, PartOf(outward, Cosine(angle)))};
   int_fast16_t const y{PlaceAt(rocket.burst.y, PartOf(outward, Sine(angle)))};
   int_fast16_t const z{PlaceAt(rocket.burst.z, upward)};
@@ -125,9 +129,9 @@ void DrawSpark(Frame& frame, internal::Rocket rocket, uint8_t index,
 
 void DrawBurst(Frame& frame, internal::Rocket rocket, uint8_t age) {
   for (uint_fast8_t index{0u}; index < kSparks; index++) {
-    auto const spark{static_cast<uint8_t>(index)};
-    if (age <= BurnOf(spark)) {
-      DrawSpark(frame, rocket, spark, age);
+    Spark const spark{static_cast<uint8_t>(index), age};
+    if (age <= BurnOf(spark.index)) {
+      DrawSpark(frame, rocket, spark);
     }
   }
 }
