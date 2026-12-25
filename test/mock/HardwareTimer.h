@@ -53,6 +53,23 @@ extern std::array<TIM_TypeDef, 5> mock_timers;
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define TIM5 (&std::get<4>(mock_timers))
 
+// The clock of the CPU, in Hz, by CMSIS' name: 96 MHz, as the Black Pill's.
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern uint32_t SystemCoreClock;
+
+/*
+ * The mask of the interrupts and what reads and sets it, by CMSIS' names, which
+ * HardwareTimer.h brings as the core's does: 1 holds every interrupt off. A
+ * test reads it; a flag raised meanwhile still calls at once here.
+ */
+extern uint32_t mock_primask;
+// NOLINTNEXTLINE(bugprone-reserved-identifier,readability-identifier-naming)
+inline uint32_t __get_PRIMASK() { return mock_primask; }
+// NOLINTNEXTLINE(bugprone-reserved-identifier,readability-identifier-naming)
+inline void __set_PRIMASK(uint32_t mask) { mock_primask = mask; }
+// NOLINTNEXTLINE(bugprone-reserved-identifier,readability-identifier-naming)
+inline void __disable_irq() { mock_primask = 1u; }
+
 // The overflow and the match of compare 1, as a timer that counts comes to
 // them: each raises its flag, and calls where its interrupt is on.
 void FireUpdate(TIM_TypeDef& timer);
@@ -88,6 +105,8 @@ class HardwareTimer {
   void setCount(uint32_t counter);
   // NOLINTNEXTLINE(readability-identifier-naming)
   void setCaptureCompare(uint32_t channel, uint32_t compare);
+  // NOLINTNEXTLINE(readability-identifier-naming)
+  uint32_t getCaptureCompare(uint32_t channel);
   // NOLINTNEXTLINE(readability-identifier-naming)
   void attachInterrupt(callback_function_t callback);
   // NOLINTNEXTLINE(readability-identifier-naming)

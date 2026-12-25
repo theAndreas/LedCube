@@ -10,6 +10,8 @@
 #include <utility>
 
 std::array<TIM_TypeDef, 5> mock_timers{};
+uint32_t SystemCoreClock{96000000u};
+uint32_t mock_primask{0u};
 
 namespace {
 
@@ -88,6 +90,11 @@ void HardwareTimer::setCaptureCompare(uint32_t channel, uint32_t compare) {
   Require(channel == 1u);
   timer_->CCR1 = compare;
   RefreshIfNotRunning();
+}
+
+uint32_t HardwareTimer::getCaptureCompare(uint32_t channel) {
+  Require(channel == 1u);
+  return timer_->CCR1;
 }
 
 void HardwareTimer::attachInterrupt(callback_function_t callback) {

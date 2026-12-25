@@ -41,7 +41,10 @@ class Stm32LayerClockTest : public ::testing::Test {
     Clock::Begin(Ignoring());
   }
 
-  void TearDown() override { ResetStm32Timer<Clock>(*TIM3); }
+  void TearDown() override {
+    ResetStm32Timer<Clock>(*TIM3);
+    mock_primask = 0u;
+  }
 
   // The callbacks Begin() is given: they count their calls.
   static LayerCallbacks Counting() {

@@ -112,11 +112,11 @@
 // AtmegaTimer, those of an STM32 by its core.
 #if defined(__AVR_ATmega328P__) || defined(__AVR_ATmega2560__) || \
     defined(ARDUINO_ARCH_STM32)
-#include "ledcube/hardware/Timer.h"  // IWYU pragma: export
+#include "ledcube/hardware/BamTimer.h"  // IWYU pragma: export
+#include "ledcube/hardware/Timer.h"     // IWYU pragma: export
 #endif
 // AtmegaTimer's alone.
 #if defined(__AVR_ATmega328P__) || defined(__AVR_ATmega2560__)
-#include "ledcube/platform/avr/BamTimer.h"    // IWYU pragma: export
 #include "ledcube/platform/avr/OeBamTimer.h"  // IWYU pragma: export
 #include "ledcube/platform/avr/OeTimer.h"     // IWYU pragma: export
 #endif

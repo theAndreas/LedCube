@@ -10,11 +10,18 @@
 #include <gtest/gtest.h>
 #include <stdint.h>
 
+#include <vector>
+
 #include "Arduino.h"
 #include "avr/io.h"
 #include "ledcube/LedCube.h"
+// For LEDCUBE_USE_SPI.
+#include "ledcube/config.h"  // IWYU pragma: keep
+#include "ledcube/hardware/BamTimer.h"
 #include "ledcube/hardware/Timer.h"
 #include "ledcube/hardware/brightness.h"
+#include "ledcube/picture/level.h"
+#include "ledcube/platform/stm32/Stm32BamCycles.h"
 #include "ledcube/platform/stm32/Stm32LayerClock.h"
 #include "test/support/stm32_timer.h"
 
@@ -26,6 +33,12 @@ class CubeOnAnStm32Test : public ::testing::Test {
   // What Timer<1> is on an STM32.
   using Stm32Timer1 = Timer<1u, Clock>;
   using Cube = LedCube<11, 13, 10, Stm32Timer1>;
+
+#if LEDCUBE_USE_SPI
+  // What BamTimer<1> is on an STM32, where it needs the SPI.
+  using Stm32BamTimer1 = BamTimer<1u, Clock, internal::Stm32BamCycles>;
+  using LevelsCube = LedCube<11, 13, 10, Stm32BamTimer1>;
+#endif
 
   void TearDown() override {
     Stm32Timer1::SetBrightness(kMaxBrightness);
@@ -45,6 +58,32 @@ class CubeOnAnStm32Test : public ::testing::Test {
     mock_pins.writes.clear();
     return latches;
   }
+
+#if LEDCUBE_USE_SPI
+  /*
+   * Runs the interrupts of a layer of a LevelsCube, the overflow and the four
+   * matches of the compare, and returns the row at y 0 that each sent: of
+   * planes 3 to 0, then that of the zeros.
+   */
+  static std::vector<uint8_t> ShowALayer() {
+    std::vector<uint8_t> rows{};
+    mock_spi.sent.clear();
+    FireUpdate(*TIM1);
+    TakeRow(rows);
+    for (uint8_t match{0u}; match < kBitPlanes; match++) {
+      FireCompare(*TIM1);
+      TakeRow(rows);
+    }
+    return rows;
+  }
+
+ private:
+  // Adds the row at y 0, behind the byte of the layers, to `rows`.
+  static void TakeRow(std::vector<uint8_t>& rows) {
+    rows.push_back(mock_spi.sent.at(1u));
+    mock_spi.sent.clear();
+  }
+#endif
 };
 
 }  // namespace ledcube

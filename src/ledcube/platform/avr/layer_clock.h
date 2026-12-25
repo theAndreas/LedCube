@@ -133,6 +133,18 @@ class LayerClock {
     return utl::Status::Ok();
   }
 
+  // The counts of a layer's time.
+  static constexpr uint32_t CountsPerLayer() { return kCountsPerLayer; }
+
+  // The counts that `cycles` of the CPU take: as many.
+  static constexpr uint32_t ToCounts(uint32_t cycles) { return cycles; }
+
+  // Calls `action` with the interrupts off, and leaves them as they were.
+  template <typename Action>
+  static void WithoutInterrupts(Action const& action) {
+    ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { action(); }
+  }
+
   // Stops the timer, and its interrupts with it.
   static void Stop() {
     // Fails where the timer is stopped already, as it then should be.

@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "ledcube/platform/avr/bam.h"
+#include "ledcube/hardware/bam.h"
 
 #include <gtest/gtest.h>
 #include <stdint.h>
@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "ledcube/picture/Picture.h"
-#include "test/support/fixtures/unit/ledcube/platform/avr/bam_fixture.h"
+#include "test/support/fixtures/unit/ledcube/hardware/bam_fixture.h"
 
 namespace ledcube::internal {
 namespace {

@@ -194,6 +194,25 @@ TEST_F(LayerClockTest, ReadsTheCount) {
 }
 
 /*!
+ * Test that a layer has 20000 counts at 16 MHz, one for each cycle.
+ */
+TEST_F(LayerClockTest, CountsACycleACount) {
+  EXPECT_EQ(Clock::CountsPerLayer(), 20000u);
+  EXPECT_EQ(Clock::ToCounts(1500u), 1500u);
+}
+
+/*!
+ * Test that WithoutInterrupts() calls the action once.
+ */
+TEST_F(LayerClockTest, CallsAnActionWithoutInterruptsOnce) {
+  uint8_t calls{0u};
+
+  Clock::WithoutInterrupts([&calls] { calls++; });
+
+  EXPECT_EQ(calls, 1u);
+}
+
+/*!
  * Test that a share of 0 is lit at the top, where the next layer darkens it.
  */
 TEST_F(LayerClockTest, LightsALayerOfNoTimeAtTheEndOfTheCount) {

@@ -12,9 +12,9 @@
 #include <vector>
 
 #include "Arduino.h"
+#include "ledcube/hardware/BamTimer.h"
 #include "ledcube/picture/Picture.h"
 #include "ledcube/picture/level.h"
-#include "ledcube/platform/avr/BamTimer.h"
 #include "sim/Hc595Chain.h"
 #include "test/support/fixtures/unit/ledcube/platform/avr/OeBamTimerFixture.h"
 #include "test/support/timer1.h"

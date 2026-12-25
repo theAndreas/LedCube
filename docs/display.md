@@ -11,14 +11,15 @@ transition, as on the AVR. It has not run on the board yet. A sketch is the same
 `ledcube::Timer<1>` is TIM1 there, calls `Update()` and dims the cube through `SetBrightness()`,
 and `ledcube::Timer<2>` to `ledcube::Timer<5>` take TIM2 to TIM5, where the chip has them.
 With the chain at the core's `MOSI`, `SCK` and `SS`, PA7, PA5 and PA4 on the Black Pill, the
-examples run on either board without a change, but for `Demo`, `Levels` and `SelfCheck`, which
-take what only an AVR has:
+examples run on either board without a change, but for `Demo` and `SelfCheck`, which take what only
+an AVR has, and `Levels`, which needs `LEDCUBE_USE_SPI` there:
 
 ```cpp
 ledcube::LedCube<MOSI, SCK, SS, ledcube::Timer<1>> cube;
 ```
 
-The levels per voxel of `BamTimer` and the finer brightness of `OeTimer` stay the AVR's. The pins go
+The [levels per voxel](#levels-per-voxel) of `ledcube::BamTimer<1>` need `LEDCUBE_USE_SPI` on an
+STM32; the finer brightness of `OeTimer` and `OeBamTimer` stays the AVR's. The pins go
 through the core's `digitalWrite()`, or, with `LEDCUBE_USE_SPI`, the bytes through the
 [hardware SPI](#hardware-spi), which should be quicker; how long `Update()` takes by either, and so how
 dark the lowest levels get, is still to be measured. Leave the pins of the timer taken without
@@ -129,6 +130,12 @@ cube of frames. `SetBrightness()` dims the whole on top, but each plane's share 
 the interrupt that shifts in the next, so it takes no level below 13 bit-banged, and none below 10
 through the hardware SPI, and returns `ledcube::Error::kOutOfRange` there; 0 darkens the cube. The
 example `Levels` sends a layer up through the cube with a trail that fades below it.
+
+On an STM32 the same sketch runs with `LEDCUBE_USE_SPI` at `1`, and does not compile without: the
+core's `digitalWrite()` takes some 80 us to shift in the zeros, as long as the shortest plane lasts.
+`SetBrightness()` takes no level below 11 there but 0. That bound is estimated, with a margin, and may
+fall once the time of the interrupts is measured on the board. It is made for the 96 MHz of the Black
+Pill; below some 40 MHz no level but 0 is taken.
 
 With OE at a pin, `ledcube::OeBamTimer<1, 9>` shows the levels per voxel just so and takes
 every brightness of the 256 of `ledcube::OeTimer`: a plane whose share of the layer is too
