@@ -171,9 +171,9 @@ TEST_F(SnakeTest, ComesOutOfTheCorner) {
 }
 
 /*!
- * Test what it shows over 20000 steps: never more than eight voxels, of which
- * a step changes the head's and the tail's alone, and that it comes to each
- * voxel of the cube.
+ * Test that over 20000 steps it never shows more than eight voxels, of which a
+ * step changes the head's and the tail's alone, and comes to each voxel of the
+ * cube.
  */
 TEST_F(SnakeTest, WandersThroughTheWholeCube) {
   Snake effect;
