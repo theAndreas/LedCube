@@ -6,6 +6,7 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/bit.h>
+#include <utl/utility.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/graphics/point.h"
@@ -69,9 +70,9 @@ Voxel VoxelOnHilbertCurve(uint16_t index) {
       Unturn(point, static_cast<uint8_t>(axis - 1u), static_cast<uint8_t>(bit));
     }
   }
-  return Voxel{point[static_cast<uint8_t>(Axis::kX)],
-               point[static_cast<uint8_t>(Axis::kY)],
-               point[static_cast<uint8_t>(Axis::kZ)]};
+  return Voxel{point[utl::to_underlying(Axis::kX)],
+               point[utl::to_underlying(Axis::kY)],
+               point[utl::to_underlying(Axis::kZ)]};
 }
 
 }  // namespace internal

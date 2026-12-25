@@ -3,7 +3,9 @@
 
 #include "ledcube/animation/TransitionRun.h"
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/utility.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Transition.h"
@@ -18,8 +20,8 @@ constexpr uint16_t kVoxels{512u};
 constexpr uint16_t kPlanes{kLedsPerSide};
 
 bool IsNamed(Transition transition) {
-  return static_cast<uint8_t>(transition) <=
-         static_cast<uint8_t>(Transition::kWipeAlongY);
+  return utl::to_underlying(transition) <=
+         utl::to_underlying(Transition::kWipeAlongY);
 }
 
 }  // namespace

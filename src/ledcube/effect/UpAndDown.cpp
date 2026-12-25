@@ -12,6 +12,7 @@
 #include "ledcube/effect/random.h"
 #include "ledcube/graphics/ColumnOrder.h"
 #include "ledcube/math/Xorshift32.h"
+#include "ledcube/math/clamp.h"
 
 namespace ledcube {
 namespace {
@@ -31,11 +32,8 @@ constexpr uint8_t kBitsOfOrder{16u};
 // The layers moved by a voxel whose move began `since` steps ago, 0 to 7;
 // none where it is to begin.
 uint8_t LayersMoved(int_fast16_t since) {
-  if (since <= 0) {
-    return 0u;
-  }
-  return (since < kLastCoordinate) ? static_cast<uint8_t>(since)
-                                   : kLastCoordinate;
+  return static_cast<uint8_t>(
+      internal::Clamp(since, int_fast16_t{0}, int_fast16_t{kLastCoordinate}));
 }
 
 }  // namespace

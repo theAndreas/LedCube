@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include <utl/array.h>
 #include <utl/bit.h>
+#include <utl/flash_span.h>
 
 namespace ledcube {
 namespace {
@@ -39,7 +40,8 @@ uint8_t QuarterIndex(uint8_t angle) {
 }  // namespace
 
 int8_t Sine(uint8_t angle) {
-  uint8_t const magnitude{pgm_read_byte(&kQuarterSine[QuarterIndex(angle)])};
+  uint8_t const magnitude{
+      utl::flash_span<uint8_t>{kQuarterSine}[QuarterIndex(angle)]};
   int8_t const positive{static_cast<int8_t>(magnitude)};
   bool const negative{utl::Bit<uint8_t>::ReadBit(angle, kNegativeBit)};
   return negative ? static_cast<int8_t>(-positive) : positive;

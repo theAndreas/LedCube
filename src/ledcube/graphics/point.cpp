@@ -3,7 +3,9 @@
 
 #include "ledcube/graphics/point.h"
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/utility.h>
 
 #include "ledcube/Frame.h"
 
@@ -11,9 +13,9 @@ namespace ledcube {
 namespace internal {
 namespace {
 
-constexpr uint8_t kX{static_cast<uint8_t>(Axis::kX)};
-constexpr uint8_t kY{static_cast<uint8_t>(Axis::kY)};
-constexpr uint8_t kZ{static_cast<uint8_t>(Axis::kZ)};
+constexpr uint8_t kX{utl::to_underlying(Axis::kX)};
+constexpr uint8_t kY{utl::to_underlying(Axis::kY)};
+constexpr uint8_t kZ{utl::to_underlying(Axis::kZ)};
 
 // The axis after `axis` in the order x, y, z, x, by a comparison: the AVR
 // computes a % in a call of a division, some 200 cycles.
@@ -32,7 +34,7 @@ void Light(Frame& frame, Point point, bool lit) {
 }
 
 Point ToCube(Axis axis, PlaneVoxel voxel, uint8_t depth) {
-  uint8_t const across{static_cast<uint8_t>(axis)};
+  uint8_t const across{utl::to_underlying(axis)};
   uint8_t const first{NextAxis(across)};
   Point point{};
   point[across] = depth;

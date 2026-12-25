@@ -14,6 +14,7 @@
 #include <utl/array.h>
 #include <utl/result.h>
 #include <utl/status.h>
+#include <utl/utility.h>
 
 #include "ledcube/Error.h"
 
@@ -51,7 +52,7 @@ constexpr uint8_t kRowLit{0xFFu};
 
 // Whether an enumerator names `axis`: a value cast from a number may not.
 constexpr bool IsNamed(Axis axis) {
-  return static_cast<uint8_t>(axis) <= static_cast<uint8_t>(Axis::kZ);
+  return utl::to_underlying(axis) <= utl::to_underlying(Axis::kZ);
 }
 
 constexpr bool IsInside(uint8_t coordinate) {

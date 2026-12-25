@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include <utl/array.h>
 #include <utl/flash_span.h>
+#include <utl/min_max.h>
 
 #include "ledcube/Frame.h"
 
@@ -92,9 +93,7 @@ void LightTurned(Frame& frame, Voxel at, uint_fast8_t quarters) {
 // The grain at `at` of the bottom half, in the pile, or else in the top half
 // at the layer mirrored, and the stream through the middle.
 void DrawGrain(Frame& frame, Pile& pile, Voxel at) {
-  uint_fast8_t const x_ring{RingOf(at.x)};
-  uint_fast8_t const y_ring{RingOf(at.y)};
-  uint_fast8_t const ring{(x_ring > y_ring) ? x_ring : y_ring};
+  uint_fast8_t const ring{utl::Max(RingOf(at.x), RingOf(at.y))};
   auto const shell{static_cast<uint_fast8_t>(ring + at.z)};
   if (shell > kLastShell) {
     return;
@@ -120,7 +119,7 @@ void Hourglass::Step() {
 
 void Hourglass::Draw(Frame& frame) const {
   frame.ClearVoxels();
-  uint8_t const fallen{(steps_ < kGrains) ? steps_ : kGrains};
+  uint8_t const fallen{utl::Min(steps_, kGrains)};
   uint8_t const shell{FillingShell(fallen)};
   uint8_t const quarters{(steps_ > kTurnFrom)
                              ? static_cast<uint8_t>(steps_ - kTurnFrom)

@@ -6,6 +6,7 @@
 #include <Utl.h>
 #include <stdint.h>
 #include <utl/bit.h>
+#include <utl/min_max.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/effect/random.h"
@@ -26,7 +27,7 @@ uint8_t DrawnHeight() {
       static_cast<uint8_t>(internal::EffectRandom().Below(kHeights))};
   auto const other{
       static_cast<uint8_t>(internal::EffectRandom().Below(kHeights))};
-  return (one < other) ? one : other;
+  return utl::Min(one, other);
 }
 
 uint8_t SprungFrom(uint8_t height) {
