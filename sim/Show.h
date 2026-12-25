@@ -30,6 +30,7 @@
 #include "ledcube/effect/FillingBox.h"
 #include "ledcube/effect/FillingPlanes.h"
 #include "ledcube/effect/Fire.h"
+#include "ledcube/effect/Fireworks.h"
 #include "ledcube/effect/FoldingPlane.h"
 #include "ledcube/effect/Fountain.h"
 #include "ledcube/effect/GrowingBox.h"
@@ -65,7 +66,6 @@
 #include "ledcube/effect/Splash.h"
 #include "ledcube/effect/Swarm.h"
 #include "ledcube/effect/SwingingBalls.h"
-#include "ledcube/effect/TippingPlane.h"
 #include "ledcube/effect/TogglingPoint.h"
 #include "ledcube/effect/Tornado.h"
 #include "ledcube/effect/TurningSlices.h"
@@ -82,7 +82,7 @@ namespace ledcube::sim {
 
 /*
  * The library's animations as a sketch would play them, with transitions:
- * SineWave, the greeting, then the effects but three that a playlist has no
+ * SineWave, the greeting, then the effects but four that a playlist has no
  * entry left for, and again; Show.cpp lists them.
  */
 class Show {
@@ -105,12 +105,12 @@ class Show {
            BouncingBox, DiagonalPlane, NestedCubes, Tornado, Fire, BitPatterns,
            TurningWireframe, Fountain, SettlingSnow, Bubbles, SlidingCubes,
            LifeHistory, TurningSlices, Swarm, SoundWave, Dice, Pong,
-           SpinningSlab, TwistedPlane, WindingPlane, TippingPlane, FoldingPlane,
+           SpinningSlab, TwistedPlane, WindingPlane, FoldingPlane,
            FillingPlanes, UnfoldingVoxel, RisingPyramid, Sparkle, TogglingPoint,
            Eraser, PressedVoxels, DroppingLayer, SwingingBalls, WanderingSphere,
            CornerCubes, NewtonsCradle, Atom, ChristmasTree, SpinningSmiley,
            CirclingArrow, WanderingLine, Ripples, SidewaysWave, LissajousTrail,
-           HilbertCurve>
+           HilbertCurve, Fireworks>
       playlist_;
 };
 

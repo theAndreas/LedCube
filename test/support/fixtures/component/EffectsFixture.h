@@ -31,6 +31,7 @@
 #include "ledcube/effect/FillingBox.h"
 #include "ledcube/effect/FillingPlanes.h"
 #include "ledcube/effect/Fire.h"
+#include "ledcube/effect/Fireworks.h"
 #include "ledcube/effect/FoldingPlane.h"
 #include "ledcube/effect/Fountain.h"
 #include "ledcube/effect/GrowingBox.h"
@@ -94,7 +95,7 @@ using Effects = ::testing::Types<
     Sparkle, TogglingPoint, Eraser, PressedVoxels, DroppingLayer, SwingingBalls,
     WanderingSphere, LoopingBall, CornerCubes, NewtonsCradle, Atom,
     ChristmasTree, SpinningSmiley, CirclingArrow, WanderingLine, Ripples,
-    SidewaysWave, LissajousTrail, HilbertCurve>;
+    SidewaysWave, LissajousTrail, HilbertCurve, Fireworks>;
 
 // An effect, and the milliseconds after which docs/effects.md's table says it
 // is done.
@@ -105,23 +106,22 @@ struct Finite {
 };
 
 // The effects the table gives a time to be done after.
-using FiniteEffects =
-    ::testing::Types<Finite<BouncingPlane, 2600u>, Finite<PulsingCube, 600u>,
-                     Finite<PulsingSphere, 800u>, Finite<PendulumWave, 10200u>,
-                     Finite<BouncingBall, 2000u>, Finite<Heartbeat, 800u>,
-                     Finite<RandomFill, 3800u>, Finite<Lightning, 500u>,
-                     Finite<Splash, 660u>, Finite<UpAndDown, 8650u>,
-                     Finite<Hourglass, 6600u>, Finite<GrowingBox, 1500u>,
-                     Finite<BouncingBox, 5000u>, Finite<DiagonalPlane, 2100u>,
-                     Finite<NestedCubes, 560u>, Finite<BitPatterns, 12800u>,
-                     Finite<TurningWireframe, 20480u>,
-                     Finite<WindingPlane, 5460u>, Finite<FoldingPlane, 1920u>,
-                     Finite<FillingPlanes, 3840u>, Finite<FillingBox, 1500u>,
-                     Finite<UnfoldingVoxel, 2100u>,
-                     Finite<RisingPyramid, 1200u>, Finite<Sparkle, 3040u>,
-                     Finite<Eraser, 12000u>, Finite<PressedVoxels, 1400u>,
-                     Finite<DroppingLayer, 2100u>, Finite<CornerCubes, 1440u>,
-                     Finite<NewtonsCradle, 980u>, Finite<HilbertCurve, 10240u>>;
+using FiniteEffects = ::testing::Types<
+    Finite<BouncingPlane, 2600u>, Finite<PulsingCube, 600u>,
+    Finite<PulsingSphere, 800u>, Finite<PendulumWave, 10200u>,
+    Finite<BouncingBall, 2000u>, Finite<Heartbeat, 800u>,
+    Finite<RandomFill, 3800u>, Finite<Lightning, 500u>, Finite<Splash, 660u>,
+    Finite<UpAndDown, 8650u>, Finite<Hourglass, 6600u>,
+    Finite<GrowingBox, 1500u>, Finite<BouncingBox, 5000u>,
+    Finite<DiagonalPlane, 2100u>, Finite<NestedCubes, 560u>,
+    Finite<BitPatterns, 12800u>, Finite<TurningWireframe, 20480u>,
+    Finite<WindingPlane, 5460u>, Finite<FoldingPlane, 1920u>,
+    Finite<FillingPlanes, 3840u>, Finite<FillingBox, 1500u>,
+    Finite<UnfoldingVoxel, 2100u>, Finite<RisingPyramid, 1200u>,
+    Finite<Sparkle, 3040u>, Finite<Eraser, 12000u>,
+    Finite<PressedVoxels, 1400u>, Finite<DroppingLayer, 2100u>,
+    Finite<CornerCubes, 1440u>, Finite<NewtonsCradle, 980u>,
+    Finite<HilbertCurve, 10240u>, Finite<Fireworks, 1440u>>;
 
 // The effects the table says are never done.
 using EndlessEffects = ::testing::Types<
@@ -150,7 +150,7 @@ using MoreEffectsShow =
              DroppingLayer, SwingingBalls, WanderingSphere, LoopingBall,
              CornerCubes, NewtonsCradle, Atom, ChristmasTree, SpinningSmiley,
              CirclingArrow, WanderingLine, Ripples, SidewaysWave,
-             LissajousTrail, HilbertCurve>;
+             LissajousTrail, HilbertCurve, Fireworks>;
 
 template <typename Effect>
 class EffectsTest : public CleanBoard {};

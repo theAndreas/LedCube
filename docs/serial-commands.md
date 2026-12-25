@@ -52,7 +52,7 @@ Answers `B`.
 
 | Option | Values |
 |---|---|
-| `-E` | 0 to 65: the effect plays alone, anew at each end, and is the one `-S` and the answer are about. Effect 0 until one is chosen. The numbers are the order of `examples/Effects`, 0 to 37, and then of `examples/MoreEffects`, 38 to 65. |
+| `-E` | 0 to 65: the effect plays alone, anew at each end, and is the one `-S` and the answer are about. Effect 0 until one is chosen. The numbers are the order of `examples/Effects`, 0 to 37, and then of `examples/MoreEffects` up to `HilbertCurve`, 38 to 65; `Fireworks` is not in the firmware yet. |
 | `-S` | 0 to 65535: the milliseconds of a step of the effect, in the playlist as alone, from its next start; at once where it plays alone. 0 steps it as often as it is drawn. |
 
 Answers `E` and `S`: `3 -E5 -S40` answers `3 E=5 S=40`.
