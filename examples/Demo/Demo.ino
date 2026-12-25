@@ -1,6 +1,13 @@
 // Copyright 2017 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+/*
+ * Frames the sketch draws itself, without a Player: a few rows of voxels and a
+ * heart from the font of the IBM PC, then every layer turned about the upright
+ * axis by a voxel each 200 ms. With kMeasureUpdate set, a pin shows on a scope
+ * how long Update() takes.
+ */
+
 #include <Arduino.h>
 #include <AtmegaTimer.h>
 #include <Utl.h>
