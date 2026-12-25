@@ -201,6 +201,8 @@ What the examples take on the Uno and the Mega:
 | WiringCheck | 2614 | 2576 | 2862 | 2824 | 179 | 179 | 179 | 179 |
 <!-- /sizes -->
 
+The STM32 is not in the table yet, as the library has not run on the board.
+
 ## Developing
 
 The dev container in [.devcontainer/](.devcontainer/README.md) carries every tool; `make` lists
