@@ -13,8 +13,8 @@ message: `2 B=100`. A message without an option changes nothing and so asks for 
 answers `2 B=100` as well. The options of a line are carried out in the order they stand in.
 
 Send a message only once the one before is answered, as the control program does. The board keeps
-63 bytes that it has not read yet, which 5.5 ms fill, and an effect may take longer to draw: up to
-25 ms for effect 65. What comes in beyond them is lost, and of two messages cut so one may be left
+63 bytes that it has not read yet, which 5.5 ms fill, and an effect may take longer to draw: some
+25 ms for the effects 65 and 78. What comes in beyond them is lost, and of two messages cut so one may be left
 that is read as another.
 
 ## Errors
@@ -52,7 +52,7 @@ Answers `B`.
 
 | Option | Values |
 |---|---|
-| `-E` | 0 to 73: the effect plays alone, anew at each end, and is the one `-S` and the answer are about. Effect 0 until one is chosen. The numbers are the order of `examples/Effects`, 0 to 37, and then of `examples/MoreEffects`, 38 to 73. |
+| `-E` | 0 to 78: the effect plays alone, anew at each end, and is the one `-S` and the answer are about. Effect 0 until one is chosen. The numbers are the order of `examples/Effects`, 0 to 37, and then of `examples/MoreEffects`, 38 to 78. |
 | `-S` | 0 to 65535: the milliseconds of a step of the effect, in the playlist as alone, from its next start; at once where it plays alone. 0 steps it as often as it is drawn. |
 
 Answers `E` and `S`: `3 -E5 -S40` answers `3 E=5 S=40`.
