@@ -138,7 +138,8 @@ void Flower::Draw(Frame& frame) const {
   uint8_t const raised{RaisedAt(step_)};
   for (uint_fast8_t turn{0u}; turn < internal::kPetals; turn++) {
     uint8_t const fallen{FallenAt(step_, FallOf(turn))};
-    auto const direction{turn * kPetalsApart * kBetweenPetals};
+    auto const direction{
+        static_cast<uint8_t>(turn * kPetalsApart * kBetweenPetals)};
     auto const angle{static_cast<uint8_t>(kFirstPetal + direction +
                                           (fallen * kTurnPerLayer))};
     auto const z{static_cast<uint8_t>(kBlossomLayer - fallen)};

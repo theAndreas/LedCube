@@ -24,10 +24,6 @@ constexpr uint8_t kVoxelsPerGrain{2u};
 static_assert((kSides * kVoxelsPerGrain) == kLedsPerSide,
               "a column that topples is as high as the cube");
 
-uint8_t DrawnBelow(uint32_t bound) {
-  return static_cast<uint8_t>(internal::EffectRandom().Below(bound));
-}
-
 // The layers `grains` fill: a column may have more than four for a step, which
 // are cut off at the top.
 uint8_t LayersOf(uint8_t grains) {
@@ -77,8 +73,8 @@ void Sandpile::Begin() {
                               1u};
   for (auto& row : heights_) {
     for (uint8_t& height : row) {
-      height =
-          static_cast<uint8_t>(Settings::kFewestGrains + DrawnBelow(kChoices));
+      height = static_cast<uint8_t>(Settings::kFewestGrains +
+                                    internal::DrawnBelow(kChoices));
     }
   }
   has_begun_ = true;
@@ -88,8 +84,10 @@ void Sandpile::Begin() {
 void Sandpile::DropAGrain() {
   constexpr uint8_t kLow{kLastCoordinate / 2u};
   constexpr uint32_t kMiddleColumns{2u};
-  auto const x{static_cast<uint8_t>(kLow + DrawnBelow(kMiddleColumns))};
-  auto const y{static_cast<uint8_t>(kLow + DrawnBelow(kMiddleColumns))};
+  auto const x{
+      static_cast<uint8_t>(kLow + internal::DrawnBelow(kMiddleColumns))};
+  auto const y{
+      static_cast<uint8_t>(kLow + internal::DrawnBelow(kMiddleColumns))};
   grain_ = Voxel{x, y, kLastCoordinate};
 }
 

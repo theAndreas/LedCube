@@ -25,5 +25,9 @@ Xorshift32& EffectRandom() {
   return generator;
 }
 
+uint8_t DrawnBelow(uint32_t bound) {
+  return static_cast<uint8_t>(EffectRandom().Below(bound));
+}
+
 }  // namespace internal
 }  // namespace ledcube

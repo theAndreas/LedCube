@@ -39,7 +39,7 @@ uint8_t RowThrough(Voxel start, uint8_t phase) {
   return internal::RowWhere([start, phase, across](uint8_t x) {
     auto const along_x{
         static_cast<uint8_t>((kAngleAlongX * x) + (kPassesAlongX * phase))};
-    auto const from_the_corner{x + start.y + start.z};
+    auto const from_the_corner{static_cast<uint8_t>(x + start.y + start.z)};
     auto const diagonal{
         static_cast<uint8_t>((kAngleAlongTheDiagonal * from_the_corner) +
                              (kPassesAlongTheDiagonal * phase))};
