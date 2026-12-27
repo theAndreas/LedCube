@@ -19,8 +19,8 @@
 
 namespace firmware {
 
-// The effects of the show, by their number in a message, 0 to 78.
-inline constexpr uint8_t kEffects{79u};
+// The effects of the show, by their number in a message, 0 to 83.
+inline constexpr uint8_t kEffects{84u};
 // The kinds a text runs in, by their number in a message: scrolling, flying,
 // circling, turning and arriving.
 inline constexpr uint8_t kTextKinds{5u};
@@ -139,7 +139,12 @@ inline constexpr Settings kDefaultSettings{
       ledcube::internal::CrystalSettings::kMillisecondsPerStep,
       ledcube::internal::JellyfishSettings::kMillisecondsPerStep,
       ledcube::internal::PipesSettings::kMillisecondsPerStep,
-      ledcube::internal::LifeInSpaceSettings::kMillisecondsPerStep}},
+      ledcube::internal::LifeInSpaceSettings::kMillisecondsPerStep,
+      ledcube::internal::PlasmaSettings::kMillisecondsPerStep,
+      ledcube::internal::GyroidSettings::kMillisecondsPerStep,
+      ledcube::internal::FlowerSettings::kMillisecondsPerStep,
+      ledcube::internal::SandpileSettings::kMillisecondsPerStep,
+      ledcube::internal::TorusKnotSettings::kMillisecondsPerStep}},
     {{kMillisecondsPerScrollingColumn, kMillisecondsPerFlyingStep,
       kMillisecondsPerCirclingColumn, kMillisecondsPerTurningStep,
       kMillisecondsPerArrivingStep}},
