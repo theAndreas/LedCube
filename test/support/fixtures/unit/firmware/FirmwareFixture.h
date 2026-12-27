@@ -22,7 +22,6 @@
 #include <algorithm>
 #include <array>
 #include <initializer_list>
-#include <iterator>
 #include <memory>
 #include <set>
 #include <string>
@@ -184,6 +183,9 @@ inline std::string OwnSpeed(uint8_t effect) {
 // The animations of the firmware, as a tuple, to make each by its number.
 using AnimationTuple = WithAnimations<std::tuple>;
 
+// How many animations there are: the effects, the texts and the clocks.
+inline constexpr size_t kAnimations{std::tuple_size_v<AnimationTuple>};
+
 // Whether the effect of each number in `Numbers` starts at the time the
 // settings as the firmware starts give it, its own.
 template <size_t... Numbers>
@@ -205,13 +207,6 @@ inline std::set<uint8_t> NumbersOfTheShow() {
     numbers.insert(entry.animation);
   }
   return numbers;
-}
-
-// How many of `numbers` lie from `first` to `last`.
-inline size_t CountWithin(std::set<uint8_t> const& numbers, uint8_t first,
-                          uint8_t last) {
-  return static_cast<size_t>(
-      std::distance(numbers.lower_bound(first), numbers.upper_bound(last)));
 }
 
 // Whether any voxel of `frame` is lit.

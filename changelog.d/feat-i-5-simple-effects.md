@@ -10,6 +10,6 @@ minor
 - **Balls and curves:** `SwingingBalls`, `WanderingSphere`, `LoopingBall`, `NewtonsCradle`, `Atom`,
   `SidewaysWave`, `LissajousTrail` and `HilbertCurve`.
 - **Pictures:** `ChristmasTree`, `SpinningSmiley` and `CirclingArrow`.
-- **The firmware and the control program:** play the new effects by the numbers 38 to 65, and the
-  show has 13 of them. Settings the firmware saved before are not read any more: it starts on its
-  own once, until they are saved again.
+- **The firmware and the control program:** play the new effects by the numbers 38 to 65.
+  Settings the firmware saved before are not read any more: it starts on its own once, until they
+  are saved again.

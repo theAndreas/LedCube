@@ -122,7 +122,7 @@ class Show {
   UTL_NODISCARD bool IsShuffled() const { return shuffled_; }
   // From the playlist's next entry on, in an order of chance from `seed`.
   void Shuffle(uint32_t seed) {
-    // Cannot fail: kShow has fewer than 65 entries.
+    // Cannot fail: kShow has fewer than 129 entries.
     utl::Discard(playlist_.Shuffle(seed));
     shuffled_ = true;
   }

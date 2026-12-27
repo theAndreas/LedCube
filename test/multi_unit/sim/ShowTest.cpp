@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include <utl/status.h>
 
+#include <set>
 #include <string>
 
 #include "sim/render.h"
@@ -50,6 +51,18 @@ TEST_F(ShowTest, PlaysTheGreetingOnTheFrontAfterTheWave) {
             "..#..#.#\n"
             "..#..#..\n"
             "........\n");
+}
+
+/*!
+ * Test that the show plays each of its animations once, and names none beyond
+ * the last.
+ */
+TEST_F(ShowTest, PlaysEachAnimationOnce) {
+  std::set<uint8_t> const shown{NumbersOfTheShow()};
+
+  EXPECT_EQ(Show::kEntries.size(), kAnimations);
+  EXPECT_EQ(shown.size(), kAnimations);
+  EXPECT_EQ(*shown.rbegin(), kAnimations - 1u);
 }
 
 }  // namespace

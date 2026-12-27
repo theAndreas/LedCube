@@ -8,6 +8,7 @@
 
 #include <Utl.h>
 #include <stdint.h>
+#include <utl/array.h>
 #include <utl/attributes.h>
 
 #include "ledcube/animation/Playlist.h"
@@ -49,6 +50,8 @@
 #include "ledcube/effect/OrbitingBalls.h"
 #include "ledcube/effect/PendulumWave.h"
 #include "ledcube/effect/Pong.h"
+#include "ledcube/effect/PressedVoxels.h"
+#include "ledcube/effect/PulsingCube.h"
 #include "ledcube/effect/PulsingSphere.h"
 #include "ledcube/effect/Radar.h"
 #include "ledcube/effect/Rain.h"
@@ -56,6 +59,7 @@
 #include "ledcube/effect/Ripples.h"
 #include "ledcube/effect/RisingPyramid.h"
 #include "ledcube/effect/SettlingSnow.h"
+#include "ledcube/effect/SidewaysWave.h"
 #include "ledcube/effect/SineWave.h"
 #include "ledcube/effect/SlidingCubes.h"
 #include "ledcube/effect/Snake.h"
@@ -64,10 +68,13 @@
 #include "ledcube/effect/Sparkle.h"
 #include "ledcube/effect/SpinningFrame.h"
 #include "ledcube/effect/SpinningPlane.h"
+#include "ledcube/effect/SpinningSlab.h"
 #include "ledcube/effect/SpinningSmiley.h"
 #include "ledcube/effect/Splash.h"
 #include "ledcube/effect/Starfield.h"
 #include "ledcube/effect/Swarm.h"
+#include "ledcube/effect/SwingingBalls.h"
+#include "ledcube/effect/TippingPlane.h"
 #include "ledcube/effect/TogglingPoint.h"
 #include "ledcube/effect/Tornado.h"
 #include "ledcube/effect/TurningSlices.h"
@@ -77,17 +84,38 @@
 #include "ledcube/effect/UnfoldingVoxel.h"
 #include "ledcube/effect/UpAndDown.h"
 #include "ledcube/effect/WanderingLine.h"
+#include "ledcube/effect/WanderingSphere.h"
+#include "ledcube/effect/WindingPlane.h"
 #include "sim/Greeting.h"
 
 namespace ledcube::sim {
 
 /*
  * The library's animations as a sketch would play them, with transitions:
- * SineWave, the greeting, then the effects but eleven that a playlist has no
- * entry left for, and again; Show.cpp lists them.
+ * SineWave, the greeting, then every effect, and again.
  */
 class Show {
  public:
+  // What the show has to play, by its numbers.
+  using Animations = Playlist<
+      SineWave, Greeting, BouncingPlane, PulsingCube, PulsingSphere,
+      CosineSurface, SpinningPlane, Helix, PendulumWave, BouncingBall,
+      Heartbeat, Rain, RandomFill, Lightning, Splash, DigitalRain, UpAndDown,
+      Hourglass, Equalizer, FallingBlocks, GrowingBox, BouncingBox,
+      DiagonalPlane, NestedCubes, Tornado, Fire, BitPatterns, TurningWireframe,
+      Fountain, SettlingSnow, Bubbles, SlidingCubes, LifeHistory, TurningSlices,
+      Swarm, SoundWave, Dice, Pong, SpinningSlab, TwistedPlane, SpinningFrame,
+      WindingPlane, TippingPlane, FoldingPlane, FillingPlanes, FillingBox,
+      UnfoldingVoxel, RisingPyramid, Sparkle, TogglingPoint, Eraser,
+      PressedVoxels, DroppingLayer, SwingingBalls, WanderingSphere, LoopingBall,
+      CornerCubes, NewtonsCradle, Atom, ChristmasTree, SpinningSmiley,
+      CirclingArrow, WanderingLine, Ripples, SidewaysWave, LissajousTrail,
+      HilbertCurve, Fireworks, Snake, Metaballs, Starfield, OrbitingBalls,
+      TwistingSurface, SortedColumns, Radar>;
+
+  // What it plays, in this order.
+  static utl::array<PlaylistEntry, 75> const kEntries;
+
   Show();
 
   // Plays on at `now`, as a sketch's loop() does with millis().
@@ -99,19 +127,7 @@ class Show {
   }
 
  private:
-  Playlist<SineWave, Greeting, BouncingPlane, PulsingSphere, CosineSurface,
-           SpinningPlane, Helix, PendulumWave, BouncingBall, Heartbeat, Rain,
-           RandomFill, Lightning, Splash, DigitalRain, UpAndDown, Hourglass,
-           Equalizer, FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane,
-           NestedCubes, Tornado, Fire, BitPatterns, TurningWireframe, Fountain,
-           SettlingSnow, Bubbles, SlidingCubes, LifeHistory, TurningSlices,
-           Swarm, SoundWave, Dice, Pong, TwistedPlane, FoldingPlane,
-           FillingPlanes, UnfoldingVoxel, RisingPyramid, Sparkle, TogglingPoint,
-           Eraser, DroppingLayer, CornerCubes, NewtonsCradle, Atom,
-           ChristmasTree, SpinningSmiley, CirclingArrow, WanderingLine, Ripples,
-           LissajousTrail, HilbertCurve, Fireworks, Snake, Metaballs, Starfield,
-           OrbitingBalls, TwistingSurface, SortedColumns, Radar>
-      playlist_;
+  Animations playlist_;
 };
 
 }  // namespace ledcube::sim
