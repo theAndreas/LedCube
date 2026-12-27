@@ -9,7 +9,6 @@
 #ifndef LEDCUBE_SRC_LEDCUBE_EFFECT_BIRD_H_
 #define LEDCUBE_SRC_LEDCUBE_EFFECT_BIRD_H_
 
-#include <Utl.h>
 #include <stdint.h>
 
 #include "ledcube/Frame.h"

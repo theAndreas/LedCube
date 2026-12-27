@@ -44,8 +44,8 @@ inline uint16_t CountOffTheFacesOf1000() {
   uint16_t off{0u};
   for (uint16_t i{0u}; i < 1000u; i++) {
     Voxel const voxel{internal::VoxelOnAFace()};
-    bool const on_a_face{(voxel.x % 7u == 0u) || (voxel.y % 7u == 0u) ||
-                         (voxel.z % 7u == 0u)};
+    bool const on_a_face{((voxel.x % 7u) == 0u) || ((voxel.y % 7u) == 0u) ||
+                         ((voxel.z % 7u) == 0u)};
     off = static_cast<uint16_t>(off + (on_a_face ? 0u : 1u));
   }
   return off;
