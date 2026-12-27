@@ -36,7 +36,7 @@ message is answered by `Error=<code>` alone.
 
 | Option | Values |
 |---|---|
-| `-A` | 1 start: the cube lights again and goes on with what it showed. 2 stop: the cube goes dark, and what it shows stands still. 3 next: the playlist plays its next entry, and is shown again where an effect, a text or the voxels were. 4 clear: every voxel goes dark, and the cube shows the voxels. 5 save: the settings are written to the EEPROM at once, as before the cube is unplugged, rather than bit by bit within some seconds; it answers once they are written, up to 0.7 s later, and the cube shows the same picture meanwhile. |
+| `-A` | 1 start: the cube lights again and goes on with what it showed. 2 stop: the cube goes dark, and what it shows stands still. 3 next: the playlist plays its next entry, and is shown again where an effect, a text or the voxels were. 4 clear: every voxel goes dark, and the cube shows the voxels. 5 save: the settings are written to the EEPROM at once, as before the cube is unplugged, rather than bit by bit within some seconds; it answers once they are written, up to 0.8 s later, and the cube shows the same picture meanwhile. |
 
 Answers `R`, 1 while the cube runs, 0 once stopped: `1 -A2` answers `1 R=0`.
 
