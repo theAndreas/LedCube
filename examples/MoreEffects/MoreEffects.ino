@@ -32,7 +32,7 @@ namespace {
  * Those that run on and on for 8 to 20 s each, the others once to eight times,
  * each after a dissolve or a wipe of half a second.
  */
-constexpr utl::array<ledcube::PlaylistEntry, 41> kShow PROGMEM{
+constexpr utl::array<ledcube::PlaylistEntry, 46> kShow PROGMEM{
     {{0u, 8u, 0u, ledcube::Transition::kDissolve, 5u},
      {1u, 8u, 0u, ledcube::Transition::kWipeUp, 5u},
      {2u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
@@ -73,7 +73,12 @@ constexpr utl::array<ledcube::PlaylistEntry, 41> kShow PROGMEM{
      {37u, 0u, 1u, ledcube::Transition::kWipeAlongY, 5u},
      {38u, 0u, 2u, ledcube::Transition::kDissolve, 5u},
      {39u, 0u, 1u, ledcube::Transition::kWipeUp, 5u},
-     {40u, 20u, 0u, ledcube::Transition::kDissolve, 5u}}};
+     {40u, 20u, 0u, ledcube::Transition::kDissolve, 5u},
+     {41u, 12u, 0u, ledcube::Transition::kDissolve, 5u},
+     {42u, 12u, 0u, ledcube::Transition::kWipeUp, 5u},
+     {43u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
+     {44u, 20u, 0u, ledcube::Transition::kWipeAlongX, 5u},
+     {45u, 12u, 0u, ledcube::Transition::kDissolve, 5u}}};
 
 // Timer1 calls its Update() 800 times a second from Start() on, a layer each:
 // 100 frames a second.
@@ -92,7 +97,8 @@ ledcube::Playlist<
     ledcube::Metaballs, ledcube::Starfield, ledcube::OrbitingBalls,
     ledcube::TwistingSurface, ledcube::SortedColumns, ledcube::Radar,
     ledcube::Bird, ledcube::Crystal, ledcube::Jellyfish, ledcube::Pipes,
-    ledcube::LifeInSpace>
+    ledcube::LifeInSpace, ledcube::Plasma, ledcube::Gyroid, ledcube::Flower,
+    ledcube::Sandpile, ledcube::TorusKnot>
     playlist{utl::flash_span<ledcube::PlaylistEntry>{kShow}};
 
 }  // namespace

@@ -34,9 +34,11 @@
 #include "ledcube/effect/FillingPlanes.h"
 #include "ledcube/effect/Fire.h"
 #include "ledcube/effect/Fireworks.h"
+#include "ledcube/effect/Flower.h"
 #include "ledcube/effect/FoldingPlane.h"
 #include "ledcube/effect/Fountain.h"
 #include "ledcube/effect/GrowingBox.h"
+#include "ledcube/effect/Gyroid.h"
 #include "ledcube/effect/Heartbeat.h"
 #include "ledcube/effect/Helix.h"
 #include "ledcube/effect/HilbertCurve.h"
@@ -53,6 +55,7 @@
 #include "ledcube/effect/OrbitingBalls.h"
 #include "ledcube/effect/PendulumWave.h"
 #include "ledcube/effect/Pipes.h"
+#include "ledcube/effect/Plasma.h"
 #include "ledcube/effect/Pong.h"
 #include "ledcube/effect/PressedVoxels.h"
 #include "ledcube/effect/PulsingCube.h"
@@ -62,6 +65,7 @@
 #include "ledcube/effect/RandomFill.h"
 #include "ledcube/effect/Ripples.h"
 #include "ledcube/effect/RisingPyramid.h"
+#include "ledcube/effect/Sandpile.h"
 #include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SidewaysWave.h"
 #include "ledcube/effect/SineWave.h"
@@ -81,6 +85,7 @@
 #include "ledcube/effect/TippingPlane.h"
 #include "ledcube/effect/TogglingPoint.h"
 #include "ledcube/effect/Tornado.h"
+#include "ledcube/effect/TorusKnot.h"
 #include "ledcube/effect/TurningSlices.h"
 #include "ledcube/effect/TurningWireframe.h"
 #include "ledcube/effect/TwistedPlane.h"
@@ -109,7 +114,8 @@ using Effects = ::testing::Types<
     ChristmasTree, SpinningSmiley, CirclingArrow, WanderingLine, Ripples,
     SidewaysWave, LissajousTrail, HilbertCurve, Fireworks, Snake, Metaballs,
     Starfield, OrbitingBalls, TwistingSurface, SortedColumns, Radar, Bird,
-    Crystal, Jellyfish, Pipes, LifeInSpace>;
+    Crystal, Jellyfish, Pipes, LifeInSpace, Plasma, Gyroid, Flower, Sandpile,
+    TorusKnot>;
 
 // An effect, and the milliseconds after which docs/effects.md's table says it
 // is done.
@@ -120,23 +126,25 @@ struct Finite {
 };
 
 // The effects the table gives a time to be done after.
-using FiniteEffects = ::testing::Types<
-    Finite<BouncingPlane, 2600u>, Finite<PulsingCube, 600u>,
-    Finite<PulsingSphere, 800u>, Finite<PendulumWave, 10200u>,
-    Finite<BouncingBall, 2000u>, Finite<Heartbeat, 800u>,
-    Finite<RandomFill, 3800u>, Finite<Lightning, 500u>, Finite<Splash, 660u>,
-    Finite<UpAndDown, 8650u>, Finite<Hourglass, 6600u>,
-    Finite<GrowingBox, 1500u>, Finite<BouncingBox, 5000u>,
-    Finite<DiagonalPlane, 2100u>, Finite<NestedCubes, 560u>,
-    Finite<BitPatterns, 12800u>, Finite<TurningWireframe, 20480u>,
-    Finite<WindingPlane, 5460u>, Finite<FoldingPlane, 1920u>,
-    Finite<FillingPlanes, 3840u>, Finite<FillingBox, 1500u>,
-    Finite<UnfoldingVoxel, 2100u>, Finite<RisingPyramid, 1200u>,
-    Finite<Sparkle, 3040u>, Finite<Eraser, 12000u>,
-    Finite<PressedVoxels, 1400u>, Finite<DroppingLayer, 2100u>,
-    Finite<CornerCubes, 1440u>, Finite<NewtonsCradle, 980u>,
-    Finite<HilbertCurve, 10240u>, Finite<Fireworks, 1440u>,
-    Finite<SortedColumns, 5040u>, Finite<Jellyfish, 8320u>>;
+using FiniteEffects =
+    ::testing::Types<Finite<BouncingPlane, 2600u>, Finite<PulsingCube, 600u>,
+                     Finite<PulsingSphere, 800u>, Finite<PendulumWave, 10200u>,
+                     Finite<BouncingBall, 2000u>, Finite<Heartbeat, 800u>,
+                     Finite<RandomFill, 3800u>, Finite<Lightning, 500u>,
+                     Finite<Splash, 660u>, Finite<UpAndDown, 8650u>,
+                     Finite<Hourglass, 6600u>, Finite<GrowingBox, 1500u>,
+                     Finite<BouncingBox, 5000u>, Finite<DiagonalPlane, 2100u>,
+                     Finite<NestedCubes, 560u>, Finite<BitPatterns, 12800u>,
+                     Finite<TurningWireframe, 20480u>,
+                     Finite<WindingPlane, 5460u>, Finite<FoldingPlane, 1920u>,
+                     Finite<FillingPlanes, 3840u>, Finite<FillingBox, 1500u>,
+                     Finite<UnfoldingVoxel, 2100u>,
+                     Finite<RisingPyramid, 1200u>, Finite<Sparkle, 3040u>,
+                     Finite<Eraser, 12000u>, Finite<PressedVoxels, 1400u>,
+                     Finite<DroppingLayer, 2100u>, Finite<CornerCubes, 1440u>,
+                     Finite<NewtonsCradle, 980u>, Finite<HilbertCurve, 10240u>,
+                     Finite<Fireworks, 1440u>, Finite<SortedColumns, 5040u>,
+                     Finite<Jellyfish, 8320u>, Finite<Flower, 10800u>>;
 
 // The effects the table says are never done.
 using EndlessEffects = ::testing::Types<
@@ -146,7 +154,8 @@ using EndlessEffects = ::testing::Types<
     TogglingPoint, SwingingBalls, WanderingSphere, LoopingBall, Atom,
     ChristmasTree, SpinningSmiley, CirclingArrow, WanderingLine, Ripples,
     SidewaysWave, LissajousTrail, Snake, Metaballs, Starfield, OrbitingBalls,
-    TwistingSurface, Radar, Bird, LifeInSpace>;
+    TwistingSurface, Radar, Bird, LifeInSpace, Plasma, Gyroid, Sandpile,
+    TorusKnot>;
 
 // The playlist of examples/Effects, its effects in its order.
 using EffectsShow =
@@ -168,7 +177,8 @@ using MoreEffectsShow =
              CirclingArrow, WanderingLine, Ripples, SidewaysWave,
              LissajousTrail, HilbertCurve, Fireworks, Snake, Metaballs,
              Starfield, OrbitingBalls, TwistingSurface, SortedColumns, Radar,
-             Bird, Crystal, Jellyfish, Pipes, LifeInSpace>;
+             Bird, Crystal, Jellyfish, Pipes, LifeInSpace, Plasma, Gyroid,
+             Flower, Sandpile, TorusKnot>;
 
 template <typename Effect>
 class EffectsTest : public CleanBoard {};

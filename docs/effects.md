@@ -195,6 +195,11 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Jellyfish` | a jellyfish whose bell pulses, so that it swims up through the cube, its tentacles trailing behind | 8.32 s |
 | `ledcube::Pipes` | pipes that grow through the cube one after another, with bends and without touching, until no room is left | by chance, 11 to 15 s |
 | `ledcube::LifeInSpace` | the Game of Life in three dimensions, by the rule 4555 of Carter Bays; it starts anew where life has died out or stands still, and after 60 generations at the latest | never |
+| `ledcube::Plasma` | the plasma of the demoscene in three dimensions: a surface that billows, bends and tears where four waves cancel | never |
+| `ledcube::Gyroid` | a gyroid, a surface of two winding channels, that wanders through the cube | never |
+| `ledcube::Flower` | a flower that grows out of the ground, opens its blossom and sheds its petals one after another | 10.8 s |
+| `ledcube::Sandpile` | grains that fall onto a pile of sand, where a column of four topples onto those beside it, so that avalanches run outward | never |
+| `ledcube::TorusKnot` | a point that runs along a trefoil knot about a torus, with a trail behind it, while the knot turns | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`

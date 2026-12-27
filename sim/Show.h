@@ -35,9 +35,11 @@
 #include "ledcube/effect/FillingPlanes.h"
 #include "ledcube/effect/Fire.h"
 #include "ledcube/effect/Fireworks.h"
+#include "ledcube/effect/Flower.h"
 #include "ledcube/effect/FoldingPlane.h"
 #include "ledcube/effect/Fountain.h"
 #include "ledcube/effect/GrowingBox.h"
+#include "ledcube/effect/Gyroid.h"
 #include "ledcube/effect/Heartbeat.h"
 #include "ledcube/effect/Helix.h"
 #include "ledcube/effect/HilbertCurve.h"
@@ -54,6 +56,7 @@
 #include "ledcube/effect/OrbitingBalls.h"
 #include "ledcube/effect/PendulumWave.h"
 #include "ledcube/effect/Pipes.h"
+#include "ledcube/effect/Plasma.h"
 #include "ledcube/effect/Pong.h"
 #include "ledcube/effect/PressedVoxels.h"
 #include "ledcube/effect/PulsingCube.h"
@@ -63,6 +66,7 @@
 #include "ledcube/effect/RandomFill.h"
 #include "ledcube/effect/Ripples.h"
 #include "ledcube/effect/RisingPyramid.h"
+#include "ledcube/effect/Sandpile.h"
 #include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SidewaysWave.h"
 #include "ledcube/effect/SineWave.h"
@@ -82,6 +86,7 @@
 #include "ledcube/effect/TippingPlane.h"
 #include "ledcube/effect/TogglingPoint.h"
 #include "ledcube/effect/Tornado.h"
+#include "ledcube/effect/TorusKnot.h"
 #include "ledcube/effect/TurningSlices.h"
 #include "ledcube/effect/TurningWireframe.h"
 #include "ledcube/effect/TwistedPlane.h"
@@ -117,10 +122,10 @@ class Show {
       CirclingArrow, WanderingLine, Ripples, SidewaysWave, LissajousTrail,
       HilbertCurve, Fireworks, Snake, Metaballs, Starfield, OrbitingBalls,
       TwistingSurface, SortedColumns, Radar, Bird, Crystal, Jellyfish, Pipes,
-      LifeInSpace>;
+      LifeInSpace, Plasma, Gyroid, Flower, Sandpile, TorusKnot>;
 
   // What it plays, in this order.
-  static utl::array<PlaylistEntry, 80> const kEntries;
+  static utl::array<PlaylistEntry, 85> const kEntries;
 
   Show();
 
