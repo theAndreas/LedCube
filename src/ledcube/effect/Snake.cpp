@@ -7,19 +7,12 @@
 
 #include "ledcube/Frame.h"
 #include "ledcube/effect/random.h"
-#include "ledcube/graphics/point.h"
+#include "ledcube/effect/way.h"
 
 namespace ledcube {
 namespace {
 
 using Settings = internal::SnakeSettings;
-
-constexpr uint8_t kWaysPerAxis{2u};
-constexpr uint8_t kWays{internal::kAxes * kWaysPerAxis};
-
-constexpr uint8_t WayAfter(uint8_t way) {
-  return ((way + 1u) < kWays) ? static_cast<uint8_t>(way + 1u) : uint8_t{0u};
-}
 
 constexpr bool IsSame(Voxel a, Voxel b) {
   return (a.x == b.x) && (a.y == b.y) && (a.z == b.z);
@@ -28,15 +21,6 @@ constexpr bool IsSame(Voxel a, Voxel b) {
 }  // namespace
 
 namespace internal {
-
-Voxel NextOn(uint8_t way, Voxel from) {
-  Point point{PointOf(from)};
-  uint8_t& coordinate{point[way / kWaysPerAxis]};
-  bool const upward{(way % kWaysPerAxis) == 0u};
-  coordinate =
-      static_cast<uint8_t>(upward ? (coordinate + 1u) : (coordinate - 1u));
-  return Voxel{point[0u], point[1u], point[2u]};
-}
 
 bool IsFree(SnakeBody const& body, Voxel voxel) {
   if (!IsInside(voxel)) {
@@ -51,14 +35,9 @@ bool IsFree(SnakeBody const& body, Voxel voxel) {
 }
 
 uint8_t FreeWayFrom(uint8_t way, SnakeBody const& body) {
-  uint8_t tried{way};
-  for (uint_fast8_t i{0u}; i < kWays; i++) {
-    if (IsFree(body, NextOn(tried, body[0u]))) {
-      return tried;
-    }
-    tried = WayAfter(tried);
-  }
-  return way;
+  uint8_t const free_way{FirstFreeWay(
+      way, body[0u], [&body](Voxel voxel) { return IsFree(body, voxel); })};
+  return (free_way < kWays) ? free_way : way;
 }
 
 SnakeBody MovedOn(uint8_t way, SnakeBody const& body) {
@@ -81,7 +60,8 @@ Snake::Snake(uint16_t milliseconds_per_step)
 void Snake::Step() {
   bool const turns{internal::EffectRandom().Below(Settings::kTurnsOneIn) == 0u};
   if (turns || !internal::IsFree(body_, internal::NextOn(way_, body_[0u]))) {
-    auto const way{static_cast<uint8_t>(internal::EffectRandom().Below(kWays))};
+    auto const way{
+        static_cast<uint8_t>(internal::EffectRandom().Below(internal::kWays))};
     way_ = internal::FreeWayFrom(way, body_);
   }
   body_ = internal::MovedOn(way_, body_);
