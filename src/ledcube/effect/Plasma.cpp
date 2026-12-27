@@ -43,7 +43,8 @@ uint8_t RowThrough(Voxel start, uint8_t phase) {
     auto const diagonal{
         static_cast<uint8_t>((kAngleAlongTheDiagonal * from_the_corner) +
                              (kPassesAlongTheDiagonal * phase))};
-    auto const sum{across + Sine(along_x) + Sine(diagonal)};
+    auto const sum{
+        static_cast<int_fast16_t>(across + Sine(along_x) + Sine(diagonal))};
     return (sum > -int16_t{Settings::kThickness}) &&
            (sum < int16_t{Settings::kThickness});
   });

@@ -43,7 +43,7 @@ struct PlasmaSettings {
  *        billows, bends and tears.
  *
  * Four waves of different lengths run through the cube, one along each axis and
- * one along its diagonal, each at a speed of its own; a voxel is lit where
+ * one along its diagonal, one of them against the others; a voxel is lit where
  * their sum is near 0. The waves are back where they started after a round of
  * 10.24 s. An animation for a Player. 3 bytes of RAM. In flash Sine() with its
  * table of 65 bytes, unless the sketch has it.

@@ -38,8 +38,8 @@ Wave WaveAt(uint8_t coordinate, uint8_t wandered) {
  * Half the product of `sine` and `cosine`, at most 8064 either way, so that the
  * sum of three, at most 24192, stays within an int of 16 bits (T-19).
  */
-int_fast16_t HalfProduct(int8_t sine, int8_t cosine) {
-  return static_cast<int_fast16_t>((sine * cosine) / 2);
+int16_t HalfProduct(int8_t sine, int8_t cosine) {
+  return static_cast<int16_t>((sine * cosine) / 2);
 }
 
 // The voxels of the row through `start` that the surface lights at `phase`.
@@ -47,11 +47,12 @@ uint8_t RowThrough(Voxel start, uint8_t phase) {
   Wave const y{WaveAt(start.y, static_cast<uint8_t>(kRoundsAlongY * phase))};
   Wave const z{WaveAt(start.z, static_cast<uint8_t>(kRoundsAlongZ * phase))};
   // The same along the row.
-  int_fast16_t const across{HalfProduct(y.sine, z.cosine)};
+  int16_t const across{HalfProduct(y.sine, z.cosine)};
   return internal::RowWhere([y, z, across, phase](uint8_t place) {
     Wave const x{WaveAt(place, static_cast<uint8_t>(kRoundsAlongX * phase))};
-    auto const sum{across + HalfProduct(x.sine, y.cosine) +
-                   HalfProduct(z.sine, x.cosine)};
+    auto const sum{static_cast<int_fast16_t>(across +
+                                             HalfProduct(x.sine, y.cosine) +
+                                             HalfProduct(z.sine, x.cosine))};
     return (sum > -int16_t{Settings::kThickness}) &&
            (sum < int16_t{Settings::kThickness});
   });
