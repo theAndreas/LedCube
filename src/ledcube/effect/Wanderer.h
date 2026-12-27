@@ -24,6 +24,9 @@ namespace internal {
  */
 class Wanderer {
  public:
+  // Starts in the corner at 0, 0, 0, for an array of them.
+  constexpr Wanderer() = default;
+
   // Starts at `start`, on its way up along x. Pre: `start` lies within the
   // cube.
   explicit constexpr Wanderer(Voxel start) : place_{PointOf(start)} {}
@@ -36,7 +39,7 @@ class Wanderer {
   Voxel place() const;
 
  private:
-  Point place_;
+  Point place_{};
   // The index of the axis it moves along, as Axis numbers them.
   uint8_t axis_{0u};
   bool upward_{true};

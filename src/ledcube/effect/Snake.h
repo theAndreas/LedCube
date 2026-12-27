@@ -39,12 +39,7 @@ struct SnakeSettings {
 // The voxels of a snake, its head first and its tail last.
 using SnakeBody = utl::array<Voxel, SnakeSettings::kLength>;
 
-/*
- * The voxel next to `from` on `way`, 0 to 5: up and down along x, then along
- * y, then along z. Beyond the cube a coordinate is above 7, below 0 as well,
- * as it wraps around.
- */
-Voxel NextOn(uint8_t way, Voxel from);
+// The ways are those of NextOn() of way.h.
 
 // Whether the head of `body` can go to `voxel`: it lies within the cube, and
 // the snake not on it, but for the tail, which moves away meanwhile.

@@ -8,6 +8,7 @@
 #include <utl/bit.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/life.h"
 #include "ledcube/effect/random.h"
 #include "ledcube/graphics/rows.h"
 
@@ -16,15 +17,6 @@ namespace {
 
 using Settings = internal::LifeHistorySettings;
 using Bits = utl::Bit<uint8_t>;
-
-// A cell's row or column and the one on each side of it.
-constexpr uint8_t kAcross{3u};
-
-// The coordinate `offset` - 1 from `coordinate`, wrapping around the edges.
-uint8_t Beside(uint8_t coordinate, uint_fast8_t offset) {
-  return static_cast<uint8_t>((coordinate + kLastCoordinate + offset) %
-                              kLedsPerSide);
-}
 
 }  // namespace
 

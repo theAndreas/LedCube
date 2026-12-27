@@ -17,8 +17,10 @@
 #include "ledcube/animation/Playlist.h"
 #include "ledcube/animation/Transition.h"
 #include "ledcube/effect/BouncingPlane.h"
+#include "ledcube/effect/Crystal.h"
 #include "ledcube/effect/Dice.h"
 #include "ledcube/effect/Lightning.h"
+#include "ledcube/effect/Pipes.h"
 #include "ledcube/effect/Pong.h"
 #include "ledcube/effect/Rain.h"
 #include "ledcube/effect/SettlingSnow.h"
@@ -225,6 +227,44 @@ TEST_F(PlayingEffectsTest, PlaysPongWithinTheTimeTheDocumentationGives) {
 }
 
 /*!
+ * Test that the crystal, whose end docs/effects.md gives as one of chance, is
+ * done within it, at most 16 s, and not before 4 s: seeded with 1, it grows in
+ * time.
+ */
+TEST_F(PlayingEffectsTest, GrowsTheCrystalWithinTheTimeTheDocumentationGives) {
+  Board board;
+  Start(board);
+  Player<Crystal> player;
+  player.Start<Crystal>();
+
+  Play(board, player, 4000u);
+  bool const done_before{player.IsDone()};
+  Play(board, player, 12000u);
+
+  EXPECT_FALSE(done_before);
+  EXPECT_TRUE(player.IsDone());
+}
+
+/*!
+ * Test that the pipes, whose end docs/effects.md gives as one of chance, are
+ * done within it, at most 15 s, and not before 11 s: seeded with 1, they fill
+ * the cube in time.
+ */
+TEST_F(PlayingEffectsTest, GrowsThePipesWithinTheTimeTheDocumentationGives) {
+  Board board;
+  Start(board);
+  Player<Pipes> player;
+  player.Start<Pipes>();
+
+  Play(board, player, 11000u);
+  bool const done_before{player.IsDone()};
+  Play(board, player, 4000u);
+
+  EXPECT_FALSE(done_before);
+  EXPECT_TRUE(player.IsDone());
+}
+
+/*!
  * Test that the playlist of examples/Effects, played from its loop(), plays
  * its effects in turn, each after its transition.
  *
@@ -303,7 +343,7 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
  */
 TEST_F(PlayingEffectsTest, PlaysTheShowOfMoreEffectsInTurn) {
   // The table of examples/MoreEffects.
-  static constexpr utl::array<PlaylistEntry, 36> kMoreEffectsShow PROGMEM{
+  static constexpr utl::array<PlaylistEntry, 41> kMoreEffectsShow PROGMEM{
       {{0u, 8u, 0u, Transition::kDissolve, 5u},
        {1u, 8u, 0u, Transition::kWipeUp, 5u},
        {2u, 0u, 1u, Transition::kDissolve, 5u},
@@ -339,7 +379,12 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfMoreEffectsInTurn) {
        {32u, 10u, 0u, Transition::kWipeAlongX, 5u},
        {33u, 10u, 0u, Transition::kDissolve, 5u},
        {34u, 0u, 2u, Transition::kWipeUp, 5u},
-       {35u, 12u, 0u, Transition::kDissolve, 5u}}};
+       {35u, 12u, 0u, Transition::kDissolve, 5u},
+       {36u, 12u, 0u, Transition::kDissolve, 5u},
+       {37u, 0u, 1u, Transition::kWipeAlongY, 5u},
+       {38u, 0u, 2u, Transition::kDissolve, 5u},
+       {39u, 0u, 1u, Transition::kWipeUp, 5u},
+       {40u, 20u, 0u, Transition::kDissolve, 5u}}};
   Board board;
   Start(board);
   MoreEffectsShow show{utl::flash_span<PlaylistEntry>{kMoreEffectsShow}};

@@ -8,26 +8,13 @@
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Animation.h"
+#include "ledcube/effect/way.h"
 #include "test/support/fixtures/unit/ledcube/effect/SnakeFixture.h"
 #include "test/support/frames.h"
 #include "test/support/stepping.h"
 
 namespace ledcube {
 namespace {
-
-/*!
- * Test that the ways lead up and down along x, then y, then z.
- */
-TEST(SnakeWayTest, LeadsToEachNeighbour) {
-  Voxel const from{3u, 4u, 5u};
-
-  EXPECT_EQ(internal::NextOn(0u, from).x, 4u);
-  EXPECT_EQ(internal::NextOn(1u, from).x, 2u);
-  EXPECT_EQ(internal::NextOn(2u, from).y, 5u);
-  EXPECT_EQ(internal::NextOn(3u, from).y, 3u);
-  EXPECT_EQ(internal::NextOn(4u, from).z, 6u);
-  EXPECT_EQ(internal::NextOn(5u, from).z, 4u);
-}
 
 /*!
  * Test that a voxel beyond the cube is not free, neither above 7 nor below 0,
