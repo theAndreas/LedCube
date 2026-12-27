@@ -111,17 +111,34 @@ TEST(MessageCatalogTest, FindsNoNameOfAValueBeyondThem) {
 
 /*!
  * Test that the effect is named by one name for each effect of the firmware,
- * the first and the last of examples/Effects and the last the firmware has of
+ * the first and the last of examples/Effects and the last of
  * examples/MoreEffects in their places.
  */
 TEST(MessageCatalogTest, NamesEachEffectOfTheFirmware) {
   Option const& effect{EffectOption()};
 
   EXPECT_EQ(effect.value_names.size(), firmware::kEffects);
-  EXPECT_EQ(effect.maximum, 65u);
+  EXPECT_EQ(effect.maximum, 73u);
   EXPECT_EQ(effect.value_names[0], "Sine wave");
   EXPECT_EQ(effect.value_names[37], "Spinning slab");
+  EXPECT_EQ(effect.value_names[73], "Radar");
+}
+
+/*!
+ * Test that the effects after the Hilbert curve are named in the order of
+ * examples/MoreEffects, each at its own number, so that no two are swapped.
+ */
+TEST(MessageCatalogTest, NamesTheLastEffectsInTheirOrder) {
+  Option const& effect{EffectOption()};
+
   EXPECT_EQ(effect.value_names[65], "Hilbert curve");
+  EXPECT_EQ(effect.value_names[66], "Fireworks");
+  EXPECT_EQ(effect.value_names[67], "Snake");
+  EXPECT_EQ(effect.value_names[68], "Metaballs");
+  EXPECT_EQ(effect.value_names[69], "Starfield");
+  EXPECT_EQ(effect.value_names[70], "Orbiting balls");
+  EXPECT_EQ(effect.value_names[71], "Twisting surface");
+  EXPECT_EQ(effect.value_names[72], "Sorted columns");
 }
 
 /*!

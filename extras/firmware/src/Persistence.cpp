@@ -26,8 +26,9 @@ constexpr uint16_t kMagic{0x4C43u};
  *   1  the first layout
  *   2  the speeds of 66 effects, no longer 38
  *   3  a CRC of 16 bits, no longer a sum of 8
+ *   4  the speeds of 74 effects, no longer 66
  */
-constexpr uint8_t kVersion{3u};
+constexpr uint8_t kVersion{4u};
 
 // Where avr-libc begins its CRC, so that zeros at the front count too.
 constexpr uint16_t kCrcStart{0xFFFFu};

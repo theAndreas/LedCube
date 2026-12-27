@@ -6,6 +6,7 @@
 #include <gtest/gtest.h>
 #include <stdint.h>
 
+#include <set>
 #include <tuple>
 #include <utility>
 
@@ -23,6 +24,28 @@ namespace {
  */
 TEST_F(FirmwareTest, StartsEachEffectAtItsOwnTime) {
   EXPECT_TRUE(StartAtTheirOwnTimes(std::make_index_sequence<kEffects>{}));
+}
+
+/*!
+ * Test that the show plays the eight effects from the fireworks, 66, to the
+ * radar, 73, and after them each of the five texts and both clocks, 74 to 80.
+ */
+TEST_F(FirmwareTest, PlaysTheLastEffectsTheTextsAndTheClocksInTheShow) {
+  std::set<uint8_t> const shown{NumbersOfTheShow()};
+
+  EXPECT_EQ(CountWithin(shown, 66u, 73u), 8u);
+  EXPECT_EQ(CountWithin(shown, 74u, 80u), 7u);
+}
+
+/*!
+ * Test that the show plays no animation twice and none beyond the last, so
+ * that no entry was left with the number another animation had before.
+ */
+TEST_F(FirmwareTest, PlaysEachAnimationOfTheShowOnce) {
+  std::set<uint8_t> const shown{NumbersOfTheShow()};
+
+  EXPECT_EQ(shown.size(), 64u);
+  EXPECT_EQ(CountWithin(shown, 0u, 80u), 64u);
 }
 
 /*!
