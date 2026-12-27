@@ -47,7 +47,7 @@ struct Petal {
 
 // `voxels` times `wave`, a sine or cosine of an angle of the first quarter,
 // rounded.
-uint8_t PartOf(uint_fast8_t voxels, int8_t wave) {
+uint8_t PartOf(uint8_t voxels, int8_t wave) {
   return static_cast<uint8_t>(((voxels * wave) + (internal::kWavePeak / 2)) /
                               internal::kWavePeak);
 }
@@ -57,7 +57,7 @@ void DrawPetal(Frame& frame, Petal petal) {
     auto const across{static_cast<uint8_t>(2u * voxel)};
     auto const diameter{
         static_cast<uint8_t>(PartOf(across, Cosine(petal.raised)) + 1u)};
-    uint8_t const up{PartOf(voxel, Sine(petal.raised))};
+    uint8_t const up{PartOf(static_cast<uint8_t>(voxel), Sine(petal.raised))};
     frame.SetVoxel(ToCoordinateOnACircle(Cosine(petal.angle), diameter),
                    ToCoordinateOnACircle(Sine(petal.angle), diameter),
                    static_cast<uint8_t>(petal.z + up));
