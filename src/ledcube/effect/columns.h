@@ -3,13 +3,16 @@
 
 /*!
  * \file
- * \brief ForEachColumn(), a visit to each column of the cube.
+ * \brief ForEachColumn(), a visit to each column of the cube, and
+ *        LowestLayers(), a column filled up to a height.
  */
 
 #ifndef LEDCUBE_SRC_LEDCUBE_EFFECT_COLUMNS_H_
 #define LEDCUBE_SRC_LEDCUBE_EFFECT_COLUMNS_H_
 
+#include <Utl.h>
 #include <stdint.h>
+#include <utl/bit.h>
 
 #include "ledcube/Frame.h"
 
@@ -25,6 +28,12 @@ void ForEachColumn(Visit visit) {
       visit(Voxel{static_cast<uint8_t>(x), static_cast<uint8_t>(y), 0u});
     }
   }
+}
+
+// The lowest `height` voxels of a column, 0 to 8, as Frame::SetVoxelsZ() takes
+// them: the bit above them less one, in 16 bits for a height of 8.
+constexpr uint8_t LowestLayers(uint8_t height) {
+  return static_cast<uint8_t>(utl::Bit<uint16_t>::ToMask(height) - 1u);
 }
 
 }  // namespace internal

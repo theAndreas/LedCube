@@ -185,6 +185,11 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Fireworks` | a rocket that rises from a place of chance and bursts into 20 sparks, which fly apart as a sphere, slow down, sink and go out one after another | 1.44 s |
 | `ledcube::Snake` | a snake of eight voxels that wanders by itself, turns by chance and away from the walls and its own body, and draws in where it has curled up around its head | never |
 | `ledcube::Metaballs` | three balls that fly through the cube, flow into one another where they come close and part again | never |
+| `ledcube::Starfield` | twelve stars that come out of the middle of the back and fly to the front, ever faster outward; seen from the front | never |
+| `ledcube::OrbitingBalls` | three balls of 2 x 2 x 2 voxels that circle about one another round the middle, on a circle whose tilt turns | never |
+| `ledcube::TwistingSurface` | a surface of lines across the cube whose ends on the left and the right swing up and down apart, so that it twists as it waves | never |
+| `ledcube::SortedColumns` | the 64 columns, filled up to heights of chance, that change places with their neighbors until they stand as a staircase | 5.04 s |
+| `ledcube::Radar` | an upright beam that turns about the central axis, and ten targets at places of chance that glow for a while once it has hit them | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`

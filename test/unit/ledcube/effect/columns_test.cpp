@@ -30,5 +30,16 @@ TEST(ColumnsTest, VisitsEachColumnOnce) {
   EXPECT_EQ(LitLayers(visited), 0x01u);
 }
 
+/*!
+ * Test that a height of 0 lights nothing, one of 3 the lowest three voxels and
+ * one of 8 the whole column, whose mask takes more than a byte on its way.
+ */
+TEST(ColumnsTest, FillsAColumnUpToAHeight) {
+  static_assert(LowestLayers(3u) == 0x07u, "known when compiling");
+  EXPECT_EQ(LowestLayers(0u), 0x00u);
+  EXPECT_EQ(LowestLayers(3u), 0x07u);
+  EXPECT_EQ(LowestLayers(8u), 0xFFu);
+}
+
 }  // namespace
 }  // namespace ledcube::internal

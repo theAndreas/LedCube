@@ -3,7 +3,7 @@
 
 /*!
  * \file
- * \brief Drops, the falling drops that Rain and DigitalRain share.
+ * \brief Drops, the falling drops that Rain, DigitalRain and Starfield share.
  */
 
 #ifndef LEDCUBE_SRC_LEDCUBE_EFFECT_DROPS_H_
