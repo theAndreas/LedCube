@@ -20,6 +20,7 @@
 #include "ledcube/effect/Crystal.h"
 #include "ledcube/effect/Dice.h"
 #include "ledcube/effect/Lightning.h"
+#include "ledcube/effect/Maze.h"
 #include "ledcube/effect/Pipes.h"
 #include "ledcube/effect/Pong.h"
 #include "ledcube/effect/Rain.h"
@@ -265,6 +266,24 @@ TEST_F(PlayingEffectsTest, GrowsThePipesWithinTheTimeTheDocumentationGives) {
 }
 
 /*!
+ * Test that the maze, whose table gives 10 to 23 s, as chance has it, is
+ * searched within it: seeded with 1, not before 10 s, and by 23 s.
+ */
+TEST_F(PlayingEffectsTest, SearchesTheMazeWithinTheTimeTheDocumentationGives) {
+  Board board;
+  Start(board);
+  Player<Maze> player;
+  player.Start<Maze>();
+
+  Play(board, player, 10000u);
+  bool const done_before{player.IsDone()};
+  Play(board, player, 13000u);
+
+  EXPECT_FALSE(done_before);
+  EXPECT_TRUE(player.IsDone());
+}
+
+/*!
  * Test that the playlist of examples/Effects, played from its loop(), plays
  * its effects in turn, each after its transition.
  *
@@ -343,7 +362,7 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
  */
 TEST_F(PlayingEffectsTest, PlaysTheShowOfMoreEffectsInTurn) {
   // The table of examples/MoreEffects.
-  static constexpr utl::array<PlaylistEntry, 46> kMoreEffectsShow PROGMEM{
+  static constexpr utl::array<PlaylistEntry, 54> kMoreEffectsShow PROGMEM{
       {{0u, 8u, 0u, Transition::kDissolve, 5u},
        {1u, 8u, 0u, Transition::kWipeUp, 5u},
        {2u, 0u, 1u, Transition::kDissolve, 5u},
@@ -389,7 +408,15 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfMoreEffectsInTurn) {
        {42u, 12u, 0u, Transition::kWipeUp, 5u},
        {43u, 0u, 1u, Transition::kDissolve, 5u},
        {44u, 20u, 0u, Transition::kWipeAlongX, 5u},
-       {45u, 12u, 0u, Transition::kDissolve, 5u}}};
+       {45u, 12u, 0u, Transition::kDissolve, 5u},
+       {46u, 20u, 0u, Transition::kWipeUp, 5u},
+       {47u, 0u, 1u, Transition::kDissolve, 5u},
+       {48u, 15u, 0u, Transition::kWipeAlongX, 5u},
+       {49u, 16u, 0u, Transition::kDissolve, 5u},
+       {50u, 15u, 0u, Transition::kWipeUp, 5u},
+       {51u, 0u, 1u, Transition::kDissolve, 5u},
+       {52u, 15u, 0u, Transition::kWipeAlongY, 5u},
+       {53u, 18u, 0u, Transition::kDissolve, 5u}}};
   Board board;
   Start(board);
   MoreEffectsShow show{utl::flash_span<PlaylistEntry>{kMoreEffectsShow}};

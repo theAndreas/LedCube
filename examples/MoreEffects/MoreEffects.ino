@@ -32,7 +32,7 @@ namespace {
  * Those that run on and on for 8 to 20 s each, the others once to eight times,
  * each after a dissolve or a wipe of half a second.
  */
-constexpr utl::array<ledcube::PlaylistEntry, 46> kShow PROGMEM{
+constexpr utl::array<ledcube::PlaylistEntry, 54> kShow PROGMEM{
     {{0u, 8u, 0u, ledcube::Transition::kDissolve, 5u},
      {1u, 8u, 0u, ledcube::Transition::kWipeUp, 5u},
      {2u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
@@ -78,7 +78,15 @@ constexpr utl::array<ledcube::PlaylistEntry, 46> kShow PROGMEM{
      {42u, 12u, 0u, ledcube::Transition::kWipeUp, 5u},
      {43u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
      {44u, 20u, 0u, ledcube::Transition::kWipeAlongX, 5u},
-     {45u, 12u, 0u, ledcube::Transition::kDissolve, 5u}}};
+     {45u, 12u, 0u, ledcube::Transition::kDissolve, 5u},
+     {46u, 20u, 0u, ledcube::Transition::kWipeUp, 5u},
+     {47u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
+     {48u, 15u, 0u, ledcube::Transition::kWipeAlongX, 5u},
+     {49u, 16u, 0u, ledcube::Transition::kDissolve, 5u},
+     {50u, 15u, 0u, ledcube::Transition::kWipeUp, 5u},
+     {51u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
+     {52u, 15u, 0u, ledcube::Transition::kWipeAlongY, 5u},
+     {53u, 18u, 0u, ledcube::Transition::kDissolve, 5u}}};
 
 // Timer1 calls its Update() 800 times a second from Start() on, a layer each:
 // 100 frames a second.
@@ -98,7 +106,9 @@ ledcube::Playlist<
     ledcube::TwistingSurface, ledcube::SortedColumns, ledcube::Radar,
     ledcube::Bird, ledcube::Crystal, ledcube::Jellyfish, ledcube::Pipes,
     ledcube::LifeInSpace, ledcube::Plasma, ledcube::Gyroid, ledcube::Flower,
-    ledcube::Sandpile, ledcube::TorusKnot>
+    ledcube::Sandpile, ledcube::TorusKnot, ledcube::WaterSurface, ledcube::Maze,
+    ledcube::Snakes, ledcube::Tesseract, ledcube::BlackHole, ledcube::Volcano,
+    ledcube::Aquarium, ledcube::MorphingSolids>
     playlist{utl::flash_span<ledcube::PlaylistEntry>{kShow}};
 
 }  // namespace
