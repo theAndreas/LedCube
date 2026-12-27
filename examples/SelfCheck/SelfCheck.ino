@@ -226,16 +226,28 @@ uint8_t NextRowAtZ6() {
 }
 
 #if !LEDCUBE_USE_SPI
-// The counts of Timer1 a layer was lit last, from the interrupt of compare
-// match B that lit it to that at the top that darkened it.
+/*
+ * The counts of Timer1 a layer is lit, from the interrupt of compare match B
+ * that lights it to that at the top that darkens it. Timer0's interrupt of
+ * millis() is off meanwhile, as it would hold an edge back by its own time,
+ * where it fell on one. Pre: compare match B calls CountedLight().
+ */
 uint16_t LitTicks() {
   constexpr uint16_t kCountsPerLayer{20000u};
+  constexpr uint8_t kMillisInterrupt{utl::Bit<uint8_t>::ToMask(TOIE0)};
+  utl::Bit<uint8_t>::ClearBits(TIMSK0, kMillisInterrupt);
+  lights_counted = 0u;
+  while (lights_counted < 2u) {
+    // The first light and the top after it are measured with Timer0 off, and
+    // so is the second light, which takes the place of the first.
+  }
   uint16_t lit{0};
   uint16_t dark{0};
   ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
     lit = lit_at;
     dark = dark_at;
   }
+  utl::Bit<uint8_t>::SetBits(TIMSK0, kMillisInterrupt);
   return kCountsPerLayer - lit + dark;
 }
 
@@ -718,8 +730,7 @@ void setup() {
   uint8_t const lights{lights_counted};
   bool const each_layer{(lights >= 79u) && (lights <= 81u)};
   Check(each_layer, F("Timer1's second interrupt comes once a layer, dimmed"));
-  // Level 8 lights a layer 4270 counts of the 20000, 267 us. Timer0's
-  // interrupt of millis(), some 80 cycles, may hold either edge back by 80.
+  // Level 8 lights a layer 4270 counts of the 20000, 267 us.
   uint16_t const lit_at_eight{LitTicks()};
   bool const as_lit{(lit_at_eight >= 4190u) && (lit_at_eight <= 4350u)};
   Check(as_lit, F("Level 8 lights a layer 4270 counts of Timer1"));
