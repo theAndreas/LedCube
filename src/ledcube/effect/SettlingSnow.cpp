@@ -9,6 +9,7 @@
 #include <utl/bit.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/columns.h"
 #include "ledcube/effect/random.h"
 
 namespace ledcube {
@@ -216,11 +217,8 @@ void SettlingSnow::Draw(Frame& frame) const {
   frame.ClearVoxels();
   for (uint_fast8_t index{0u}; index < kColumns; index++) {
     auto const column{static_cast<uint8_t>(index)};
-    // The layers below the height, as the mask of the one at it less 1; of
-    // 16 bits, as a full column's is bit 8.
-    uint16_t const above{utl::Bit<uint16_t>::ToMask(pile_.HeightOf(column))};
-    auto const layers{static_cast<uint8_t>(above - 1u)};
-    frame.SetVoxelsZ(XOf(column), YOf(column), layers);
+    frame.SetVoxelsZ(XOf(column), YOf(column),
+                     internal::LowestLayers(pile_.HeightOf(column)));
   }
   // Before the first step the flakes lie nowhere; once the cube is full,
   // all wait above it.

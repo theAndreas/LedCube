@@ -5,10 +5,10 @@
 
 #include <Utl.h>
 #include <stdint.h>
-#include <utl/bit.h>
 #include <utl/min_max.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/columns.h"
 #include "ledcube/effect/random.h"
 #include "ledcube/math/Xorshift32.h"
 
@@ -57,10 +57,7 @@ void Equalizer::Draw(Frame& frame) const {
   for (uint_fast8_t bar{0u}; bar < kBars; bar++) {
     auto const x{static_cast<uint8_t>((bar % kBarsAlongX) * kWidth)};
     auto const y{static_cast<uint8_t>((bar / kBarsAlongX) * kWidth)};
-    // The lowest `height` layers: the bit above them less one, in 16 bits
-    // for a height of 8.
-    auto const above{utl::Bit<uint16_t>::ToMask(heights_[bar])};
-    auto const column{static_cast<uint8_t>(above - 1u)};
+    uint8_t const column{internal::LowestLayers(heights_[bar])};
     frame.SetVoxelsZ(x, y, column);
     frame.SetVoxelsZ(static_cast<uint8_t>(x + 1u), y, column);
     frame.SetVoxelsZ(x, static_cast<uint8_t>(y + 1u), column);
