@@ -22,7 +22,9 @@
 #include <algorithm>
 #include <array>
 #include <initializer_list>
+#include <iterator>
 #include <memory>
+#include <set>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -34,6 +36,7 @@
 #include "extras/firmware/src/Show.h"
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
+#include "ledcube/animation/Playlist.h"
 #include "test/support/fakes/CubeFake.h"
 
 namespace firmware {
@@ -193,6 +196,22 @@ bool StartAtTheirOwnTimes(std::index_sequence<Numbers...> /*numbers*/) {
   return std::equal(own.begin(), own.end(),
                     kDefaultSettings.effect_speeds.begin(),
                     kDefaultSettings.effect_speeds.end());
+}
+
+// The numbers of the animations the show plays, each once.
+inline std::set<uint8_t> NumbersOfTheShow() {
+  std::set<uint8_t> numbers;
+  for (ledcube::PlaylistEntry const& entry : kShow) {
+    numbers.insert(entry.animation);
+  }
+  return numbers;
+}
+
+// How many of `numbers` lie from `first` to `last`.
+inline size_t CountWithin(std::set<uint8_t> const& numbers, uint8_t first,
+                          uint8_t last) {
+  return static_cast<size_t>(
+      std::distance(numbers.lower_bound(first), numbers.upper_bound(last)));
 }
 
 // Whether any voxel of `frame` is lit.
