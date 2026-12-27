@@ -13,6 +13,7 @@
 
 #include "ledcube/animation/Playlist.h"
 #include "ledcube/effect/Atom.h"
+#include "ledcube/effect/Bird.h"
 #include "ledcube/effect/BitPatterns.h"
 #include "ledcube/effect/BouncingBall.h"
 #include "ledcube/effect/BouncingBox.h"
@@ -22,6 +23,7 @@
 #include "ledcube/effect/CirclingArrow.h"
 #include "ledcube/effect/CornerCubes.h"
 #include "ledcube/effect/CosineSurface.h"
+#include "ledcube/effect/Crystal.h"
 #include "ledcube/effect/DiagonalPlane.h"
 #include "ledcube/effect/Dice.h"
 #include "ledcube/effect/DigitalRain.h"
@@ -40,7 +42,9 @@
 #include "ledcube/effect/Helix.h"
 #include "ledcube/effect/HilbertCurve.h"
 #include "ledcube/effect/Hourglass.h"
+#include "ledcube/effect/Jellyfish.h"
 #include "ledcube/effect/LifeHistory.h"
+#include "ledcube/effect/LifeInSpace.h"
 #include "ledcube/effect/Lightning.h"
 #include "ledcube/effect/LissajousTrail.h"
 #include "ledcube/effect/LoopingBall.h"
@@ -49,6 +53,7 @@
 #include "ledcube/effect/NewtonsCradle.h"
 #include "ledcube/effect/OrbitingBalls.h"
 #include "ledcube/effect/PendulumWave.h"
+#include "ledcube/effect/Pipes.h"
 #include "ledcube/effect/Pong.h"
 #include "ledcube/effect/PressedVoxels.h"
 #include "ledcube/effect/PulsingCube.h"
@@ -111,10 +116,11 @@ class Show {
       CornerCubes, NewtonsCradle, Atom, ChristmasTree, SpinningSmiley,
       CirclingArrow, WanderingLine, Ripples, SidewaysWave, LissajousTrail,
       HilbertCurve, Fireworks, Snake, Metaballs, Starfield, OrbitingBalls,
-      TwistingSurface, SortedColumns, Radar>;
+      TwistingSurface, SortedColumns, Radar, Bird, Crystal, Jellyfish, Pipes,
+      LifeInSpace>;
 
   // What it plays, in this order.
-  static utl::array<PlaylistEntry, 75> const kEntries;
+  static utl::array<PlaylistEntry, 80> const kEntries;
 
   Show();
 

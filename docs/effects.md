@@ -190,6 +190,11 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::TwistingSurface` | a surface of lines across the cube whose ends on the left and the right swing up and down apart, so that it twists as it waves | never |
 | `ledcube::SortedColumns` | the 64 columns, filled up to heights of chance, that change places with their neighbors until they stand as a staircase | 5.04 s |
 | `ledcube::Radar` | an upright beam that turns about the central axis, and ten targets at places of chance that glow for a while once it has hit them | never |
+| `ledcube::Bird` | a bird that beats its wings and circles in the middle of the cube | never |
+| `ledcube::Crystal` | a crystal that grows from a seed in the middle: points wander in from the faces and stick where they touch it | by chance, 4 to 16 s, mostly some 8 s |
+| `ledcube::Jellyfish` | a jellyfish whose bell pulses, so that it swims up through the cube, its tentacles trailing behind | 8.32 s |
+| `ledcube::Pipes` | pipes that grow through the cube one after another, with bends and without touching, until no room is left | by chance, 11 to 15 s |
+| `ledcube::LifeInSpace` | the Game of Life in three dimensions, by the rule 4555 of Carter Bays; it starts anew where life has died out or stands still, and after 60 generations at the latest | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`
