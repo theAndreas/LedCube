@@ -40,16 +40,24 @@ uint8_t FreeWayFrom(uint8_t way, SnakeBody const& body) {
   return (free_way < kWays) ? free_way : way;
 }
 
-SnakeBody MovedOn(uint8_t way, SnakeBody const& body) {
+SnakeBody MovedTo(Voxel head, SnakeBody const& body) {
   SnakeBody moved{body};
   for (uint_fast8_t i{1u}; i < Settings::kLength; i++) {
     moved[i] = body[i - 1u];
   }
-  Voxel const ahead{NextOn(way, body[0u])};
-  if (IsFree(body, ahead)) {
-    moved[0u] = ahead;
-  }
+  moved[0u] = head;
   return moved;
+}
+
+SnakeBody MovedOn(uint8_t way, SnakeBody const& body) {
+  Voxel const ahead{NextOn(way, body[0u])};
+  return MovedTo(IsFree(body, ahead) ? ahead : body[0u], body);
+}
+
+void DrawSnake(Frame& frame, SnakeBody const& body) {
+  for (Voxel const& voxel : body) {
+    frame.SetVoxel(voxel.x, voxel.y, voxel.z);
+  }
 }
 
 }  // namespace internal
@@ -69,9 +77,7 @@ void Snake::Step() {
 
 void Snake::Draw(Frame& frame) const {
   frame.ClearVoxels();
-  for (Voxel const& voxel : body_) {
-    frame.SetVoxel(voxel.x, voxel.y, voxel.z);
-  }
+  internal::DrawSnake(frame, body_);
 }
 
 }  // namespace ledcube

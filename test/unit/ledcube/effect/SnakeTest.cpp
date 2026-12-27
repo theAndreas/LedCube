@@ -116,6 +116,35 @@ TEST(SnakeWayTest, DrawsInUntilAWayIsFree) {
 }
 
 /*!
+ * Test that the head goes where it is told, the body behind it, and that the
+ * snake draws in where it is told to stay.
+ */
+TEST(SnakeWayTest, MovesItsHeadToAVoxel) {
+  internal::SnakeBody const moved{
+      internal::MovedTo(Voxel{7u, 3u, 4u}, kStraight)};
+  internal::SnakeBody const stayed{internal::MovedTo(kStraight[0u], kStraight)};
+
+  EXPECT_EQ(moved[0].z, 4u);
+  EXPECT_EQ(moved[1].x, 7u);
+  EXPECT_EQ(moved[7].x, 1u);
+  EXPECT_EQ(stayed[0].x, 7u);
+  EXPECT_EQ(stayed[1].x, 7u);
+}
+
+/*!
+ * Test that each voxel of a snake is lit, beside those the frame held.
+ */
+TEST(SnakeWayTest, DrawsItsVoxels) {
+  Frame frame;
+  frame.SetVoxel(0u, 0u, 0u);
+
+  internal::DrawSnake(frame, kStraight);
+
+  EXPECT_EQ(frame.GetVoxelsX(3u, 3u), 0xFFu);
+  EXPECT_EQ(CountLit(frame), 9u);
+}
+
+/*!
  * Test that Snake has the members a Player calls, of the types Animation.h
  * names, as the compiler checks.
  */

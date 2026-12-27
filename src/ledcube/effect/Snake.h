@@ -49,12 +49,19 @@ bool IsFree(SnakeBody const& body, Voxel voxel);
 // it can go none, as the snake has curled up around its head.
 uint8_t FreeWayFrom(uint8_t way, SnakeBody const& body);
 
+// `body` a step later: its head at `head`, and each voxel behind where the one
+// before it was, so that it draws in where the head stays.
+SnakeBody MovedTo(Voxel head, SnakeBody const& body);
+
 /*
  * `body` a step later: its head a voxel on `way`, and each voxel behind where
  * the one before it was. Where the way is not free the head stays, so that the
  * body draws in and its tail frees a way.
  */
 SnakeBody MovedOn(uint8_t way, SnakeBody const& body);
+
+// Lights the voxels of `body` on `frame`.
+void DrawSnake(Frame& frame, SnakeBody const& body);
 
 }  // namespace internal
 /*! \endcond */
