@@ -24,7 +24,7 @@ Voxel SeenFromTheFront(Voxel star) {
   auto const seen{[distance](uint8_t aim) {
     auto const from_middle{static_cast<int_fast16_t>(
         Settings::kViewer * internal::HalfVoxelsFromCenter(aim))};
-    int_fast16_t const from_edge{(kLedsPerSide * distance) + from_middle};
+    auto const from_edge{(kLedsPerSide * distance) + from_middle};
     return static_cast<uint8_t>(from_edge / (2 * distance));
   }};
   return Voxel{star.z, seen(star.x), seen(star.y)};
