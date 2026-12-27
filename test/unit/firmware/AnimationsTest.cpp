@@ -27,25 +27,15 @@ TEST_F(FirmwareTest, StartsEachEffectAtItsOwnTime) {
 }
 
 /*!
- * Test that the show plays the eight effects from the fireworks, 66, to the
- * radar, 73, and after them each of the five texts and both clocks, 74 to 80.
+ * Test that the show plays each effect, text and clock once, and names none
+ * beyond the last.
  */
-TEST_F(FirmwareTest, PlaysTheLastEffectsTheTextsAndTheClocksInTheShow) {
+TEST_F(FirmwareTest, PlaysEachAnimationInTheShowOnce) {
   std::set<uint8_t> const shown{NumbersOfTheShow()};
 
-  EXPECT_EQ(CountWithin(shown, 66u, 73u), 8u);
-  EXPECT_EQ(CountWithin(shown, 74u, 80u), 7u);
-}
-
-/*!
- * Test that the show plays no animation twice and none beyond the last, so
- * that no entry was left with the number another animation had before.
- */
-TEST_F(FirmwareTest, PlaysEachAnimationOfTheShowOnce) {
-  std::set<uint8_t> const shown{NumbersOfTheShow()};
-
-  EXPECT_EQ(shown.size(), 64u);
-  EXPECT_EQ(CountWithin(shown, 0u, 80u), 64u);
+  EXPECT_EQ(kShow.size(), kAnimations);
+  EXPECT_EQ(shown.size(), kAnimations);
+  EXPECT_EQ(*shown.rbegin(), kAnimations - 1u);
 }
 
 /*!

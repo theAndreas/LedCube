@@ -8,9 +8,12 @@
 
 #include <avr/pgmspace.h>
 #include <gtest/gtest.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <utl/array.h>
 #include <utl/status.h>
+
+#include <utility>
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Playlist.h"
@@ -139,37 +142,33 @@ constexpr utl::array<PlaylistEntry, 33> kThirtyThree PROGMEM{
      {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u},
      {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}}};
 
+// The entry at `position` of `size`: a second of animation 0, the last alone of
+// animation 1.
+constexpr PlaylistEntry LastAlone(size_t position, size_t size) {
+  return PlaylistEntry{
+      static_cast<uint8_t>(((position + 1u) == size) ? 1u : 0u), 1u, 0u};
+}
+
+template <size_t... Positions>
+constexpr utl::array<PlaylistEntry, sizeof...(Positions)> TableWithTheLastAlone(
+    std::index_sequence<Positions...> /*positions*/) {
+  return {{LastAlone(Positions, sizeof...(Positions))...}};
+}
+
+// Of a second each, the four animations in turn.
+template <size_t... Positions>
+constexpr utl::array<PlaylistEntry, sizeof...(Positions)> TableOfTheFourInTurn(
+    std::index_sequence<Positions...> /*positions*/) {
+  return {{PlaylistEntry{static_cast<uint8_t>(Positions % 4u), 1u, 0u}...}};
+}
+
 // As many entries as a shuffle takes, the last alone of animation 1.
-constexpr utl::array<PlaylistEntry, 64> kSixtyFour PROGMEM{
-    {{0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u},
-     {0u, 1u, 0u}, {0u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u}}};
+constexpr utl::array<PlaylistEntry, 128> kMostEntries PROGMEM{
+    TableWithTheLastAlone(std::make_index_sequence<128>{})};
 
 // One entry more than a shuffle takes, the four in turn.
-constexpr utl::array<PlaylistEntry, 65> kSixtyFive PROGMEM{
-    {{0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u},
-     {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u},
-     {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u},
-     {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u},
-     {0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u},
-     {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u},
-     {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u},
-     {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u},
-     {0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u},
-     {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u},
-     {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u},
-     {3u, 1u, 0u}, {0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u},
-     {0u, 1u, 0u}, {1u, 1u, 0u}, {2u, 1u, 0u}, {3u, 1u, 0u}, {0u, 1u, 0u}}};
+constexpr utl::array<PlaylistEntry, 129> kOneTooMany PROGMEM{
+    TableOfTheFourInTurn(std::make_index_sequence<129>{})};
 
 // Entry 3 names an animation the playlist has not.
 constexpr utl::array<PlaylistEntry, 4> kFourWithOneNotGiven PROGMEM{
