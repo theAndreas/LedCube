@@ -119,7 +119,15 @@ constexpr utl::array<std::string_view, firmware::kEffects> kEffectNames{
     "Gyroid",
     "Flower",
     "Sandpile",
-    "Torus knot"};
+    "Torus knot",
+    "Water surface",
+    "Maze",
+    "Snakes",
+    "Tesseract",
+    "Black hole",
+    "Volcano",
+    "Aquarium",
+    "Morphing solids"};
 
 constexpr utl::array<std::string_view, firmware::kTextKinds> kKindNames{
     "Scrolling", "Flying", "Circling", "Turning", "Arriving"};

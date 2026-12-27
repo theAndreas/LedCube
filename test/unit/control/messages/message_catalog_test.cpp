@@ -118,10 +118,10 @@ TEST(MessageCatalogTest, NamesEachEffectOfTheFirmware) {
   Option const& effect{EffectOption()};
 
   EXPECT_EQ(effect.value_names.size(), firmware::kEffects);
-  EXPECT_EQ(effect.maximum, 83u);
+  EXPECT_EQ(effect.maximum, 91u);
   EXPECT_EQ(effect.value_names[0], "Sine wave");
   EXPECT_EQ(effect.value_names[37], "Spinning slab");
-  EXPECT_EQ(effect.value_names[83], "Torus knot");
+  EXPECT_EQ(effect.value_names[91], "Morphing solids");
 }
 
 /*!
@@ -148,6 +148,14 @@ TEST(MessageCatalogTest, NamesTheLastEffectsInTheirOrder) {
   EXPECT_EQ(effect.value_names[80], "Gyroid");
   EXPECT_EQ(effect.value_names[81], "Flower");
   EXPECT_EQ(effect.value_names[82], "Sandpile");
+  EXPECT_EQ(effect.value_names[83], "Torus knot");
+  EXPECT_EQ(effect.value_names[84], "Water surface");
+  EXPECT_EQ(effect.value_names[85], "Maze");
+  EXPECT_EQ(effect.value_names[86], "Snakes");
+  EXPECT_EQ(effect.value_names[87], "Tesseract");
+  EXPECT_EQ(effect.value_names[88], "Black hole");
+  EXPECT_EQ(effect.value_names[89], "Volcano");
+  EXPECT_EQ(effect.value_names[90], "Aquarium");
 }
 
 /*!
