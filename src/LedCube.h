@@ -49,9 +49,11 @@
 #include "ledcube/effect/FillingPlanes.h"     // IWYU pragma: export
 #include "ledcube/effect/Fire.h"              // IWYU pragma: export
 #include "ledcube/effect/Fireworks.h"         // IWYU pragma: export
+#include "ledcube/effect/Flower.h"            // IWYU pragma: export
 #include "ledcube/effect/FoldingPlane.h"      // IWYU pragma: export
 #include "ledcube/effect/Fountain.h"          // IWYU pragma: export
 #include "ledcube/effect/GrowingBox.h"        // IWYU pragma: export
+#include "ledcube/effect/Gyroid.h"            // IWYU pragma: export
 #include "ledcube/effect/Heartbeat.h"         // IWYU pragma: export
 #include "ledcube/effect/Helix.h"             // IWYU pragma: export
 #include "ledcube/effect/HilbertCurve.h"      // IWYU pragma: export
@@ -68,6 +70,7 @@
 #include "ledcube/effect/OrbitingBalls.h"     // IWYU pragma: export
 #include "ledcube/effect/PendulumWave.h"      // IWYU pragma: export
 #include "ledcube/effect/Pipes.h"             // IWYU pragma: export
+#include "ledcube/effect/Plasma.h"            // IWYU pragma: export
 #include "ledcube/effect/Pong.h"              // IWYU pragma: export
 #include "ledcube/effect/PressedVoxels.h"     // IWYU pragma: export
 #include "ledcube/effect/PulsingCube.h"       // IWYU pragma: export
@@ -77,6 +80,7 @@
 #include "ledcube/effect/RandomFill.h"        // IWYU pragma: export
 #include "ledcube/effect/Ripples.h"           // IWYU pragma: export
 #include "ledcube/effect/RisingPyramid.h"     // IWYU pragma: export
+#include "ledcube/effect/Sandpile.h"          // IWYU pragma: export
 #include "ledcube/effect/SettlingSnow.h"      // IWYU pragma: export
 #include "ledcube/effect/SidewaysWave.h"      // IWYU pragma: export
 #include "ledcube/effect/SineWave.h"          // IWYU pragma: export
@@ -96,6 +100,7 @@
 #include "ledcube/effect/TippingPlane.h"      // IWYU pragma: export
 #include "ledcube/effect/TogglingPoint.h"     // IWYU pragma: export
 #include "ledcube/effect/Tornado.h"           // IWYU pragma: export
+#include "ledcube/effect/TorusKnot.h"         // IWYU pragma: export
 #include "ledcube/effect/TurningSlices.h"     // IWYU pragma: export
 #include "ledcube/effect/TurningWireframe.h"  // IWYU pragma: export
 #include "ledcube/effect/TwistedPlane.h"      // IWYU pragma: export

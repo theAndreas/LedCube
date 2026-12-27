@@ -37,10 +37,6 @@ uint8_t SinceHit(internal::RadarTarget target, uint8_t beam) {
   return static_cast<uint8_t>(beam - target.angle);
 }
 
-uint8_t DrawnBelow(uint32_t bound) {
-  return static_cast<uint8_t>(internal::EffectRandom().Below(bound));
-}
-
 }  // namespace
 
 namespace internal {
@@ -56,10 +52,11 @@ bool HasGoneOut(RadarTarget target, uint8_t beam) {
 
 RadarTarget TargetAheadOf(uint8_t beam) {
   // Not so far ahead that it would glow from a hit before.
-  uint8_t const ahead{DrawnBelow(kTurn - Settings::kGlow)};
+  uint8_t const ahead{internal::DrawnBelow(kTurn - Settings::kGlow)};
   auto const angle{static_cast<uint8_t>(beam + 1u + ahead)};
-  auto const diameter{static_cast<uint8_t>(kNarrowest + DrawnBelow(kCircles))};
-  return RadarTarget{angle, diameter, DrawnBelow(kLedsPerSide)};
+  auto const diameter{
+      static_cast<uint8_t>(kNarrowest + internal::DrawnBelow(kCircles))};
+  return RadarTarget{angle, diameter, internal::DrawnBelow(kLedsPerSide)};
 }
 
 }  // namespace internal

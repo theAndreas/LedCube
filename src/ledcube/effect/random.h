@@ -44,6 +44,9 @@ namespace internal {
 // The generator the random effects draw from, as SeedEffects() seeded it.
 Xorshift32& EffectRandom();
 
+// A number of chance from 0 to below `bound`. Pre: `bound` is 1 to 256.
+uint8_t DrawnBelow(uint32_t bound);
+
 }  // namespace internal
 /*! \endcond */
 }  // namespace ledcube

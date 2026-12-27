@@ -52,5 +52,15 @@ TEST(RandomTest, DrawsFromAnotherSeedOtherNumbers) {
   EXPECT_EQ(second, 5u);
 }
 
+/*!
+ * Test that a number drawn as a byte is the one the generator gives: 25 of 64
+ * from seed 1.
+ */
+TEST(RandomTest, DrawsAByteBelowABound) {
+  SeedEffects(1u);
+
+  EXPECT_EQ(internal::DrawnBelow(64u), 25u);
+}
+
 }  // namespace
 }  // namespace ledcube

@@ -63,7 +63,7 @@ void Seal(StoredSettings& stored);
 bool ReadStored(StoredSettings& stored);
 
 // Writes `stored` to the EEPROM, the bytes that differ alone, as each write
-// wears a cell, and waits for it: 3.4 ms a byte, some 0.7 s for a whole block.
+// wears a cell, and waits for it: 3.4 ms a byte, some 0.8 s for a whole block.
 void WriteStored(StoredSettings const& stored);
 
 /*
@@ -95,7 +95,7 @@ class StoredWrite {
  * Keeps the settings of a Show and of TheSettings() in the EEPROM: they are
  * read from where they are kept, rather than marked as changed, so that none
  * is forgotten, and compared with what the EEPROM holds, so that the bytes
- * that differ alone are written. It takes 206 bytes of RAM on the AVR, 198 of
+ * that differ alone are written. It takes 242 bytes of RAM on the AVR, 234 of
  * them the block of a write under way.
  */
 template <typename Show>

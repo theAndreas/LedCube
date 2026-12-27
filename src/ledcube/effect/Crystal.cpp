@@ -19,10 +19,6 @@ using Settings = internal::CrystalSettings;
 constexpr uint8_t kMiddle{kLedsPerSide / 2u};
 constexpr uint32_t kFacesPerAxis{2u};
 
-uint8_t DrawnBelow(uint32_t bound) {
-  return static_cast<uint8_t>(internal::EffectRandom().Below(bound));
-}
-
 }  // namespace
 
 namespace internal {
@@ -30,10 +26,10 @@ namespace internal {
 Voxel VoxelOnAFace() {
   Point point{};
   for (uint8_t& coordinate : point) {
-    coordinate = DrawnBelow(kLedsPerSide);
+    coordinate = internal::DrawnBelow(kLedsPerSide);
   }
-  uint8_t const across{DrawnBelow(kAxes)};
-  bool const far{DrawnBelow(kFacesPerAxis) == 1u};
+  uint8_t const across{internal::DrawnBelow(kAxes)};
+  bool const far{internal::DrawnBelow(kFacesPerAxis) == 1u};
   point[across] = far ? kLastCoordinate : uint8_t{0u};
   return Voxel{point[0u], point[1u], point[2u]};
 }
