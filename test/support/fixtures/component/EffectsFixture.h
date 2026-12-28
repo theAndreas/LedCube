@@ -13,6 +13,7 @@
 #include "ledcube/animation/Playlist.h"
 #include "ledcube/effect/Aquarium.h"
 #include "ledcube/effect/Atom.h"
+#include "ledcube/effect/BeatingHeart.h"
 #include "ledcube/effect/Bird.h"
 #include "ledcube/effect/BitPatterns.h"
 #include "ledcube/effect/BlackHole.h"
@@ -28,6 +29,7 @@
 #include "ledcube/effect/DiagonalPlane.h"
 #include "ledcube/effect/Dice.h"
 #include "ledcube/effect/DigitalRain.h"
+#include "ledcube/effect/Dominoes.h"
 #include "ledcube/effect/DroppingLayer.h"
 #include "ledcube/effect/Equalizer.h"
 #include "ledcube/effect/Eraser.h"
@@ -51,6 +53,7 @@
 #include "ledcube/effect/Lightning.h"
 #include "ledcube/effect/LissajousTrail.h"
 #include "ledcube/effect/LoopingBall.h"
+#include "ledcube/effect/MarbleRun.h"
 #include "ledcube/effect/Maze.h"
 #include "ledcube/effect/Metaballs.h"
 #include "ledcube/effect/MorphingSolids.h"
@@ -69,6 +72,7 @@
 #include "ledcube/effect/RandomFill.h"
 #include "ledcube/effect/Ripples.h"
 #include "ledcube/effect/RisingPyramid.h"
+#include "ledcube/effect/RollerCoaster.h"
 #include "ledcube/effect/Sandpile.h"
 #include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SidewaysWave.h"
@@ -78,6 +82,7 @@
 #include "ledcube/effect/Snakes.h"
 #include "ledcube/effect/SortedColumns.h"
 #include "ledcube/effect/SoundWave.h"
+#include "ledcube/effect/SpaceInvaders.h"
 #include "ledcube/effect/Sparkle.h"
 #include "ledcube/effect/SpinningFrame.h"
 #include "ledcube/effect/SpinningPlane.h"
@@ -92,6 +97,7 @@
 #include "ledcube/effect/TogglingPoint.h"
 #include "ledcube/effect/Tornado.h"
 #include "ledcube/effect/TorusKnot.h"
+#include "ledcube/effect/Tunnel.h"
 #include "ledcube/effect/TurningSlices.h"
 #include "ledcube/effect/TurningWireframe.h"
 #include "ledcube/effect/TwistedPlane.h"
@@ -124,7 +130,8 @@ using Effects = ::testing::Types<
     Starfield, OrbitingBalls, TwistingSurface, SortedColumns, Radar, Bird,
     Crystal, Jellyfish, Pipes, LifeInSpace, Plasma, Gyroid, Flower, Sandpile,
     TorusKnot, WaterSurface, Maze, Snakes, Tesseract, BlackHole, Volcano,
-    Aquarium, MorphingSolids>;
+    Aquarium, MorphingSolids, MarbleRun, RollerCoaster, Dominoes, BeatingHeart,
+    Tunnel, SpaceInvaders>;
 
 // An effect, and the milliseconds after which docs/effects.md's table says it
 // is done.
@@ -152,7 +159,7 @@ using FiniteEffects = ::testing::Types<
     Finite<CornerCubes, 1440u>, Finite<NewtonsCradle, 980u>,
     Finite<HilbertCurve, 10240u>, Finite<Fireworks, 1440u>,
     Finite<SortedColumns, 5040u>, Finite<Jellyfish, 8320u>,
-    Finite<Flower, 10800u>, Finite<Volcano, 9500u>>;
+    Finite<Flower, 10800u>, Finite<Volcano, 9500u>, Finite<Dominoes, 4400u>>;
 
 // The effects the table says are never done.
 using EndlessEffects = ::testing::Types<
@@ -164,7 +171,7 @@ using EndlessEffects = ::testing::Types<
     SidewaysWave, LissajousTrail, Snake, Metaballs, Starfield, OrbitingBalls,
     TwistingSurface, Radar, Bird, LifeInSpace, Plasma, Gyroid, Sandpile,
     TorusKnot, WaterSurface, Snakes, Tesseract, BlackHole, Aquarium,
-    MorphingSolids>;
+    MorphingSolids, MarbleRun, RollerCoaster, BeatingHeart, Tunnel>;
 
 // The playlist of examples/Effects, its effects in its order.
 using EffectsShow =
@@ -189,6 +196,10 @@ using MoreEffectsShow =
              Bird, Crystal, Jellyfish, Pipes, LifeInSpace, Plasma, Gyroid,
              Flower, Sandpile, TorusKnot, WaterSurface, Maze, Snakes, Tesseract,
              BlackHole, Volcano, Aquarium, MorphingSolids>;
+
+// The playlist of examples/EvenMoreEffects, its effects in its order.
+using EvenMoreEffectsShow = Playlist<MarbleRun, RollerCoaster, Dominoes,
+                                     BeatingHeart, Tunnel, SpaceInvaders>;
 
 template <typename Effect>
 class EffectsTest : public CleanBoard {};

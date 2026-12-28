@@ -14,6 +14,7 @@
 #include "ledcube/animation/Playlist.h"
 #include "ledcube/effect/Aquarium.h"
 #include "ledcube/effect/Atom.h"
+#include "ledcube/effect/BeatingHeart.h"
 #include "ledcube/effect/Bird.h"
 #include "ledcube/effect/BitPatterns.h"
 #include "ledcube/effect/BlackHole.h"
@@ -29,6 +30,7 @@
 #include "ledcube/effect/DiagonalPlane.h"
 #include "ledcube/effect/Dice.h"
 #include "ledcube/effect/DigitalRain.h"
+#include "ledcube/effect/Dominoes.h"
 #include "ledcube/effect/DroppingLayer.h"
 #include "ledcube/effect/Equalizer.h"
 #include "ledcube/effect/Eraser.h"
@@ -52,6 +54,7 @@
 #include "ledcube/effect/Lightning.h"
 #include "ledcube/effect/LissajousTrail.h"
 #include "ledcube/effect/LoopingBall.h"
+#include "ledcube/effect/MarbleRun.h"
 #include "ledcube/effect/Maze.h"
 #include "ledcube/effect/Metaballs.h"
 #include "ledcube/effect/MorphingSolids.h"
@@ -70,6 +73,7 @@
 #include "ledcube/effect/RandomFill.h"
 #include "ledcube/effect/Ripples.h"
 #include "ledcube/effect/RisingPyramid.h"
+#include "ledcube/effect/RollerCoaster.h"
 #include "ledcube/effect/Sandpile.h"
 #include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SidewaysWave.h"
@@ -79,6 +83,7 @@
 #include "ledcube/effect/Snakes.h"
 #include "ledcube/effect/SortedColumns.h"
 #include "ledcube/effect/SoundWave.h"
+#include "ledcube/effect/SpaceInvaders.h"
 #include "ledcube/effect/Sparkle.h"
 #include "ledcube/effect/SpinningFrame.h"
 #include "ledcube/effect/SpinningPlane.h"
@@ -93,6 +98,7 @@
 #include "ledcube/effect/TogglingPoint.h"
 #include "ledcube/effect/Tornado.h"
 #include "ledcube/effect/TorusKnot.h"
+#include "ledcube/effect/Tunnel.h"
 #include "ledcube/effect/TurningSlices.h"
 #include "ledcube/effect/TurningWireframe.h"
 #include "ledcube/effect/TwistedPlane.h"
@@ -131,10 +137,11 @@ class Show {
       HilbertCurve, Fireworks, Snake, Metaballs, Starfield, OrbitingBalls,
       TwistingSurface, SortedColumns, Radar, Bird, Crystal, Jellyfish, Pipes,
       LifeInSpace, Plasma, Gyroid, Flower, Sandpile, TorusKnot, WaterSurface,
-      Maze, Snakes, Tesseract, BlackHole, Volcano, Aquarium, MorphingSolids>;
+      Maze, Snakes, Tesseract, BlackHole, Volcano, Aquarium, MorphingSolids,
+      MarbleRun, RollerCoaster, Dominoes, BeatingHeart, Tunnel, SpaceInvaders>;
 
   // What it plays, in this order.
-  static utl::array<PlaylistEntry, 93> const kEntries;
+  static utl::array<PlaylistEntry, 99> const kEntries;
 
   Show();
 

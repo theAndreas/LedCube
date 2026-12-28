@@ -1,11 +1,11 @@
 # The firmware of the cube
 
 A sketch for the Arduino Mega 2560 that plays the library's effects, its texts and its clocks in a
-playlist: the effects of `examples/Effects` and `examples/MoreEffects`, with one of the five texts
-after the 18th, 36th, 54th, 72nd and last, each running the text `LedCube` from RAM, and the time
-of day at the end. It dims by OE of the layers' 74HC595, wired
-from pin 5 of SV5 of the 2x board to D12 of the Mega; D9, which the examples take on the Uno, lies
-on a slow port of the Mega.
+playlist: the effects of `examples/Effects`, `examples/MoreEffects` and `examples/EvenMoreEffects`,
+with one of the five texts after the 18th, 36th, 54th, 72nd and last, each running the text
+`LedCube` from RAM, and the time of day at the end. It dims by OE of the layers' 74HC595, wired from
+pin 5 of SV5 of the 2x board to D12 of the Mega; D9, which the examples take on the Uno, lies on a
+slow port of the Mega.
 
 A program on the PC, or the Serial Monitor, controls it by messages through the serial port at
 115200 baud, one a line, as [docs/serial-commands.md](../../docs/serial-commands.md) gives them:

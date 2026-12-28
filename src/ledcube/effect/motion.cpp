@@ -23,5 +23,12 @@ uint8_t ToVoxel(uint8_t quarters) {
                               kQuartersPerVoxel);
 }
 
+uint8_t Nearer(uint8_t from, uint8_t to) {
+  if (from < to) {
+    return static_cast<uint8_t>(from + 1u);
+  }
+  return (from > to) ? static_cast<uint8_t>(from - 1u) : from;
+}
+
 }  // namespace internal
 }  // namespace ledcube

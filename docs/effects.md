@@ -208,6 +208,12 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Volcano` | a volcano that smokes, quakes and erupts, with bombs that fly out of its crater and lava that runs down its slopes, and cools down | 9.5 s |
 | `ledcube::Aquarium` | an aquarium: two fish above plants that sway, while bubbles rise | never |
 | `ledcube::MorphingSolids` | a sphere, a cube, an octahedron and a ring, hollow, that flow into one another | never |
+| `ledcube::MarbleRun` | a marble run: four marbles that roll down a track which winds twice round the cube, and are lifted to its top again | never |
+| `ledcube::RollerCoaster` | a roller coaster: a train that is drawn up a hill, races down, through a loop and over a hump, the faster the lower it is | never |
+| `ledcube::Dominoes` | a row of dominoes round the cube, of which each knocks the next one over, and which stand up again in the reverse order | 4.4 s |
+| `ledcube::BeatingHeart` | a heart that beats in a double beat and turns about the central axis | never |
+| `ledcube::Tunnel` | a flight through a tunnel that winds: rings that come from the back and grow on the way; seen from the front | never |
+| `ledcube::SpaceInvaders` | eight invaders that sink toward a cannon, which shoots them, a game that plays itself: the cannon flashes where it wins, all that is left where they land | by chance, some 4 to 7 s |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`
@@ -224,7 +230,8 @@ circle about the middle, of a diameter of 0 to 7 voxels.
 
 An effect that is done ends its playlist entry, or starts anew for the entry's next run.
 `examples/Effects` plays those up to `SpinningSlab` in a playlist, `examples/MoreEffects` those from
-`TwistedPlane` on, as all together do not fit into the Uno's flash; each after a transition.
+`TwistedPlane` to `MorphingSolids` and `examples/EvenMoreEffects` those from `MarbleRun` on, as all
+together do not fit into the Uno's flash; each after a transition.
 
 `ledcube::WiringCheck` is an animation as the effects are, but no show: it lights each part of the
 cube in turn to find a broken joint, as [wiring.md](wiring.md#checking-the-wiring) says.

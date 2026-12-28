@@ -27,6 +27,7 @@
 #include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SineWave.h"
 #include "ledcube/effect/SlidingCubes.h"
+#include "ledcube/effect/SpaceInvaders.h"
 #include "ledcube/effect/random.h"
 #include "test/support/board.h"
 #include "test/support/fixtures/component/EffectsFixture.h"
@@ -284,6 +285,24 @@ TEST_F(PlayingEffectsTest, SearchesTheMazeWithinTheTimeTheDocumentationGives) {
 }
 
 /*!
+ * Test that the space invaders, whose table gives some 4 to 7 s, as chance has
+ * it, are over within it: seeded with 1, not before 4 s, and by 7 s.
+ */
+TEST_F(PlayingEffectsTest, EndsTheInvadersWithinTheTimeTheDocumentationGives) {
+  Board board;
+  Start(board);
+  Player<SpaceInvaders> player;
+  player.Start<SpaceInvaders>();
+
+  Play(board, player, 4000u);
+  bool const done_before{player.IsDone()};
+  Play(board, player, 3000u);
+
+  EXPECT_FALSE(done_before);
+  EXPECT_TRUE(player.IsDone());
+}
+
+/*!
  * Test that the playlist of examples/Effects, played from its loop(), plays
  * its effects in turn, each after its transition.
  *
@@ -435,6 +454,43 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfMoreEffectsInTurn) {
   EXPECT_GE(CountLitInLayer(outline, 0u), 6u);
   EXPECT_GE(CountLitInLayer(outline, 3u), 2u);
   EXPECT_LE(CountLitInLayer(outline, 3u), 4u);
+}
+
+/*!
+ * Test that the playlist of examples/EvenMoreEffects, played from its loop(),
+ * plays its effects in turn, each after its transition.
+ *
+ * - 5 s in, the marble run lights the row of its track along the front in
+ * layer 6.
+ * - 25 s in, after its 20 s and a wipe of half a second, the roller coaster
+ * does not, and lights the foot of its chain, a sleeper.
+ */
+TEST_F(PlayingEffectsTest, PlaysTheShowOfEvenMoreEffectsInTurn) {
+  // The table of examples/EvenMoreEffects.
+  static constexpr utl::array<PlaylistEntry, 6> kEvenMoreEffectsShow PROGMEM{
+      {{0u, 20u, 0u, Transition::kDissolve, 5u},
+       {1u, 15u, 0u, Transition::kWipeUp, 5u},
+       {2u, 0u, 2u, Transition::kDissolve, 5u},
+       {3u, 12u, 0u, Transition::kWipeAlongX, 5u},
+       {4u, 15u, 0u, Transition::kDissolve, 5u},
+       {5u, 0u, 2u, Transition::kWipeDown, 5u}}};
+  Board board;
+  Start(board);
+  EvenMoreEffectsShow show{
+      utl::flash_span<PlaylistEntry>{kEvenMoreEffectsShow}};
+  show.UseTransitions();
+  auto const loop{[&show, &board](uint32_t now) {
+    utl::Discard(show.Update(board.cube(), now));
+  }};
+
+  board.Run(5000u, loop);
+  Frame const marbles{SeenOverARefresh(board, loop)};
+  board.Run(25000u - board.now(), loop);
+  Frame const coaster{SeenOverARefresh(board, loop)};
+
+  EXPECT_EQ(marbles.GetVoxelsY(0u, 6u), 0xFFu);
+  EXPECT_NE(coaster.GetVoxelsY(0u, 6u), 0xFFu);
+  EXPECT_EQ(coaster.GetVoxel(0u, 0u, 0u), 1u);
 }
 
 /*!

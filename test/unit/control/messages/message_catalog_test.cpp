@@ -112,21 +112,22 @@ TEST(MessageCatalogTest, FindsNoNameOfAValueBeyondThem) {
 /*!
  * Test that the effect is named by one name for each effect of the firmware,
  * the first and the last of examples/Effects and the last of
- * examples/MoreEffects in their places.
+ * examples/EvenMoreEffects in their places.
  */
 TEST(MessageCatalogTest, NamesEachEffectOfTheFirmware) {
   Option const& effect{EffectOption()};
 
   EXPECT_EQ(effect.value_names.size(), firmware::kEffects);
-  EXPECT_EQ(effect.maximum, 91u);
+  EXPECT_EQ(effect.maximum, 97u);
   EXPECT_EQ(effect.value_names[0], "Sine wave");
   EXPECT_EQ(effect.value_names[37], "Spinning slab");
-  EXPECT_EQ(effect.value_names[91], "Morphing solids");
+  EXPECT_EQ(effect.value_names[97], "Space invaders");
 }
 
 /*!
  * Test that the effects after the Hilbert curve are named in the order of
- * examples/MoreEffects, each at its own number, so that no two are swapped.
+ * examples/MoreEffects and examples/EvenMoreEffects, each at its own number, so
+ * that no two are swapped.
  */
 TEST(MessageCatalogTest, NamesTheLastEffectsInTheirOrder) {
   Option const& effect{EffectOption()};
@@ -156,6 +157,12 @@ TEST(MessageCatalogTest, NamesTheLastEffectsInTheirOrder) {
   EXPECT_EQ(effect.value_names[88], "Black hole");
   EXPECT_EQ(effect.value_names[89], "Volcano");
   EXPECT_EQ(effect.value_names[90], "Aquarium");
+  EXPECT_EQ(effect.value_names[91], "Morphing solids");
+  EXPECT_EQ(effect.value_names[92], "Marble run");
+  EXPECT_EQ(effect.value_names[93], "Roller coaster");
+  EXPECT_EQ(effect.value_names[94], "Dominoes");
+  EXPECT_EQ(effect.value_names[95], "Beating heart");
+  EXPECT_EQ(effect.value_names[96], "Tunnel");
 }
 
 /*!
