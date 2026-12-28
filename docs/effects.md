@@ -201,7 +201,7 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Sandpile` | grains that fall onto a pile of sand, where a column of four topples onto those beside it, so that avalanches run outward | never |
 | `ledcube::TorusKnot` | a point that runs along a trefoil knot about a torus, with a trail behind it, while the knot turns | never |
 | `ledcube::WaterSurface` | a surface of water on which drops set off waves, which turn back at the walls and cross one another | never |
-| `ledcube::Maze` | a maze that grows through the cube and is then searched for the way from one corner to the opposite one: what is searched in vain goes out, until the way through alone is lit | by chance, 10 to 23 s |
+| `ledcube::Maze` | a maze that grows through the cube and is then searched for the way from one corner to the opposite one: what is searched in vain goes out, until the way through alone is lit | by chance, 10 to 25 s |
 | `ledcube::Snakes` | three snakes that wander through the cube and keep out of each other's way | never |
 | `ledcube::Tesseract` | a tesseract, a cube within a cube, that turns through itself in the fourth dimension, along one axis after the other | never |
 | `ledcube::BlackHole` | a black hole that draws a leaning disc of matter in, the faster the further in, and shoots it out in two jets | never |

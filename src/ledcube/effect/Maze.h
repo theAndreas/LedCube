@@ -75,7 +75,7 @@ MazeEnd BranchOf(Frame const& maze);
  * out from the same corner for the one at 7, 7, 7: at each crossing it takes a
  * way it has not tried, and where one ends it turns around, and what it has
  * searched in vain goes out behind it. Once it is there, the way through alone
- * stays lit, for 2 s, and the effect is done, after 10 to 23 s, as chance has
+ * stays lit, for 2 s, and the effect is done, after 10 to 25 s, as chance has
  * it. Its chance is from the generator that SeedEffects() seeds. An animation
  * for a Player. 136 bytes of RAM.
  */

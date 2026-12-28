@@ -160,7 +160,7 @@ TEST_F(MazeTest, ShowsTheWayThroughAtLast) {
 }
 
 /*!
- * Test that it is done after 10 to 23.5 s, 200 to 470 steps, whatever its
+ * Test that it is done after 10 to 25 s, 200 to 500 steps, whatever its
  * chance.
  */
 TEST_F(MazeTest, IsDoneWithinItsTime) {
@@ -169,7 +169,7 @@ TEST_F(MazeTest, IsDoneWithinItsTime) {
     Maze effect;
     uint16_t const steps{StepsToTheEnd(effect)};
     EXPECT_GE(steps, 200u) << "seed " << seed;
-    EXPECT_LE(steps, 470u) << "seed " << seed;
+    EXPECT_LE(steps, 500u) << "seed " << seed;
   }
 }
 

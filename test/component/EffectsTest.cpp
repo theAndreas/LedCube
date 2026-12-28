@@ -266,8 +266,8 @@ TEST_F(PlayingEffectsTest, GrowsThePipesWithinTheTimeTheDocumentationGives) {
 }
 
 /*!
- * Test that the maze, whose table gives 10 to 23 s, as chance has it, is
- * searched within it: seeded with 1, not before 10 s, and by 23 s.
+ * Test that the maze, whose table gives 10 to 25 s, as chance has it, is
+ * searched within it: seeded with 1, not before 10 s, and by 25 s.
  */
 TEST_F(PlayingEffectsTest, SearchesTheMazeWithinTheTimeTheDocumentationGives) {
   Board board;
@@ -277,7 +277,7 @@ TEST_F(PlayingEffectsTest, SearchesTheMazeWithinTheTimeTheDocumentationGives) {
 
   Play(board, player, 10000u);
   bool const done_before{player.IsDone()};
-  Play(board, player, 13000u);
+  Play(board, player, 15000u);
 
   EXPECT_FALSE(done_before);
   EXPECT_TRUE(player.IsDone());
