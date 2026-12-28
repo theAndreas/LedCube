@@ -12,9 +12,11 @@
 #include <utl/attributes.h>
 
 #include "ledcube/animation/Playlist.h"
+#include "ledcube/effect/Aquarium.h"
 #include "ledcube/effect/Atom.h"
 #include "ledcube/effect/Bird.h"
 #include "ledcube/effect/BitPatterns.h"
+#include "ledcube/effect/BlackHole.h"
 #include "ledcube/effect/BouncingBall.h"
 #include "ledcube/effect/BouncingBox.h"
 #include "ledcube/effect/BouncingPlane.h"
@@ -50,7 +52,9 @@
 #include "ledcube/effect/Lightning.h"
 #include "ledcube/effect/LissajousTrail.h"
 #include "ledcube/effect/LoopingBall.h"
+#include "ledcube/effect/Maze.h"
 #include "ledcube/effect/Metaballs.h"
+#include "ledcube/effect/MorphingSolids.h"
 #include "ledcube/effect/NestedCubes.h"
 #include "ledcube/effect/NewtonsCradle.h"
 #include "ledcube/effect/OrbitingBalls.h"
@@ -72,6 +76,7 @@
 #include "ledcube/effect/SineWave.h"
 #include "ledcube/effect/SlidingCubes.h"
 #include "ledcube/effect/Snake.h"
+#include "ledcube/effect/Snakes.h"
 #include "ledcube/effect/SortedColumns.h"
 #include "ledcube/effect/SoundWave.h"
 #include "ledcube/effect/Sparkle.h"
@@ -83,6 +88,7 @@
 #include "ledcube/effect/Starfield.h"
 #include "ledcube/effect/Swarm.h"
 #include "ledcube/effect/SwingingBalls.h"
+#include "ledcube/effect/Tesseract.h"
 #include "ledcube/effect/TippingPlane.h"
 #include "ledcube/effect/TogglingPoint.h"
 #include "ledcube/effect/Tornado.h"
@@ -93,8 +99,10 @@
 #include "ledcube/effect/TwistingSurface.h"
 #include "ledcube/effect/UnfoldingVoxel.h"
 #include "ledcube/effect/UpAndDown.h"
+#include "ledcube/effect/Volcano.h"
 #include "ledcube/effect/WanderingLine.h"
 #include "ledcube/effect/WanderingSphere.h"
+#include "ledcube/effect/WaterSurface.h"
 #include "ledcube/effect/WindingPlane.h"
 #include "sim/Greeting.h"
 
@@ -122,10 +130,11 @@ class Show {
       CirclingArrow, WanderingLine, Ripples, SidewaysWave, LissajousTrail,
       HilbertCurve, Fireworks, Snake, Metaballs, Starfield, OrbitingBalls,
       TwistingSurface, SortedColumns, Radar, Bird, Crystal, Jellyfish, Pipes,
-      LifeInSpace, Plasma, Gyroid, Flower, Sandpile, TorusKnot>;
+      LifeInSpace, Plasma, Gyroid, Flower, Sandpile, TorusKnot, WaterSurface,
+      Maze, Snakes, Tesseract, BlackHole, Volcano, Aquarium, MorphingSolids>;
 
   // What it plays, in this order.
-  static utl::array<PlaylistEntry, 85> const kEntries;
+  static utl::array<PlaylistEntry, 93> const kEntries;
 
   Show();
 

@@ -156,16 +156,19 @@ using WithAnimations = typename NumberEffects<
     ledcube::OrbitingBalls, ledcube::TwistingSurface, ledcube::SortedColumns,
     ledcube::Radar, ledcube::Bird, ledcube::Crystal, ledcube::Jellyfish,
     ledcube::Pipes, ledcube::LifeInSpace, ledcube::Plasma, ledcube::Gyroid,
-    ledcube::Flower, ledcube::Sandpile, ledcube::TorusKnot>::
-    template Then<Scrolling, Flying, Circling, Turning, Arriving, Clock, Time>;
+    ledcube::Flower, ledcube::Sandpile, ledcube::TorusKnot,
+    ledcube::WaterSurface, ledcube::Maze, ledcube::Snakes, ledcube::Tesseract,
+    ledcube::BlackHole, ledcube::Volcano, ledcube::Aquarium,
+    ledcube::MorphingSolids>::template Then<Scrolling, Flying, Circling,
+                                            Turning, Arriving, Clock, Time>;
 
 /*
  * The show: every effect, in the order of their numbers, after a dissolve or a
  * wipe of half a second to a second, or a cut into what starts dark; after
- * every seventeenth effect and the last one of the texts once, and the two
+ * the 18th, 36th, 54th, 72nd and last effect one of the texts once, and the two
  * clocks at the end.
  */
-inline constexpr utl::array<ledcube::PlaylistEntry, 91> kShow PROGMEM{
+inline constexpr utl::array<ledcube::PlaylistEntry, 99> kShow PROGMEM{
     {{0u, 10u, 0u, ledcube::Transition::kDissolve, 10u},
      {1u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},
      {2u, 0u, 4u, ledcube::Transition::kDissolve, 5u},
@@ -183,8 +186,8 @@ inline constexpr utl::array<ledcube::PlaylistEntry, 91> kShow PROGMEM{
      {14u, 10u, 0u, ledcube::Transition::kDissolve, 8u},
      {15u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
      {16u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},
-     {84u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
      {17u, 10u, 0u, ledcube::Transition::kWipeUp, 5u},
+     {92u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
      {18u, 20u, 0u, ledcube::Transition::kWipeDown, 5u},
      {19u, 0u, 3u, ledcube::Transition::kCut, 0u},
      {20u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
@@ -201,9 +204,9 @@ inline constexpr utl::array<ledcube::PlaylistEntry, 91> kShow PROGMEM{
      {31u, 10u, 0u, ledcube::Transition::kWipeUp, 5u},
      {32u, 10u, 0u, ledcube::Transition::kDissolve, 5u},
      {33u, 10u, 0u, ledcube::Transition::kWipeAlongY, 5u},
-     {85u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
      {34u, 10u, 0u, ledcube::Transition::kWipeAlongX, 5u},
      {35u, 0u, 2u, ledcube::Transition::kDissolve, 5u},
+     {93u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
      {36u, 60u, 1u, ledcube::Transition::kDissolve, 5u},
      {37u, 8u, 0u, ledcube::Transition::kDissolve, 5u},
      {38u, 8u, 0u, ledcube::Transition::kDissolve, 5u},
@@ -219,10 +222,10 @@ inline constexpr utl::array<ledcube::PlaylistEntry, 91> kShow PROGMEM{
      {48u, 15u, 0u, ledcube::Transition::kDissolve, 5u},
      {49u, 0u, 1u, ledcube::Transition::kWipeAlongX, 5u},
      {50u, 0u, 3u, ledcube::Transition::kDissolve, 5u},
-     {86u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
      {51u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},
      {52u, 8u, 0u, ledcube::Transition::kDissolve, 5u},
      {53u, 10u, 0u, ledcube::Transition::kWipeAlongY, 5u},
+     {94u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
      {54u, 8u, 0u, ledcube::Transition::kDissolve, 5u},
      {55u, 0u, 3u, ledcube::Transition::kWipeUp, 5u},
      {56u, 0u, 8u, ledcube::Transition::kDissolve, 5u},
@@ -237,11 +240,11 @@ inline constexpr utl::array<ledcube::PlaylistEntry, 91> kShow PROGMEM{
      {65u, 0u, 1u, ledcube::Transition::kWipeAlongX, 5u},
      {66u, 0u, 6u, ledcube::Transition::kDissolve, 5u},
      {67u, 15u, 0u, ledcube::Transition::kWipeUp, 5u},
-     {87u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
      {68u, 15u, 0u, ledcube::Transition::kDissolve, 5u},
      {69u, 10u, 0u, ledcube::Transition::kDissolve, 5u},
      {70u, 10u, 0u, ledcube::Transition::kWipeAlongX, 5u},
      {71u, 10u, 0u, ledcube::Transition::kDissolve, 5u},
+     {95u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
      {72u, 0u, 2u, ledcube::Transition::kWipeUp, 5u},
      {73u, 12u, 0u, ledcube::Transition::kDissolve, 5u},
      {74u, 12u, 0u, ledcube::Transition::kDissolve, 5u},
@@ -254,9 +257,17 @@ inline constexpr utl::array<ledcube::PlaylistEntry, 91> kShow PROGMEM{
      {81u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
      {82u, 20u, 0u, ledcube::Transition::kWipeAlongX, 5u},
      {83u, 12u, 0u, ledcube::Transition::kDissolve, 5u},
-     {88u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
+     {84u, 20u, 0u, ledcube::Transition::kWipeUp, 5u},
+     {85u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
+     {86u, 15u, 0u, ledcube::Transition::kWipeAlongX, 5u},
+     {87u, 16u, 0u, ledcube::Transition::kDissolve, 5u},
+     {88u, 15u, 0u, ledcube::Transition::kWipeUp, 5u},
      {89u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
-     {90u, 0u, 1u, ledcube::Transition::kDissolve, 5u}}};
+     {90u, 15u, 0u, ledcube::Transition::kWipeAlongY, 5u},
+     {91u, 18u, 0u, ledcube::Transition::kDissolve, 5u},
+     {96u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
+     {97u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
+     {98u, 0u, 1u, ledcube::Transition::kDissolve, 5u}}};
 
 }  // namespace firmware
 

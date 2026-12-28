@@ -15,9 +15,6 @@ namespace {
 
 using Settings = internal::PipesSettings;
 
-constexpr uint16_t kVoxels{kLedsPerSide * kLedsPerSide * kLedsPerSide};
-// The states a VoxelOrder starts at, 1 to 511.
-constexpr uint32_t kOrders{kVoxels - 1u};
 constexpr Voxel kNowhere{kLedsPerSide, kLedsPerSide, kLedsPerSide};
 
 bool IsDark(Frame const& frame, Voxel voxel) {
@@ -48,9 +45,8 @@ uint8_t WayOn(uint8_t way, Frame const& pipes, Voxel end) {
 }
 
 Voxel PlaceForAPipe(Frame const& pipes) {
-  auto const start{static_cast<uint16_t>(EffectRandom().Below(kOrders) + 1u)};
-  VoxelOrder order{start};
-  for (uint_fast16_t i{0u}; i < kVoxels; i++) {
+  VoxelOrder order{OrderOfChance()};
+  for (uint_fast16_t i{0u}; i < kVoxelsInOrder; i++) {
     Voxel const voxel{order.Next()};
     if (IsDark(pipes, voxel) && (LitBeside(pipes, voxel) == 0u)) {
       return voxel;

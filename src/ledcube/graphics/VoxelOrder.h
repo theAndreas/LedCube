@@ -16,6 +16,8 @@
 namespace ledcube {
 namespace internal {
 
+constexpr uint16_t kVoxelsInOrder{kLedsPerSide * kLedsPerSide * kLedsPerSide};
+
 /*
  * Every voxel of the cube once, in an order of chance: the states of an LFSR
  * of 9 bits, every one but 0, from the one it starts at, each the number of a

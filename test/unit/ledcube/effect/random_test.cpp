@@ -8,6 +8,11 @@
 #include <stdint.h>
 #include <utl/attributes.h>
 
+#include "ledcube/Frame.h"
+#include "ledcube/graphics/VoxelOrder.h"
+#include "test/support/frames.h"
+#include "test/support/voxels.h"
+
 namespace ledcube {
 namespace {
 
@@ -60,6 +65,28 @@ TEST(RandomTest, DrawsAByteBelowABound) {
   SeedEffects(1u);
 
   EXPECT_EQ(internal::DrawnBelow(64u), 25u);
+}
+
+/*!
+ * Test that an order of chance gives each of the 512 voxels once, and another
+ * the next time.
+ */
+TEST(RandomTest, GivesEachVoxelInAnOrderOfChance) {
+  SeedEffects(1u);
+  internal::VoxelOrder order{internal::OrderOfChance()};
+  internal::VoxelOrder other{internal::OrderOfChance()};
+  Voxel const first{order.Next()};
+  Voxel const first_of_the_other{other.Next()};
+  Frame seen;
+  seen.SetVoxel(first.x, first.y, first.z);
+
+  for (uint16_t i{1u}; i < internal::kVoxelsInOrder; i++) {
+    Voxel const voxel{order.Next()};
+    seen.SetVoxel(voxel.x, voxel.y, voxel.z);
+  }
+
+  EXPECT_EQ(CountLit(seen), 512u);
+  EXPECT_NE(DistanceBetween(first, first_of_the_other), 0);
 }
 
 }  // namespace

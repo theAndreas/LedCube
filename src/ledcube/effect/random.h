@@ -11,6 +11,7 @@
 
 #include <stdint.h>
 
+#include "ledcube/graphics/VoxelOrder.h"
 #include "ledcube/math/Xorshift32.h"
 
 namespace ledcube {
@@ -46,6 +47,9 @@ Xorshift32& EffectRandom();
 
 // A number of chance from 0 to below `bound`. Pre: `bound` is 1 to 256.
 uint8_t DrawnBelow(uint32_t bound);
+
+// Every voxel of the cube once, in an order of chance.
+VoxelOrder OrderOfChance();
 
 }  // namespace internal
 /*! \endcond */

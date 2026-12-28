@@ -5,6 +5,7 @@
 
 #include <stdint.h>
 
+#include "ledcube/graphics/VoxelOrder.h"
 #include "ledcube/math/Xorshift32.h"
 
 namespace ledcube {
@@ -27,6 +28,12 @@ Xorshift32& EffectRandom() {
 
 uint8_t DrawnBelow(uint32_t bound) {
   return static_cast<uint8_t>(EffectRandom().Below(bound));
+}
+
+VoxelOrder OrderOfChance() {
+  // The states an order starts at, 1 to 511.
+  constexpr uint32_t kStarts{kVoxelsInOrder - 1u};
+  return VoxelOrder{static_cast<uint16_t>(EffectRandom().Below(kStarts) + 1u)};
 }
 
 }  // namespace internal
