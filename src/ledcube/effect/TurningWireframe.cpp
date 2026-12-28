@@ -12,10 +12,12 @@
 #include "ledcube/Frame.h"
 #include "ledcube/graphics/draw.h"
 #include "ledcube/math/sine.h"
+#include "ledcube/math/turn.h"
 
 namespace ledcube {
 namespace {
 
+using internal::PlanePoint;
 using Settings = internal::TurningWireframeSettings;
 
 // A corner of a body, from the center of the cube, 127 for 3.5 voxels, as
@@ -117,36 +119,18 @@ constexpr utl::array<Body, 2u> kBodyTable PROGMEM{
         {3u, 4u},
         {3u, 5u}}}}}};
 
-// Two coordinates of a corner, in the plane of a turn.
-struct InPlane {
-  int8_t first;
-  int8_t second;
-};
-
-/*
- * `point` turned by `angle`, from its first axis toward its second. Each
- * product is at most 127 * 127, their sum 32258, within an int of 16 bits
- * (T-19).
- */
-InPlane Turn(InPlane point, uint8_t angle) {
-  int8_t const cosine{Cosine(angle)};
-  int8_t const sine{Sine(angle)};
-  auto const first{static_cast<int_fast16_t>((point.first * cosine) -
-                                             (point.second * sine))};
-  auto const second{static_cast<int_fast16_t>((point.first * sine) +
-                                              (point.second * cosine))};
-  return InPlane{static_cast<int8_t>(first / internal::kWavePeak),
-                 static_cast<int8_t>(second / internal::kWavePeak)};
-}
-
 // `corner` after `steps`: tilted about x, from y toward z, then turned about
 // z, from x toward y.
 Corner Turned(Corner corner, uint8_t steps) {
   auto const tilt{static_cast<uint8_t>(steps * Settings::kTiltPerStep)};
   auto const turn{static_cast<uint8_t>(steps * Settings::kTurnPerStep)};
-  InPlane const tilted{Turn(InPlane{corner.y, corner.z}, tilt)};
-  InPlane const turned{Turn(InPlane{corner.x, tilted.first}, turn)};
-  return Corner{turned.first, turned.second, tilted.second};
+  PlanePoint const tilted{
+      internal::Turned(PlanePoint{corner.y, corner.z}, tilt)};
+  PlanePoint const turned{
+      internal::Turned(PlanePoint{corner.x, tilted.u}, turn)};
+  // Each within an int8_t, by the bound above.
+  return Corner{static_cast<int8_t>(turned.u), static_cast<int8_t>(turned.v),
+                static_cast<int8_t>(tilted.v)};
 }
 
 Voxel ToVoxel(Corner corner) {

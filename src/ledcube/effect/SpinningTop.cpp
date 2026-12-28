@@ -7,6 +7,7 @@
 
 #include "ledcube/Frame.h"
 #include "ledcube/math/sine.h"
+#include "ledcube/math/turn.h"
 
 namespace ledcube {
 namespace {
@@ -17,6 +18,8 @@ using internal::kTopRises;
 using internal::kTopSteps;
 using internal::kTopWobbles;
 using internal::kWavePeak;
+using internal::PlanePoint;
+using internal::Turned;
 using Settings = internal::SpinningTopSettings;
 
 // The top, in 16ths of a voxel: a stem from the tip up, a rim about its middle,
@@ -58,24 +61,6 @@ struct TopPoint {
   uint8_t angle;
   uint8_t height;
 };
-
-// A place in a plane, along two axes across each other.
-struct PlanePoint {
-  int16_t u;
-  int16_t v;
-};
-
-// `point` turned about 0 by `angle`, from u toward v. Pre: u and v are at most
-// 128 either way, so that the sums fit into 16 bits.
-PlanePoint Turned(PlanePoint point, uint8_t angle) {
-  int8_t const sine{Sine(angle)};
-  int8_t const cosine{Cosine(angle)};
-  auto const u{static_cast<int16_t>(((point.u * cosine) - (point.v * sine)) /
-                                    kWavePeak)};
-  auto const v{static_cast<int16_t>(((point.u * sine) + (point.v * cosine)) /
-                                    kWavePeak)};
-  return PlanePoint{u, v};
-}
 
 void DrawPoint(Frame& frame, Pose pose, TopPoint point) {
   // Seen from above, u to the side it leans to; then from that side, v upward.

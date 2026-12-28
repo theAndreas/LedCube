@@ -14,6 +14,7 @@ namespace ledcube {
 namespace {
 
 using internal::Forest;
+using internal::HappensOneIn;
 using internal::IsBurning;
 using internal::kTallestTree;
 using Settings = internal::ForestFireSettings;
@@ -21,10 +22,6 @@ using Settings = internal::ForestFireSettings;
 // The columns at the sides of a column, on the ways along x and y, the first
 // four.
 constexpr uint8_t kSides{4u};
-
-bool HappensOneIn(uint8_t chances) {
-  return internal::DrawnBelow(chances) == 0u;
-}
 
 uint8_t CellAt(Forest const& forest, Voxel column) {
   return forest[column.y][column.x];
