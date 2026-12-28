@@ -97,7 +97,7 @@ TARGETS=(uno mega stm32 stm32-spi)
 SIZES_TARGETS=(uno mega)
 # The examples every board runs: those of Timer alone. Demo reaches into AtmegaTimer and SelfCheck
 # into the registers of the AVR; Levels takes BamTimer, on the STM32 only by the SPI.
-COMMON_EXAMPLES=(AnalogClock Brightness CirclingTime Effects MoreEffects SineWave Texts WiringCheck)
+COMMON_EXAMPLES=(AnalogClock Brightness CirclingTime Effects EvenMoreEffects MoreEffects SineWave Texts WiringCheck)
 target_settings() {
   # select_target() sets the variants back for no target, so each gets its own here.
   VARIANTS=(default spi)
