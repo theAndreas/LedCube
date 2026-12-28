@@ -124,9 +124,9 @@ TEST_F(LangtonsAntTest, TurnsRightOnDarkAndLeftOnLit) {
 }
 
 /*!
- * Test which way it turns, seen from outside: from its second voxel, dark, on
- * to the right; and from its first, lit when it comes back there from the
- * fourth, to the left, the way opposite.
+ * Test that, seen from outside, it goes on to the right from its second voxel,
+ * dark, and to the left from its first, lit when it comes back there from the
+ * fourth.
  */
 TEST_F(LangtonsAntTest, GoesToItsRightFromDarkAndToItsLeftFromLit) {
   SeedEffects(SeedOfAnAntAwayFromTheEdges());
