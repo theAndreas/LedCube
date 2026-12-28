@@ -95,10 +95,13 @@ void Aquarium::Step() {
     uint8_t const x{internal::DrawnBelow(kLedsPerSide)};
     uint8_t const y{internal::DrawnBelow(kLedsPerSide)};
     bubble_ = Voxel{x, y, 0u};
-  } else if ((step_ % Settings::kStepsPerBubbleLayer) == 0u) {
+    bubble_held_ = 0u;
+    return;
+  }
+  bubble_held_++;
+  if (bubble_held_ == Settings::kStepsPerBubbleLayer) {
     bubble_.z++;
-  } else {
-    // It stays in its layer.
+    bubble_held_ = 0u;
   }
 }
 

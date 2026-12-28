@@ -115,12 +115,34 @@ TEST_F(AquariumTest, LetsBubblesRise) {
 
   StepBy(effect, 23u);
   effect.Draw(risen);
-  StepBy(effect, 2u);
+  StepBy(effect, 3u);
   effect.Draw(next);
 
   EXPECT_EQ(CountLitInLayer(risen, 0u), 3u);
   EXPECT_EQ(CountLit(risen), 17u);
   EXPECT_EQ(CountLitInLayer(next, 0u), 4u);
+}
+
+/*!
+ * Test that each bubble keeps the same pace over 300 steps, past the 256 after
+ * which the sway of the plants wraps around: it lies on the ground for three
+ * steps, and the next one comes 25 steps after it, three for each layer and one
+ * without a bubble.
+ */
+TEST_F(AquariumTest, KeepsThePaceOfTheBubbles) {
+  constexpr uint16_t kStepsPerBubble{25u};
+  constexpr uint16_t kStepsOnTheGround{3u};
+  constexpr uint16_t kRoots{3u};
+  Aquarium effect;
+
+  for (uint16_t step{0u}; step < 300u; step++) {
+    Frame frame;
+    effect.Step();
+    effect.Draw(frame);
+    bool const on_the_ground{(step % kStepsPerBubble) < kStepsOnTheGround};
+    EXPECT_EQ(CountLitInLayer(frame, 0u), kRoots + (on_the_ground ? 1u : 0u))
+        << "step " << step;
+  }
 }
 
 /*!

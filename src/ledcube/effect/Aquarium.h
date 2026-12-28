@@ -65,7 +65,7 @@ void DrawFish(Frame& frame, Fish const& fish, bool tail_to_the_left);
  * round at the glass. Three plants of two to three voxels sway on the ground,
  * and a bubble after the other rises from a place of chance. A step each 60 ms.
  * Its chance is from the generator that SeedEffects() seeds. An animation for a
- * Player. 16 bytes of RAM. In flash Sine() with its table of 65 bytes, unless
+ * Player. 17 bytes of RAM. In flash Sine() with its table of 65 bytes, unless
  * the sketch has it.
  */
 class Aquarium {
@@ -102,6 +102,8 @@ class Aquarium {
   utl::array<internal::Fish, internal::kFish> fish_{internal::kFishAtTheStart};
   // The bubble; above the cube before the first step.
   Voxel bubble_{0u, 0u, kLedsPerSide};
+  // The steps gone by since it came into its layer.
+  uint8_t bubble_held_{0u};
   // The steps gone by, which wrap around with the sway of the plants.
   uint8_t step_{0u};
   uint16_t milliseconds_per_step_;
