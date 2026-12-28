@@ -137,7 +137,11 @@ constexpr utl::array<std::string_view, firmware::kEffects> kEffectNames{
     "Langtons ant",
     "Butterfly",
     "Galaxy",
-    "Lorenz attractor"};
+    "Lorenz attractor",
+    "Sloshing water",
+    "Fireflies",
+    "Double pendulum",
+    "Rocket launch"};
 
 constexpr utl::array<std::string_view, firmware::kTextKinds> kKindNames{
     "Scrolling", "Flying", "Circling", "Turning", "Arriving"};
