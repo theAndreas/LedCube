@@ -124,7 +124,7 @@ TEST_F(LangtonsAntTest, TurnsRightOnDarkAndLeftOnLit) {
 }
 
 /*!
- * Test that, seen from outside, it goes on to the right from its second voxel,
+ * Test that it goes on to the right, seen from outside, from its second voxel,
  * dark, and to the left from its first, lit when it comes back there from the
  * fourth.
  */
