@@ -218,6 +218,10 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Butterfly` | a butterfly that flutters over three flowers and settles on one after another | never |
 | `ledcube::Galaxy` | a galaxy: two spiral arms that turn about a bright core, and lean | never |
 | `ledcube::LorenzAttractor` | a point that runs along the Lorenz attractor, round one wing and then the other, with a trail | never |
+| `ledcube::SloshingWater` | a cube half full of water that is tilted to one side after another, so that the water sloshes | never |
+| `ledcube::Fireflies` | fireflies that flash each in its own time at first and follow one another, until all flash at once; then they lose the beat | never |
+| `ledcube::DoublePendulum` | a pendulum that hangs on another one and tumbles over, its tip with a trail | never |
+| `ledcube::RocketLaunch` | a rocket that is counted down by three rings, lifts off in smoke and flies past the stars, until it leaves through the top | 10.8 s |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`

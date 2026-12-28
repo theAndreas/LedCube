@@ -32,6 +32,7 @@
 #include "ledcube/effect/Dice.h"
 #include "ledcube/effect/DigitalRain.h"
 #include "ledcube/effect/Dominoes.h"
+#include "ledcube/effect/DoublePendulum.h"
 #include "ledcube/effect/DroppingLayer.h"
 #include "ledcube/effect/Equalizer.h"
 #include "ledcube/effect/Eraser.h"
@@ -39,6 +40,7 @@
 #include "ledcube/effect/FillingBox.h"
 #include "ledcube/effect/FillingPlanes.h"
 #include "ledcube/effect/Fire.h"
+#include "ledcube/effect/Fireflies.h"
 #include "ledcube/effect/Fireworks.h"
 #include "ledcube/effect/Flower.h"
 #include "ledcube/effect/FoldingPlane.h"
@@ -77,12 +79,14 @@
 #include "ledcube/effect/RandomFill.h"
 #include "ledcube/effect/Ripples.h"
 #include "ledcube/effect/RisingPyramid.h"
+#include "ledcube/effect/RocketLaunch.h"
 #include "ledcube/effect/RollerCoaster.h"
 #include "ledcube/effect/Sandpile.h"
 #include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SidewaysWave.h"
 #include "ledcube/effect/SineWave.h"
 #include "ledcube/effect/SlidingCubes.h"
+#include "ledcube/effect/SloshingWater.h"
 #include "ledcube/effect/Snake.h"
 #include "ledcube/effect/Snakes.h"
 #include "ledcube/effect/SortedColumns.h"
@@ -143,10 +147,11 @@ class Show {
       LifeInSpace, Plasma, Gyroid, Flower, Sandpile, TorusKnot, WaterSurface,
       Maze, Snakes, Tesseract, BlackHole, Volcano, Aquarium, MorphingSolids,
       MarbleRun, RollerCoaster, Dominoes, BeatingHeart, Tunnel, SpaceInvaders,
-      LangtonsAnt, Butterfly, Galaxy, LorenzAttractor>;
+      LangtonsAnt, Butterfly, Galaxy, LorenzAttractor, SloshingWater, Fireflies,
+      DoublePendulum, RocketLaunch>;
 
   // What it plays, in this order.
-  static utl::array<PlaylistEntry, 103> const kEntries;
+  static utl::array<PlaylistEntry, 107> const kEntries;
 
   Show();
 

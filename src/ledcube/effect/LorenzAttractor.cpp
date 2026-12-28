@@ -14,7 +14,6 @@ namespace {
 
 using internal::kLorenzParts;
 using internal::LorenzState;
-using Settings = internal::LorenzAttractorSettings;
 
 // The numbers of Lorenz's equations: sigma, rho and beta, 8/3.
 constexpr int32_t kSigma{10};
@@ -72,20 +71,12 @@ LorenzAttractor::LorenzAttractor(uint16_t milliseconds_per_step)
 
 void LorenzAttractor::Step() {
   state_ = internal::Flowed(state_);
-  trail_[next_] = internal::ToVoxel(state_);
-  next_ = static_cast<uint8_t>((next_ + 1u) % Settings::kPoints);
-  if (points_ < Settings::kPoints) {
-    points_++;
-  }
+  trail_.Add(internal::ToVoxel(state_));
 }
 
 void LorenzAttractor::Draw(Frame& frame) const {
   frame.ClearVoxels();
-  // Until the ring is full, its points are its first ones.
-  for (uint_fast8_t i{0u}; i < points_; i++) {
-    Voxel const point{trail_[i]};
-    frame.SetVoxel(point.x, point.y, point.z);
-  }
+  trail_.Draw(frame);
 }
 
 }  // namespace ledcube

@@ -31,6 +31,7 @@
 #include "ledcube/effect/Dice.h"
 #include "ledcube/effect/DigitalRain.h"
 #include "ledcube/effect/Dominoes.h"
+#include "ledcube/effect/DoublePendulum.h"
 #include "ledcube/effect/DroppingLayer.h"
 #include "ledcube/effect/Equalizer.h"
 #include "ledcube/effect/Eraser.h"
@@ -38,6 +39,7 @@
 #include "ledcube/effect/FillingBox.h"
 #include "ledcube/effect/FillingPlanes.h"
 #include "ledcube/effect/Fire.h"
+#include "ledcube/effect/Fireflies.h"
 #include "ledcube/effect/Fireworks.h"
 #include "ledcube/effect/Flower.h"
 #include "ledcube/effect/FoldingPlane.h"
@@ -76,12 +78,14 @@
 #include "ledcube/effect/RandomFill.h"
 #include "ledcube/effect/Ripples.h"
 #include "ledcube/effect/RisingPyramid.h"
+#include "ledcube/effect/RocketLaunch.h"
 #include "ledcube/effect/RollerCoaster.h"
 #include "ledcube/effect/Sandpile.h"
 #include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SidewaysWave.h"
 #include "ledcube/effect/SineWave.h"
 #include "ledcube/effect/SlidingCubes.h"
+#include "ledcube/effect/SloshingWater.h"
 #include "ledcube/effect/Snake.h"
 #include "ledcube/effect/Snakes.h"
 #include "ledcube/effect/SortedColumns.h"
@@ -135,7 +139,8 @@ using Effects = ::testing::Types<
     Crystal, Jellyfish, Pipes, LifeInSpace, Plasma, Gyroid, Flower, Sandpile,
     TorusKnot, WaterSurface, Maze, Snakes, Tesseract, BlackHole, Volcano,
     Aquarium, MorphingSolids, MarbleRun, RollerCoaster, Dominoes, BeatingHeart,
-    Tunnel, SpaceInvaders, LangtonsAnt, Butterfly, Galaxy, LorenzAttractor>;
+    Tunnel, SpaceInvaders, LangtonsAnt, Butterfly, Galaxy, LorenzAttractor,
+    SloshingWater, Fireflies, DoublePendulum, RocketLaunch>;
 
 // An effect, and the milliseconds after which docs/effects.md's table says it
 // is done.
@@ -164,7 +169,7 @@ using FiniteEffects = ::testing::Types<
     Finite<HilbertCurve, 10240u>, Finite<Fireworks, 1440u>,
     Finite<SortedColumns, 5040u>, Finite<Jellyfish, 8320u>,
     Finite<Flower, 10800u>, Finite<Volcano, 9500u>, Finite<Dominoes, 4400u>,
-    Finite<LangtonsAnt, 30000u>>;
+    Finite<LangtonsAnt, 30000u>, Finite<RocketLaunch, 10800u>>;
 
 // The effects the table says are never done.
 using EndlessEffects = ::testing::Types<
@@ -177,7 +182,7 @@ using EndlessEffects = ::testing::Types<
     TwistingSurface, Radar, Bird, LifeInSpace, Plasma, Gyroid, Sandpile,
     TorusKnot, WaterSurface, Snakes, Tesseract, BlackHole, Aquarium,
     MorphingSolids, MarbleRun, RollerCoaster, BeatingHeart, Tunnel, Butterfly,
-    Galaxy, LorenzAttractor>;
+    Galaxy, LorenzAttractor, SloshingWater, Fireflies, DoublePendulum>;
 
 // The playlist of examples/Effects, its effects in its order.
 using EffectsShow =
@@ -206,7 +211,8 @@ using MoreEffectsShow =
 // The playlist of examples/EvenMoreEffects, its effects in its order.
 using EvenMoreEffectsShow =
     Playlist<MarbleRun, RollerCoaster, Dominoes, BeatingHeart, Tunnel,
-             SpaceInvaders, LangtonsAnt, Butterfly, Galaxy, LorenzAttractor>;
+             SpaceInvaders, LangtonsAnt, Butterfly, Galaxy, LorenzAttractor,
+             SloshingWater, Fireflies, DoublePendulum, RocketLaunch>;
 
 template <typename Effect>
 class EffectsTest : public CleanBoard {};

@@ -8,11 +8,10 @@
 #ifndef LEDCUBE_SRC_LEDCUBE_EFFECT_LORENZATTRACTOR_H_
 #define LEDCUBE_SRC_LEDCUBE_EFFECT_LORENZATTRACTOR_H_
 
-#include <Utl.h>
 #include <stdint.h>
-#include <utl/array.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/Trail.h"
 
 namespace ledcube {
 
@@ -29,7 +28,6 @@ struct LorenzAttractorSettings {
   static constexpr uint16_t kMillisecondsPerStep{30u};
   // The point and those of its trail, a step apart each.
   static constexpr uint8_t kPoints{48u};
-  static_assert(kPoints > 0u, "a point to be seen");
 };
 
 // The parts of a unit in which a LorenzState counts.
@@ -98,12 +96,7 @@ class LorenzAttractor {
 
  private:
   internal::LorenzState state_{internal::kLorenzStart};
-  // The voxels of the point at its last steps, in a ring, and where in it the
-  // next one goes.
-  utl::array<Voxel, internal::LorenzAttractorSettings::kPoints> trail_{};
-  uint8_t next_{0u};
-  // The points of the trail there are, fewer at the start.
-  uint8_t points_{0u};
+  internal::Trail<internal::LorenzAttractorSettings::kPoints> trail_{};
   uint16_t milliseconds_per_step_;
 };
 
