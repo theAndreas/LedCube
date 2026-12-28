@@ -28,6 +28,26 @@ TEST(PointOfTest, IsComputedWhenCompiling) {
 }
 
 /*!
+ * Test that a voxel is the same as one of the same coordinates, and not as one
+ * that differs in x, y or z alone.
+ */
+TEST(IsSameTest, ComparesEachCoordinate) {
+  Voxel const voxel{1, 2, 3};
+
+  EXPECT_TRUE(IsSame(voxel, Voxel{1, 2, 3}));
+  EXPECT_FALSE(IsSame(voxel, Voxel{4, 2, 3}));
+  EXPECT_FALSE(IsSame(voxel, Voxel{1, 4, 3}));
+  EXPECT_FALSE(IsSame(voxel, Voxel{1, 2, 4}));
+}
+
+/*!
+ * Test that the compiler compares two voxels, as IsSame() is constexpr.
+ */
+TEST(IsSameTest, IsComputedWhenCompiling) {
+  static_assert(IsSame(Voxel{1, 2, 3}, Voxel{1, 2, 3}), "the same voxel");
+}
+
+/*!
  * Test that the plane at x 5 puts a voxel along its two axes, y and z, the two
  * after x.
  */

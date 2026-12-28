@@ -8,15 +8,12 @@
 #include "ledcube/Frame.h"
 #include "ledcube/effect/random.h"
 #include "ledcube/effect/way.h"
+#include "ledcube/graphics/point.h"
 
 namespace ledcube {
 namespace {
 
 using Settings = internal::SnakeSettings;
-
-constexpr bool IsSame(Voxel a, Voxel b) {
-  return (a.x == b.x) && (a.y == b.y) && (a.z == b.z);
-}
 
 }  // namespace
 

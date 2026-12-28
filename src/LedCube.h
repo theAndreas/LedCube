@@ -36,6 +36,7 @@
 #include "ledcube/effect/BouncingBox.h"       // IWYU pragma: export
 #include "ledcube/effect/BouncingPlane.h"     // IWYU pragma: export
 #include "ledcube/effect/Bubbles.h"           // IWYU pragma: export
+#include "ledcube/effect/Butterfly.h"         // IWYU pragma: export
 #include "ledcube/effect/ChristmasTree.h"     // IWYU pragma: export
 #include "ledcube/effect/CirclingArrow.h"     // IWYU pragma: export
 #include "ledcube/effect/CornerCubes.h"       // IWYU pragma: export
@@ -56,6 +57,7 @@
 #include "ledcube/effect/Flower.h"            // IWYU pragma: export
 #include "ledcube/effect/FoldingPlane.h"      // IWYU pragma: export
 #include "ledcube/effect/Fountain.h"          // IWYU pragma: export
+#include "ledcube/effect/Galaxy.h"            // IWYU pragma: export
 #include "ledcube/effect/GrowingBox.h"        // IWYU pragma: export
 #include "ledcube/effect/Gyroid.h"            // IWYU pragma: export
 #include "ledcube/effect/Heartbeat.h"         // IWYU pragma: export
@@ -63,11 +65,13 @@
 #include "ledcube/effect/HilbertCurve.h"      // IWYU pragma: export
 #include "ledcube/effect/Hourglass.h"         // IWYU pragma: export
 #include "ledcube/effect/Jellyfish.h"         // IWYU pragma: export
+#include "ledcube/effect/LangtonsAnt.h"       // IWYU pragma: export
 #include "ledcube/effect/LifeHistory.h"       // IWYU pragma: export
 #include "ledcube/effect/LifeInSpace.h"       // IWYU pragma: export
 #include "ledcube/effect/Lightning.h"         // IWYU pragma: export
 #include "ledcube/effect/LissajousTrail.h"    // IWYU pragma: export
 #include "ledcube/effect/LoopingBall.h"       // IWYU pragma: export
+#include "ledcube/effect/LorenzAttractor.h"   // IWYU pragma: export
 #include "ledcube/effect/MarbleRun.h"         // IWYU pragma: export
 #include "ledcube/effect/Maze.h"              // IWYU pragma: export
 #include "ledcube/effect/Metaballs.h"         // IWYU pragma: export
