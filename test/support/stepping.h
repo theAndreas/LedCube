@@ -8,6 +8,8 @@
 
 #include <stdint.h>
 
+#include "ledcube/Frame.h"
+
 namespace ledcube {
 
 template <typename Effect>
@@ -15,6 +17,16 @@ void StepBy(Effect& effect, uint16_t steps) {
   for (uint16_t i{0u}; i < steps; i++) {
     effect.Step();
   }
+}
+
+// What `Effect` shows `steps` after its start.
+template <typename Effect>
+Frame SeenAfter(uint16_t steps) {
+  Effect effect;
+  StepBy(effect, steps);
+  Frame frame;
+  effect.Draw(frame);
+  return frame;
 }
 
 }  // namespace ledcube
