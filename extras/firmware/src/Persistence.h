@@ -95,7 +95,7 @@ class StoredWrite {
  * Keeps the settings of a Show and of TheSettings() in the EEPROM: they are
  * read from where they are kept, rather than marked as changed, so that none
  * is forgotten, and compared with what the EEPROM holds, so that the bytes
- * that differ alone are written. It takes 270 bytes of RAM on the AVR, 262 of
+ * that differ alone are written. It takes 278 bytes of RAM on the AVR, 270 of
  * them the block of a write under way.
  */
 template <typename Show>
