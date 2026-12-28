@@ -151,14 +151,15 @@ TEST_F(SpaceInvadersTest, MovesTheInvadersEachSixSteps) {
 }
 
 /*!
- * Test that in each of 300 games an invader is shot whole, by a shot below it
- * or in its place, the cannon moves a voxel at most along each axis, and no
- * more than one shot flies.
+ * Test that in each of 300 games an invader is shot whole and by a shot right
+ * below it, the cannon moves a voxel at most along each axis, and no more than
+ * one shot flies.
  */
 TEST_F(SpaceInvadersTest, PlaysByItsRules) {
   InvaderGames const games{GamesOfInvaders(300u)};
 
   EXPECT_EQ(games.not_whole, 0u);
+  EXPECT_EQ(games.astray, 0u);
   EXPECT_EQ(games.jumps, 0u);
   EXPECT_EQ(games.more_than_a_shot, 0u);
 }

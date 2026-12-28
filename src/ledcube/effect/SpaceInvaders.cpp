@@ -39,6 +39,9 @@ constexpr uint8_t kMostOffset{kLedsPerSide - kFormationSide};
 // The layer over the barrel of the cannon: a shot starts there, and there an
 // invader has landed.
 constexpr uint8_t kOverTheCannon{2u};
+static_assert(Settings::kStepsToLoad >= (kLedsPerSide - kOverTheCannon),
+              "a shot that is gone before the cannon aims anew, so that one "
+              "flies at a time and its target lives until it shoots");
 
 constexpr uint8_t kFlashSteps{2u * Settings::kFlashes *
                               Settings::kStepsPerFlashHalf};
@@ -181,14 +184,11 @@ void SpaceInvaders::MoveCannon() {
     }
     return;
   }
-  if (!internal::IsAlive(invaders_, target_)) {
-    TakeAim();
-  }
   Voxel const corner{internal::CornerOf(invaders_, target_)};
   auto const x{static_cast<uint8_t>(corner.x + aim_x_)};
   auto const y{static_cast<uint8_t>(corner.y + aim_y_)};
   bool const is_under_it{(cannon_.x == x) && (cannon_.y == y)};
-  if (is_under_it && !internal::IsInside(shot_)) {
+  if (is_under_it) {
     shot_ = Voxel{x, y, kOverTheCannon};
     loading_ = Settings::kStepsToLoad;
     return;
