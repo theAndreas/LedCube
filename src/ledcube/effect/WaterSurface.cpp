@@ -50,8 +50,10 @@ uint8_t LayerAt(int16_t height) {
   return static_cast<uint8_t>((kMostHeight + height) / kPartsPerVoxel);
 }
 
-void PushDown(int16_t& height, int16_t by) {
-  height = Bounded(static_cast<int16_t>(height - by));
+// Pushes `column` down by `by`.
+void PushDown(internal::WaterHeights& heights, Voxel column, int16_t by) {
+  heights[column.y][column.x] =
+      Bounded(static_cast<int16_t>(heights[column.y][column.x] - by));
 }
 
 }  // namespace
@@ -80,11 +82,11 @@ void MoveOn(Water& water) {
 }
 
 void Splash(Water& water, Voxel column) {
-  PushDown(water.heights[column.y][column.x], Settings::kPush);
+  PushDown(water.heights, column, Settings::kPush);
   for (uint_fast8_t way{0u}; way < kSides; way++) {
     Voxel const beside{NextOn(static_cast<uint8_t>(way), column)};
     if (IsInside(beside)) {
-      PushDown(water.heights[beside.y][beside.x], Settings::kPush / 2);
+      PushDown(water.heights, beside, Settings::kPush / 2);
     }
   }
 }
