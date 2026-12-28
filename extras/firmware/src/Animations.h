@@ -165,7 +165,7 @@ using WithAnimations = typename NumberEffects<
 /*
  * The show: every effect, in the order of their numbers, after a dissolve or a
  * wipe of half a second to a second, or a cut into what starts dark; after
- * every eighteenth effect and the last one of the texts once, and the two
+ * the 18th, 36th, 54th, 72nd and last effect one of the texts once, and the two
  * clocks at the end.
  */
 inline constexpr utl::array<ledcube::PlaylistEntry, 99> kShow PROGMEM{
