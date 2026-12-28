@@ -8,6 +8,7 @@
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Animation.h"
+#include "ledcube/effect/WaterSurface.h"
 #include "test/support/fixtures/unit/ledcube/effect/SloshingWaterFixture.h"
 #include "test/support/frames.h"
 #include "test/support/stepping.h"
