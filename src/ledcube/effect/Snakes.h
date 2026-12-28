@@ -32,7 +32,8 @@ struct SnakesSettings {
   // A snake takes a way of chance, which may be the one it goes, at one step in
   // so many.
   static constexpr uint32_t kTurnsOneIn{4u};
-  static_assert(kTurnsOneIn > 0u, "a step to turn at");
+  static_assert((kTurnsOneIn > 0u) && (kTurnsOneIn <= (UINT8_MAX + 1u)),
+                "a step to turn at, within what DrawnBelow() draws");
 };
 
 constexpr uint8_t kSnakes{3u};

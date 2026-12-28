@@ -30,6 +30,7 @@ struct WaterSurfaceSettings {
   static constexpr uint16_t kMillisecondsPerStep{40u};
   // The steps from the splash of a drop to the next drop, at the top.
   static constexpr uint8_t kStepsBetweenDrops{30u};
+  static_assert(kStepsBetweenDrops > 0u, "a drop after the first");
   // How far a drop pushes the column it hits down, in 128ths of a voxel, and
   // those at its four sides half as far.
   static constexpr int16_t kPush{416};
