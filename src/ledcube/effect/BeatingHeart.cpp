@@ -57,14 +57,14 @@ constexpr Slices kLarge PROGMEM{{{0u, 0u, 0u},
                                  {0u, 8u, 4u},
                                  {2u, 6u, 2u}}};
 
-constexpr int16_t Magnitude(int16_t value) {
-  return (value < 0) ? static_cast<int16_t>(-value) : value;
+constexpr int_fast16_t Magnitude(int_fast16_t value) {
+  return (value < 0) ? -value : value;
 }
 
 // Whether `slice` covers the place `across` its middle and `along` its depth,
 // both in half voxels times the peak of Sine().
 bool IsCovered(Slice slice, int16_t across, int16_t along) {
-  int16_t const side{Magnitude(across)};
+  int_fast16_t const side{Magnitude(across)};
   bool const within{(side >= (slice.inner * internal::kWavePeak)) &&
                     (side < (slice.outer * internal::kWavePeak))};
   return within && (Magnitude(along) < (slice.deep * internal::kWavePeak));

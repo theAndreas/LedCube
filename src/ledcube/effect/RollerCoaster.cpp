@@ -79,7 +79,10 @@ RollerCoaster::RollerCoaster(uint16_t milliseconds_per_step)
 void RollerCoaster::Step() {
   auto const place{static_cast<uint8_t>(head_ / kPartsPerPlace)};
   uint8_t const speed{internal::CoasterSpeedAt(place)};
-  head_ = static_cast<uint16_t>((head_ + speed) % kLap);
+  head_ += speed;
+  if (head_ >= kLap) {
+    head_ -= kLap;
+  }
 }
 
 void RollerCoaster::Draw(Frame& frame) const {

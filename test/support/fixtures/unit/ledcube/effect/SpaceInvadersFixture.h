@@ -67,7 +67,7 @@ inline Frame DarkenedFrom(Frame const& before, Frame const& after) {
  */
 inline bool IsHitAstray(Frame const& before, Frame const& after) {
   Frame const darkened{DarkenedFrom(before, after)};
-  bool const nothing_moved{CountLit(DarkenedFrom(after, before)) == 0u};
+  bool const nothing_moved{CountDiffering(before, after) == CountLit(darkened)};
   bool const is_hit{nothing_moved && (CountLit(darkened) == 5u)};
   return is_hit && (CountColumnsLighting(darkened, 2u, 2u) != 1u);
 }
@@ -149,11 +149,11 @@ inline InvaderGames GamesOfInvaders(uint16_t games) {
     all.lost = static_cast<uint16_t>(all.lost + (game.won ? 0u : 1u));
     all.not_flashing =
         static_cast<uint16_t>(all.not_flashing + ((game.dark == 9u) ? 0u : 1u));
-    all.not_whole = static_cast<uint16_t>(all.not_whole + (game.not_whole));
+    all.not_whole = static_cast<uint16_t>(all.not_whole + game.not_whole);
     all.astray = static_cast<uint16_t>(all.astray + game.astray);
-    all.jumps = static_cast<uint16_t>(all.jumps + (game.jumps));
+    all.jumps = static_cast<uint16_t>(all.jumps + game.jumps);
     all.more_than_a_shot =
-        static_cast<uint16_t>(all.more_than_a_shot + (game.more_than_a_shot));
+        static_cast<uint16_t>(all.more_than_a_shot + game.more_than_a_shot);
     all.fewest_steps =
         (game.steps < all.fewest_steps) ? game.steps : all.fewest_steps;
     all.most_steps =
