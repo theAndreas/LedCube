@@ -266,7 +266,7 @@ TEST_F(PlayingEffectsTest, GrowsThePipesWithinTheTimeTheDocumentationGives) {
 }
 
 /*!
- * Test that the maze, whose table gives 10 to 25 s, as chance has it, is
+ * Test that the maze, whose table gives some 10 to 25 s, as chance has it, is
  * searched within it: seeded with 1, not before 10 s, and by 25 s.
  */
 TEST_F(PlayingEffectsTest, SearchesTheMazeWithinTheTimeTheDocumentationGives) {

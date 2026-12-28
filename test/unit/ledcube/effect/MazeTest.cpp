@@ -160,8 +160,8 @@ TEST_F(MazeTest, ShowsTheWayThroughAtLast) {
 }
 
 /*!
- * Test that it is done after 10 to 25 s, 200 to 500 steps, whatever its
- * chance.
+ * Test that it is done after some 10 to 25 s, 200 to 500 steps, with each of
+ * 100 seeds; a rare one ends a step or two sooner.
  */
 TEST_F(MazeTest, IsDoneWithinItsTime) {
   for (uint32_t seed{1u}; seed <= 100u; seed++) {
