@@ -94,5 +94,15 @@ TEST(MotionTest, RoundsAPlaceToTheNearestVoxel) {
   EXPECT_EQ(internal::ToVoxel(28u), 7u);
 }
 
+/*!
+ * Test that a coordinate moves a voxel toward another, up or down, and stays
+ * once it is there.
+ */
+TEST(MotionTest, MovesAVoxelNearer) {
+  EXPECT_EQ(internal::Nearer(2u, 7u), 3u);
+  EXPECT_EQ(internal::Nearer(2u, 0u), 1u);
+  EXPECT_EQ(internal::Nearer(2u, 2u), 2u);
+}
+
 }  // namespace
 }  // namespace ledcube

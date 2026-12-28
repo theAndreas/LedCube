@@ -38,6 +38,10 @@ void MoveAndBounce(Motion& motion, uint8_t most);
 // The voxel of a place in quarters, rounded to the nearest, a half up.
 uint8_t ToVoxel(uint8_t quarters);
 
+// The coordinate a voxel nearer to `to` than `from` is, or `from` where it is
+// there.
+uint8_t Nearer(uint8_t from, uint8_t to);
+
 }  // namespace internal
 /*! \endcond */
 

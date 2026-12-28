@@ -65,25 +65,6 @@ uint8_t CentredOn(uint8_t ball) {
   return (corner < kLastCorner) ? static_cast<uint8_t>(corner) : kLastCorner;
 }
 
-// A voxel toward where a corner should be, `difference` on: 1 on, 1 back, or
-// none.
-int_fast8_t Toward(int_fast16_t difference) {
-  if (difference > 0) {
-    return 1;
-  }
-  if (difference < 0) {
-    return -1;
-  }
-  return 0;
-}
-
-// The corner along one axis a voxel nearer to `centred`, where it centres the
-// paddle on the ball.
-uint8_t Nearer(uint8_t corner, int_fast16_t centred) {
-  auto const difference{static_cast<int_fast16_t>(centred - corner)};
-  return static_cast<uint8_t>(corner + Toward(difference));
-}
-
 void DrawPaddle(Frame& frame, internal::Paddle paddle, uint8_t y) {
   Voxel const corner{paddle.x, y, paddle.z};
   Voxel const opposite{static_cast<uint8_t>(paddle.x + kPaddleReach), y,
