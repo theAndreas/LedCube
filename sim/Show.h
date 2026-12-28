@@ -28,6 +28,7 @@
 #include "ledcube/effect/CornerCubes.h"
 #include "ledcube/effect/CosineSurface.h"
 #include "ledcube/effect/Crystal.h"
+#include "ledcube/effect/Dandelion.h"
 #include "ledcube/effect/DiagonalPlane.h"
 #include "ledcube/effect/Dice.h"
 #include "ledcube/effect/DigitalRain.h"
@@ -37,6 +38,7 @@
 #include "ledcube/effect/Equalizer.h"
 #include "ledcube/effect/Eraser.h"
 #include "ledcube/effect/FallingBlocks.h"
+#include "ledcube/effect/FerrisWheel.h"
 #include "ledcube/effect/FillingBox.h"
 #include "ledcube/effect/FillingPlanes.h"
 #include "ledcube/effect/Fire.h"
@@ -44,6 +46,7 @@
 #include "ledcube/effect/Fireworks.h"
 #include "ledcube/effect/Flower.h"
 #include "ledcube/effect/FoldingPlane.h"
+#include "ledcube/effect/ForestFire.h"
 #include "ledcube/effect/Fountain.h"
 #include "ledcube/effect/Galaxy.h"
 #include "ledcube/effect/GrowingBox.h"
@@ -97,6 +100,7 @@
 #include "ledcube/effect/SpinningPlane.h"
 #include "ledcube/effect/SpinningSlab.h"
 #include "ledcube/effect/SpinningSmiley.h"
+#include "ledcube/effect/SpinningTop.h"
 #include "ledcube/effect/Splash.h"
 #include "ledcube/effect/Starfield.h"
 #include "ledcube/effect/Swarm.h"
@@ -148,10 +152,11 @@ class Show {
       Maze, Snakes, Tesseract, BlackHole, Volcano, Aquarium, MorphingSolids,
       MarbleRun, RollerCoaster, Dominoes, BeatingHeart, Tunnel, SpaceInvaders,
       LangtonsAnt, Butterfly, Galaxy, LorenzAttractor, SloshingWater, Fireflies,
-      DoublePendulum, RocketLaunch>;
+      DoublePendulum, RocketLaunch, SpinningTop, ForestFire, Dandelion,
+      FerrisWheel>;
 
   // What it plays, in this order.
-  static utl::array<PlaylistEntry, 107> const kEntries;
+  static utl::array<PlaylistEntry, 111> const kEntries;
 
   Show();
 

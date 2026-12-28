@@ -29,10 +29,11 @@ constexpr uint8_t kNoisePin{A0};
 namespace {
 
 /*
- * Those that run on and on for 12 to 30 s each, the ant and the rocket once
- * and the others twice, each after a dissolve or a wipe of half a second.
+ * Those that run on and on for 12 to 30 s each, the ant, the rocket and the
+ * dandelion once and the others twice, each after a dissolve or a wipe of half
+ * a second.
  */
-constexpr utl::array<ledcube::PlaylistEntry, 14> kShow PROGMEM{
+constexpr utl::array<ledcube::PlaylistEntry, 18> kShow PROGMEM{
     {{0u, 20u, 0u, ledcube::Transition::kDissolve, 5u},
      {1u, 15u, 0u, ledcube::Transition::kWipeUp, 5u},
      {2u, 0u, 2u, ledcube::Transition::kDissolve, 5u},
@@ -46,17 +47,22 @@ constexpr utl::array<ledcube::PlaylistEntry, 14> kShow PROGMEM{
      {10u, 20u, 0u, ledcube::Transition::kDissolve, 5u},
      {11u, 30u, 0u, ledcube::Transition::kDissolve, 5u},
      {12u, 20u, 0u, ledcube::Transition::kWipeUp, 5u},
-     {13u, 0u, 1u, ledcube::Transition::kDissolve, 5u}}};
+     {13u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
+     {14u, 20u, 0u, ledcube::Transition::kDissolve, 5u},
+     {15u, 30u, 0u, ledcube::Transition::kWipeUp, 5u},
+     {16u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
+     {17u, 20u, 0u, ledcube::Transition::kWipeAlongX, 5u}}};
 
 // Timer1 calls its Update() 800 times a second from Start() on, a layer each:
 // 100 frames a second.
 ledcube::LedCube<kDataPin, kClockPin, kStoragePin, ledcube::Timer<1>> cube;
-ledcube::Playlist<ledcube::MarbleRun, ledcube::RollerCoaster, ledcube::Dominoes,
-                  ledcube::BeatingHeart, ledcube::Tunnel,
-                  ledcube::SpaceInvaders, ledcube::LangtonsAnt,
-                  ledcube::Butterfly, ledcube::Galaxy, ledcube::LorenzAttractor,
-                  ledcube::SloshingWater, ledcube::Fireflies,
-                  ledcube::DoublePendulum, ledcube::RocketLaunch>
+ledcube::Playlist<
+    ledcube::MarbleRun, ledcube::RollerCoaster, ledcube::Dominoes,
+    ledcube::BeatingHeart, ledcube::Tunnel, ledcube::SpaceInvaders,
+    ledcube::LangtonsAnt, ledcube::Butterfly, ledcube::Galaxy,
+    ledcube::LorenzAttractor, ledcube::SloshingWater, ledcube::Fireflies,
+    ledcube::DoublePendulum, ledcube::RocketLaunch, ledcube::SpinningTop,
+    ledcube::ForestFire, ledcube::Dandelion, ledcube::FerrisWheel>
     playlist{utl::flash_span<ledcube::PlaylistEntry>{kShow}};
 
 }  // namespace
