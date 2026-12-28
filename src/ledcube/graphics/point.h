@@ -34,6 +34,11 @@ constexpr Point PointOf(Voxel voxel) {
   return Point{{voxel.x, voxel.y, voxel.z}};
 }
 
+// Whether `a` and `b` are the same voxel.
+constexpr bool IsSame(Voxel a, Voxel b) {
+  return (a.x == b.x) && (a.y == b.y) && (a.z == b.z);
+}
+
 // A voxel of a plane, by its coordinates along the plane's two axes.
 struct PlaneVoxel {
   uint8_t u;
