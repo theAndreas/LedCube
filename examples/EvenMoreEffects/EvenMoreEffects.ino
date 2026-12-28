@@ -29,23 +29,28 @@ constexpr uint8_t kNoisePin{A0};
 namespace {
 
 /*
- * Those that run on and on for 12 to 20 s each, the others twice,
- * each after a dissolve or a wipe of half a second.
+ * Those that run on and on for 12 to 20 s each, the ant once and the others
+ * twice, each after a dissolve or a wipe of half a second.
  */
-constexpr utl::array<ledcube::PlaylistEntry, 6> kShow PROGMEM{
+constexpr utl::array<ledcube::PlaylistEntry, 10> kShow PROGMEM{
     {{0u, 20u, 0u, ledcube::Transition::kDissolve, 5u},
      {1u, 15u, 0u, ledcube::Transition::kWipeUp, 5u},
      {2u, 0u, 2u, ledcube::Transition::kDissolve, 5u},
      {3u, 12u, 0u, ledcube::Transition::kWipeAlongX, 5u},
      {4u, 15u, 0u, ledcube::Transition::kDissolve, 5u},
-     {5u, 0u, 2u, ledcube::Transition::kWipeDown, 5u}}};
+     {5u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},
+     {6u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
+     {7u, 20u, 0u, ledcube::Transition::kWipeUp, 5u},
+     {8u, 15u, 0u, ledcube::Transition::kDissolve, 5u},
+     {9u, 20u, 0u, ledcube::Transition::kWipeAlongY, 5u}}};
 
 // Timer1 calls its Update() 800 times a second from Start() on, a layer each:
 // 100 frames a second.
 ledcube::LedCube<kDataPin, kClockPin, kStoragePin, ledcube::Timer<1>> cube;
 ledcube::Playlist<ledcube::MarbleRun, ledcube::RollerCoaster, ledcube::Dominoes,
                   ledcube::BeatingHeart, ledcube::Tunnel,
-                  ledcube::SpaceInvaders>
+                  ledcube::SpaceInvaders, ledcube::LangtonsAnt,
+                  ledcube::Butterfly, ledcube::Galaxy, ledcube::LorenzAttractor>
     playlist{utl::flash_span<ledcube::PlaylistEntry>{kShow}};
 
 }  // namespace

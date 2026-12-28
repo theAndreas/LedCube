@@ -214,6 +214,10 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::BeatingHeart` | a heart that beats in a double beat and turns about the central axis | never |
 | `ledcube::Tunnel` | a flight through a tunnel that winds: rings that come from the back and grow on the way; seen from the front | never |
 | `ledcube::SpaceInvaders` | eight invaders that sink toward a cannon, which shoots them, a game that plays itself: the cannon flashes where it wins, all that is left where they land | by chance, some 4 to 7 s |
+| `ledcube::LangtonsAnt` | Langton's ant on the six faces of the cube: on a dark voxel it turns right, on a lit one left, switches it and crawls on, from small patterns to ever wilder ones | 30 s |
+| `ledcube::Butterfly` | a butterfly that flutters over three flowers and settles on one after another | never |
+| `ledcube::Galaxy` | a galaxy: two spiral arms that turn about a bright core, and lean | never |
+| `ledcube::LorenzAttractor` | a point that runs along the Lorenz attractor, round one wing and then the other, with a trail | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`

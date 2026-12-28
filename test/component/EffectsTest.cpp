@@ -467,13 +467,17 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfMoreEffectsInTurn) {
  */
 TEST_F(PlayingEffectsTest, PlaysTheShowOfEvenMoreEffectsInTurn) {
   // The table of examples/EvenMoreEffects.
-  static constexpr utl::array<PlaylistEntry, 6> kEvenMoreEffectsShow PROGMEM{
+  static constexpr utl::array<PlaylistEntry, 10> kEvenMoreEffectsShow PROGMEM{
       {{0u, 20u, 0u, Transition::kDissolve, 5u},
        {1u, 15u, 0u, Transition::kWipeUp, 5u},
        {2u, 0u, 2u, Transition::kDissolve, 5u},
        {3u, 12u, 0u, Transition::kWipeAlongX, 5u},
        {4u, 15u, 0u, Transition::kDissolve, 5u},
-       {5u, 0u, 2u, Transition::kWipeDown, 5u}}};
+       {5u, 0u, 2u, Transition::kWipeDown, 5u},
+       {6u, 0u, 1u, Transition::kDissolve, 5u},
+       {7u, 20u, 0u, Transition::kWipeUp, 5u},
+       {8u, 15u, 0u, Transition::kDissolve, 5u},
+       {9u, 20u, 0u, Transition::kWipeAlongY, 5u}}};
   Board board;
   Start(board);
   EvenMoreEffectsShow show{
