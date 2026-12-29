@@ -222,6 +222,10 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Fireflies` | fireflies that flash each in its own time at first and follow one another, until all flash at once; then they lose the beat | never |
 | `ledcube::DoublePendulum` | a pendulum that hangs on another one and tumbles over, its tip with a trail | never |
 | `ledcube::RocketLaunch` | a rocket that is counted down by three rings, lifts off in smoke and flies past the stars, until it leaves through the top | 10.8 s |
+| `ledcube::SpinningTop` | a top that spins on its tip, begins to wobble, falls over, and is spun again | never |
+| `ledcube::ForestFire` | a forest that grows until lightning sets it on fire; the fire eats its way from tree to tree, and the forest grows again | never |
+| `ledcube::Dandelion` | a dandelion whose seeds the wind carries off one by one; seen from the front, to the right | 11.5 s |
+| `ledcube::FerrisWheel` | a Ferris wheel of six cabins that stay upright as it turns; seen from the front | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`

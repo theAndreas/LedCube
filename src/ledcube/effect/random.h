@@ -48,6 +48,9 @@ Xorshift32& EffectRandom();
 // A number of chance from 0 to below `bound`. Pre: `bound` is 1 to 256.
 uint8_t DrawnBelow(uint32_t bound);
 
+// Whether what has a chance of one in `chances` happens. Pre: as DrawnBelow().
+bool HappensOneIn(uint32_t chances);
+
 // Every voxel of the cube once, in an order of chance.
 VoxelOrder OrderOfChance();
 

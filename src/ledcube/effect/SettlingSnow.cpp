@@ -52,10 +52,6 @@ uint8_t YOf(uint8_t column) {
   return static_cast<uint8_t>(column / kLedsPerSide);
 }
 
-bool IsChance(uint32_t one_in) {
-  return internal::EffectRandom().Below(one_in) == 0u;
-}
-
 // The column beside another that a wind blows to, and whether it lies
 // within the cube.
 struct Beside {
@@ -152,7 +148,7 @@ Flake Fallen(Flake flake, Wind wind, bool drifts, SnowPile& pile) {
 
 Wind Turned(Wind wind) {
   Wind turned{wind};
-  if (IsChance(Settings::kTurnsOneIn)) {
+  if (HappensOneIn(Settings::kTurnsOneIn)) {
     turned = static_cast<Wind>(EffectRandom().Below(kWinds));
   }
   return turned;
@@ -172,7 +168,7 @@ void LetFall(SnowFlakes& flakes, Wind wind, SnowPile& pile) {
       bool const due{(flakes[index].height == height) &&
                      !utl::Bit<uint16_t>::ReadBit(fallen, position)};
       if (due) {
-        bool const drifts{IsChance(Settings::kDriftsOneIn)};
+        bool const drifts{HappensOneIn(Settings::kDriftsOneIn)};
         flakes[index] = Fallen(flakes[index], wind, drifts, pile);
         fallen = utl::Bit<uint16_t>::SetBit(fallen, position);
       }

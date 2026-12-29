@@ -29,7 +29,7 @@ TEST_F(RocketLaunchTest, MeetsTheContractOfAnAnimation) {
  * voxels each, four fins of two and a body of 2 x 2 x 4 from layer 1 on.
  */
 TEST_F(RocketLaunchTest, StandsAmidThreeRings) {
-  Frame const frame{SeenAfter(0u)};
+  Frame const frame{SeenAfter<RocketLaunch>(0u)};
 
   EXPECT_EQ(CountLitInLayer(frame, 0u), 28u + 4u);
   EXPECT_EQ(CountLitInLayer(frame, 1u), 28u + 4u + 4u);
@@ -43,11 +43,11 @@ TEST_F(RocketLaunchTest, StandsAmidThreeRings) {
  * one as the engine starts.
  */
 TEST_F(RocketLaunchTest, CountsDownByARingASecond) {
-  EXPECT_EQ(SeenAfter(19u).GetVoxelsZ(0u, 0u), 0x07u);
-  EXPECT_EQ(SeenAfter(20u).GetVoxelsZ(0u, 0u), 0x03u);
-  EXPECT_EQ(SeenAfter(40u).GetVoxelsZ(0u, 0u), 0x01u);
-  EXPECT_EQ(SeenAfter(59u).GetVoxelsZ(0u, 0u), 0x01u);
-  EXPECT_EQ(SeenAfter(60u).GetVoxelsZ(0u, 0u), 0x00u);
+  EXPECT_EQ(SeenAfter<RocketLaunch>(19u).GetVoxelsZ(0u, 0u), 0x07u);
+  EXPECT_EQ(SeenAfter<RocketLaunch>(20u).GetVoxelsZ(0u, 0u), 0x03u);
+  EXPECT_EQ(SeenAfter<RocketLaunch>(40u).GetVoxelsZ(0u, 0u), 0x01u);
+  EXPECT_EQ(SeenAfter<RocketLaunch>(59u).GetVoxelsZ(0u, 0u), 0x01u);
+  EXPECT_EQ(SeenAfter<RocketLaunch>(60u).GetVoxelsZ(0u, 0u), 0x00u);
 }
 
 /*!
@@ -56,7 +56,7 @@ TEST_F(RocketLaunchTest, CountsDownByARingASecond) {
  * layer shows puffs.
  */
 TEST_F(RocketLaunchTest, BurnsInSmokeOnTheGround) {
-  Frame const frame{SeenAfter(79u)};
+  Frame const frame{SeenAfter<RocketLaunch>(79u)};
 
   EXPECT_EQ(frame.GetVoxelsZ(3u, 3u), 0x1Fu);
   EXPECT_GT(CountLitInLayer(frame, 0u), 8u);
@@ -67,8 +67,8 @@ TEST_F(RocketLaunchTest, BurnsInSmokeOnTheGround) {
  * Test that the smoke is by chance: that of two in a row differs.
  */
 TEST_F(RocketLaunchTest, SmokesByChance) {
-  Frame const first{SeenAfter(75u)};
-  Frame const second{SeenAfter(75u)};
+  Frame const first{SeenAfter<RocketLaunch>(75u)};
+  Frame const second{SeenAfter<RocketLaunch>(75u)};
 
   EXPECT_NE(CountDiffering(first, second), 0u);
 }
@@ -78,10 +78,10 @@ TEST_F(RocketLaunchTest, SmokesByChance) {
  * below it: the top of the body goes from layer 4 to layer 6.
  */
 TEST_F(RocketLaunchTest, LiftsOff) {
-  EXPECT_EQ(SeenAfter(80u).GetVoxelsZ(3u, 3u), 0x1Fu);
-  EXPECT_EQ(SeenAfter(91u).GetVoxelsZ(3u, 3u), 0x1Fu);
-  EXPECT_EQ(SeenAfter(92u).GetVoxelsZ(3u, 3u), 0x3Fu);
-  EXPECT_EQ(SeenAfter(96u).GetVoxelsZ(3u, 3u), 0x7Eu);
+  EXPECT_EQ(SeenAfter<RocketLaunch>(80u).GetVoxelsZ(3u, 3u), 0x1Fu);
+  EXPECT_EQ(SeenAfter<RocketLaunch>(91u).GetVoxelsZ(3u, 3u), 0x1Fu);
+  EXPECT_EQ(SeenAfter<RocketLaunch>(92u).GetVoxelsZ(3u, 3u), 0x3Fu);
+  EXPECT_EQ(SeenAfter<RocketLaunch>(96u).GetVoxelsZ(3u, 3u), 0x7Eu);
 }
 
 /*!
@@ -89,10 +89,10 @@ TEST_F(RocketLaunchTest, LiftsOff) {
  * and two not.
  */
 TEST_F(RocketLaunchTest, FlickersInFlight) {
-  EXPECT_EQ(SeenAfter(100u).GetVoxelsZ(4u, 4u), 0x7Eu);
-  EXPECT_EQ(SeenAfter(101u).GetVoxelsZ(4u, 4u), 0x7Eu);
-  EXPECT_EQ(SeenAfter(102u).GetVoxelsZ(4u, 4u), 0x7Fu);
-  EXPECT_EQ(SeenAfter(103u).GetVoxelsZ(4u, 4u), 0x7Fu);
+  EXPECT_EQ(SeenAfter<RocketLaunch>(100u).GetVoxelsZ(4u, 4u), 0x7Eu);
+  EXPECT_EQ(SeenAfter<RocketLaunch>(101u).GetVoxelsZ(4u, 4u), 0x7Eu);
+  EXPECT_EQ(SeenAfter<RocketLaunch>(102u).GetVoxelsZ(4u, 4u), 0x7Fu);
+  EXPECT_EQ(SeenAfter<RocketLaunch>(103u).GetVoxelsZ(4u, 4u), 0x7Fu);
 }
 
 /*!

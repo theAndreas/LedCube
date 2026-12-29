@@ -47,7 +47,7 @@ void Crawl(SnakePack& snakes, uint8_t index) {
   }};
   CrawlingSnake& snake{snakes[index]};
   Voxel const head{snake.body[0u]};
-  bool const turns{DrawnBelow(Settings::kTurnsOneIn) == 0u};
+  bool const turns{HappensOneIn(Settings::kTurnsOneIn)};
   if (turns || !is_free(NextOn(snake.way, head))) {
     uint8_t const way{FirstFreeWay(DrawnBelow(kWays), head, is_free)};
     if (way == kWays) {

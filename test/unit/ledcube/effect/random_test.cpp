@@ -68,6 +68,21 @@ TEST(RandomTest, DrawsAByteBelowABound) {
 }
 
 /*!
+ * Test that what has a chance of one in four happens where a 0 is drawn of
+ * four, over 100 draws, and what has one in one always.
+ */
+TEST(RandomTest, HappensWhereZeroIsDrawn) {
+  for (uint32_t seed{1u}; seed <= 100u; seed++) {
+    SeedEffects(seed);
+    bool const is_zero{internal::DrawnBelow(4u) == 0u};
+    SeedEffects(seed);
+
+    EXPECT_EQ(internal::HappensOneIn(4u), is_zero) << "seed " << seed;
+    EXPECT_TRUE(internal::HappensOneIn(1u)) << "seed " << seed;
+  }
+}
+
+/*!
  * Test that an order of chance gives each of the 512 voxels once, and another
  * the next time.
  */
