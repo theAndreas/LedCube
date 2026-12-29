@@ -43,7 +43,7 @@ inline bool HangsStraightFromTheJib(Frame const& frame, uint8_t lowest) {
     bool const is_mast{(x == y) && ((x == 3u) || (x == 4u))};
     bool is_lit{!is_mast};
     for (uint8_t z{lowest}; z <= 6u; z++) {
-      is_lit = is_lit && frame.GetVoxel(x, y, z);
+      is_lit = is_lit && (frame.GetVoxel(x, y, z) != 0u);
     }
     hangs = hangs || is_lit;
   }

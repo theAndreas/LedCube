@@ -8,6 +8,7 @@
 
 #include <gtest/gtest.h>
 #include <stdint.h>
+#include <utl/bit.h>
 
 #include "ledcube/Frame.h"
 #include "test/support/frames.h"
@@ -30,7 +31,7 @@ inline uint8_t LayersOfTheCandle(Frame const& frame) {
 inline uint8_t LitAlongX(Frame const& frame, uint8_t z) {
   uint8_t lit{0u};
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    lit = static_cast<uint8_t>(lit | frame.GetVoxelsX(y, z));
+    lit = utl::Bit<uint8_t>::Combine(lit, frame.GetVoxelsX(y, z));
   }
   return lit;
 }
@@ -40,8 +41,9 @@ inline uint8_t LitAlongX(Frame const& frame, uint8_t z) {
 inline uint8_t LitAlongY(Frame const& frame, uint8_t z) {
   uint8_t lit{0u};
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
-    bool const is_lit{frame.GetVoxelsX(y, z) != 0u};
-    lit = static_cast<uint8_t>(lit | ((is_lit ? 1u : 0u) << y));
+    if (frame.GetVoxelsX(y, z) != 0u) {
+      lit = utl::Bit<uint8_t>::SetBit(lit, y);
+    }
   }
   return lit;
 }
