@@ -167,6 +167,17 @@ inline uint8_t CountColumnsLighting(Frame const& frame, uint8_t least,
   return columns;
 }
 
+// The voxels `frame` lights in the four about the axis in the layer `z`.
+inline uint8_t CountLitAboutTheAxis(Frame const& frame, uint8_t z) {
+  uint8_t lit{0u};
+  for (uint8_t y{3u}; y <= 4u; y++) {
+    for (uint8_t x{3u}; x <= 4u; x++) {
+      lit = static_cast<uint8_t>(lit + frame.GetVoxel(x, y, z));
+    }
+  }
+  return lit;
+}
+
 // The front face as it is seen from the front: the top layer first, y = 0 at
 // the left of each, '#' for a voxel lit and '.' for one dark.
 using FacePicture = std::array<std::string, kLedsPerSide>;

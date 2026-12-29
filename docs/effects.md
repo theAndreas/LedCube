@@ -230,6 +230,10 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::IsingModel` | the Ising model: a fog of voxels that condenses to islands, which merge to a drop, and evaporates again when heated | never |
 | `ledcube::RollingCube` | a cube that rolls over its edges from one quarter of the floor to another, by chance | never |
 | `ledcube::VibratingPlate` | a plate that vibrates as those of Chladni, in five figures one after another | never |
+| `ledcube::Inchworm` | an inchworm that loops along the edge of the floor: it arches its back, then reaches out | never |
+| `ledcube::Dna` | a strand of DNA: a double helix with rungs that turns, opens from the top as a zip does and closes again | never |
+| `ledcube::WindTurbine` | a wind turbine that turns into the wind and runs as fast as it blows, by chance | never |
+| `ledcube::Carousel` | a carousel: four horses that circle about a mast under a roof, rising and sinking in turn | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`
