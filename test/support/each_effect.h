@@ -74,6 +74,7 @@
 #include "ledcube/effect/LavaLamp.h"
 #include "ledcube/effect/LifeHistory.h"
 #include "ledcube/effect/LifeInSpace.h"
+#include "ledcube/effect/Lift.h"
 #include "ledcube/effect/Lighthouse.h"
 #include "ledcube/effect/Lightning.h"
 #include "ledcube/effect/LissajousTrail.h"
@@ -90,11 +91,14 @@
 #include "ledcube/effect/NestedCubes.h"
 #include "ledcube/effect/NewtonsCradle.h"
 #include "ledcube/effect/NorthernLights.h"
+#include "ledcube/effect/Octopus.h"
 #include "ledcube/effect/OrbitingBalls.h"
+#include "ledcube/effect/Parachutist.h"
 #include "ledcube/effect/PendulumWave.h"
 #include "ledcube/effect/Pipes.h"
 #include "ledcube/effect/Plasma.h"
 #include "ledcube/effect/Pong.h"
+#include "ledcube/effect/Popcorn.h"
 #include "ledcube/effect/PressedVoxels.h"
 #include "ledcube/effect/PulsingCube.h"
 #include "ledcube/effect/PulsingSphere.h"
@@ -214,7 +218,7 @@ using EndlessEffects = ::testing::Types<
     Trampoline, Seasons, Gyroscope, Pumpjack, Staircase, Kite, WaterWheel,
     Slinky, HanoiTowers, MoonPhases, Helicopter, NorthernLights, YoYo,
     Metronome, Submarine, Well, Frog, MengerSponge, Drawbridge, SolarEclipse,
-    Whale, LavaLamp>;
+    Whale, LavaLamp, Octopus, Lift, Popcorn, Parachutist>;
 
 // The effects whose time to be done chance decides, within the bounds the table
 // gives.
