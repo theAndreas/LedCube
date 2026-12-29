@@ -56,6 +56,7 @@
 #include "ledcube/effect/Galaxy.h"
 #include "ledcube/effect/GrowingBox.h"
 #include "ledcube/effect/Gyroid.h"
+#include "ledcube/effect/Gyroscope.h"
 #include "ledcube/effect/Heartbeat.h"
 #include "ledcube/effect/Helix.h"
 #include "ledcube/effect/HilbertCurve.h"
@@ -64,6 +65,7 @@
 #include "ledcube/effect/Inchworm.h"
 #include "ledcube/effect/IsingModel.h"
 #include "ledcube/effect/Jellyfish.h"
+#include "ledcube/effect/Kite.h"
 #include "ledcube/effect/LangtonsAnt.h"
 #include "ledcube/effect/LifeHistory.h"
 #include "ledcube/effect/LifeInSpace.h"
@@ -87,6 +89,7 @@
 #include "ledcube/effect/PressedVoxels.h"
 #include "ledcube/effect/PulsingCube.h"
 #include "ledcube/effect/PulsingSphere.h"
+#include "ledcube/effect/Pumpjack.h"
 #include "ledcube/effect/Radar.h"
 #include "ledcube/effect/Rain.h"
 #include "ledcube/effect/RandomFill.h"
@@ -118,6 +121,7 @@
 #include "ledcube/effect/SpinningTop.h"
 #include "ledcube/effect/Splash.h"
 #include "ledcube/effect/Spring.h"
+#include "ledcube/effect/Staircase.h"
 #include "ledcube/effect/Starfield.h"
 #include "ledcube/effect/Swarm.h"
 #include "ledcube/effect/SwingingBalls.h"
@@ -176,10 +180,10 @@ class Show {
       FerrisWheel, MoebiusStrip, IsingModel, RollingCube, VibratingPlate,
       Inchworm, Dna, WindTurbine, Carousel, Spring, Umbrella, Sailboat,
       HotAirBalloon, Lighthouse, Flag, Crane, Candle, Saturn, Spider,
-      Trampoline, Seasons>;
+      Trampoline, Seasons, Gyroscope, Pumpjack, Staircase, Kite>;
 
   // What it plays, in this order.
-  static utl::array<PlaylistEntry, 131> const kEntries;
+  static utl::array<PlaylistEntry, 135> const kEntries;
 
   Show();
 
