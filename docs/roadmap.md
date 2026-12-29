@@ -307,6 +307,58 @@ it, and where the control program lies, is decided with W-2 and W-3. W-1 to W-3 
 | I-15 | A watchdog for a hanging refresh: `Update()` resets the AVR's watchdog, so that a sketch that stops the interrupts or hangs in one is reset before a layer stays lit for good, and `Begin()` darkens the cube again. The sketch turns it on, as a reset is its decision (from D-5) | FastLED `power_mgt`, [Research](research.md) |
 | I-16 | A budget of lit LEDs per layer, counted by popcount: a 74HC595 takes about 70 mA through VCC or GND, so at most 8.75 mA per LED with 8 lit. Open what a layer over it does: left out, dimmed, or reported (from D-5) | [TI SN74HC595](https://www.ti.com/document-viewer/SN74HC595/datasheet/GUID-0D3ADCDD-E940-48DD-AE9D-3DAC1D42CB5E), FastLED `power_mgt` |
 | I-17 | An editor of animations beside the simulator (V-2): evaluate Quadrum, which draws the frames of a cube in the browser, as a way to make the frames I-9 stores (from I-8). Beside it CubAnimate, a desktop editor in Python and PyQt5 that draws frame by frame or computes the frames from an equation z = f(x, y, t), as `SineWave` and `CosineSurface` are written, and exports them as `.anim`, a text format a PDF of its own describes, unread; on the host an equation would become frames for I-9 rather than code of its own. Against it: no change since 2023, pinned to Python 3.7, PyQt5 5.15.2 and numpy 1.21, and `pywin32`, where Quadrum runs in the browser as V-2 does; its HUE mode is for RGB cubes. Open: read `.anim`, and a converter into frames of 64 bytes | [Quadrum](https://github.com/geckoanton/Quadrum) (GPL-3.0), [CubAnimate](https://github.com/ArthurFDLR/CubAnimate) (GPL-3.0) |
+| I-18 | Forty-two effects more, listed under [Effects to come](#effects-to-come-i-18), of which some 20 to 25 are expected to be worth building: beyond them the effects would grow alike, and better ones of those there are, or transitions between them, would bring more. No games to be played, as in I-5 | own ideas |
+
+### Effects to come (I-18)
+
+Ideas, not yet decided; a finished one moves to M6 with an id of its own. The notes say what comes
+next, what is a favourite, and what speaks against an idea: that it is hard to read on 8 voxels a
+side, or near an effect there is and so in need of a turn of its own.
+
+| Theme | Effect | Short description | Note |
+|---|---|---|---|
+| Machines and vehicles | Water wheel | water runs over a wheel and turns it | next |
+| Machines and vehicles | Excavator | its arm digs, swings and tips out the bucket | hard to read |
+| Machines and vehicles | Submarine | dives, rises and puts out its periscope |  |
+| Machines and vehicles | Helicopter | takes off under its turning rotor, hovers and lands | favourite |
+| Machines and vehicles | Draw well | a bucket is wound down on its rope and comes up full |  |
+| Machines and vehicles | Drawbridge | is let down over a moat and drawn up again |  |
+| Machines and vehicles | Lift | a cabin goes from floor to floor and opens its door |  |
+| Machines and vehicles | Conveyor belt | boxes ride along it and drop off its end |  |
+| Machines and vehicles | Steam engine | a locomotive with turning rods and puffs of smoke | hard to read |
+| Machines and vehicles | Parachutist | falls, opens the parachute and sways down |  |
+| Animals | Frog | sits, leaps from leaf to leaf and catches a fly |  |
+| Animals | Snail | creeps, and draws itself into its shell |  |
+| Animals | Octopus | eight arms that wave |  |
+| Animals | Bee | flies to its honeycomb and fills the cells | hard to read |
+| Animals | Turtle | rows through the water | hard to read |
+| Animals | Whale | comes up, blows and dives with its fluke last |  |
+| Animals | Caterpillar | spins itself a cocoon, out of which a butterfly comes | shares the wings of `Butterfly` |
+| Animals | Chick | an egg that wobbles, cracks and hatches |  |
+| Nature | Phases of the moon | a ball on which the light wanders from new moon to full and back | next |
+| Nature | Solar eclipse | the moon passes before the sun, until only the corona is left |  |
+| Nature | Northern lights | curtains of light that fold and drift | favourite |
+| Nature | Geyser | bubbles, bursts out and drains away | near `Fountain` and `Volcano` |
+| Nature | Rain cloud | drifts, rains, and leaves puddles that dry up | near `Rain` |
+| Nature | Mushroom | grows, opens its cap and sheds its spores |  |
+| Nature | Avalanche | snow gathers on a slope until it slides | near `Sandpile` |
+| Nature | Dripstone cave | drops let stalactites and stalagmites grow until they meet |  |
+| Toys and everyday things | Yo-yo | runs down its string, sleeps and climbs again |  |
+| Toys and everyday things | Metronome | its hand swings, and its weight moves to change the beat |  |
+| Toys and everyday things | Slinky | a spring that walks down the stairs, end over end | next |
+| Toys and everyday things | Seesaw | two weights that throw each other up by turns |  |
+| Toys and everyday things | Gyrocompass | its needle swings until it finds north | near `Gyroscope` |
+| Toys and everyday things | Tiered fountain | water that fills a bowl and spills into the next | near `Fountain` |
+| Toys and everyday things | Lava lamp | blobs that part from the bottom, rise, cool and sink | favourite; near `Metaballs` and `Bubbles` |
+| Toys and everyday things | Popcorn | grains that pop out of a pan until it is full |  |
+| Mathematics and physics | Menger sponge | a cube out of which ever smaller holes are cut | favourite; its thirds do not divide 8 |
+| Mathematics and physics | Sierpinski tetrahedron | grows from level to level and turns | near `BitPatterns`, which shows one, but whole at once |
+| Mathematics and physics | Towers of Hanoi | the discs move by themselves, until the tower stands on another peg | next |
+| Mathematics and physics | Percolation | voxels open by chance until water finds a way through |  |
+| Mathematics and physics | Reaction and diffusion | spots that grow and divide | needs much RAM |
+| Mathematics and physics | Eight queens | the search for places where none threatens another, step by step |  |
+| Mathematics and physics | Knight's tour | a knight visits each field once |  |
+| Mathematics and physics | Interference | waves of two sources that cross | near `Ripples` |
 
 ## Decisions
 
