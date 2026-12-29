@@ -250,6 +250,10 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Pumpjack` | a pump that nods over its oil well | never |
 | `ledcube::Staircase` | two balls that hop down a flight of stairs by turns | never |
 | `ledcube::Kite` | a kite on its string that flies a figure of eight, with a waving tail | never |
+| `ledcube::WaterWheel` | a wheel that the water running over it turns | never |
+| `ledcube::Slinky` | a spring that walks down a winding stair, end over end | never |
+| `ledcube::HanoiTowers` | the puzzle of three discs that move from tower to tower by themselves | never |
+| `ledcube::MoonPhases` | a moon that waxes and wanes among twinkling stars | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`
