@@ -10,3 +10,4 @@
 # reference as well.
 INPUT                  += docs/effects.md docs/display.md docs/wiring.md docs/developing.md
 INPUT                  += docs/roadmap.md docs/research.md docs/serial-check.md
+INPUT                  += docs/serial-commands.md extras/firmware/README.md

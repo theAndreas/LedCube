@@ -1,6 +1,6 @@
 minor
 
-Five new effects, which `examples/MoreEffects` plays.
+Five new effects, which `examples/Effects` plays.
 
 - **`Starfield`:** stars that come out of the middle of the back and fly past the viewer.
 - **`OrbitingBalls`:** three balls that circle about one another on a circle whose tilt turns.

@@ -1,6 +1,6 @@
 minor
 
-Five new effects, which `examples/MoreEffects` plays.
+Five new effects, which `examples/Effects` plays.
 
 - **`Plasma`:** a surface that billows, bends and tears where four waves cancel.
 - **`Gyroid`:** a surface of winding channels that wanders through the cube.

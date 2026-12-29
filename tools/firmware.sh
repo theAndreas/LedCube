@@ -8,8 +8,12 @@
 # library from this repository, the warnings of BOARD_WARNINGS, and failing where it does not
 # compile or warns in a file of the project's own. In gnu++17 rather than the core's gnu++11, as
 # the parser of the messages asks (roadmap.md W-2); the flag comes after the core's, so it wins.
-# Prints the flash and the RAM it takes. A script of the project's own, which `make firmware`
+# Prints the flash and the RAM it takes, and fails where the README's table gives others, or with
+# --fix writes them in, by firmware_sizes.py. A script of the project's own, which `make firmware`
 # runs, and with it `make check`; .github/workflows/firmware.yml runs it for every pull request.
+#
+# Usage:
+#   tools/firmware.sh [--fix]
 
 set -euo pipefail
 
@@ -17,8 +21,8 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 main() {
-  if [[ $# -gt 0 ]]; then
-    err "Usage: $0"
+  if [[ $# -gt 1 || "${1:---fix}" != "--fix" ]]; then
+    err "Usage: $0 [--fix]"
     exit 2
   fi
   select_target mega
@@ -41,7 +45,10 @@ main() {
     err "${warnings}"
     exit 1
   fi
-  grep -E '^(Sketch uses|Global variables use)' <<< "${output}"
+  local sizes
+  sizes="$(grep -E '^(Sketch uses|Global variables use)' <<< "${output}")"
+  echo "${sizes}"
+  python3 "${ROOT_DIR}/tools/firmware_sizes.py" "$@" <<< "${sizes}"
 }
 
 main "$@"

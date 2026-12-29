@@ -241,9 +241,9 @@ the effects place a voxel on a circle; `ledcube::ToCoordinateOnACircle()` does s
 circle about the middle, of a diameter of 0 to 7 voxels.
 
 An effect that is done ends its playlist entry, or starts anew for the entry's next run.
-`examples/Effects` plays those up to `SpinningSlab` in a playlist, `examples/MoreEffects` those from
-`TwistedPlane` to `MorphingSolids` and `examples/EvenMoreEffects` those from `MarbleRun` on, as all
-together do not fit into the Uno's flash; each after a transition.
+`examples/Effects` plays them all in a playlist, each after a transition, on the Mega and the Black
+Pill, as together they do not fit into the Uno's flash; `examples/FewEffects` plays eight of them on
+the Uno, and shows how a sketch makes a choice of its own.
 
 `ledcube::WiringCheck` is an animation as the effects are, but no show: it lights each part of the
 cube in turn to find a broken joint, as [wiring.md](wiring.md#checking-the-wiring) says.

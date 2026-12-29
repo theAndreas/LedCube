@@ -1,6 +1,6 @@
 minor
 
-Eight new effects, which `examples/MoreEffects` plays.
+Eight new effects, which `examples/Effects` plays.
 
 - **`WaterSurface`:** drops set off waves on a surface of water, which turn back at the walls and
   cross.

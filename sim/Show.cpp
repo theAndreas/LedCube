@@ -27,9 +27,9 @@ namespace ledcube::sim {
  * fountain for 10 s, the settling snow once, the bubbles for 10 s, the sliding
  * cubes once, the life for 10 s, the turning slices for 10 s, the swarm for 10
  * s, the sound waves for 10 s, the die thrown twice, a game of pong of 60 s at
- * most and the spinning slab for 8 s; then the effects of examples/MoreEffects
- * and examples/EvenMoreEffects as they play them. Each after a transition of
- * its own, or a cut into what starts dark.
+ * most and the spinning slab for 8 s; then the other effects as
+ * examples/Effects plays them. Each after a transition of its own, or a cut
+ * into what starts dark.
  */
 constexpr utl::array<PlaylistEntry, 111> Show::kEntries PROGMEM{
     {{0u, 10u, 0u, Transition::kDissolve, 10u},

@@ -1,6 +1,6 @@
 minor
 
-Six new effects, which the new example `examples/EvenMoreEffects` plays.
+Six new effects, which `examples/Effects` plays.
 
 - **`MarbleRun`:** marbles that roll down a winding track and are lifted to its top again.
 - **`RollerCoaster`:** a train that runs through a loop, the faster the lower it is.

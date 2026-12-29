@@ -1,6 +1,6 @@
 minor
 
-Four new effects, which the example `examples/EvenMoreEffects` plays.
+Four new effects, which `examples/Effects` plays.
 
 - **`SloshingWater`:** a cube half full of water that is tilted, so that the water sloshes.
 - **`Fireflies`:** fireflies that flash each in its own time at first, and in the end all at once.

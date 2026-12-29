@@ -1,8 +1,12 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// The library's effects one after another in a playlist, each after a
-// transition of its own, and from the first again after the last.
+
+/*
+ * Every effect of the library one after another in a playlist, each after a
+ * transition of its own, and from the first again after the last: for a board
+ * of more flash than the Uno, as the Mega or the Black Pill. On the Uno,
+ * examples/FewEffects plays some of them.
+ */
 
 #include <Arduino.h>
 #include <Utl.h>
@@ -17,8 +21,7 @@
 
 /*
  * The pins of the chain of 74HC595, adapt them to the board: here the SPI's,
- * D11, D13 and D10 on the Uno, D51, D52 and D53 on the Mega, PA7, PA5 and PA4
- * on the Black Pill.
+ * D51, D52 and D53 on the Mega, PA7, PA5 and PA4 on the Black Pill.
  */
 constexpr uint8_t kDataPin{MOSI};   // SER, the serial input of the first
 constexpr uint8_t kClockPin{SCK};   // SRCLK, the shift clock of every one
@@ -29,22 +32,12 @@ constexpr uint8_t kNoisePin{A0};
 namespace {
 
 /*
- * The wave and the surface for 10 s each, the plane twice, the cube four
- * times and the sphere three times, the spinning plane and the helix for 8 s
- * each, the pendulums and the ball once, the heart four beats, the rain for
- * 10 s, the random fill once, four strikes of lightning, three splashes, the
- * digital rain for 10 s, the voxels up and down once, the hourglass twice,
- * the equalizer for 10 s, the falling blocks for 20 s, the growing box three
- * times, the bouncing box once, the diagonal plane twice, the nested cubes
- * four times, the tornado for 8 s, the fire for 10 s, the bit patterns once,
- * the turning wireframe once, the fountain for 10 s, the settling snow once,
- * the bubbles for 10 s, the sliding cubes once, the life for 10 s, the
- * turning slices for 10 s, the swarm for 10 s, the sound waves for 10 s, the
- * die thrown twice, a game of pong of 60 s at most and the spinning slab for
- * 8 s, each after a dissolve or a wipe of half a second to a second, or a cut
- * into what starts dark.
+ * An entry for each effect, by its place in the playlist below: the seconds it
+ * plays at most, 0 for no limit, how often it runs, 0 for as long as its
+ * seconds, and the transition into it with its tenths of a second. Those that
+ * run on and on play for 8 to 30 s, the others once to eight times.
  */
-constexpr utl::array<ledcube::PlaylistEntry, 38> kShow PROGMEM{
+constexpr utl::array<ledcube::PlaylistEntry, 110> kShow PROGMEM{
     {{0u, 10u, 0u, ledcube::Transition::kDissolve, 10u},
      {1u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},
      {2u, 0u, 4u, ledcube::Transition::kDissolve, 5u},
@@ -82,7 +75,79 @@ constexpr utl::array<ledcube::PlaylistEntry, 38> kShow PROGMEM{
      {34u, 10u, 0u, ledcube::Transition::kWipeAlongX, 5u},
      {35u, 0u, 2u, ledcube::Transition::kDissolve, 5u},
      {36u, 60u, 1u, ledcube::Transition::kDissolve, 5u},
-     {37u, 8u, 0u, ledcube::Transition::kDissolve, 5u}}};
+     {37u, 8u, 0u, ledcube::Transition::kDissolve, 5u},
+     {38u, 8u, 0u, ledcube::Transition::kDissolve, 5u},
+     {39u, 8u, 0u, ledcube::Transition::kWipeUp, 5u},
+     {40u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
+     {41u, 8u, 0u, ledcube::Transition::kWipeAlongX, 5u},
+     {42u, 0u, 2u, ledcube::Transition::kDissolve, 5u},
+     {43u, 0u, 1u, ledcube::Transition::kWipeDown, 5u},
+     {44u, 0u, 4u, ledcube::Transition::kDissolve, 5u},
+     {45u, 0u, 2u, ledcube::Transition::kWipeAlongY, 5u},
+     {46u, 0u, 3u, ledcube::Transition::kDissolve, 5u},
+     {47u, 0u, 2u, ledcube::Transition::kWipeUp, 5u},
+     {48u, 15u, 0u, ledcube::Transition::kDissolve, 5u},
+     {49u, 0u, 1u, ledcube::Transition::kWipeAlongX, 5u},
+     {50u, 0u, 3u, ledcube::Transition::kDissolve, 5u},
+     {51u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},
+     {52u, 8u, 0u, ledcube::Transition::kDissolve, 5u},
+     {53u, 10u, 0u, ledcube::Transition::kWipeAlongY, 5u},
+     {54u, 8u, 0u, ledcube::Transition::kDissolve, 5u},
+     {55u, 0u, 3u, ledcube::Transition::kWipeUp, 5u},
+     {56u, 0u, 8u, ledcube::Transition::kDissolve, 5u},
+     {57u, 8u, 0u, ledcube::Transition::kWipeAlongX, 5u},
+     {58u, 10u, 0u, ledcube::Transition::kDissolve, 5u},
+     {59u, 10u, 0u, ledcube::Transition::kWipeDown, 5u},
+     {60u, 8u, 0u, ledcube::Transition::kDissolve, 5u},
+     {61u, 10u, 0u, ledcube::Transition::kWipeAlongY, 5u},
+     {62u, 10u, 0u, ledcube::Transition::kDissolve, 5u},
+     {63u, 8u, 0u, ledcube::Transition::kWipeUp, 5u},
+     {64u, 10u, 0u, ledcube::Transition::kDissolve, 5u},
+     {65u, 0u, 1u, ledcube::Transition::kWipeAlongX, 5u},
+     {66u, 0u, 6u, ledcube::Transition::kDissolve, 5u},
+     {67u, 15u, 0u, ledcube::Transition::kWipeUp, 5u},
+     {68u, 15u, 0u, ledcube::Transition::kDissolve, 5u},
+     {69u, 10u, 0u, ledcube::Transition::kDissolve, 5u},
+     {70u, 10u, 0u, ledcube::Transition::kWipeAlongX, 5u},
+     {71u, 10u, 0u, ledcube::Transition::kDissolve, 5u},
+     {72u, 0u, 2u, ledcube::Transition::kWipeUp, 5u},
+     {73u, 12u, 0u, ledcube::Transition::kDissolve, 5u},
+     {74u, 12u, 0u, ledcube::Transition::kDissolve, 5u},
+     {75u, 0u, 1u, ledcube::Transition::kWipeAlongY, 5u},
+     {76u, 0u, 2u, ledcube::Transition::kDissolve, 5u},
+     {77u, 0u, 1u, ledcube::Transition::kWipeUp, 5u},
+     {78u, 20u, 0u, ledcube::Transition::kDissolve, 5u},
+     {79u, 12u, 0u, ledcube::Transition::kDissolve, 5u},
+     {80u, 12u, 0u, ledcube::Transition::kWipeUp, 5u},
+     {81u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
+     {82u, 20u, 0u, ledcube::Transition::kWipeAlongX, 5u},
+     {83u, 12u, 0u, ledcube::Transition::kDissolve, 5u},
+     {84u, 20u, 0u, ledcube::Transition::kWipeUp, 5u},
+     {85u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
+     {86u, 15u, 0u, ledcube::Transition::kWipeAlongX, 5u},
+     {87u, 16u, 0u, ledcube::Transition::kDissolve, 5u},
+     {88u, 15u, 0u, ledcube::Transition::kWipeUp, 5u},
+     {89u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
+     {90u, 15u, 0u, ledcube::Transition::kWipeAlongY, 5u},
+     {91u, 18u, 0u, ledcube::Transition::kDissolve, 5u},
+     {92u, 20u, 0u, ledcube::Transition::kDissolve, 5u},
+     {93u, 15u, 0u, ledcube::Transition::kWipeUp, 5u},
+     {94u, 0u, 2u, ledcube::Transition::kDissolve, 5u},
+     {95u, 12u, 0u, ledcube::Transition::kWipeAlongX, 5u},
+     {96u, 15u, 0u, ledcube::Transition::kDissolve, 5u},
+     {97u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},
+     {98u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
+     {99u, 20u, 0u, ledcube::Transition::kWipeUp, 5u},
+     {100u, 15u, 0u, ledcube::Transition::kDissolve, 5u},
+     {101u, 20u, 0u, ledcube::Transition::kWipeAlongY, 5u},
+     {102u, 20u, 0u, ledcube::Transition::kDissolve, 5u},
+     {103u, 30u, 0u, ledcube::Transition::kDissolve, 5u},
+     {104u, 20u, 0u, ledcube::Transition::kWipeUp, 5u},
+     {105u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
+     {106u, 20u, 0u, ledcube::Transition::kDissolve, 5u},
+     {107u, 30u, 0u, ledcube::Transition::kWipeUp, 5u},
+     {108u, 0u, 1u, ledcube::Transition::kDissolve, 5u},
+     {109u, 20u, 0u, ledcube::Transition::kWipeAlongX, 5u}}};
 
 // Timer1 calls its Update() 800 times a second from Start() on, a layer each:
 // 100 frames a second.
@@ -99,7 +164,30 @@ ledcube::Playlist<
     ledcube::TurningWireframe, ledcube::Fountain, ledcube::SettlingSnow,
     ledcube::Bubbles, ledcube::SlidingCubes, ledcube::LifeHistory,
     ledcube::TurningSlices, ledcube::Swarm, ledcube::SoundWave, ledcube::Dice,
-    ledcube::Pong, ledcube::SpinningSlab>
+    ledcube::Pong, ledcube::SpinningSlab, ledcube::TwistedPlane,
+    ledcube::SpinningFrame, ledcube::WindingPlane, ledcube::TippingPlane,
+    ledcube::FoldingPlane, ledcube::FillingPlanes, ledcube::FillingBox,
+    ledcube::UnfoldingVoxel, ledcube::RisingPyramid, ledcube::Sparkle,
+    ledcube::TogglingPoint, ledcube::Eraser, ledcube::PressedVoxels,
+    ledcube::DroppingLayer, ledcube::SwingingBalls, ledcube::WanderingSphere,
+    ledcube::LoopingBall, ledcube::CornerCubes, ledcube::NewtonsCradle,
+    ledcube::Atom, ledcube::ChristmasTree, ledcube::SpinningSmiley,
+    ledcube::CirclingArrow, ledcube::WanderingLine, ledcube::Ripples,
+    ledcube::SidewaysWave, ledcube::LissajousTrail, ledcube::HilbertCurve,
+    ledcube::Fireworks, ledcube::Snake, ledcube::Metaballs, ledcube::Starfield,
+    ledcube::OrbitingBalls, ledcube::TwistingSurface, ledcube::SortedColumns,
+    ledcube::Radar, ledcube::Bird, ledcube::Crystal, ledcube::Jellyfish,
+    ledcube::Pipes, ledcube::LifeInSpace, ledcube::Plasma, ledcube::Gyroid,
+    ledcube::Flower, ledcube::Sandpile, ledcube::TorusKnot,
+    ledcube::WaterSurface, ledcube::Maze, ledcube::Snakes, ledcube::Tesseract,
+    ledcube::BlackHole, ledcube::Volcano, ledcube::Aquarium,
+    ledcube::MorphingSolids, ledcube::MarbleRun, ledcube::RollerCoaster,
+    ledcube::Dominoes, ledcube::BeatingHeart, ledcube::Tunnel,
+    ledcube::SpaceInvaders, ledcube::LangtonsAnt, ledcube::Butterfly,
+    ledcube::Galaxy, ledcube::LorenzAttractor, ledcube::SloshingWater,
+    ledcube::Fireflies, ledcube::DoublePendulum, ledcube::RocketLaunch,
+    ledcube::SpinningTop, ledcube::ForestFire, ledcube::Dandelion,
+    ledcube::FerrisWheel>
     playlist{utl::flash_span<ledcube::PlaylistEntry>{kShow}};
 
 }  // namespace

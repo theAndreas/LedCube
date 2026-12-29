@@ -1,6 +1,6 @@
 minor
 
-Four new effects, which the example `examples/EvenMoreEffects` plays.
+Four new effects, which `examples/Effects` plays.
 
 - **`LangtonsAnt`:** Langton's ant, which crawls over the faces of the cube and leaves a pattern.
 - **`Butterfly`:** a butterfly that flies from flower to flower.

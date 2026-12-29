@@ -1,6 +1,6 @@
 minor
 
-Four new effects, which the example `examples/EvenMoreEffects` plays.
+Four new effects, which `examples/Effects` plays.
 
 - **`SpinningTop`:** a top that spins, wobbles, falls over and is spun again.
 - **`ForestFire`:** a forest that grows until lightning sets it on fire, and grows again.
