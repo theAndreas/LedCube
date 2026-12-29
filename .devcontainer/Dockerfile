@@ -42,9 +42,9 @@ RUN /tmp/simavr.sh "${SIMAVR_REPOSITORY}" "${SIMAVR_COMMIT}" /usr/local && \
 # visible in this file. The comment `pin:` above the version is for tools/pins.py, which the
 # template's workflow Pins runs every week to move the version and the checksums.
 # pin: release arduino/arduino-cli amd64=arduino-cli_{version}_Linux_64bit.tar.gz arm64=arduino-cli_{version}_Linux_ARM64.tar.gz
-ARG ARDUINO_CLI_VERSION=1.6.0
-ARG ARDUINO_CLI_SHA256_AMD64=321ee249f44c78053234fec0f36101092bc6021bf24939e15e0cc2449c5ed250
-ARG ARDUINO_CLI_SHA256_ARM64=2ed4e1436bb3be1265966af8eba95dd25e28f3a9f92d0a58d371ed14dbaf550f
+ARG ARDUINO_CLI_VERSION=1.6.1
+ARG ARDUINO_CLI_SHA256_AMD64=dfc19ec8da960ac5ab8b527a8964ce1ba9252b29bf025971c496efc3294f24c4
+ARG ARDUINO_CLI_SHA256_ARM64=99d1399218d0ff6979356c922a90758829537ca69835dc0cd85244cf6bb985c6
 RUN ARCH="$(dpkg --print-architecture)" && \
     case "${ARCH}" in \
         amd64) ASSET=64bit; SHA256="${ARDUINO_CLI_SHA256_AMD64}" ;; \
@@ -84,9 +84,9 @@ RUN ARCH="$(dpkg --print-architecture)" && \
 # .github/actions/uv-sync reads it for CI. Pinned with its published checksum, as the tools
 # above.
 # pin: release astral-sh/uv amd64=uv-x86_64-unknown-linux-gnu.tar.gz arm64=uv-aarch64-unknown-linux-gnu.tar.gz
-ARG UV_VERSION=0.13.13
-ARG UV_SHA256_AMD64=f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9
-ARG UV_SHA256_ARM64=0fde2c32458c8679c6abfd391a99a3c313527d777859ac2331aa9882bff0aa9e
+ARG UV_VERSION=0.14.0
+ARG UV_SHA256_AMD64=5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9
+ARG UV_SHA256_ARM64=8c02faed8eca1fba99194a9ee56c4795ff78d894bb28559cc2898257d7a88fef
 RUN ARCH="$(dpkg --print-architecture)" && \
     case "${ARCH}" in \
         amd64) TRIPLE=x86_64-unknown-linux-gnu; SHA256="${UV_SHA256_AMD64}" ;; \
@@ -104,9 +104,9 @@ RUN ARCH="$(dpkg --print-architecture)" && \
 # AGENTS.md asks for among them, for every agent client: tools/setup.sh runs it. Pinned with its published
 # checksum, as the tools above; the static build, as it runs on any base image.
 # pin: release grimoire-rs/grimoire amd64=grimoire-x86_64-unknown-linux-musl.tar.gz arm64=grimoire-aarch64-unknown-linux-musl.tar.gz
-ARG GRIM_VERSION=0.17.1
-ARG GRIM_SHA256_AMD64=e2b5fa8f4d02af27a729c993e7ebc9e72477729b318fcb47736c514d906163c5
-ARG GRIM_SHA256_ARM64=ee9689a5337331ccc9347f5ff693edd792345532001fc662cec2cf20216bcee4
+ARG GRIM_VERSION=0.17.2
+ARG GRIM_SHA256_AMD64=53dc5051b367c853e3d86ab9cd7273991c7c6d6c6b50fd4a8e6ef48815165807
+ARG GRIM_SHA256_ARM64=3c7f863b318858d47dcf5b0378d4b0f2686f65c8ede614f0010d0ec1eedb9b02
 RUN ARCH="$(dpkg --print-architecture)" && \
     case "${ARCH}" in \
         amd64) TRIPLE=x86_64-unknown-linux-musl; SHA256="${GRIM_SHA256_AMD64}" ;; \
