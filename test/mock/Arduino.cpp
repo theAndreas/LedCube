@@ -16,9 +16,7 @@ MockSerial Serial;
 void pinMode(uint8_t pin, uint8_t mode) { mock_pins.modes[pin] = mode; }
 
 void digitalWrite(uint8_t pin, uint8_t val) {
-  bool const mode_set{mock_pins.modes.count(pin) != 0u};
-  uint8_t const mode{mode_set ? mock_pins.modes[pin] : uint8_t{INPUT}};
-  mock_pins.writes.push_back(PinWrite{pin, val, mode});
+  mock_pins.writes.push_back(PinWrite{pin, val, mock_pins.modes[pin]});
   bool const due{mock_pins.interrupt &&
                  (mock_pins.writes.size() == mock_pins.interrupt_after)};
   if (due) {
