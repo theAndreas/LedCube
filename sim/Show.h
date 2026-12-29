@@ -97,6 +97,8 @@
 #include "ledcube/effect/RollingCube.h"
 #include "ledcube/effect/Sailboat.h"
 #include "ledcube/effect/Sandpile.h"
+#include "ledcube/effect/Saturn.h"
+#include "ledcube/effect/Seasons.h"
 #include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SidewaysWave.h"
 #include "ledcube/effect/SineWave.h"
@@ -108,6 +110,7 @@
 #include "ledcube/effect/SoundWave.h"
 #include "ledcube/effect/SpaceInvaders.h"
 #include "ledcube/effect/Sparkle.h"
+#include "ledcube/effect/Spider.h"
 #include "ledcube/effect/SpinningFrame.h"
 #include "ledcube/effect/SpinningPlane.h"
 #include "ledcube/effect/SpinningSlab.h"
@@ -123,6 +126,7 @@
 #include "ledcube/effect/TogglingPoint.h"
 #include "ledcube/effect/Tornado.h"
 #include "ledcube/effect/TorusKnot.h"
+#include "ledcube/effect/Trampoline.h"
 #include "ledcube/effect/Tunnel.h"
 #include "ledcube/effect/TurningSlices.h"
 #include "ledcube/effect/TurningWireframe.h"
@@ -171,10 +175,11 @@ class Show {
       DoublePendulum, RocketLaunch, SpinningTop, ForestFire, Dandelion,
       FerrisWheel, MoebiusStrip, IsingModel, RollingCube, VibratingPlate,
       Inchworm, Dna, WindTurbine, Carousel, Spring, Umbrella, Sailboat,
-      HotAirBalloon, Lighthouse, Flag, Crane, Candle>;
+      HotAirBalloon, Lighthouse, Flag, Crane, Candle, Saturn, Spider,
+      Trampoline, Seasons>;
 
   // What it plays, in this order.
-  static utl::array<PlaylistEntry, 127> const kEntries;
+  static utl::array<PlaylistEntry, 131> const kEntries;
 
   Show();
 

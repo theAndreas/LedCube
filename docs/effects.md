@@ -242,6 +242,10 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Flag` | a flag on its pole that flies in the wind; seen from the side | never |
 | `ledcube::Crane` | a tower crane that lifts a load, turns, and sets it down at another place | never |
 | `ledcube::Candle` | a candle whose flame flickers by chance, and which burns down until a new one stands there | never |
+| `ledcube::Saturn` | a planet with a tilted ring that wobbles about it | never |
+| `ledcube::Spider` | a spider that lets itself down on its thread, waits, and climbs up again | never |
+| `ledcube::Trampoline` | a ball that jumps on a trampoline, whose sheet gives way under it | never |
+| `ledcube::Seasons` | a tree whose leaves come out in spring, fall in autumn, and lie on the ground in winter | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`
