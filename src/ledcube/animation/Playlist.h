@@ -207,8 +207,8 @@ class Playlist {
    * The entry it plays goes on as it began, by a cut.
    *
    * Only here is their code named, as Shuffle() names its drawing: a sketch
-   * that calls it takes some 700 to 800 bytes of flash on the AVR for them,
-   * one that never calls it none.
+   * that calls it takes some 1400 to 1500 bytes of flash on the AVR for them,
+   * one that never calls it hardly any.
    *
    * \code{.cpp}
    * void setup() {

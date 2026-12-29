@@ -26,7 +26,13 @@ enum class Transition : uint8_t {
   kWipeDown,   /*!< Layer by layer from the top. */
   kWipeUp,     /*!< Layer by layer from the bottom. */
   kWipeAlongX, /*!< Plane by plane from x 0 to 7. */
-  kWipeAlongY  /*!< Plane by plane from y 0 to 7. */
+  kWipeAlongY, /*!< Plane by plane from y 0 to 7. */
+  kWipeAslant, /*!< Plane by plane from the corner 0, 0, 0 to its opposite. */
+  kGrow,       /*!< Shell by shell, a ball that grows from the center. */
+  kShrink,     /*!< Shell by shell from the corners to the center. */
+  kSweep,      /*!< Sector by sector about the central axis, from x to y. */
+  kBlocks,     /*!< In blocks of 2 x 2 x 2 voxels, here and there. */
+  kPour        /*!< Down each column, which start one after another. */
 };
 
 }  // namespace ledcube

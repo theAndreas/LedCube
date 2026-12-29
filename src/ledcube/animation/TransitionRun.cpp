@@ -3,12 +3,11 @@
 
 #include "ledcube/animation/TransitionRun.h"
 
-#include <Utl.h>
 #include <stdint.h>
-#include <utl/utility.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Transition.h"
+#include "ledcube/animation/transition_order.h"
 #include "ledcube/graphics/VoxelOrder.h"
 
 namespace ledcube {
@@ -16,18 +15,16 @@ namespace internal {
 namespace {
 
 constexpr uint16_t kMillisecondsPerTenth{100u};
-constexpr uint16_t kVoxels{512u};
-constexpr uint16_t kPlanes{kLedsPerSide};
 
-bool IsNamed(Transition transition) {
-  return utl::to_underlying(transition) <=
-         utl::to_underlying(Transition::kWipeAlongY);
+void TakeOver(Frame& frame, Frame const& picture, Voxel voxel) {
+  frame.WriteVoxel(voxel.x, voxel.y, voxel.z,
+                   picture.GetVoxel(voxel.x, voxel.y, voxel.z) != 0u);
 }
 
 }  // namespace
 
 void TransitionRun::Start(uint32_t now, Transition transition, uint8_t tenths) {
-  bool const runs{IsNamed(transition) && (tenths != 0u)};
+  bool const runs{(UnitsOf(transition) != 0u) && (tenths != 0u)};
   transition_ = runs ? transition : Transition::kCut;
   milliseconds_ = static_cast<uint16_t>(tenths * kMillisecondsPerTenth);
   started_ = now;
@@ -37,11 +34,16 @@ void TransitionRun::Start(uint32_t now, Transition transition, uint8_t tenths) {
 
 void TransitionRun::Apply(Frame& frame, Frame const& picture, uint32_t now) {
   uint16_t const reached{ReachedBy(now)};
-  while (taken_ < reached) {
-    TakeOver(frame, picture, taken_);
-    taken_ = static_cast<uint16_t>(taken_ + 1u);
+  if (taken_ == reached) {
+    return;
   }
-  if (taken_ == Units()) {
+  if (transition_ == Transition::kDissolve) {
+    TakeOverVoxels(frame, picture, reached);
+  } else {
+    TakeOverUnits(frame, picture, reached);
+  }
+  taken_ = reached;
+  if (taken_ == UnitsOf(transition_)) {
     transition_ = Transition::kCut;
   }
 }
@@ -49,7 +51,7 @@ void TransitionRun::Apply(Frame& frame, Frame const& picture, uint32_t now) {
 uint16_t TransitionRun::ReachedBy(uint32_t now) const {
   // A difference, which holds across the clock's overflow (H-2).
   uint32_t const elapsed{now - started_};
-  uint32_t const units{Units()};
+  uint32_t const units{UnitsOf(transition_)};
   if (elapsed >= milliseconds_) {
     return static_cast<uint16_t>(units);
   }
@@ -57,40 +59,30 @@ uint16_t TransitionRun::ReachedBy(uint32_t now) const {
   return static_cast<uint16_t>((units * elapsed) / milliseconds_);
 }
 
-uint16_t TransitionRun::Units() const {
-  return (transition_ == Transition::kDissolve) ? kVoxels : kPlanes;
-}
-
-// Called only while it runs, so the transition is a dissolve or a wipe.
-void TransitionRun::TakeOver(Frame& frame, Frame const& picture,
-                             uint16_t unit) {
-  if (transition_ == Transition::kDissolve) {
-    TakeOverVoxel(frame, picture);
-  } else {
-    bool const downward{transition_ == Transition::kWipeDown};
-    // A wipe has 8 planes, so a unit fits a byte.
-    uint8_t const step{static_cast<uint8_t>(unit)};
-    uint8_t const plane{downward ? static_cast<uint8_t>(kLastCoordinate - step)
-                                 : step};
-    TakeOverPlane(frame, picture, plane);
+void TransitionRun::TakeOverVoxels(Frame& frame, Frame const& picture,
+                                   uint16_t reached) {
+  for (uint_fast16_t i{taken_}; i < reached; i++) {
+    TakeOver(frame, picture, order_.Next());
   }
 }
 
-void TransitionRun::TakeOverVoxel(Frame& frame, Frame const& picture) {
-  Voxel const voxel{order_.Next()};
-  frame.WriteVoxel(voxel.x, voxel.y, voxel.z,
-                   picture.GetVoxel(voxel.x, voxel.y, voxel.z) != 0u);
+void TransitionRun::TakeOverUnits(Frame& frame, Frame const& picture,
+                                  uint16_t reached) const {
+  for (uint_fast8_t z{0u}; z < kLedsPerSide; z++) {
+    for (uint_fast8_t y{0u}; y < kLedsPerSide; y++) {
+      Voxel const first{0u, static_cast<uint8_t>(y), static_cast<uint8_t>(z)};
+      TakeOverRow(frame, picture, first, reached);
+    }
+  }
 }
 
-void TransitionRun::TakeOverPlane(Frame& frame, Frame const& picture,
-                                  uint8_t plane) const {
-  for (uint8_t i{0u}; i < kLedsPerSide; i++) {
-    if (transition_ == Transition::kWipeAlongX) {
-      frame.SetVoxelsY(plane, i, picture.GetVoxelsY(plane, i));
-    } else if (transition_ == Transition::kWipeAlongY) {
-      frame.SetVoxelsX(plane, i, picture.GetVoxelsX(plane, i));
-    } else {
-      frame.SetVoxelsX(i, plane, picture.GetVoxelsX(i, plane));
+void TransitionRun::TakeOverRow(Frame& frame, Frame const& picture, Voxel first,
+                                uint16_t reached) const {
+  for (uint_fast8_t x{0u}; x < kLedsPerSide; x++) {
+    Voxel const voxel{static_cast<uint8_t>(x), first.y, first.z};
+    uint8_t const unit{UnitOf(transition_, voxel)};
+    if ((unit >= taken_) && (unit < reached)) {
+      TakeOver(frame, picture, voxel);
     }
   }
 }
