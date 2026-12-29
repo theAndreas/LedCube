@@ -262,6 +262,10 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Well` | a bucket that is wound down a well, comes up full and is poured out | never |
 | `ledcube::Frog` | a frog that leaps round a pond from leaf to leaf and catches a fly | never |
 | `ledcube::MengerSponge` | a cube out of which smaller and smaller tunnels are cut, then the tunnels alone | never |
+| `ledcube::Drawbridge` | a drawbridge that is let down for a rider and drawn up again | never |
+| `ledcube::SolarEclipse` | the moon that covers the sun until only the corona is left | never |
+| `ledcube::Whale` | a whale that comes up, blows and dives with its fluke last | never |
+| `ledcube::LavaLamp` | three blobs of wax that rise and sink in a lamp | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`

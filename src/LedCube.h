@@ -52,6 +52,7 @@
 #include "ledcube/effect/Dna.h"               // IWYU pragma: export
 #include "ledcube/effect/Dominoes.h"          // IWYU pragma: export
 #include "ledcube/effect/DoublePendulum.h"    // IWYU pragma: export
+#include "ledcube/effect/Drawbridge.h"        // IWYU pragma: export
 #include "ledcube/effect/DroppingLayer.h"     // IWYU pragma: export
 #include "ledcube/effect/Equalizer.h"         // IWYU pragma: export
 #include "ledcube/effect/Eraser.h"            // IWYU pragma: export
@@ -84,6 +85,7 @@
 #include "ledcube/effect/Jellyfish.h"         // IWYU pragma: export
 #include "ledcube/effect/Kite.h"              // IWYU pragma: export
 #include "ledcube/effect/LangtonsAnt.h"       // IWYU pragma: export
+#include "ledcube/effect/LavaLamp.h"          // IWYU pragma: export
 #include "ledcube/effect/LifeHistory.h"       // IWYU pragma: export
 #include "ledcube/effect/LifeInSpace.h"       // IWYU pragma: export
 #include "ledcube/effect/Lighthouse.h"        // IWYU pragma: export
@@ -131,6 +133,7 @@
 #include "ledcube/effect/SloshingWater.h"     // IWYU pragma: export
 #include "ledcube/effect/Snake.h"             // IWYU pragma: export
 #include "ledcube/effect/Snakes.h"            // IWYU pragma: export
+#include "ledcube/effect/SolarEclipse.h"      // IWYU pragma: export
 #include "ledcube/effect/SortedColumns.h"     // IWYU pragma: export
 #include "ledcube/effect/SoundWave.h"         // IWYU pragma: export
 #include "ledcube/effect/SpaceInvaders.h"     // IWYU pragma: export
@@ -169,6 +172,7 @@
 #include "ledcube/effect/WaterSurface.h"      // IWYU pragma: export
 #include "ledcube/effect/WaterWheel.h"        // IWYU pragma: export
 #include "ledcube/effect/Well.h"              // IWYU pragma: export
+#include "ledcube/effect/Whale.h"             // IWYU pragma: export
 #include "ledcube/effect/WindTurbine.h"       // IWYU pragma: export
 #include "ledcube/effect/WindingPlane.h"      // IWYU pragma: export
 #include "ledcube/effect/WiringCheck.h"       // IWYU pragma: export

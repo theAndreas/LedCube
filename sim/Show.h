@@ -38,6 +38,7 @@
 #include "ledcube/effect/Dna.h"
 #include "ledcube/effect/Dominoes.h"
 #include "ledcube/effect/DoublePendulum.h"
+#include "ledcube/effect/Drawbridge.h"
 #include "ledcube/effect/DroppingLayer.h"
 #include "ledcube/effect/Equalizer.h"
 #include "ledcube/effect/Eraser.h"
@@ -70,6 +71,7 @@
 #include "ledcube/effect/Jellyfish.h"
 #include "ledcube/effect/Kite.h"
 #include "ledcube/effect/LangtonsAnt.h"
+#include "ledcube/effect/LavaLamp.h"
 #include "ledcube/effect/LifeHistory.h"
 #include "ledcube/effect/LifeInSpace.h"
 #include "ledcube/effect/Lighthouse.h"
@@ -117,6 +119,7 @@
 #include "ledcube/effect/SloshingWater.h"
 #include "ledcube/effect/Snake.h"
 #include "ledcube/effect/Snakes.h"
+#include "ledcube/effect/SolarEclipse.h"
 #include "ledcube/effect/SortedColumns.h"
 #include "ledcube/effect/SoundWave.h"
 #include "ledcube/effect/SpaceInvaders.h"
@@ -155,6 +158,7 @@
 #include "ledcube/effect/WaterSurface.h"
 #include "ledcube/effect/WaterWheel.h"
 #include "ledcube/effect/Well.h"
+#include "ledcube/effect/Whale.h"
 #include "ledcube/effect/WindTurbine.h"
 #include "ledcube/effect/WindingPlane.h"
 #include "ledcube/effect/YoYo.h"
@@ -194,10 +198,11 @@ class Show {
       HotAirBalloon, Lighthouse, Flag, Crane, Candle, Saturn, Spider,
       Trampoline, Seasons, Gyroscope, Pumpjack, Staircase, Kite, WaterWheel,
       Slinky, HanoiTowers, MoonPhases, Helicopter, NorthernLights, YoYo,
-      Metronome, Submarine, Well, Frog, MengerSponge>;
+      Metronome, Submarine, Well, Frog, MengerSponge, Drawbridge, SolarEclipse,
+      Whale, LavaLamp>;
 
   // What it plays, in this order.
-  static utl::array<PlaylistEntry, 147> const kEntries;
+  static utl::array<PlaylistEntry, 151> const kEntries;
 
   Show();
 

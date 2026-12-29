@@ -245,6 +245,10 @@ Each one first as a failing test (needs T-7).
 | E-145 | Draw well (from I-18) | a bucket on a winch. Done as `Well`: a crank that turns once for each voxel of the rope, a bucket that comes up full and slower, and water that is poured over the edge; never done, a step each 40 ms | own idea | done |
 | E-146 | Frog (from I-18) | a frog on a pond. Done as `Frog`: four leaps in an arc from leaf to leaf, a fly that circles above, and a tongue that catches it after each round; never done, a step each 60 ms | own idea | done |
 | E-147 | Menger sponge (from I-18) | the fractal cube. Done as `MengerSponge`: a side of 8 voxels has no thirds, so it is parted into 3, 2 and 3 and these into 1, 1 and 1; the tunnels are cut axis by axis, then seen alone; never done, a step each 80 ms | own idea | done |
+| E-148 | Drawbridge (from I-18) | a bridge over a moat. Done as `Drawbridge`: let down on two chains between the towers of a gate, crossed by a rider and drawn up again, 10.24 s in all; never done, a step each 40 ms | own idea | done |
+| E-149 | Solar eclipse (from I-18) | the moon before the sun. Done as `SolarEclipse`: the moon is dark and seen as what it hides, and where it hides all, a corona flickers round it, 12.8 s in all; never done, a step each 50 ms | own idea | done |
+| E-150 | Whale (from I-18) | a whale among the waves. Done as `Whale`: it rises, blows, turns its head down and sinks, 12.8 s in all; it shares the waves with `Submarine`; never done, a step each 50 ms | own idea | done |
+| E-151 | Lava lamp (from I-18) | wax in a lamp. Done as `LavaLamp`: three blobs of different sizes and speeds between the pool and the cap, where `Metaballs` fly free and `Bubbles` only rise; never done, a step each 60 ms | own idea | done |
 
 ### M7 – Text
 
@@ -308,7 +312,7 @@ it, and where the control program lies, is decided with W-2 and W-3. W-1 to W-3 
 | I-1 | Mounting orientation: a mapping of logical to physical coordinates when the cube is built in rotated or mirrored. 48 variants (6 axis permutations times 8 mirrorings) as a template parameter like the pins, without runtime cost, with named aliases for common builds | MaxMatrix (`setModuleOrientation`), MD_MAX72XX (hardware flags, `FC16_HW`), AlexGyver/LEDcube (`INVERT_X`, `INVERT_Y`) |
 | I-3 | Rotation in 15° steps, for a smooth rotation about Z. For geometry, rotate the model (corners with the sine of G-3, redraw the edges); for voxel content, Paeth's three-shear method, bijective without holes, with the offsets for 24 angles in about 576 B of PROGMEM instead of a 1.5 KiB lookup | led_cube_1.2 (`rotate_15..75_deg`), [Paeth: Rotation by Shearing](https://ocf.berkeley.edu/~fricke/projects/israel/paeth/rotation_by_shearing.html) |
 | I-4 | Input abstraction: six directions and two buttons, from debounced buttons, a joystick with a dead zone, or serial/Bluetooth (TPM2 commands, I-7). With it, switch to the next animation | Led_Cube_MK2 (`sw`), Adafruit 3D Snake, Cornell ECE4760 |
-| I-5 | More effects; the simple ones of this list are done, E-39 to E-66, the fireworks, E-68, the snake, E-69, the metaballs, E-70, fifteen more, E-71 to E-85, four more, E-86 to E-89, the tunnel and Space Invaders, E-98 and E-99, Langton's ant, E-100, twelve more, E-104 to E-115, and thirty-two more, E-116 to E-147. No games to be played, as Snake, 3D Tetris or tanks (the user, 2026-12-29). From the code of the cube of CHR, the [Instructable](https://www.instructables.com/Led-Cube-8x8x8/), its firmware and its program for the PC, the ideas only: a plane that turns about the upright axis and changes its direction after some turns, where `SpinningPlane` and `SpinningSlab` turn in one alone; and an omega turning on an upright plane, as `SpinningSmiley` turns its smiley. Tried and dropped: gears that turn one another, whose teeth do not read on 8 voxels a side. | cube.cpp, RGBCubeMK4, led_cube_1.2, xythobuz, AlexGyver/LEDcube (MIT), itsharryle/LED_CUBE (MIT), own ideas |
+| I-5 | More effects; the simple ones of this list are done, E-39 to E-66, the fireworks, E-68, the snake, E-69, the metaballs, E-70, fifteen more, E-71 to E-85, four more, E-86 to E-89, the tunnel and Space Invaders, E-98 and E-99, Langton's ant, E-100, twelve more, E-104 to E-115, and thirty-six more, E-116 to E-151. No games to be played, as Snake, 3D Tetris or tanks (the user, 2026-12-29). From the code of the cube of CHR, the [Instructable](https://www.instructables.com/Led-Cube-8x8x8/), its firmware and its program for the PC, the ideas only: a plane that turns about the upright axis and changes its direction after some turns, where `SpinningPlane` and `SpinningSlab` turn in one alone; and an omega turning on an upright plane, as `SpinningSmiley` turns its smiley. Tried and dropped: gears that turn one another, whose teeth do not read on 8 voxels a side. | cube.cpp, RGBCubeMK4, led_cube_1.2, xythobuz, AlexGyver/LEDcube (MIT), itsharryle/LED_CUBE (MIT), own ideas |
 | I-6 | A clock with a DS1307 RTC | Led_Cube_MK2_ClOCK |
 | I-7 | Frame streaming over the UART with TPM2 instead of a protocol of our own: `0xC9`, type `0xDA` (data) or `0xC0` (command), 16-bit length, payload, `0x36`, an optional acknowledgement `0xAC`. A payload of 64 bytes (own bit format, ~167 fps at 115200) or 512 bytes (one channel per LED, turned into bits by a threshold, the buffer stays 64 B). Jinx!, Glediator and PixelController send TPM2 already; 512 LEDs are one DMX universe, Art-Net only through a PC bridge. Control commands with the same verbs as the API. Open: does the UART lose bytes at 1 MBaud next to the ISR? | cube.cpp (`sendChars`), CubeApp, xythobuz, [TPM2](https://www.ledstyles.de/index.php/Thread/18969-tpm2-Protokoll-zur-Matrix-Lichtsteuerung/), [Jinx!](https://live-leds.de/?p=20), Freetronics Cube4 (commands like the API) |
 | I-9 | Store and play back precomputed animations: as 64-byte frames in PROGMEM, optionally as an XOR delta to the previous frame with run-length encoding of zeros (compression not measured), or as a recorded TPM2 stream (one parser with I-7). The internal EEPROM (1 KiB, ~16 frames) only for settings, an external I²C EEPROM for more | xythobuz (`mem`, `memLayer`), [DMX4ALL App-Note](https://www.dmx4all.de/download/appnotes/appnote_importieren_von_jinx_scenen_mit_dmx_configurator_english.pdf) |
@@ -319,7 +323,7 @@ it, and where the control program lies, is decided with W-2 and W-3. W-1 to W-3 
 | I-15 | A watchdog for a hanging refresh: `Update()` resets the AVR's watchdog, so that a sketch that stops the interrupts or hangs in one is reset before a layer stays lit for good, and `Begin()` darkens the cube again. The sketch turns it on, as a reset is its decision (from D-5) | FastLED `power_mgt`, [Research](research.md) |
 | I-16 | A budget of lit LEDs per layer, counted by popcount: a 74HC595 takes about 70 mA through VCC or GND, so at most 8.75 mA per LED with 8 lit. Open what a layer over it does: left out, dimmed, or reported (from D-5) | [TI SN74HC595](https://www.ti.com/document-viewer/SN74HC595/datasheet/GUID-0D3ADCDD-E940-48DD-AE9D-3DAC1D42CB5E), FastLED `power_mgt` |
 | I-17 | An editor of animations beside the simulator (V-2): evaluate Quadrum, which draws the frames of a cube in the browser, as a way to make the frames I-9 stores (from I-8). Beside it CubAnimate, a desktop editor in Python and PyQt5 that draws frame by frame or computes the frames from an equation z = f(x, y, t), as `SineWave` and `CosineSurface` are written, and exports them as `.anim`, a text format a PDF of its own describes, unread; on the host an equation would become frames for I-9 rather than code of its own. Against it: no change since 2023, pinned to Python 3.7, PyQt5 5.15.2 and numpy 1.21, and `pywin32`, where Quadrum runs in the browser as V-2 does; its HUE mode is for RGB cubes. Open: read `.anim`, and a converter into frames of 64 bytes | [Quadrum](https://github.com/geckoanton/Quadrum) (GPL-3.0), [CubAnimate](https://github.com/ArthurFDLR/CubAnimate) (GPL-3.0) |
-| I-18 | Thirty effects more, listed under [Effects to come](#effects-to-come-i-18), of which some 8 to 13 are expected to be worth building: beyond them the effects would grow alike, and better ones of those there are, or transitions between them, would bring more. No games to be played, as in I-5 | own ideas |
+| I-18 | Twenty-six effects more, listed under [Effects to come](#effects-to-come-i-18), of which some 4 to 9 are expected to be worth building: beyond them the effects would grow alike, and better ones of those there are, or transitions between them, would bring more. No games to be played, as in I-5 | own ideas |
 
 ### Effects to come (I-18)
 
@@ -330,19 +334,16 @@ side, or near an effect there is and so in need of a turn of its own.
 | Theme | Effect | Short description | Note |
 |---|---|---|---|
 | Machines and vehicles | Excavator | its arm digs, swings and tips out the bucket | hard to read |
-| Machines and vehicles | Drawbridge | is let down over a moat and drawn up again | next |
-| Machines and vehicles | Lift | a cabin goes from floor to floor and opens its door |  |
+| Machines and vehicles | Lift | a cabin goes from floor to floor and opens its door | next |
 | Machines and vehicles | Conveyor belt | boxes ride along it and drop off its end |  |
 | Machines and vehicles | Steam engine | a locomotive with turning rods and puffs of smoke | hard to read |
-| Machines and vehicles | Parachutist | falls, opens the parachute and sways down |  |
+| Machines and vehicles | Parachutist | falls, opens the parachute and sways down | next |
 | Animals | Snail | creeps, and draws itself into its shell |  |
-| Animals | Octopus | eight arms that wave |  |
+| Animals | Octopus | eight arms that wave | next |
 | Animals | Bee | flies to its honeycomb and fills the cells | hard to read |
 | Animals | Turtle | rows through the water | hard to read |
-| Animals | Whale | comes up, blows and dives with its fluke last | next |
 | Animals | Caterpillar | spins itself a cocoon, out of which a butterfly comes | shares the wings of `Butterfly` |
 | Animals | Chick | an egg that wobbles, cracks and hatches |  |
-| Nature | Solar eclipse | the moon passes before the sun, until only the corona is left | next |
 | Nature | Geyser | bubbles, bursts out and drains away | near `Fountain` and `Volcano` |
 | Nature | Rain cloud | drifts, rains, and leaves puddles that dry up | near `Rain` |
 | Nature | Mushroom | grows, opens its cap and sheds its spores |  |
@@ -351,8 +352,7 @@ side, or near an effect there is and so in need of a turn of its own.
 | Toys and everyday things | Seesaw | two weights that throw each other up by turns |  |
 | Toys and everyday things | Gyrocompass | its needle swings until it finds north | near `Gyroscope` |
 | Toys and everyday things | Tiered fountain | water that fills a bowl and spills into the next | near `Fountain` |
-| Toys and everyday things | Lava lamp | blobs that part from the bottom, rise, cool and sink | next; favourite; near `Metaballs` and `Bubbles` |
-| Toys and everyday things | Popcorn | grains that pop out of a pan until it is full |  |
+| Toys and everyday things | Popcorn | grains that pop out of a pan until it is full | next |
 | Mathematics and physics | Sierpinski tetrahedron | grows from level to level and turns | near `BitPatterns`, which shows one, but whole at once |
 | Mathematics and physics | Percolation | voxels open by chance until water finds a way through |  |
 | Mathematics and physics | Reaction and diffusion | spots that grow and divide | needs much RAM |
