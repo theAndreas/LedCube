@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-26.04
     # A build and a run of the tests each, which grow with the tests a project has; side by side,
     # as none needs another and one after the other they took the sum of their times.
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
