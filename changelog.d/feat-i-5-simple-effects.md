@@ -1,6 +1,6 @@
 minor
 
-28 new effects, which `examples/MoreEffects` plays one after another.
+28 new effects, which `examples/Effects` plays one after another.
 
 - **Planes:** `TwistedPlane`, `SpinningFrame`, `WindingPlane`, `TippingPlane`, `FoldingPlane`,
   `FillingPlanes` and `DroppingLayer`.

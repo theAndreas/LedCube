@@ -191,18 +191,18 @@ What the examples take on the Uno and the Mega:
 | AnalogClock | 3166 | 3128 | 3418 | 3380 | 172 | 172 | 172 | 172 |
 | Brightness | 2204 | 2166 | 2454 | 2416 | 172 | 172 | 172 | 172 |
 | CirclingTime | 4404 | 4366 | 4656 | 4618 | 191 | 191 | 191 | 191 |
-| Demo | 4408 | 4370 | 4646 | 4608 | 155 | 155 | 155 | 155 |
-| Effects | 24802 | 24764 | 25078 | 25040 | 310 | 310 | 310 | 310 |
-| EvenMoreEffects | 19290 | 19310 | 19552 | 19572 | 523 | 523 | 523 | 523 |
-| Levels | 2792 | 2730 | 3042 | 2980 | 564 | 564 | 564 | 564 |
-| MoreEffects | 28668 | 28850 | 28928 | 29110 | 549 | 549 | 549 | 549 |
-| SelfCheck | 18628 | 13964 | 22010 | 14364 | 519 | 504 | 549 | 504 |
+| FewEffects | 7966 | 7900 | 8226 | 8160 | 260 | 260 | 260 | 260 |
 | SineWave | 2234 | 2196 | 2482 | 2444 | 164 | 164 | 164 | 164 |
 | Texts | 6618 | 6580 | 6868 | 6830 | 191 | 191 | 191 | 191 |
 | WiringCheck | 2614 | 2576 | 2862 | 2824 | 179 | 179 | 179 | 179 |
+| Demo | 4408 | 4370 | 4646 | 4608 | 155 | 155 | 155 | 155 |
+| Levels | 2792 | 2730 | 3042 | 2980 | 564 | 564 | 564 | 564 |
+| SelfCheck | 18628 | 13964 | 22010 | 14364 | 519 | 504 | 549 | 504 |
+| Effects |  |  | 61004 | 60940 |  |  | 589 | 589 |
 <!-- /sizes -->
 
-The STM32 is not in the table yet, as the library has not run on the board.
+`Effects` plays every effect and does not fit the Uno, for which `FewEffects` plays eight. The STM32
+is not in the table yet, as the library has not run on the board.
 
 ## Developing
 

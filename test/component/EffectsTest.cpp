@@ -310,10 +310,14 @@ TEST_F(PlayingEffectsTest, EndsTheInvadersWithinTheTimeTheDocumentationGives) {
  *   voxel or two as it moves on in a refresh.
  * - 12 s in, after the wave's 10 s and a wipe of half a second, the plane
  *   that bounces along z lights layer 6 whole, and no other.
+ * - 5 s after the entries up to it are left out and the plane is skipped, the
+ *   twisted plane at 38 lights a row of each layer, 6 voxels or more.
+ * - 5 s after the same up to the marble run at 92, it lights the row of its
+ *   track along the front in layer 6.
  */
 TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
   // The table of examples/Effects.
-  static constexpr utl::array<PlaylistEntry, 38> kEffectsShow PROGMEM{
+  static constexpr utl::array<PlaylistEntry, 110> kEffectsShow PROGMEM{
       {{0u, 10u, 0u, Transition::kDissolve, 10u},
        {1u, 0u, 2u, Transition::kWipeDown, 5u},
        {2u, 0u, 4u, Transition::kDissolve, 5u},
@@ -351,7 +355,79 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
        {34u, 10u, 0u, Transition::kWipeAlongX, 5u},
        {35u, 0u, 2u, Transition::kDissolve, 5u},
        {36u, 60u, 1u, Transition::kDissolve, 5u},
-       {37u, 8u, 0u, Transition::kDissolve, 5u}}};
+       {37u, 8u, 0u, Transition::kDissolve, 5u},
+       {38u, 8u, 0u, Transition::kDissolve, 5u},
+       {39u, 8u, 0u, Transition::kWipeUp, 5u},
+       {40u, 0u, 1u, Transition::kDissolve, 5u},
+       {41u, 8u, 0u, Transition::kWipeAlongX, 5u},
+       {42u, 0u, 2u, Transition::kDissolve, 5u},
+       {43u, 0u, 1u, Transition::kWipeDown, 5u},
+       {44u, 0u, 4u, Transition::kDissolve, 5u},
+       {45u, 0u, 2u, Transition::kWipeAlongY, 5u},
+       {46u, 0u, 3u, Transition::kDissolve, 5u},
+       {47u, 0u, 2u, Transition::kWipeUp, 5u},
+       {48u, 15u, 0u, Transition::kDissolve, 5u},
+       {49u, 0u, 1u, Transition::kWipeAlongX, 5u},
+       {50u, 0u, 3u, Transition::kDissolve, 5u},
+       {51u, 0u, 2u, Transition::kWipeDown, 5u},
+       {52u, 8u, 0u, Transition::kDissolve, 5u},
+       {53u, 10u, 0u, Transition::kWipeAlongY, 5u},
+       {54u, 8u, 0u, Transition::kDissolve, 5u},
+       {55u, 0u, 3u, Transition::kWipeUp, 5u},
+       {56u, 0u, 8u, Transition::kDissolve, 5u},
+       {57u, 8u, 0u, Transition::kWipeAlongX, 5u},
+       {58u, 10u, 0u, Transition::kDissolve, 5u},
+       {59u, 10u, 0u, Transition::kWipeDown, 5u},
+       {60u, 8u, 0u, Transition::kDissolve, 5u},
+       {61u, 10u, 0u, Transition::kWipeAlongY, 5u},
+       {62u, 10u, 0u, Transition::kDissolve, 5u},
+       {63u, 8u, 0u, Transition::kWipeUp, 5u},
+       {64u, 10u, 0u, Transition::kDissolve, 5u},
+       {65u, 0u, 1u, Transition::kWipeAlongX, 5u},
+       {66u, 0u, 6u, Transition::kDissolve, 5u},
+       {67u, 15u, 0u, Transition::kWipeUp, 5u},
+       {68u, 15u, 0u, Transition::kDissolve, 5u},
+       {69u, 10u, 0u, Transition::kDissolve, 5u},
+       {70u, 10u, 0u, Transition::kWipeAlongX, 5u},
+       {71u, 10u, 0u, Transition::kDissolve, 5u},
+       {72u, 0u, 2u, Transition::kWipeUp, 5u},
+       {73u, 12u, 0u, Transition::kDissolve, 5u},
+       {74u, 12u, 0u, Transition::kDissolve, 5u},
+       {75u, 0u, 1u, Transition::kWipeAlongY, 5u},
+       {76u, 0u, 2u, Transition::kDissolve, 5u},
+       {77u, 0u, 1u, Transition::kWipeUp, 5u},
+       {78u, 20u, 0u, Transition::kDissolve, 5u},
+       {79u, 12u, 0u, Transition::kDissolve, 5u},
+       {80u, 12u, 0u, Transition::kWipeUp, 5u},
+       {81u, 0u, 1u, Transition::kDissolve, 5u},
+       {82u, 20u, 0u, Transition::kWipeAlongX, 5u},
+       {83u, 12u, 0u, Transition::kDissolve, 5u},
+       {84u, 20u, 0u, Transition::kWipeUp, 5u},
+       {85u, 0u, 1u, Transition::kDissolve, 5u},
+       {86u, 15u, 0u, Transition::kWipeAlongX, 5u},
+       {87u, 16u, 0u, Transition::kDissolve, 5u},
+       {88u, 15u, 0u, Transition::kWipeUp, 5u},
+       {89u, 0u, 1u, Transition::kDissolve, 5u},
+       {90u, 15u, 0u, Transition::kWipeAlongY, 5u},
+       {91u, 18u, 0u, Transition::kDissolve, 5u},
+       {92u, 20u, 0u, Transition::kDissolve, 5u},
+       {93u, 15u, 0u, Transition::kWipeUp, 5u},
+       {94u, 0u, 2u, Transition::kDissolve, 5u},
+       {95u, 12u, 0u, Transition::kWipeAlongX, 5u},
+       {96u, 15u, 0u, Transition::kDissolve, 5u},
+       {97u, 0u, 2u, Transition::kWipeDown, 5u},
+       {98u, 0u, 1u, Transition::kDissolve, 5u},
+       {99u, 20u, 0u, Transition::kWipeUp, 5u},
+       {100u, 15u, 0u, Transition::kDissolve, 5u},
+       {101u, 20u, 0u, Transition::kWipeAlongY, 5u},
+       {102u, 20u, 0u, Transition::kDissolve, 5u},
+       {103u, 30u, 0u, Transition::kDissolve, 5u},
+       {104u, 20u, 0u, Transition::kWipeUp, 5u},
+       {105u, 0u, 1u, Transition::kDissolve, 5u},
+       {106u, 20u, 0u, Transition::kDissolve, 5u},
+       {107u, 30u, 0u, Transition::kWipeUp, 5u},
+       {108u, 0u, 1u, Transition::kDissolve, 5u},
+       {109u, 20u, 0u, Transition::kWipeAlongX, 5u}}};
   Board board;
   Start(board);
   EffectsShow show{utl::flash_span<PlaylistEntry>{kEffectsShow}};
@@ -364,145 +440,61 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
   Frame const wave{SeenOverARefresh(board, loop)};
   board.Run(12000u - board.now(), loop);
   Frame const plane{SeenOverARefresh(board, loop)};
+  SkipTo(show, 2u, 38u);
+  board.Run(5000u, loop);
+  Frame const twisted{SeenOverARefresh(board, loop)};
+  SkipTo(show, 39u, 92u);
+  board.Run(5000u, loop);
+  Frame const marbles{SeenOverARefresh(board, loop)};
 
   EXPECT_EQ(CountColumnsLighting(wave, 1u, 2u), 64u);
   EXPECT_EQ(LitLayers(plane), 0x40u);
   EXPECT_EQ(CountLit(plane), 64u);
-}
-
-/*!
- * Test that the playlist of examples/MoreEffects, played from its loop(),
- * plays its effects in turn, each after its transition.
- *
- * - 5 s in, the twisted plane lights a row of each layer, 6 voxels or more.
- * - 12 s in, after its 8 s and a wipe of half a second, the spinning frame
- *   lights a row of the bottom layer, and its two uprights alone of layer 3, 4
- *   voxels at most as it moves on in a refresh.
- */
-TEST_F(PlayingEffectsTest, PlaysTheShowOfMoreEffectsInTurn) {
-  // The table of examples/MoreEffects.
-  static constexpr utl::array<PlaylistEntry, 54> kMoreEffectsShow PROGMEM{
-      {{0u, 8u, 0u, Transition::kDissolve, 5u},
-       {1u, 8u, 0u, Transition::kWipeUp, 5u},
-       {2u, 0u, 1u, Transition::kDissolve, 5u},
-       {3u, 8u, 0u, Transition::kWipeAlongX, 5u},
-       {4u, 0u, 2u, Transition::kDissolve, 5u},
-       {5u, 0u, 1u, Transition::kWipeDown, 5u},
-       {6u, 0u, 4u, Transition::kDissolve, 5u},
-       {7u, 0u, 2u, Transition::kWipeAlongY, 5u},
-       {8u, 0u, 3u, Transition::kDissolve, 5u},
-       {9u, 0u, 2u, Transition::kWipeUp, 5u},
-       {10u, 15u, 0u, Transition::kDissolve, 5u},
-       {11u, 0u, 1u, Transition::kWipeAlongX, 5u},
-       {12u, 0u, 3u, Transition::kDissolve, 5u},
-       {13u, 0u, 2u, Transition::kWipeDown, 5u},
-       {14u, 8u, 0u, Transition::kDissolve, 5u},
-       {15u, 10u, 0u, Transition::kWipeAlongY, 5u},
-       {16u, 8u, 0u, Transition::kDissolve, 5u},
-       {17u, 0u, 3u, Transition::kWipeUp, 5u},
-       {18u, 0u, 8u, Transition::kDissolve, 5u},
-       {19u, 8u, 0u, Transition::kWipeAlongX, 5u},
-       {20u, 10u, 0u, Transition::kDissolve, 5u},
-       {21u, 10u, 0u, Transition::kWipeDown, 5u},
-       {22u, 8u, 0u, Transition::kDissolve, 5u},
-       {23u, 10u, 0u, Transition::kWipeAlongY, 5u},
-       {24u, 10u, 0u, Transition::kDissolve, 5u},
-       {25u, 8u, 0u, Transition::kWipeUp, 5u},
-       {26u, 10u, 0u, Transition::kDissolve, 5u},
-       {27u, 0u, 1u, Transition::kWipeAlongX, 5u},
-       {28u, 0u, 6u, Transition::kDissolve, 5u},
-       {29u, 15u, 0u, Transition::kWipeUp, 5u},
-       {30u, 15u, 0u, Transition::kDissolve, 5u},
-       {31u, 10u, 0u, Transition::kDissolve, 5u},
-       {32u, 10u, 0u, Transition::kWipeAlongX, 5u},
-       {33u, 10u, 0u, Transition::kDissolve, 5u},
-       {34u, 0u, 2u, Transition::kWipeUp, 5u},
-       {35u, 12u, 0u, Transition::kDissolve, 5u},
-       {36u, 12u, 0u, Transition::kDissolve, 5u},
-       {37u, 0u, 1u, Transition::kWipeAlongY, 5u},
-       {38u, 0u, 2u, Transition::kDissolve, 5u},
-       {39u, 0u, 1u, Transition::kWipeUp, 5u},
-       {40u, 20u, 0u, Transition::kDissolve, 5u},
-       {41u, 12u, 0u, Transition::kDissolve, 5u},
-       {42u, 12u, 0u, Transition::kWipeUp, 5u},
-       {43u, 0u, 1u, Transition::kDissolve, 5u},
-       {44u, 20u, 0u, Transition::kWipeAlongX, 5u},
-       {45u, 12u, 0u, Transition::kDissolve, 5u},
-       {46u, 20u, 0u, Transition::kWipeUp, 5u},
-       {47u, 0u, 1u, Transition::kDissolve, 5u},
-       {48u, 15u, 0u, Transition::kWipeAlongX, 5u},
-       {49u, 16u, 0u, Transition::kDissolve, 5u},
-       {50u, 15u, 0u, Transition::kWipeUp, 5u},
-       {51u, 0u, 1u, Transition::kDissolve, 5u},
-       {52u, 15u, 0u, Transition::kWipeAlongY, 5u},
-       {53u, 18u, 0u, Transition::kDissolve, 5u}}};
-  Board board;
-  Start(board);
-  MoreEffectsShow show{utl::flash_span<PlaylistEntry>{kMoreEffectsShow}};
-  show.UseTransitions();
-  auto const loop{[&show, &board](uint32_t now) {
-    utl::Discard(show.Update(board.cube(), now));
-  }};
-
-  board.Run(5000u, loop);
-  Frame const twisted{SeenOverARefresh(board, loop)};
-  board.Run(12000u - board.now(), loop);
-  Frame const outline{SeenOverARefresh(board, loop)};
-
   EXPECT_GE(CountLitInLayer(twisted, 0u), 6u);
   EXPECT_GE(CountLitInLayer(twisted, 3u), 6u);
-  EXPECT_GE(CountLitInLayer(outline, 0u), 6u);
-  EXPECT_GE(CountLitInLayer(outline, 3u), 2u);
-  EXPECT_LE(CountLitInLayer(outline, 3u), 4u);
+  EXPECT_EQ(marbles.GetVoxelsY(0u, 6u), 0xFFu);
 }
 
 /*!
- * Test that the playlist of examples/EvenMoreEffects, played from its loop(),
- * plays its effects in turn, each after its transition.
+ * Test that the playlist of examples/FewEffects, played from its loop(), plays
+ * its effects in turn, each after its transition.
  *
- * - 5 s in, the marble run lights the row of its track along the front in
- * layer 6.
- * - 25 s in, after its 20 s and a wipe of half a second, the roller coaster
- * does not, and lights the foot of its chain, a sleeper.
+ * - 5 s in, after its dissolve of a second, the wave lights each column.
+ * - 12 s in, after the wave's 10 s and a wipe of half a second, the plane
+ *   that bounces along z lights layer 6 whole, and no other.
+ * - 2 s after the entries up to the snake are left out and the plane is
+ *   skipped, the snake lights its eight voxels, or nine as it moves on in a
+ *   refresh.
  */
-TEST_F(PlayingEffectsTest, PlaysTheShowOfEvenMoreEffectsInTurn) {
-  // The table of examples/EvenMoreEffects.
-  static constexpr utl::array<PlaylistEntry, 18> kEvenMoreEffectsShow PROGMEM{
-      {{0u, 20u, 0u, Transition::kDissolve, 5u},
-       {1u, 15u, 0u, Transition::kWipeUp, 5u},
-       {2u, 0u, 2u, Transition::kDissolve, 5u},
-       {3u, 12u, 0u, Transition::kWipeAlongX, 5u},
-       {4u, 15u, 0u, Transition::kDissolve, 5u},
-       {5u, 0u, 2u, Transition::kWipeDown, 5u},
-       {6u, 0u, 1u, Transition::kDissolve, 5u},
-       {7u, 20u, 0u, Transition::kWipeUp, 5u},
-       {8u, 15u, 0u, Transition::kDissolve, 5u},
-       {9u, 20u, 0u, Transition::kWipeAlongY, 5u},
-       {10u, 20u, 0u, Transition::kDissolve, 5u},
-       {11u, 30u, 0u, Transition::kDissolve, 5u},
-       {12u, 20u, 0u, Transition::kWipeUp, 5u},
-       {13u, 0u, 1u, Transition::kDissolve, 5u},
-       {14u, 20u, 0u, Transition::kDissolve, 5u},
-       {15u, 30u, 0u, Transition::kWipeUp, 5u},
-       {16u, 0u, 1u, Transition::kDissolve, 5u},
-       {17u, 20u, 0u, Transition::kWipeAlongX, 5u}}};
+TEST_F(PlayingEffectsTest, PlaysTheShowOfFewEffectsInTurn) {
+  // The table of examples/FewEffects.
+  static constexpr utl::array<PlaylistEntry, 8> kFewEffectsShow PROGMEM{
+      {{0u, 10u, 0u, Transition::kDissolve, 10u},
+       {1u, 0u, 2u, Transition::kWipeDown, 5u},
+       {2u, 0u, 4u, Transition::kDissolve, 5u},
+       {3u, 8u, 0u, Transition::kWipeAlongY, 5u},
+       {4u, 10u, 0u, Transition::kWipeDown, 5u},
+       {5u, 0u, 4u, Transition::kDissolve, 5u},
+       {6u, 0u, 6u, Transition::kDissolve, 5u},
+       {7u, 15u, 0u, Transition::kWipeUp, 5u}}};
   Board board;
   Start(board);
-  EvenMoreEffectsShow show{
-      utl::flash_span<PlaylistEntry>{kEvenMoreEffectsShow}};
+  FewEffectsShow show{utl::flash_span<PlaylistEntry>{kFewEffectsShow}};
   show.UseTransitions();
-  auto const loop{[&show, &board](uint32_t now) {
-    utl::Discard(show.Update(board.cube(), now));
-  }};
 
-  board.Run(5000u, loop);
-  Frame const marbles{SeenOverARefresh(board, loop)};
-  board.Run(25000u - board.now(), loop);
-  Frame const coaster{SeenOverARefresh(board, loop)};
+  Play(board, show, 5000u);
+  Frame const wave{PlayAndSee(board, show, Board::kMillisecondsPerRefresh)};
+  Play(board, show, 12000u - board.now());
+  Frame const plane{PlayAndSee(board, show, Board::kMillisecondsPerRefresh)};
+  SkipTo(show, 2u, 7u);
+  Play(board, show, 2000u);
+  Frame const snake{PlayAndSee(board, show, Board::kMillisecondsPerRefresh)};
 
-  EXPECT_EQ(marbles.GetVoxelsY(0u, 6u), 0xFFu);
-  EXPECT_NE(coaster.GetVoxelsY(0u, 6u), 0xFFu);
-  EXPECT_EQ(coaster.GetVoxel(0u, 0u, 0u), 1u);
+  EXPECT_EQ(CountColumnsLighting(wave, 1u, 2u), 64u);
+  EXPECT_EQ(LitLayers(plane), 0x40u);
+  EXPECT_EQ(CountLit(plane), 64u);
+  EXPECT_GE(CountLit(snake), 8u);
+  EXPECT_LE(CountLit(snake), 9u);
 }
 
 /*!

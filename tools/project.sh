@@ -96,14 +96,18 @@ TARGETS=(uno mega stm32 stm32-spi)
 # The STM32 is left out of the README's table until it has run on the board.
 SIZES_TARGETS=(uno mega)
 # The examples every board runs: those of Timer alone. Demo reaches into AtmegaTimer and SelfCheck
-# into the registers of the AVR; Levels takes BamTimer, on the STM32 only by the SPI.
-COMMON_EXAMPLES=(AnalogClock Brightness CirclingTime Effects EvenMoreEffects MoreEffects SineWave Texts WiringCheck)
+# into the registers of the AVR; Levels takes BamTimer, on the STM32 only by the SPI. Effects, with
+# every effect of the library, takes more than the 32 KB of flash of the Uno.
+COMMON_EXAMPLES=(AnalogClock Brightness CirclingTime FewEffects SineWave Texts WiringCheck)
 target_settings() {
   # select_target() sets the variants back for no target, so each gets its own here.
   VARIANTS=(default spi)
   TIDY_VARIANTS=(default spi)
   EXAMPLES=()  # all of them
   case "$1" in
+    uno)
+      EXAMPLES=("${COMMON_EXAMPLES[@]}" Demo Levels SelfCheck)
+      ;;
     mega)
       FQBN="arduino:avr:mega"
       SIMAVR_MCU="atmega2560"
@@ -115,7 +119,7 @@ target_settings() {
       # simavr runs an AVR alone.
       SIMAVR_MCU=""
       DATABASE_EXAMPLE="Brightness"
-      EXAMPLES=("${COMMON_EXAMPLES[@]}")
+      EXAMPLES=("${COMMON_EXAMPLES[@]}" Effects)
       VARIANTS=(default)
       TIDY_VARIANTS=(default)
       if [[ "$1" == "stm32-spi" ]]; then

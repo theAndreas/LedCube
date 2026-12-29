@@ -1,6 +1,6 @@
 minor
 
-Five new effects, which `examples/MoreEffects` plays.
+Five new effects, which `examples/Effects` plays.
 
 - **`Bird`:** a bird that beats its wings and circles.
 - **`Crystal`:** a crystal that grows out of points that wander and stick to it.

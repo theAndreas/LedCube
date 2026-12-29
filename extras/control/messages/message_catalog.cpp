@@ -33,8 +33,7 @@ constexpr uint16_t kLastAction{static_cast<uint16_t>(firmware::Action::kSave)};
 
 using Names = utl::span<std::string_view const>;
 
-// In the order of firmware::WithAnimations, which examples/Effects,
-// examples/MoreEffects and examples/EvenMoreEffects play.
+// In the order of firmware::WithAnimations, which examples/Effects plays.
 constexpr utl::array<std::string_view, firmware::kEffects> kEffectNames{
     "Sine wave",
     "Bouncing plane",

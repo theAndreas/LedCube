@@ -7,7 +7,9 @@
 #define LEDCUBE_TEST_SUPPORT_FIXTURES_COMPONENT_EFFECTSFIXTURE_H_
 
 #include <gtest/gtest.h>
+#include <stddef.h>
 #include <stdint.h>
+#include <utl/status.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Playlist.h"
@@ -192,35 +194,30 @@ using EndlessEffects = ::testing::Types<
     SpinningTop, ForestFire, FerrisWheel>;
 
 // The playlist of examples/Effects, its effects in its order.
-using EffectsShow =
-    Playlist<SineWave, BouncingPlane, PulsingCube, PulsingSphere, CosineSurface,
-             SpinningPlane, Helix, PendulumWave, BouncingBall, Heartbeat, Rain,
-             RandomFill, Lightning, Splash, DigitalRain, UpAndDown, Hourglass,
-             Equalizer, FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane,
-             NestedCubes, Tornado, Fire, BitPatterns, TurningWireframe,
-             Fountain, SettlingSnow, Bubbles, SlidingCubes, LifeHistory,
-             TurningSlices, Swarm, SoundWave, Dice, Pong, SpinningSlab>;
+using EffectsShow = Playlist<
+    SineWave, BouncingPlane, PulsingCube, PulsingSphere, CosineSurface,
+    SpinningPlane, Helix, PendulumWave, BouncingBall, Heartbeat, Rain,
+    RandomFill, Lightning, Splash, DigitalRain, UpAndDown, Hourglass, Equalizer,
+    FallingBlocks, GrowingBox, BouncingBox, DiagonalPlane, NestedCubes, Tornado,
+    Fire, BitPatterns, TurningWireframe, Fountain, SettlingSnow, Bubbles,
+    SlidingCubes, LifeHistory, TurningSlices, Swarm, SoundWave, Dice, Pong,
+    SpinningSlab, TwistedPlane, SpinningFrame, WindingPlane, TippingPlane,
+    FoldingPlane, FillingPlanes, FillingBox, UnfoldingVoxel, RisingPyramid,
+    Sparkle, TogglingPoint, Eraser, PressedVoxels, DroppingLayer, SwingingBalls,
+    WanderingSphere, LoopingBall, CornerCubes, NewtonsCradle, Atom,
+    ChristmasTree, SpinningSmiley, CirclingArrow, WanderingLine, Ripples,
+    SidewaysWave, LissajousTrail, HilbertCurve, Fireworks, Snake, Metaballs,
+    Starfield, OrbitingBalls, TwistingSurface, SortedColumns, Radar, Bird,
+    Crystal, Jellyfish, Pipes, LifeInSpace, Plasma, Gyroid, Flower, Sandpile,
+    TorusKnot, WaterSurface, Maze, Snakes, Tesseract, BlackHole, Volcano,
+    Aquarium, MorphingSolids, MarbleRun, RollerCoaster, Dominoes, BeatingHeart,
+    Tunnel, SpaceInvaders, LangtonsAnt, Butterfly, Galaxy, LorenzAttractor,
+    SloshingWater, Fireflies, DoublePendulum, RocketLaunch, SpinningTop,
+    ForestFire, Dandelion, FerrisWheel>;
 
-// The playlist of examples/MoreEffects, its effects in its order.
-using MoreEffectsShow =
-    Playlist<TwistedPlane, SpinningFrame, WindingPlane, TippingPlane,
-             FoldingPlane, FillingPlanes, FillingBox, UnfoldingVoxel,
-             RisingPyramid, Sparkle, TogglingPoint, Eraser, PressedVoxels,
-             DroppingLayer, SwingingBalls, WanderingSphere, LoopingBall,
-             CornerCubes, NewtonsCradle, Atom, ChristmasTree, SpinningSmiley,
-             CirclingArrow, WanderingLine, Ripples, SidewaysWave,
-             LissajousTrail, HilbertCurve, Fireworks, Snake, Metaballs,
-             Starfield, OrbitingBalls, TwistingSurface, SortedColumns, Radar,
-             Bird, Crystal, Jellyfish, Pipes, LifeInSpace, Plasma, Gyroid,
-             Flower, Sandpile, TorusKnot, WaterSurface, Maze, Snakes, Tesseract,
-             BlackHole, Volcano, Aquarium, MorphingSolids>;
-
-// The playlist of examples/EvenMoreEffects, its effects in its order.
-using EvenMoreEffectsShow =
-    Playlist<MarbleRun, RollerCoaster, Dominoes, BeatingHeart, Tunnel,
-             SpaceInvaders, LangtonsAnt, Butterfly, Galaxy, LorenzAttractor,
-             SloshingWater, Fireflies, DoublePendulum, RocketLaunch,
-             SpinningTop, ForestFire, Dandelion, FerrisWheel>;
+// The playlist of examples/FewEffects, its effects in its order.
+using FewEffectsShow = Playlist<SineWave, BouncingPlane, PulsingCube, Helix,
+                                Rain, Heartbeat, Fireworks, Snake>;
 
 template <typename Effect>
 class EffectsTest : public CleanBoard {};
@@ -231,7 +228,18 @@ class FiniteEffectsTest : public CleanBoard {};
 template <typename Effect>
 class EndlessEffectsTest : public CleanBoard {};
 
-using PlayingEffectsTest = CleanBoard;
+class PlayingEffectsTest : public CleanBoard {
+ protected:
+  // Leaves the entries of `show` from `first` up to `target` out, and skips the
+  // one that plays, the one before `first`, so that `target` plays next.
+  template <typename Show>
+  static void SkipTo(Show& show, size_t first, size_t target) {
+    for (size_t position{first}; position < target; position++) {
+      EXPECT_EQ(show.SetFavourite(position, false), utl::Status::Ok());
+    }
+    show.Skip();
+  }
+};
 
 }  // namespace ledcube
 

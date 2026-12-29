@@ -111,8 +111,8 @@ TEST(MessageCatalogTest, FindsNoNameOfAValueBeyondThem) {
 
 /*!
  * Test that the effect is named by one name for each effect of the firmware,
- * the first and the last of examples/Effects and the last of
- * examples/EvenMoreEffects in their places.
+ * the first, the last and one between in the places examples/Effects gives
+ * them.
  */
 TEST(MessageCatalogTest, NamesEachEffectOfTheFirmware) {
   Option const& effect{EffectOption()};
@@ -126,8 +126,7 @@ TEST(MessageCatalogTest, NamesEachEffectOfTheFirmware) {
 
 /*!
  * Test that the effects after the Hilbert curve are named in the order of
- * examples/MoreEffects and examples/EvenMoreEffects, each at its own number, so
- * that no two are swapped.
+ * examples/Effects, each at its own number, so that no two are swapped.
  */
 TEST(MessageCatalogTest, NamesTheLastEffectsInTheirOrder) {
   Option const& effect{EffectOption()};
