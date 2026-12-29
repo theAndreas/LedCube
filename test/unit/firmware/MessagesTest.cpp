@@ -122,10 +122,10 @@ TEST_F(FirmwareTest, RefusesATimeOfAStepBeyondSixteenBits) {
 }
 
 /*!
- * Test that effect 142, beyond the last, is refused, and effect 0 stays.
+ * Test that effect 146, beyond the last, is refused, and effect 0 stays.
  */
 TEST_F(FirmwareTest, RefusesAnEffectBeyondTheLast) {
-  EXPECT_EQ(Send("3 -E142"), "3 Error=4:E E=0 S=" + OwnSpeed(0u) + "\r\n");
+  EXPECT_EQ(Send("3 -E146"), "3 Error=4:E E=0 S=" + OwnSpeed(0u) + "\r\n");
 
   EXPECT_TRUE(show().IsPlaylistShown());
 }
