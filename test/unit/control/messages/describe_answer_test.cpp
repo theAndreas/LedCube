@@ -96,9 +96,9 @@ TEST(DescribeAnswerTest, EndsATextBeforeTheLastAtItsSpace) {
  * Test that a value beyond the names of its option is kept as its number.
  */
 TEST(DescribeAnswerTest, KeepsAValueBeyondTheNames) {
-  EXPECT_EQ(DescribeAnswer("3 E=127 S=40"),
+  EXPECT_EQ(DescribeAnswer("3 E=200 S=40"),
             "   Effect\n"
-            "      Effect = 127\n"
+            "      Effect = 200\n"
             "      Milliseconds per step = 40\n");
 }
 
