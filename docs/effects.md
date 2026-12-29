@@ -270,6 +270,10 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Lift` | a cabin that goes from floor to floor, where passengers walk in and out | never |
 | `ledcube::Popcorn` | grains that pop in a pan until it is full | never |
 | `ledcube::Parachutist` | a parachutist who falls, opens the parachute and sways down | never |
+| `ledcube::Seesaw` | two weights that throw each other up by turns | never |
+| `ledcube::Chick` | an egg that wobbles and cracks, and a chick that lifts its lid off and hops about | never |
+| `ledcube::Mushroom` | a mushroom that grows, opens its cap and sheds its spores | never |
+| `ledcube::Snail` | a snail that creeps, and draws itself into its shell | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`

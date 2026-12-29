@@ -25,6 +25,7 @@
 #include "ledcube/effect/Butterfly.h"
 #include "ledcube/effect/Candle.h"
 #include "ledcube/effect/Carousel.h"
+#include "ledcube/effect/Chick.h"
 #include "ledcube/effect/ChristmasTree.h"
 #include "ledcube/effect/CirclingArrow.h"
 #include "ledcube/effect/CornerCubes.h"
@@ -88,6 +89,7 @@
 #include "ledcube/effect/MoebiusStrip.h"
 #include "ledcube/effect/MoonPhases.h"
 #include "ledcube/effect/MorphingSolids.h"
+#include "ledcube/effect/Mushroom.h"
 #include "ledcube/effect/NestedCubes.h"
 #include "ledcube/effect/NewtonsCradle.h"
 #include "ledcube/effect/NorthernLights.h"
@@ -115,12 +117,14 @@
 #include "ledcube/effect/Sandpile.h"
 #include "ledcube/effect/Saturn.h"
 #include "ledcube/effect/Seasons.h"
+#include "ledcube/effect/Seesaw.h"
 #include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SidewaysWave.h"
 #include "ledcube/effect/SineWave.h"
 #include "ledcube/effect/SlidingCubes.h"
 #include "ledcube/effect/Slinky.h"
 #include "ledcube/effect/SloshingWater.h"
+#include "ledcube/effect/Snail.h"
 #include "ledcube/effect/Snake.h"
 #include "ledcube/effect/Snakes.h"
 #include "ledcube/effect/SolarEclipse.h"
@@ -218,7 +222,8 @@ using EndlessEffects = ::testing::Types<
     Trampoline, Seasons, Gyroscope, Pumpjack, Staircase, Kite, WaterWheel,
     Slinky, HanoiTowers, MoonPhases, Helicopter, NorthernLights, YoYo,
     Metronome, Submarine, Well, Frog, MengerSponge, Drawbridge, SolarEclipse,
-    Whale, LavaLamp, Octopus, Lift, Popcorn, Parachutist>;
+    Whale, LavaLamp, Octopus, Lift, Popcorn, Parachutist, Seesaw, Chick,
+    Mushroom, Snail>;
 
 // The effects whose time to be done chance decides, within the bounds the table
 // gives.
