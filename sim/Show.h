@@ -56,6 +56,7 @@
 #include "ledcube/effect/Heartbeat.h"
 #include "ledcube/effect/Helix.h"
 #include "ledcube/effect/HilbertCurve.h"
+#include "ledcube/effect/HotAirBalloon.h"
 #include "ledcube/effect/Hourglass.h"
 #include "ledcube/effect/Inchworm.h"
 #include "ledcube/effect/IsingModel.h"
@@ -90,6 +91,7 @@
 #include "ledcube/effect/RocketLaunch.h"
 #include "ledcube/effect/RollerCoaster.h"
 #include "ledcube/effect/RollingCube.h"
+#include "ledcube/effect/Sailboat.h"
 #include "ledcube/effect/Sandpile.h"
 #include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SidewaysWave.h"
@@ -108,6 +110,7 @@
 #include "ledcube/effect/SpinningSmiley.h"
 #include "ledcube/effect/SpinningTop.h"
 #include "ledcube/effect/Splash.h"
+#include "ledcube/effect/Spring.h"
 #include "ledcube/effect/Starfield.h"
 #include "ledcube/effect/Swarm.h"
 #include "ledcube/effect/SwingingBalls.h"
@@ -121,6 +124,7 @@
 #include "ledcube/effect/TurningWireframe.h"
 #include "ledcube/effect/TwistedPlane.h"
 #include "ledcube/effect/TwistingSurface.h"
+#include "ledcube/effect/Umbrella.h"
 #include "ledcube/effect/UnfoldingVoxel.h"
 #include "ledcube/effect/UpAndDown.h"
 #include "ledcube/effect/VibratingPlate.h"
@@ -162,10 +166,11 @@ class Show {
       LangtonsAnt, Butterfly, Galaxy, LorenzAttractor, SloshingWater, Fireflies,
       DoublePendulum, RocketLaunch, SpinningTop, ForestFire, Dandelion,
       FerrisWheel, MoebiusStrip, IsingModel, RollingCube, VibratingPlate,
-      Inchworm, Dna, WindTurbine, Carousel>;
+      Inchworm, Dna, WindTurbine, Carousel, Spring, Umbrella, Sailboat,
+      HotAirBalloon>;
 
   // What it plays, in this order.
-  static utl::array<PlaylistEntry, 119> const kEntries;
+  static utl::array<PlaylistEntry, 123> const kEntries;
 
   Show();
 

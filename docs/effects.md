@@ -234,6 +234,10 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Dna` | a strand of DNA: a double helix with rungs that turns, opens from the top as a zip does and closes again | never |
 | `ledcube::WindTurbine` | a wind turbine that turns into the wind and runs as fast as it blows, by chance | never |
 | `ledcube::Carousel` | a carousel: four horses that circle about a mast under a roof, rising and sinking in turn | never |
+| `ledcube::Spring` | a coil spring that is squeezed and let go, and swings up and down ever less | never |
+| `ledcube::Umbrella` | an umbrella that opens, turns on its stick and closes again | never |
+| `ledcube::Sailboat` | a sailboat that rises and pitches on the waves that pass under it; seen from the side | never |
+| `ledcube::HotAirBalloon` | a hot-air balloon that rises and sinks while hills pass under it, its burner flaring as it rises | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`

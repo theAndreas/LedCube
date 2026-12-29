@@ -44,7 +44,7 @@ Built and tested on the host, **not run on the board yet**.
 - **The brightness** takes 0 to 255 as on the Mega, but falls on the 16 levels of the cube, as OE is
   not driven: tie it to ground, as the examples have it.
 - **The settings** lie in the last 256 KB of the flash, as the chip has no EEPROM, in two halves.
-  Each change is written behind the one before. Once a half is full, after some 420 changes, the
+  Each change is written behind the one before. Once a half is full, after some 410 changes, the
   other is erased: the cube goes dark for 1 to 2 s, the board answers no message, and the time of day
   falls behind by as much. A loss of power, even then, leaves the settings of the change before.
 - **The flash** left for the firmware is 256 KB, to which `make firmware` holds it. The IDE does not
