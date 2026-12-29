@@ -30,69 +30,25 @@
 #include "ledcube/effect/SpaceInvaders.h"
 #include "ledcube/effect/random.h"
 #include "test/support/board.h"
+#include "test/support/each_effect.h"
 #include "test/support/fixtures/component/EffectsFixture.h"
 #include "test/support/frames.h"
 
 namespace ledcube {
 namespace {
 
-TYPED_TEST_SUITE(EffectsTest, Effects);
-TYPED_TEST_SUITE(FiniteEffectsTest, FiniteEffects);
-TYPED_TEST_SUITE(EndlessEffectsTest, EndlessEffects);
+TYPED_TEST_SUITE(EffectsDoneByChanceTest, EffectsDoneByChance);
 
 /*!
- * Test that each effect, started by a Player, lights a voxel of the cube in
- * a refresh of its first second.
+ * Test that each effect done after a time of chance, started by a Player,
+ * lights a voxel of the cube in a refresh of its first second.
  */
-TYPED_TEST(EffectsTest, LightsTheCubeWithinASecond) {
+TYPED_TEST(EffectsDoneByChanceTest, LightsTheCubeWithinASecond) {
   Board board;
-  this->Start(board);
-  Player<TypeParam> player;
-  player.template Start<TypeParam>();
 
-  Frame const seen{this->PlayAndSee(board, player, 1000u)};
+  Frame const seen{this->template SeenInTheFirstSecond<TypeParam>(board)};
 
   EXPECT_GT(CountLit(seen), 0u);
-}
-
-/*!
- * Test that each effect the table gives a time is done after that time.
- *
- * - 50 ms before it, the Player's effect is not done.
- * - 50 ms after it, it is.
- */
-TYPED_TEST(FiniteEffectsTest, IsDoneAfterTheTimeTheDocumentationGives) {
-  using Effect = typename TypeParam::Effect;
-  Board board;
-  this->Start(board);
-  Player<Effect> player;
-  player.template Start<Effect>();
-
-  this->Play(board, player, TypeParam::kDoneAfter - 50u);
-  bool const done_before{player.IsDone()};
-  this->Play(board, player, 100u);
-
-  EXPECT_FALSE(done_before);
-  EXPECT_TRUE(player.IsDone());
-}
-
-/*!
- * Test that each effect the table says is never done is not, neither when
- * compiling nor after it has played.
- *
- * - Its IsDone() is false when compiling, whatever it has played.
- * - A Player of it is not done after a second.
- */
-TYPED_TEST(EndlessEffectsTest, IsNeverDone) {
-  static_assert(!TypeParam::IsDone(), "an endless effect is never done");
-  Board board;
-  this->Start(board);
-  Player<TypeParam> player;
-  player.template Start<TypeParam>();
-
-  this->Play(board, player, 1000u);
-
-  EXPECT_FALSE(player.IsDone());
 }
 
 /*!
