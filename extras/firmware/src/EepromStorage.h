@@ -22,7 +22,7 @@ namespace firmware {
 bool ReadStored(StoredSettings& stored);
 
 // Writes `stored` to the EEPROM, the bytes that differ alone, as each write
-// wears a cell, and waits for it: 3.4 ms a byte, some 0.9 s for a whole block.
+// wears a cell, and waits for it: 3.4 ms a byte, some 1 s for a whole block.
 void WriteStored(StoredSettings const& stored);
 
 /*

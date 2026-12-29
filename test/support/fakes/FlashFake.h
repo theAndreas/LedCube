@@ -9,20 +9,26 @@
 #ifndef LEDCUBE_TEST_SUPPORT_FAKES_FLASHFAKE_H_
 #define LEDCUBE_TEST_SUPPORT_FAKES_FLASHFAKE_H_
 
+#include <Utl.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <utl/divide_up.h>
 
 #include <algorithm>
 #include <array>
 #include <functional>
 
 #include "extras/firmware/src/FlashAddress.h"
+#include "extras/firmware/src/StoredSettings.h"
 
 namespace firmware {
 
 struct FlashFake {
-  // Three records of the settings, of 74 words each, and some words left over.
-  static constexpr size_t kWordsPerSector{225u};
+  // Three records of the settings, each a block behind its number and that
+  // inverted, whatever the count of the effects, and some words left over.
+  static constexpr size_t kWordsPerRecord{
+      2u + utl::DivideUp(sizeof(StoredSettings), sizeof(uint32_t))};
+  static constexpr size_t kWordsPerSector{(3u * kWordsPerRecord) + 3u};
   static constexpr uint32_t kErased{0xFFFFFFFFu};
 
   using Sector = std::array<uint32_t, kWordsPerSector>;

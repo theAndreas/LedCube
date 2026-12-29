@@ -34,9 +34,9 @@ struct Exchange {
  * send are taken from it and those received handed to it, and the time is a
  * count of milliseconds, which may overflow.
  *
- * A request is sent once the one before is answered or given up after 1 s:
+ * A request is sent once the one before is answered or given up after 2 s:
  * the board's port holds 63 bytes, which two lines would overrun while an
- * effect draws, or the action save writes the EEPROM, 0.9 s at most. The first
+ * effect draws, or the action save writes the EEPROM, 1 s at most. The first
  * is sent 2 s after the port was opened, as that resets an Arduino, whose
  * bootloader reads the port first.
  *

@@ -144,7 +144,11 @@ constexpr utl::array<std::string_view, firmware::kEffects> kEffectNames{
     "Spinning top",
     "Forest fire",
     "Dandelion",
-    "Ferris wheel"};
+    "Ferris wheel",
+    "Moebius strip",
+    "Ising model",
+    "Rolling cube",
+    "Vibrating plate"};
 
 constexpr utl::array<std::string_view, firmware::kTextKinds> kKindNames{
     "Scrolling", "Flying", "Circling", "Turning", "Arriving"};

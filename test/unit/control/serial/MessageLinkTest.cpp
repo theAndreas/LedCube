@@ -105,7 +105,7 @@ TEST(MessageLinkTest, SendsOneMessageAtATime) {
 }
 
 /*!
- * Test that a message not answered within 1 s comes back without an answer,
+ * Test that a message not answered within 2 s comes back without an answer,
  * and the next is sent.
  */
 TEST(MessageLinkTest, GivesAMessageUpThatIsNotAnswered) {
@@ -114,13 +114,13 @@ TEST(MessageLinkTest, GivesAMessageUpThatIsNotAnswered) {
   link.Queue(Typed("2"));
   ASSERT_EQ(link.TakeBytes(kStarted), "1\n");
 
-  EXPECT_FALSE(link.TakeExchange(kStarted + 999u).has_value());
-  std::optional<Exchange> const exchange{link.TakeExchange(kStarted + 1000u)};
+  EXPECT_FALSE(link.TakeExchange(kStarted + 1999u).has_value());
+  std::optional<Exchange> const exchange{link.TakeExchange(kStarted + 2000u)};
 
   ASSERT_TRUE(exchange.has_value());
   EXPECT_EQ(exchange->request.line, "1");
   EXPECT_FALSE(exchange->answer.has_value());
-  EXPECT_EQ(link.TakeBytes(kStarted + 1000u), "2\n");
+  EXPECT_EQ(link.TakeBytes(kStarted + 2000u), "2\n");
 }
 
 /*!
@@ -165,14 +165,14 @@ TEST(MessageLinkTest, SkipsTheAnswerOfAMessageGivenUp) {
   link.Queue(Typed("1"));
   link.Queue(Typed("2"));
   ASSERT_EQ(link.TakeBytes(kStarted), "1\n");
-  ASSERT_TRUE(link.TakeExchange(kStarted + 1000u).has_value());
-  ASSERT_EQ(link.TakeBytes(kStarted + 1000u), "2\n");
+  ASSERT_TRUE(link.TakeExchange(kStarted + 2000u).has_value());
+  ASSERT_EQ(link.TakeBytes(kStarted + 2000u), "2\n");
 
   link.Receive("1 R=1\r\n");
-  EXPECT_FALSE(link.TakeExchange(kStarted + 1010u).has_value());
+  EXPECT_FALSE(link.TakeExchange(kStarted + 2010u).has_value());
 
   link.Receive("2 B=7\r\n");
-  EXPECT_EQ(AnswerOf(link.TakeExchange(kStarted + 1020u)), "2 B=7");
+  EXPECT_EQ(AnswerOf(link.TakeExchange(kStarted + 2020u)), "2 B=7");
 }
 
 /*!
@@ -186,13 +186,13 @@ TEST(MessageLinkTest, SkipsTheRestOfAnAnswerCutByItsTime) {
   link.Queue(Typed("2"));
   ASSERT_EQ(link.TakeBytes(kStarted), "1\n");
   link.Receive("1 R");
-  ASSERT_TRUE(link.TakeExchange(kStarted + 1000u).has_value());
-  ASSERT_EQ(link.TakeBytes(kStarted + 1000u), "2\n");
+  ASSERT_TRUE(link.TakeExchange(kStarted + 2000u).has_value());
+  ASSERT_EQ(link.TakeBytes(kStarted + 2000u), "2\n");
 
   link.Receive("=");
   link.Receive("1\r\n2 B=7\r\n");
 
-  EXPECT_EQ(AnswerOf(link.TakeExchange(kStarted + 1010u)), "2 B=7");
+  EXPECT_EQ(AnswerOf(link.TakeExchange(kStarted + 2010u)), "2 B=7");
 }
 
 /*!

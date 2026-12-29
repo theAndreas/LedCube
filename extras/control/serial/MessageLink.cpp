@@ -20,7 +20,9 @@ namespace control {
 namespace {
 
 constexpr uint32_t kMillisecondsToStart{2000u};
-constexpr uint32_t kMillisecondsToAnswer{1000u};
+// Twice what the action save takes at most to write the EEPROM, the longest a
+// board is silent.
+constexpr uint32_t kMillisecondsToAnswer{2000u};
 // One more than the firmware reads, so that it finds the line too long.
 constexpr size_t kMostSent{firmware::kLineLength + 1u};
 
