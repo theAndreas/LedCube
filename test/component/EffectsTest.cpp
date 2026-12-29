@@ -273,7 +273,7 @@ TEST_F(PlayingEffectsTest, EndsTheInvadersWithinTheTimeTheDocumentationGives) {
  */
 TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
   // The table of examples/Effects.
-  static constexpr utl::array<PlaylistEntry, 142> kEffectsShow PROGMEM{
+  static constexpr utl::array<PlaylistEntry, 146> kEffectsShow PROGMEM{
       {{0u, 10u, 0u, Transition::kDissolve, 10u},
        {1u, 0u, 2u, Transition::kWipeDown, 5u},
        {2u, 0u, 4u, Transition::kDissolve, 5u},
@@ -415,7 +415,11 @@ TEST_F(PlayingEffectsTest, PlaysTheShowOfTheExampleInTurn) {
        {138u, 21u, 0u, Transition::kWipeUp, 5u},
        {139u, 16u, 0u, Transition::kDissolve, 5u},
        {140u, 12u, 0u, Transition::kWipeDown, 5u},
-       {141u, 18u, 0u, Transition::kWipeAlongX, 5u}}};
+       {141u, 18u, 0u, Transition::kWipeAlongX, 5u},
+       {142u, 21u, 0u, Transition::kWipeUp, 5u},
+       {143u, 21u, 0u, Transition::kWipeDown, 5u},
+       {144u, 20u, 0u, Transition::kDissolve, 5u},
+       {145u, 16u, 0u, Transition::kWipeAlongX, 5u}}};
   Board board;
   Start(board);
   EffectsShow show{utl::flash_span<PlaylistEntry>{kEffectsShow}};
