@@ -181,6 +181,21 @@ boards in [hardware/](hardware), which document this cube and are not for buildi
 `examples/WiringCheck` lights each part of a cube just built in turn, and
 [docs/wiring.md](docs/wiring.md#checking-the-wiring) says which fault points to which joint or wire.
 
+## The firmware
+
+[extras/firmware/](extras/firmware/README.md) is the sketch with everything, for the Arduino Mega
+2560: all effects, the texts and the time of day in a playlist, controlled through the serial port
+by [messages](docs/serial-commands.md), from the Serial Monitor or the window of `make control`, and
+its settings kept in the EEPROM. It needs C++17, which `make firmware` sets;
+[its README](extras/firmware/README.md) says what the Arduino IDE needs for it.
+
+<!-- firmware-sizes -->
+| Memory of the Mega | The firmware takes | There is | Share |
+|---|---|---|---|
+| Flash | 75570 | 253952 | 29 % |
+| RAM | 1769 | 8192 | 21 % |
+<!-- /firmware-sizes -->
+
 ## Flash and RAM
 
 What the examples take on the Uno and the Mega:

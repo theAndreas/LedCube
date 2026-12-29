@@ -47,5 +47,5 @@ PROJECT_CHECKS += firmware
 # The firmware answers message 8 with the library's version, which a release writes in.
 VERSION_HEADERS += extras/firmware/src/Version.h
 
-firmware: ## The firmware of extras/firmware/ for the Mega, in gnu++17, failing on a warning
-	tools/firmware.sh
+firmware: ## The firmware of extras/firmware/ for the Mega, in gnu++17, failing on a warning; its sizes against the README, FIX=1 writes them
+	tools/firmware.sh $(if $(FIX),--fix)
