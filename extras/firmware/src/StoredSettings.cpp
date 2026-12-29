@@ -37,8 +37,9 @@ constexpr uint16_t kMagic{0x4C43u};
  *   13  the speeds of 118 effects, no longer 114
  *   14  the speeds of 122 effects, no longer 118
  *   15  the speeds of 126 effects, no longer 122
+ *   16  the speeds of 130 effects, no longer 126
  */
-constexpr uint8_t kVersion{15u};
+constexpr uint8_t kVersion{16u};
 
 }  // namespace
 

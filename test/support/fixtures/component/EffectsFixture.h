@@ -40,7 +40,8 @@ using EffectsShow = Playlist<
     SloshingWater, Fireflies, DoublePendulum, RocketLaunch, SpinningTop,
     ForestFire, Dandelion, FerrisWheel, MoebiusStrip, IsingModel, RollingCube,
     VibratingPlate, Inchworm, Dna, WindTurbine, Carousel, Spring, Umbrella,
-    Sailboat, HotAirBalloon, Lighthouse, Flag, Crane, Candle>;
+    Sailboat, HotAirBalloon, Lighthouse, Flag, Crane, Candle, Saturn, Spider,
+    Trampoline, Seasons>;
 
 // The playlist of examples/FewEffects, its effects in its order.
 using FewEffectsShow = Playlist<SineWave, BouncingPlane, PulsingCube, Helix,

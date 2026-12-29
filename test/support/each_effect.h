@@ -97,6 +97,8 @@
 #include "ledcube/effect/RollingCube.h"
 #include "ledcube/effect/Sailboat.h"
 #include "ledcube/effect/Sandpile.h"
+#include "ledcube/effect/Saturn.h"
+#include "ledcube/effect/Seasons.h"
 #include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SidewaysWave.h"
 #include "ledcube/effect/SineWave.h"
@@ -108,6 +110,7 @@
 #include "ledcube/effect/SoundWave.h"
 #include "ledcube/effect/SpaceInvaders.h"
 #include "ledcube/effect/Sparkle.h"
+#include "ledcube/effect/Spider.h"
 #include "ledcube/effect/SpinningFrame.h"
 #include "ledcube/effect/SpinningPlane.h"
 #include "ledcube/effect/SpinningSlab.h"
@@ -123,6 +126,7 @@
 #include "ledcube/effect/TogglingPoint.h"
 #include "ledcube/effect/Tornado.h"
 #include "ledcube/effect/TorusKnot.h"
+#include "ledcube/effect/Trampoline.h"
 #include "ledcube/effect/Tunnel.h"
 #include "ledcube/effect/TurningSlices.h"
 #include "ledcube/effect/TurningWireframe.h"
@@ -186,7 +190,8 @@ using EndlessEffects = ::testing::Types<
     Galaxy, LorenzAttractor, SloshingWater, Fireflies, DoublePendulum,
     SpinningTop, ForestFire, FerrisWheel, MoebiusStrip, IsingModel, RollingCube,
     VibratingPlate, Inchworm, Dna, WindTurbine, Carousel, Spring, Umbrella,
-    Sailboat, HotAirBalloon, Lighthouse, Flag, Crane, Candle>;
+    Sailboat, HotAirBalloon, Lighthouse, Flag, Crane, Candle, Saturn, Spider,
+    Trampoline, Seasons>;
 
 // The effects whose time to be done chance decides, within the bounds the table
 // gives.
