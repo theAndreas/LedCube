@@ -36,7 +36,7 @@ constexpr uint8_t kRibs{8u};
 constexpr uint8_t kAnglePerRib{(2u * kHalfTurn) / kRibs};
 constexpr int16_t kRibLength{63};
 static_assert(kRibLength < kWidth, "a rib within the cube at any angle");
-constexpr uint8_t kPointsPerRib{12u};
+constexpr int8_t kPointsPerRib{12};
 // The top of the stick, from which the ribs hang.
 constexpr int16_t kTop{kLastCoordinate * kParts};
 
@@ -74,7 +74,7 @@ struct Ribs {
 
 // Lights the ribs, which hang from the top of the stick.
 void DrawRibs(Frame& frame, Ribs ribs) {
-  for (uint_fast8_t point{0u}; point <= kPointsPerRib; point++) {
+  for (int8_t point{0}; point <= kPointsPerRib; point++) {
     auto const drop{
         static_cast<int16_t>((point * -kRibLength) / kPointsPerRib)};
     // Hanging from the top: u away from the stick, v upward.

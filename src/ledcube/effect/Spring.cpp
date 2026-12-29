@@ -63,7 +63,7 @@ void Spring::Step() {
 void Spring::Draw(Frame& frame) const {
   frame.ClearVoxels();
   int16_t const top{TopAt(step_)};
-  for (uint_fast8_t i{0u}; i <= kPoints; i++) {
+  for (uint8_t i{0u}; i <= kPoints; i++) {
     auto const height{static_cast<int16_t>((top * i) / kPoints)};
     auto const z{static_cast<uint8_t>((height + (kParts / 2)) / kParts)};
     auto const angle{static_cast<uint8_t>(i * kAnglePerPoint)};
