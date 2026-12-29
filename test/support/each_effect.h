@@ -59,6 +59,7 @@
 #include "ledcube/effect/Gyroscope.h"
 #include "ledcube/effect/HanoiTowers.h"
 #include "ledcube/effect/Heartbeat.h"
+#include "ledcube/effect/Helicopter.h"
 #include "ledcube/effect/Helix.h"
 #include "ledcube/effect/HilbertCurve.h"
 #include "ledcube/effect/HotAirBalloon.h"
@@ -78,11 +79,13 @@
 #include "ledcube/effect/MarbleRun.h"
 #include "ledcube/effect/Maze.h"
 #include "ledcube/effect/Metaballs.h"
+#include "ledcube/effect/Metronome.h"
 #include "ledcube/effect/MoebiusStrip.h"
 #include "ledcube/effect/MoonPhases.h"
 #include "ledcube/effect/MorphingSolids.h"
 #include "ledcube/effect/NestedCubes.h"
 #include "ledcube/effect/NewtonsCradle.h"
+#include "ledcube/effect/NorthernLights.h"
 #include "ledcube/effect/OrbitingBalls.h"
 #include "ledcube/effect/PendulumWave.h"
 #include "ledcube/effect/Pipes.h"
@@ -150,6 +153,7 @@
 #include "ledcube/effect/WaterWheel.h"
 #include "ledcube/effect/WindTurbine.h"
 #include "ledcube/effect/WindingPlane.h"
+#include "ledcube/effect/YoYo.h"
 #include "test/support/board.h"
 
 namespace ledcube {
@@ -200,7 +204,8 @@ using EndlessEffects = ::testing::Types<
     VibratingPlate, Inchworm, Dna, WindTurbine, Carousel, Spring, Umbrella,
     Sailboat, HotAirBalloon, Lighthouse, Flag, Crane, Candle, Saturn, Spider,
     Trampoline, Seasons, Gyroscope, Pumpjack, Staircase, Kite, WaterWheel,
-    Slinky, HanoiTowers, MoonPhases>;
+    Slinky, HanoiTowers, MoonPhases, Helicopter, NorthernLights, YoYo,
+    Metronome>;
 
 // The effects whose time to be done chance decides, within the bounds the table
 // gives.

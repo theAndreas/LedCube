@@ -42,7 +42,8 @@ using EffectsShow = Playlist<
     VibratingPlate, Inchworm, Dna, WindTurbine, Carousel, Spring, Umbrella,
     Sailboat, HotAirBalloon, Lighthouse, Flag, Crane, Candle, Saturn, Spider,
     Trampoline, Seasons, Gyroscope, Pumpjack, Staircase, Kite, WaterWheel,
-    Slinky, HanoiTowers, MoonPhases>;
+    Slinky, HanoiTowers, MoonPhases, Helicopter, NorthernLights, YoYo,
+    Metronome>;
 
 // The playlist of examples/FewEffects, its effects in its order.
 using FewEffectsShow = Playlist<SineWave, BouncingPlane, PulsingCube, Helix,

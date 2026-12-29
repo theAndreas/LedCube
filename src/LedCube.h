@@ -73,6 +73,7 @@
 #include "ledcube/effect/Gyroscope.h"         // IWYU pragma: export
 #include "ledcube/effect/HanoiTowers.h"       // IWYU pragma: export
 #include "ledcube/effect/Heartbeat.h"         // IWYU pragma: export
+#include "ledcube/effect/Helicopter.h"        // IWYU pragma: export
 #include "ledcube/effect/Helix.h"             // IWYU pragma: export
 #include "ledcube/effect/HilbertCurve.h"      // IWYU pragma: export
 #include "ledcube/effect/HotAirBalloon.h"     // IWYU pragma: export
@@ -92,11 +93,13 @@
 #include "ledcube/effect/MarbleRun.h"         // IWYU pragma: export
 #include "ledcube/effect/Maze.h"              // IWYU pragma: export
 #include "ledcube/effect/Metaballs.h"         // IWYU pragma: export
+#include "ledcube/effect/Metronome.h"         // IWYU pragma: export
 #include "ledcube/effect/MoebiusStrip.h"      // IWYU pragma: export
 #include "ledcube/effect/MoonPhases.h"        // IWYU pragma: export
 #include "ledcube/effect/MorphingSolids.h"    // IWYU pragma: export
 #include "ledcube/effect/NestedCubes.h"       // IWYU pragma: export
 #include "ledcube/effect/NewtonsCradle.h"     // IWYU pragma: export
+#include "ledcube/effect/NorthernLights.h"    // IWYU pragma: export
 #include "ledcube/effect/OrbitingBalls.h"     // IWYU pragma: export
 #include "ledcube/effect/PendulumWave.h"      // IWYU pragma: export
 #include "ledcube/effect/Pipes.h"             // IWYU pragma: export
@@ -165,6 +168,7 @@
 #include "ledcube/effect/WindTurbine.h"       // IWYU pragma: export
 #include "ledcube/effect/WindingPlane.h"      // IWYU pragma: export
 #include "ledcube/effect/WiringCheck.h"       // IWYU pragma: export
+#include "ledcube/effect/YoYo.h"              // IWYU pragma: export
 #include "ledcube/effect/random.h"            // IWYU pragma: export
 #include "ledcube/graphics/draw.h"            // IWYU pragma: export
 #include "ledcube/graphics/transform.h"       // IWYU pragma: export

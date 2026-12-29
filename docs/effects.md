@@ -254,6 +254,10 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Slinky` | a spring that walks down a winding stair, end over end | never |
 | `ledcube::HanoiTowers` | the puzzle of three discs that move from tower to tower by themselves | never |
 | `ledcube::MoonPhases` | a moon that waxes and wanes among twinkling stars | never |
+| `ledcube::Helicopter` | a helicopter that takes off, turns about itself and lands again | never |
+| `ledcube::NorthernLights` | two curtains of light that fold and drift across the sky | never |
+| `ledcube::YoYo` | a yo-yo that runs down its string, sleeps and climbs back | never |
+| `ledcube::Metronome` | a metronome that beats faster as its weight sinks | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`
