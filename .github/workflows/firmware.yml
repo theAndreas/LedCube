@@ -1,9 +1,9 @@
-# The firmware of extras/firmware/, compiled for the Mega in gnu++17 as `make firmware` compiles
-# it, failing on a warning in a file of the project's own, and where the README's table of the
-# firmware's flash and RAM is not what the build measures. `make check` runs it as well, but
-# ci.yml runs its checks one by one and not `make check`; so a change of src/ that breaks the
-# firmware is found here before the merge. A workflow of the project's own, beside the template's
-# ci.yml, so that `copier update` merges nothing into either.
+# The firmware of extras/firmware/, compiled for the Mega and the Black Pill, a job each, in gnu++17
+# as `make firmware` compiles it, failing on a warning in a file of the project's own, and where the
+# README's table of the firmware's flash and RAM is not what the build measures. `make check` runs
+# it as well, but ci.yml runs its checks one by one and not `make check`; so a change of src/ that
+# breaks the firmware is found here before the merge. A workflow of the project's own, beside the
+# template's ci.yml, so that `copier update` merges nothing into either.
 name: Firmware
 
 on:
@@ -29,7 +29,16 @@ defaults:
 
 jobs:
   firmware:
-    name: Firmware on the Mega
+    name: Firmware on the ${{ matrix.name }}
+    strategy:
+      # The one board says nothing of the other.
+      fail-fast: false
+      matrix:
+        include:
+          - board: mega
+            name: Mega
+          - board: stm32
+            name: Black Pill
     runs-on: ubuntu-26.04
     # The cores and the libraries take the most of it; the build itself under a minute.
     timeout-minutes: 15
@@ -41,4 +50,4 @@ jobs:
       - uses: ./.github/actions/target-setup
 
       - name: make firmware
-        run: make firmware
+        run: make firmware BOARD=${{ matrix.board }}

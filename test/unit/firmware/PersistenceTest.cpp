@@ -1,15 +1,15 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "extras/firmware/src/Persistence.h"
-
 #include <avr/eeprom.h>
 #include <gtest/gtest.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <utl/status.h>
 
+#include "extras/firmware/src/EepromStorage.h"
 #include "extras/firmware/src/Settings.h"
+#include "extras/firmware/src/StoredSettings.h"
 #include "test/support/fixtures/unit/firmware/FirmwareFixture.h"
 
 namespace firmware {

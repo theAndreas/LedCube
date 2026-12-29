@@ -14,6 +14,7 @@
 #include <string_view>
 
 #include "Arduino.h"
+#include "extras/firmware/src/EepromStorage.h"
 #include "extras/firmware/src/Messages.h"
 #include "extras/firmware/src/Persistence.h"
 #include "extras/firmware/src/Settings.h"
@@ -42,7 +43,7 @@ class SimulatedBoard {
   using CubeSimulation =
       ledcube::sim::Simulation<MOSI, SCK, SS, ledcube::sim::DimmingTimer>;
   using Show = firmware::Show<CubeSimulation::Cube>;
-  using Persistence = firmware::Persistence<Show>;
+  using Persistence = firmware::Persistence<Show, firmware::EepromStorage>;
 
   /*
    * Starts the board as after a reset, as setup() of firmware.ino does, with
@@ -77,7 +78,8 @@ class SimulatedBoard {
  private:
   CubeSimulation simulation_;
   Show show_{simulation_.cube()};
-  Persistence persistence_{show_};
+  firmware::EepromStorage storage_;
+  Persistence persistence_{show_, storage_};
   firmware::Messages<Show, Persistence> messages_{show_, persistence_};
   utl::CommandReader<firmware::kLineLength> reader_;
 };
