@@ -148,7 +148,11 @@ constexpr utl::array<std::string_view, firmware::kEffects> kEffectNames{
     "Moebius strip",
     "Ising model",
     "Rolling cube",
-    "Vibrating plate"};
+    "Vibrating plate",
+    "Inchworm",
+    "Dna",
+    "Wind turbine",
+    "Carousel"};
 
 constexpr utl::array<std::string_view, firmware::kTextKinds> kKindNames{
     "Scrolling", "Flying", "Circling", "Turning", "Arriving"};

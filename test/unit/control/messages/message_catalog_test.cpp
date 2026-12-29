@@ -118,10 +118,10 @@ TEST(MessageCatalogTest, NamesEachEffectOfTheFirmware) {
   Option const& effect{EffectOption()};
 
   EXPECT_EQ(effect.value_names.size(), firmware::kEffects);
-  EXPECT_EQ(effect.maximum, 113u);
+  EXPECT_EQ(effect.maximum, 117u);
   EXPECT_EQ(effect.value_names[0], "Sine wave");
   EXPECT_EQ(effect.value_names[37], "Spinning slab");
-  EXPECT_EQ(effect.value_names[113], "Vibrating plate");
+  EXPECT_EQ(effect.value_names[117], "Carousel");
 }
 
 /*!
@@ -178,6 +178,10 @@ TEST(MessageCatalogTest, NamesTheLastEffectsInTheirOrder) {
   EXPECT_EQ(effect.value_names[110], "Moebius strip");
   EXPECT_EQ(effect.value_names[111], "Ising model");
   EXPECT_EQ(effect.value_names[112], "Rolling cube");
+  EXPECT_EQ(effect.value_names[113], "Vibrating plate");
+  EXPECT_EQ(effect.value_names[114], "Inchworm");
+  EXPECT_EQ(effect.value_names[115], "Dna");
+  EXPECT_EQ(effect.value_names[116], "Wind turbine");
 }
 
 /*!
