@@ -57,6 +57,7 @@
 #include "ledcube/effect/Heartbeat.h"
 #include "ledcube/effect/Helix.h"
 #include "ledcube/effect/HilbertCurve.h"
+#include "ledcube/effect/HotAirBalloon.h"
 #include "ledcube/effect/Hourglass.h"
 #include "ledcube/effect/Inchworm.h"
 #include "ledcube/effect/IsingModel.h"
@@ -91,6 +92,7 @@
 #include "ledcube/effect/RocketLaunch.h"
 #include "ledcube/effect/RollerCoaster.h"
 #include "ledcube/effect/RollingCube.h"
+#include "ledcube/effect/Sailboat.h"
 #include "ledcube/effect/Sandpile.h"
 #include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SidewaysWave.h"
@@ -109,6 +111,7 @@
 #include "ledcube/effect/SpinningSmiley.h"
 #include "ledcube/effect/SpinningTop.h"
 #include "ledcube/effect/Splash.h"
+#include "ledcube/effect/Spring.h"
 #include "ledcube/effect/Starfield.h"
 #include "ledcube/effect/Swarm.h"
 #include "ledcube/effect/SwingingBalls.h"
@@ -122,6 +125,7 @@
 #include "ledcube/effect/TurningWireframe.h"
 #include "ledcube/effect/TwistedPlane.h"
 #include "ledcube/effect/TwistingSurface.h"
+#include "ledcube/effect/Umbrella.h"
 #include "ledcube/effect/UnfoldingVoxel.h"
 #include "ledcube/effect/UpAndDown.h"
 #include "ledcube/effect/VibratingPlate.h"
@@ -156,7 +160,8 @@ using Effects = ::testing::Types<
     Tunnel, SpaceInvaders, LangtonsAnt, Butterfly, Galaxy, LorenzAttractor,
     SloshingWater, Fireflies, DoublePendulum, RocketLaunch, SpinningTop,
     ForestFire, Dandelion, FerrisWheel, MoebiusStrip, IsingModel, RollingCube,
-    VibratingPlate, Inchworm, Dna, WindTurbine, Carousel>;
+    VibratingPlate, Inchworm, Dna, WindTurbine, Carousel, Spring, Umbrella,
+    Sailboat, HotAirBalloon>;
 
 // An effect, and the milliseconds after which docs/effects.md's table says it
 // is done.
@@ -201,7 +206,8 @@ using EndlessEffects = ::testing::Types<
     MorphingSolids, MarbleRun, RollerCoaster, BeatingHeart, Tunnel, Butterfly,
     Galaxy, LorenzAttractor, SloshingWater, Fireflies, DoublePendulum,
     SpinningTop, ForestFire, FerrisWheel, MoebiusStrip, IsingModel, RollingCube,
-    VibratingPlate, Inchworm, Dna, WindTurbine, Carousel>;
+    VibratingPlate, Inchworm, Dna, WindTurbine, Carousel, Spring, Umbrella,
+    Sailboat, HotAirBalloon>;
 
 // The playlist of examples/Effects, its effects in its order.
 using EffectsShow = Playlist<
@@ -224,7 +230,8 @@ using EffectsShow = Playlist<
     Tunnel, SpaceInvaders, LangtonsAnt, Butterfly, Galaxy, LorenzAttractor,
     SloshingWater, Fireflies, DoublePendulum, RocketLaunch, SpinningTop,
     ForestFire, Dandelion, FerrisWheel, MoebiusStrip, IsingModel, RollingCube,
-    VibratingPlate, Inchworm, Dna, WindTurbine, Carousel>;
+    VibratingPlate, Inchworm, Dna, WindTurbine, Carousel, Spring, Umbrella,
+    Sailboat, HotAirBalloon>;
 
 // The playlist of examples/FewEffects, its effects in its order.
 using FewEffectsShow = Playlist<SineWave, BouncingPlane, PulsingCube, Helix,

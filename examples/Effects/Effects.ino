@@ -37,7 +37,7 @@ namespace {
  * seconds, and the transition into it with its tenths of a second. Those that
  * run on and on play for 8 to 30 s, the others once to eight times.
  */
-constexpr utl::array<ledcube::PlaylistEntry, 118> kShow PROGMEM{
+constexpr utl::array<ledcube::PlaylistEntry, 122> kShow PROGMEM{
     {{0u, 10u, 0u, ledcube::Transition::kDissolve, 10u},
      {1u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},
      {2u, 0u, 4u, ledcube::Transition::kDissolve, 5u},
@@ -155,7 +155,11 @@ constexpr utl::array<ledcube::PlaylistEntry, 118> kShow PROGMEM{
      {114u, 16u, 0u, ledcube::Transition::kWipeAlongX, 5u},
      {115u, 11u, 0u, ledcube::Transition::kDissolve, 5u},
      {116u, 20u, 0u, ledcube::Transition::kDissolve, 5u},
-     {117u, 15u, 0u, ledcube::Transition::kWipeDown, 5u}}};
+     {117u, 15u, 0u, ledcube::Transition::kWipeDown, 5u},
+     {118u, 12u, 0u, ledcube::Transition::kWipeUp, 5u},
+     {119u, 10u, 0u, ledcube::Transition::kDissolve, 5u},
+     {120u, 14u, 0u, ledcube::Transition::kWipeAlongX, 5u},
+     {121u, 16u, 0u, ledcube::Transition::kDissolve, 5u}}};
 
 // Timer1 calls its Update() 800 times a second from Start() on, a layer each:
 // 100 frames a second.
@@ -197,7 +201,8 @@ ledcube::Playlist<
     ledcube::SpinningTop, ledcube::ForestFire, ledcube::Dandelion,
     ledcube::FerrisWheel, ledcube::MoebiusStrip, ledcube::IsingModel,
     ledcube::RollingCube, ledcube::VibratingPlate, ledcube::Inchworm,
-    ledcube::Dna, ledcube::WindTurbine, ledcube::Carousel>
+    ledcube::Dna, ledcube::WindTurbine, ledcube::Carousel, ledcube::Spring,
+    ledcube::Umbrella, ledcube::Sailboat, ledcube::HotAirBalloon>
     playlist{utl::flash_span<ledcube::PlaylistEntry>{kShow}};
 
 }  // namespace
