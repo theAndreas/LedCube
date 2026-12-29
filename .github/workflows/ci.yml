@@ -144,7 +144,7 @@ jobs:
     runs-on: ubuntu-26.04
     # A build and a run of every test each; side by side, as one after the other in one job they
     # took the sum of their times, and the longest of all jobs.
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
