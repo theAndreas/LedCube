@@ -11,6 +11,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "FlashAddress.h"
+
 namespace firmware {
 
 /*
@@ -24,9 +26,8 @@ class Stm32Flash {
   static constexpr size_t kBytesPerSector{128u * 1024u};
   static constexpr size_t kWordsPerSector{kBytesPerSector / sizeof(uint32_t)};
 
-  // `sector` is 0 or 1, and `word` lies in it.
-  static uint32_t Read(uint8_t sector, size_t word);
-  static void Program(uint8_t sector, size_t word, uint32_t value);
+  static uint32_t Read(FlashAddress address);
+  static void Program(FlashAddress address, uint32_t value);
   // Takes 1 s to 2 s, in which the controller reads no flash, and so runs
   // neither the sketch nor an interrupt.
   static void Erase(uint8_t sector);

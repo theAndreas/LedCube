@@ -11,6 +11,8 @@
 #include <stdint.h>
 #include <utl/attributes.h>
 
+#include "FlashAddress.h"
+
 #ifndef STM32F411xE
 #error "The settings are kept in sectors 6 and 7 of an STM32F411CE."
 #endif
@@ -22,24 +24,24 @@ namespace {
 constexpr uint32_t kFirstAddress{(FLASH_END + 1u) -
                                  (2u * Stm32Flash::kBytesPerSector)};
 
-constexpr uint32_t AddressOf(uint8_t sector, size_t word) {
-  return kFirstAddress + (sector * Stm32Flash::kBytesPerSector) +
-         (word * sizeof(uint32_t));
+constexpr uint32_t ToNumber(FlashAddress address) {
+  return kFirstAddress + (address.sector * Stm32Flash::kBytesPerSector) +
+         (address.word * sizeof(uint32_t));
 }
 
 }  // namespace
 
-uint32_t Stm32Flash::Read(uint8_t sector, size_t word) {
+uint32_t Stm32Flash::Read(FlashAddress address) {
   // T-9: the flash lies in the address space of the ARM, at a word's bound;
   // volatile, as Program() and Erase() change it behind the compiler's back.
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast,performance-no-int-to-ptr)
-  return *reinterpret_cast<uint32_t const volatile*>(AddressOf(sector, word));
+  return *reinterpret_cast<uint32_t const volatile*>(ToNumber(address));
 }
 
-void Stm32Flash::Program(uint8_t sector, size_t word, uint32_t value) {
+void Stm32Flash::Program(FlashAddress address, uint32_t value) {
   utl::Discard(HAL_FLASH_Unlock());
-  utl::Discard(HAL_FLASH_Program(FLASH_TYPEPROGRAM_WORD,
-                                 AddressOf(sector, word), value));
+  utl::Discard(
+      HAL_FLASH_Program(FLASH_TYPEPROGRAM_WORD, ToNumber(address), value));
   utl::Discard(HAL_FLASH_Lock());
 }
 

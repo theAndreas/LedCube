@@ -6,9 +6,9 @@
 #include <Utl.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <utl/bit.h>
 #include <utl/span.h>
 
+#include "Crc16.h"
 #include "Settings.h"
 
 namespace firmware {
@@ -36,27 +36,6 @@ constexpr uint16_t kMagic{0x4C43u};
  */
 constexpr uint8_t kVersion{11u};
 
-// The CRC of CCITT, its lowest bit first, begun at ones, so that zeros at the
-// front count too: of "123456789" it is 0x6F91.
-constexpr uint16_t kCrcStart{0xFFFFu};
-constexpr uint16_t kCrcPolynomial{0x8408u};
-
-// The CRC `crc` goes on to with `byte`: a bit at a time, as only avr-libc
-// brings one, some 2 ms for a block on the Mega.
-uint16_t UpdateCrc(uint16_t crc, uint8_t byte) {
-  using Bits = utl::Bit<uint16_t>;
-  constexpr uint8_t kBitsOfByte{8u};
-  uint16_t updated{Bits::ToggleBitGroup(crc, byte)};
-  for (uint8_t bit{0u}; bit < kBitsOfByte; bit++) {
-    bool const carry{Bits::ReadBit(updated, 0u)};
-    updated = Bits::ShiftDown(updated, 1u);
-    if (carry) {
-      updated = Bits::ToggleBitGroup(updated, kCrcPolynomial);
-    }
-  }
-  return updated;
-}
-
 }  // namespace
 
 utl::span<uint8_t const> BytesOf(StoredSettings const& stored) {
@@ -75,14 +54,14 @@ uint16_t ChecksumOf(StoredSettings const& stored) {
   constexpr size_t kFirst{offsetof(StoredSettings, checksum)};
   constexpr size_t kBehind{kFirst + sizeof(stored.checksum)};
   utl::span<uint8_t const> const bytes{BytesOf(stored)};
-  uint16_t crc{kCrcStart};
+  Crc16 crc;
   for (size_t index{0u}; index < bytes.size(); index++) {
     bool const own{(index >= kFirst) && (index < kBehind)};
     if (!own) {
-      crc = UpdateCrc(crc, bytes[index]);
+      crc.Update(bytes[index]);
     }
   }
-  return crc;
+  return crc.value();
 }
 
 void Seal(StoredSettings& stored) {

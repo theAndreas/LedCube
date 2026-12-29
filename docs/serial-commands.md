@@ -44,7 +44,7 @@ Answers `R`, 1 while the cube runs, 0 once stopped: `1 -A2` answers `1 R=0`.
 
 | Option | Values |
 |---|---|
-| `-B` | 0, dark, to 255, the full brightness, at which the firmware starts. The Black Pill shows it in 16 levels, each of 17 values. |
+| `-B` | 0, dark, to 255, the full brightness, at which the firmware starts. The Black Pill shows it in 16 levels: 0 alone is dark, and each of the 15 others takes 17 values. |
 
 Answers `B`.
 

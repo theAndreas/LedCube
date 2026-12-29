@@ -16,6 +16,7 @@
 #include <utl/reference_wrapper.h>
 #include <utl/span.h>
 
+#include "FlashAddress.h"
 #include "StoredSettings.h"
 
 namespace firmware {
@@ -34,8 +35,8 @@ namespace firmware {
  * longer is the inverse of its twin.
  *
  * `Flash` is the two sectors: kWordsPerSector, in words of 32 bits;
- * Read(sector, word); Program(sector, word, value), of a word that is erased;
- * and Erase(sector), after which each word reads as kErasedWord.
+ * Read(address); Program(address, value), of a word that is erased; and
+ * Erase(sector), after which each word reads as kErasedWord.
  */
 template <typename Flash>
 class FlashLog {
@@ -79,7 +80,7 @@ class FlashLog {
       return;
     }
     size_t const word{FirstWordOf(free_slot_) + next_};
-    flash_.get().Program(sector_, word, record_[next_]);
+    flash_.get().Program({sector_, word}, record_[next_]);
     next_++;
     if (IsDone()) {
       // Read back: a block the flash did not take is written anew by the next
@@ -178,7 +179,7 @@ class FlashLog {
   UTL_NODISCARD Record ReadRecord(uint8_t sector, size_t slot) const {
     Record record{};
     for (size_t index{0u}; index < kWordsPerRecord; index++) {
-      record[index] = flash_.get().Read(sector, FirstWordOf(slot) + index);
+      record[index] = flash_.get().Read({sector, FirstWordOf(slot) + index});
     }
     return record;
   }

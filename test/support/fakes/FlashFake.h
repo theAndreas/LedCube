@@ -16,6 +16,8 @@
 #include <array>
 #include <functional>
 
+#include "extras/firmware/src/FlashAddress.h"
+
 namespace firmware {
 
 struct FlashFake {
@@ -30,12 +32,12 @@ struct FlashFake {
     sectors[1].fill(kErased);
   }
 
-  [[nodiscard]] uint32_t Read(uint8_t sector, size_t word) const {
-    return sectors.at(sector).at(word);
+  [[nodiscard]] uint32_t Read(FlashAddress address) const {
+    return sectors.at(address.sector).at(address.word);
   }
 
-  void Program(uint8_t sector, size_t word, uint32_t value) {
-    uint32_t& cell{sectors.at(sector).at(word)};
+  void Program(FlashAddress address, uint32_t value) {
+    uint32_t& cell{sectors.at(address.sector).at(address.word)};
     if (cell != kErased) {
       programmed_twice++;
     }

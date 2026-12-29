@@ -193,7 +193,7 @@ settings kept across a reset. On the Mega it needs C++17, which `make firmware` 
 <!-- firmware-sizes -->
 | Memory of the Mega | The firmware takes | There is | Share |
 |---|---|---|---|
-| Flash | 75574 | 253952 | 29 % |
+| Flash | 75580 | 253952 | 29 % |
 | RAM | 1771 | 8192 | 21 % |
 <!-- /firmware-sizes -->
 
