@@ -55,6 +55,7 @@
 #include "ledcube/effect/Helix.h"
 #include "ledcube/effect/HilbertCurve.h"
 #include "ledcube/effect/Hourglass.h"
+#include "ledcube/effect/IsingModel.h"
 #include "ledcube/effect/Jellyfish.h"
 #include "ledcube/effect/LangtonsAnt.h"
 #include "ledcube/effect/LifeHistory.h"
@@ -66,6 +67,7 @@
 #include "ledcube/effect/MarbleRun.h"
 #include "ledcube/effect/Maze.h"
 #include "ledcube/effect/Metaballs.h"
+#include "ledcube/effect/MoebiusStrip.h"
 #include "ledcube/effect/MorphingSolids.h"
 #include "ledcube/effect/NestedCubes.h"
 #include "ledcube/effect/NewtonsCradle.h"
@@ -84,6 +86,7 @@
 #include "ledcube/effect/RisingPyramid.h"
 #include "ledcube/effect/RocketLaunch.h"
 #include "ledcube/effect/RollerCoaster.h"
+#include "ledcube/effect/RollingCube.h"
 #include "ledcube/effect/Sandpile.h"
 #include "ledcube/effect/SettlingSnow.h"
 #include "ledcube/effect/SidewaysWave.h"
@@ -117,6 +120,7 @@
 #include "ledcube/effect/TwistingSurface.h"
 #include "ledcube/effect/UnfoldingVoxel.h"
 #include "ledcube/effect/UpAndDown.h"
+#include "ledcube/effect/VibratingPlate.h"
 #include "ledcube/effect/Volcano.h"
 #include "ledcube/effect/WanderingLine.h"
 #include "ledcube/effect/WanderingSphere.h"
@@ -153,10 +157,10 @@ class Show {
       MarbleRun, RollerCoaster, Dominoes, BeatingHeart, Tunnel, SpaceInvaders,
       LangtonsAnt, Butterfly, Galaxy, LorenzAttractor, SloshingWater, Fireflies,
       DoublePendulum, RocketLaunch, SpinningTop, ForestFire, Dandelion,
-      FerrisWheel>;
+      FerrisWheel, MoebiusStrip, IsingModel, RollingCube, VibratingPlate>;
 
   // What it plays, in this order.
-  static utl::array<PlaylistEntry, 111> const kEntries;
+  static utl::array<PlaylistEntry, 115> const kEntries;
 
   Show();
 
