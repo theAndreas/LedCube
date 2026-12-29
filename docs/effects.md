@@ -258,6 +258,10 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::NorthernLights` | two curtains of light that fold and drift across the sky | never |
 | `ledcube::YoYo` | a yo-yo that runs down its string, sleeps and climbs back | never |
 | `ledcube::Metronome` | a metronome that beats faster as its weight sinks | never |
+| `ledcube::Submarine` | a submarine that dives, looks round by its periscope and surfaces | never |
+| `ledcube::Well` | a bucket that is wound down a well, comes up full and is poured out | never |
+| `ledcube::Frog` | a frog that leaps round a pond from leaf to leaf and catches a fly | never |
+| `ledcube::MengerSponge` | a cube out of which smaller and smaller tunnels are cut, then the tunnels alone | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`

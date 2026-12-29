@@ -43,7 +43,7 @@ using EffectsShow = Playlist<
     Sailboat, HotAirBalloon, Lighthouse, Flag, Crane, Candle, Saturn, Spider,
     Trampoline, Seasons, Gyroscope, Pumpjack, Staircase, Kite, WaterWheel,
     Slinky, HanoiTowers, MoonPhases, Helicopter, NorthernLights, YoYo,
-    Metronome>;
+    Metronome, Submarine, Well, Frog, MengerSponge>;
 
 // The playlist of examples/FewEffects, its effects in its order.
 using FewEffectsShow = Playlist<SineWave, BouncingPlane, PulsingCube, Helix,
