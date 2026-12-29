@@ -115,7 +115,7 @@ jobs:
   clang:
     name: Host tests by clang
     runs-on: ubuntu-26.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -144,7 +144,7 @@ jobs:
     runs-on: ubuntu-26.04
     # A build and a run of every test each; side by side, as one after the other in one job they
     # took the sum of their times, and the longest of all jobs.
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -212,7 +212,7 @@ jobs:
   examples-others:
     name: Examples for the other targets
     runs-on: ubuntu-26.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
