@@ -65,7 +65,7 @@ Opening the port resets an Arduino, so the cube starts anew, with the settings i
 not a Black Pill at its USB port, which plays on. The first message goes 2 s later on either. The panel and the console then work as with the simulated
 board, which stands still meanwhile; its cube is hidden, as the firmware does not send what the
 real one shows, and the panel is grey until the board answers first. A message the board does not
-answer within a second is printed with `(no answer)`. Where the cable is pulled, the program says
+answer within two seconds is printed with `(no answer)`. Where the cable is pulled, the program says
 so and goes back to the simulated board, which goes on from where it stood.
 
 - **Permission denied:** on Linux the user has to be in the group of the port, `dialout` on

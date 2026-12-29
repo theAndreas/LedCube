@@ -64,4 +64,4 @@ the playlist playing.
 | `Playlist`, `Effect 65` | 0 of 500 wrong | Bytes are lost; the lines below show the first five messages and what was answered. |
 
 In simavr the slowest answer took 40 ms. Through USB it may take somewhat longer; the control
-program waits 1 s for it. The numbers measured go into W-4 of the roadmap.
+program waits 2 s for it. The numbers measured go into W-4 of the roadmap.

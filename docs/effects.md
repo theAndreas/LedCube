@@ -226,6 +226,10 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::ForestFire` | a forest that grows until lightning sets it on fire; the fire eats its way from tree to tree, and the forest grows again | never |
 | `ledcube::Dandelion` | a dandelion whose seeds the wind carries off one by one; seen from the front, to the right | 11.5 s |
 | `ledcube::FerrisWheel` | a Ferris wheel of six cabins that stay upright as it turns; seen from the front | never |
+| `ledcube::MoebiusStrip` | a ribbon that runs along a Moebius strip: it turns over by half a turn on its way round, upright on one side of the cube and flat on the other | never |
+| `ledcube::IsingModel` | the Ising model: a fog of voxels that condenses to islands, which merge to a drop, and evaporates again when heated | never |
+| `ledcube::RollingCube` | a cube that rolls over its edges from one quarter of the floor to another, by chance | never |
+| `ledcube::VibratingPlate` | a plate that vibrates as those of Chladni, in five figures one after another | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`

@@ -26,7 +26,7 @@ namespace firmware {
  * word at a time but only erased as a whole: that wears a sector, and takes a
  * second or two in which the controller stands still. So each block is written
  * behind the one before, a log, and a sector is erased only once the other is
- * full, after some 440 changes in 128 KB. What is kept lies in the other then,
+ * full, after some 430 changes in 128 KB. What is kept lies in the other then,
  * so that a loss of power, whenever it comes, leaves the block before.
  *
  * A record of the log is the number of the block, counted from 1, that number

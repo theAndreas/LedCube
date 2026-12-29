@@ -21,7 +21,7 @@
 namespace {
 
 constexpr uint32_t kSentAt{2000u};
-constexpr uint32_t kGivenUpAt{3000u};
+constexpr uint32_t kGivenUpAt{4000u};
 
 // Whether a request answered by `bytes`, in two parts, comes back as it must.
 bool HoldsFor(std::string const& bytes) {
