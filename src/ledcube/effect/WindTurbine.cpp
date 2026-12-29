@@ -27,7 +27,7 @@ constexpr int16_t kParts{8};
 constexpr int16_t kWidth{kLedsPerSide * kParts};
 // How far the rotor is in front of the tower, and how long a blade is.
 constexpr int16_t kAhead{3 * kParts};
-constexpr int16_t kBladeLength{7};
+constexpr int8_t kBladeLength{7};
 constexpr int16_t kReach{kBladeLength * kParts};
 static_assert(((kReach * kReach) + (kAhead * kAhead)) < (kWidth * kWidth),
               "a rotor within the cube, wherever its head points");
@@ -43,7 +43,7 @@ constexpr uint8_t ToVoxelAt(int16_t place) {
 
 // Lights the blade at `angle` of a rotor whose head points to `heading`.
 void DrawBlade(Frame& frame, uint8_t angle, uint8_t heading) {
-  for (int16_t i{0}; i <= kBladeLength; i++) {
+  for (int8_t i{0}; i <= kBladeLength; i++) {
     auto const out{static_cast<int16_t>(i * kParts)};
     // On the disc of the rotor: u across it, v upward.
     internal::PlanePoint const level{out, 0};
@@ -58,12 +58,15 @@ void DrawBlade(Frame& frame, uint8_t angle, uint8_t heading) {
 
 // `speed`, a step nearer to `wanted`.
 uint16_t Nearer(uint16_t speed, uint16_t wanted) {
-  if (speed == wanted) {
-    return speed;
+  uint16_t nearer{speed};
+  if (speed < wanted) {
+    nearer += Settings::kSpeedPerStep;
+  } else if (speed > wanted) {
+    nearer -= Settings::kSpeedPerStep;
+  } else {
+    // It runs as fast as the wind blows already.
   }
-  return static_cast<uint16_t>((speed < wanted)
-                                   ? (speed + Settings::kSpeedPerStep)
-                                   : (speed - Settings::kSpeedPerStep));
+  return nearer;
 }
 
 // `heading`, a 256th of a turn nearer to `wind`, the shorter way.
@@ -84,7 +87,7 @@ WindTurbine::WindTurbine(uint16_t milliseconds_per_step)
 void WindTurbine::Step() {
   speed_ = Nearer(
       speed_, static_cast<uint16_t>(strength_ * Settings::kSpeedPerStrength));
-  rotor_ = static_cast<uint16_t>(rotor_ + speed_);
+  rotor_ += speed_;
   heading_ = TurnedTo(wind_, heading_);
   step_++;
   if (step_ == Settings::kStepsPerWind) {
