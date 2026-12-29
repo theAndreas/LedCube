@@ -118,8 +118,8 @@ sketch or version wrote, starts as the sections above give it.
 - **The Black Pill** writes all of them, behind those of before. Where it loses its power meanwhile,
   it starts on those of before. Once in some 430 changes it erases old ones first: the cube is dark
   for 1 to 2 s then, the time of day falls behind by as much, and a message sent meanwhile is
-  answered after that. A program that waits 1 s for an answer, as the control program does, may take
-  the answer for missing.
+  answered after that. A program that waits no longer than 2 s for an answer, as the control program
+  does, may take the answer for missing where the erase takes that long.
 
 It does not keep the time of day, which it would write each minute; whether it runs, as a cube
 that comes back dark would look broken; what message 5 or 6 shows, which comes back as the effect
