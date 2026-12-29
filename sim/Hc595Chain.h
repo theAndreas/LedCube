@@ -14,7 +14,8 @@
 #include <stdint.h>
 #include <utl/bit.h>
 
-#include <map>
+#include <array>
+#include <bitset>
 #include <utility>
 #include <vector>
 
@@ -68,32 +69,39 @@ class Hc595Chain {
     bool const rising{(write.level == HIGH) && (levels_[write.pin] == LOW)};
     levels_[write.pin] = write.level;
     if (rising && (write.pin == ClockPin)) {
-      ShiftIn(levels_[DataPin]);
+      shifted_ <<= 1u;
+      shifted_[0] = levels_[DataPin] == HIGH;
     }
     if (rising && (write.pin == StoragePin)) {
-      latched_.push_back(shifted_);
+      latched_.push_back(Shifted());
     }
   }
 
  private:
   static constexpr uint8_t kTopBit{kShiftRegisterWidth - 1u};
+  static constexpr size_t kOutputs{size_t{kShiftRegisters} *
+                                   kShiftRegisterWidth};
+  // One for each number a pin can have.
+  static constexpr size_t kPins{256u};
 
-  // Each register takes the top bit of the one nearer SER, the nearest the
-  // level of SER.
-  void ShiftIn(uint8_t level) {
-    for (size_t i{0}; i < shifted_.size(); ++i) {
-      bool const last{(i + 1u) == shifted_.size()};
-      bool const carried{
-          last ? (level == HIGH)
-               : utl::Bit<uint8_t>::ReadBit(shifted_[i + 1u], kTopBit)};
-      uint8_t const moved{utl::Bit<uint8_t>::ShiftUp(shifted_[i], 1u)};
-      shifted_[i] = utl::Bit<uint8_t>::WriteBit(moved, 0u, carried);
+  // What the shift registers hold, a byte each, the farthest first.
+  [[nodiscard]] Bytes Shifted() const {
+    // Parentheses: braces would make a vector of the two values (T-3).
+    Bytes bytes(kShiftRegisters, 0u);
+    for (size_t i{0u}; i < kOutputs; i++) {
+      uint8_t& byte{bytes[i / kShiftRegisterWidth]};
+      auto const bit{static_cast<uint8_t>(kTopBit - (i % kShiftRegisterWidth))};
+      byte =
+          utl::Bit<uint8_t>::WriteBit(byte, bit, shifted_[(kOutputs - 1u) - i]);
     }
+    return bytes;
   }
 
-  std::map<uint8_t, uint8_t> levels_;
-  // The parentheses inside, as braces would make a vector of the two values.
-  Bytes shifted_{Bytes(kShiftRegisters, 0u)};
+  // The level written last to each pin. Read at every write of a refresh, so
+  // an array rather than a map.
+  std::array<uint8_t, kPins> levels_{};
+  // The outputs of the shift registers, the one next to SER first.
+  std::bitset<kOutputs> shifted_;
   std::vector<Bytes> latched_;
 };
 
