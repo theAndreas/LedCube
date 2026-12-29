@@ -9,6 +9,7 @@
 
 #include "ledcube/Frame.h"
 #include "ledcube/effect/progress.h"
+#include "ledcube/effect/waves.h"
 #include "ledcube/effect/way.h"
 #include "ledcube/graphics/draw.h"
 
@@ -29,9 +30,8 @@ constexpr uint8_t kDepth{4u};
 constexpr uint8_t kRise{2u};
 constexpr uint8_t kPeriscopeDepth{kSurfaced - kRise};
 
-// The waves lie in this layer, 3 voxels of each 4 lit.
+// The waves lie in this layer.
 constexpr uint8_t kWater{5u};
-constexpr uint8_t kWave{4u};
 
 constexpr uint8_t kWaysToLook{4u};
 constexpr uint8_t kTowerTop{kPeriscopeDepth + 2u};
@@ -51,7 +51,8 @@ constexpr Movement kLastRise{kIn.start + kIn.steps,
 constexpr uint16_t kStepsPerDive{256u};
 static_assert((kLastRise.start + kLastRise.steps) == kStepsPerDive,
               "a dive as long as the counter of its steps");
-static_assert((kStepsPerDive % (kWave * Settings::kDriftSteps)) == 0u,
+static_assert((kStepsPerDive %
+               (internal::kVoxelsPerWave * Settings::kDriftSteps)) == 0u,
               "waves that are back where they were after a dive");
 
 // The hull is 2 voxels wide and high, and 6 long; the screw turns behind it,
@@ -71,16 +72,6 @@ uint8_t LayerAt(uint8_t step) {
   constexpr uint8_t kHalf{kPerVoxel / 2u};
   auto const above{static_cast<uint8_t>((kSink.steps - sunk) + risen + kHalf)};
   return static_cast<uint8_t>(above / kPerVoxel);
-}
-
-void DrawWater(Frame& frame, uint8_t step) {
-  auto const drift{static_cast<uint8_t>(step / Settings::kDriftSteps)};
-  for (uint8_t x{0u}; x < kLedsPerSide; x++) {
-    if (((x + drift) % kWave) != 0u) {
-      frame.SetVoxel(x, 0u, kWater);
-      frame.SetVoxel(x, kLastCoordinate, kWater);
-    }
-  }
 }
 
 void DrawBoat(Frame& frame, uint8_t step) {
@@ -125,7 +116,8 @@ void Submarine::Step() { step_++; }
 
 void Submarine::Draw(Frame& frame) const {
   frame.ClearVoxels();
-  DrawWater(frame, step_);
+  auto const drift{static_cast<uint8_t>(step_ / Settings::kDriftSteps)};
+  internal::DrawWaves(frame, internal::Waves{kWater, drift});
   DrawBoat(frame, step_);
   DrawPeriscope(frame, step_);
 }
