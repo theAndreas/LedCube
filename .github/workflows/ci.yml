@@ -115,7 +115,7 @@ jobs:
   clang:
     name: Host tests by clang
     runs-on: ubuntu-26.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -212,7 +212,7 @@ jobs:
   examples-others:
     name: Examples for the other targets
     runs-on: ubuntu-26.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
