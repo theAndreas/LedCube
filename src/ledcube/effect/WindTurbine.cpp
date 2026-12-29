@@ -46,10 +46,11 @@ void DrawBlade(Frame& frame, uint8_t angle, uint8_t heading) {
   for (int16_t i{0}; i <= kBladeLength; i++) {
     auto const out{static_cast<int16_t>(i * kParts)};
     // On the disc of the rotor: u across it, v upward.
-    internal::PlanePoint const on_the_disc{
-        internal::Turned(internal::PlanePoint{out, 0}, angle)};
-    internal::PlanePoint const place{internal::Turned(
-        internal::PlanePoint{on_the_disc.u, -kAhead}, heading)};
+    internal::PlanePoint const level{out, 0};
+    internal::PlanePoint const on_the_disc{internal::Turned(level, angle)};
+    // From above: the disc in front of the tower, and turned with the head.
+    internal::PlanePoint const in_front{on_the_disc.u, -kAhead};
+    internal::PlanePoint const place{internal::Turned(in_front, heading)};
     frame.SetVoxel(ToVoxelAt(place.u), ToVoxelAt(place.v),
                    ToVoxelAt(on_the_disc.v));
   }
