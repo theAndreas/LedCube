@@ -246,6 +246,10 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Spider` | a spider that lets itself down on its thread, waits, and climbs up again | never |
 | `ledcube::Trampoline` | a ball that jumps on a trampoline, whose sheet gives way under it | never |
 | `ledcube::Seasons` | a tree whose leaves come out in spring, fall in autumn, and lie on the ground in winter | never |
+| `ledcube::Gyroscope` | two rings that turn within each other about a core | never |
+| `ledcube::Pumpjack` | a pump that nods over its oil well | never |
+| `ledcube::Staircase` | two balls that hop down a flight of stairs by turns | never |
+| `ledcube::Kite` | a kite on its string that flies a figure of eight, with a waving tail | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`
