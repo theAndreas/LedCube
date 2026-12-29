@@ -36,7 +36,7 @@ message is answered by `Error=<code>` alone.
 
 | Option | Values |
 |---|---|
-| `-A` | 1 start: the cube lights again and goes on with what it showed. 2 stop: the cube goes dark, and what it shows stands still. 3 next: the playlist plays its next entry, and is shown again where an effect, a text or the voxels were. 4 clear: every voxel goes dark, and the cube shows the voxels. 5 save: the settings are written at once, as before the cube is unplugged, rather than bit by bit within some seconds; it answers once they are written, up to 1 s later on the Mega, and the cube shows the same picture meanwhile. On the Black Pill it takes a moment, but 1 to 2 s with the cube dark once in some 430 changes, as [below](#what-the-firmware-keeps). |
+| `-A` | 1 start: the cube lights again and goes on with what it showed. 2 stop: the cube goes dark, and what it shows stands still. 3 next: the playlist plays its next entry, and is shown again where an effect, a text or the voxels were. 4 clear: every voxel goes dark, and the cube shows the voxels. 5 save: the settings are written at once, as before the cube is unplugged, rather than bit by bit within some seconds; it answers once they are written, about 1 s later on the Mega, and the cube shows the same picture meanwhile. On the Black Pill it takes a moment, but 1 to 2 s with the cube dark once in some 420 changes, as [below](#what-the-firmware-keeps). |
 
 Answers `R`, 1 while the cube runs, 0 once stopped: `1 -A2` answers `1 R=0`.
 
@@ -52,7 +52,7 @@ Answers `B`.
 
 | Option | Values |
 |---|---|
-| `-E` | 0 to 113: the effect plays alone, anew at each end, and is the one `-S` and the answer are about. Effect 0 until one is chosen. The numbers are the order of `examples/Effects`. |
+| `-E` | 0 to 117: the effect plays alone, anew at each end, and is the one `-S` and the answer are about. Effect 0 until one is chosen. The numbers are the order of `examples/Effects`. |
 | `-S` | 0 to 65535: the milliseconds of a step of the effect, in the playlist as alone, from its next start; at once where it plays alone. 0 steps it as often as it is drawn. |
 
 Answers `E` and `S`: `3 -E5 -S40` answers `3 E=5 S=40`.
@@ -116,7 +116,7 @@ sketch or version wrote, starts as the sections above give it.
   it loses its power meanwhile, it starts as a new board does; so send the action save before the
   cube is unplugged.
 - **The Black Pill** writes all of them, behind those of before. Where it loses its power meanwhile,
-  it starts on those of before. Once in some 430 changes it erases old ones first: the cube is dark
+  it starts on those of before. Once in some 420 changes it erases old ones first: the cube is dark
   for 1 to 2 s then, the time of day falls behind by as much, and a message sent meanwhile is
   answered after that. A program that waits no longer than 2 s for an answer, as the control program
   does, may take the answer for missing where the erase takes that long.
