@@ -15,6 +15,7 @@
 #include <gtest/gtest.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <utl/attributes.h>
 #include <utl/command/command_answer.h>
 #include <utl/status.h>
 #include <utl/string_view.h>
@@ -105,6 +106,15 @@ class FirmwareTest : public ::testing::Test {
 
   // The answer to a line cut as too long.
   std::string SendTooLong(char const* line) { return SendLine(line, true, 0u); }
+
+  // The picture of the first entry the playlist plays, once the transition into
+  // it, of a second at the most, is over.
+  ledcube::Frame FirstPicture() {
+    utl::Discard(show().Update(0u));
+    cube().waiting = false;
+    utl::Discard(show().Update(1000u));
+    return cube().frame;
+  }
 
   DimmingCubeFake& cube() { return board_->cube; }
   TestShow& show() { return board_->show; }

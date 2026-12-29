@@ -8,7 +8,9 @@
 
 #include "extras/firmware/src/Settings.h"
 #include "extras/firmware/src/Version.h"
+#include "ledcube/Frame.h"
 #include "test/support/fixtures/unit/firmware/FirmwareFixture.h"
+#include "test/support/frames.h"
 
 namespace firmware {
 namespace {
@@ -133,6 +135,21 @@ TEST_F(FirmwareTest, RefusesAnEffectBeyondTheLast) {
  */
 TEST_F(FirmwareTest, ShufflesThePlaylist) {
   EXPECT_EQ(Send("4 -M1"), "4 A=1 M=1\r\n");
+}
+
+/*!
+ * Test that a shuffled playlist starts with another entry than one in order,
+ * which starts with the same each time.
+ */
+TEST_F(FirmwareTest, PlaysAShuffledPlaylistInAnotherOrder) {
+  ledcube::Frame const in_order{FirstPicture()};
+  Restart();
+  ASSERT_EQ(ledcube::CountDiffering(in_order, FirstPicture()), 0u);
+
+  Restart();
+  ASSERT_EQ(Send("4 -M1"), "4 A=1 M=1\r\n");
+
+  EXPECT_NE(ledcube::CountDiffering(in_order, FirstPicture()), 0u);
 }
 
 /*!

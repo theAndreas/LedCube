@@ -99,6 +99,17 @@ struct PlaylistEntry {
 };
 
 /*!
+ * \brief The most entries of a table that Playlist::Shuffle() plays in an order
+ *        of chance, and of which Playlist::SetFavourite() leaves any out.
+ *
+ * \code{.cpp}
+ * static_assert(kShow.size() <= ledcube::kMostShuffledEntries,
+ *               "a show that can be shuffled");
+ * \endcode
+ */
+constexpr size_t kMostShuffledEntries{256u};
+
+/*!
  * \brief Plays the animations of a table in flash one after another, each for
  *        the runs and seconds of its entry, and from the first again after the
  *        last.
@@ -107,7 +118,7 @@ struct PlaylistEntry {
  * it anew by its default constructor, as Player::StartAt() does; once the
  * animation is done, the entry starts it anew for its next run, or the next
  * entry starts. The table lies in flash, 6 bytes an entry, and the Playlist
- * in RAM takes a Player and 68 bytes more on the AVR. An entry passes into
+ * in RAM takes a Player and 100 bytes more on the AVR. An entry passes into
  * its animation by a transition once UseTransitions() is called, Shuffle()
  * plays the entries in an order of chance and PlayInOrder() in the table's
  * again, SetFavourite() leaves an entry out while the playlist plays, and
@@ -235,17 +246,17 @@ class Playlist {
    *   // ... the cube and Timer1, as the README shows
    *   uint32_t const noise{static_cast<uint32_t>(analogRead(A0))};
    *   ledcube::SeedEffects(noise);
-   *   // Cannot fail: kShow has fewer than 129 entries.
+   *   // Cannot fail: kShow has fewer than 257 entries.
    *   utl::Discard(playlist.Shuffle(noise));
    * }
    * \endcode
    *
    * \param[in] seed The seed of the order.
-   * \return Ok; or Error::kOutOfRange for a table of more than 128 entries,
+   * \return Ok; or Error::kOutOfRange for a table of more than 256 entries,
    *         whose order stays as it is.
    */
   UTL_NODISCARD utl::Status Shuffle(uint32_t seed) {
-    if (entries_.size() > kMostMarked) {
+    if (entries_.size() > kMostShuffledEntries) {
       return Error::kOutOfRange;
     }
     // Only here is the drawing named: a playlist never shuffled does not
@@ -277,12 +288,12 @@ class Playlist {
    * \param[in] position The entry's position in the table, from 0.
    * \param[in] favourite True to play the entry, false to leave it out.
    * \return Ok; Error::kOutOfRange for a position beyond the table, or any of a
-   *         table of more than 128 entries; or Error::kWrongState for the last
+   *         table of more than 256 entries; or Error::kWrongState for the last
    *         favourite left out. The favourites then stay as they are.
    */
   UTL_NODISCARD utl::Status SetFavourite(size_t position, bool favourite) {
     bool const in_table{position < entries_.size()};
-    if (!in_table || (entries_.size() > kMostMarked)) {
+    if (!in_table || (entries_.size() > kMostShuffledEntries)) {
       return Error::kOutOfRange;
     }
     bool const left_out{!favourite && IsFavourite(position)};
@@ -306,9 +317,9 @@ class Playlist {
    *         the table.
    */
   bool IsFavourite(size_t position) const {
-    // An entry beyond the bits, of a table of more than 128, cannot be left
+    // An entry beyond the bits, of a table of more than 256, cannot be left
     // out.
-    bool const beyond_bits{position >= kMostMarked};
+    bool const beyond_bits{position >= kMostShuffledEntries};
     bool const skipped{!beyond_bits && skipped_[position]};
     return (position < entries_.size()) && !skipped;
   }
@@ -349,10 +360,9 @@ class Playlist {
   using Passing = void (*)(Playlist& playlist, Frame& frame, uint32_t now);
 
   static constexpr uint32_t kMillisecondsPerSecond{1000u};
-  // The entries a shuffle and the favourites take, a bit each of played_
-  // and skipped_: kept in bytes, as no integer has so many.
-  static constexpr size_t kMostMarked{128u};
-  using Marks = utl::bitset<kMostMarked>;
+  // A bit for each entry a shuffle and the favourites take, as played_ and
+  // skipped_ hold them: kept in bytes, as no integer has so many.
+  using Marks = utl::bitset<kMostShuffledEntries>;
 
   // What the entry it plays needs at a call.
   enum class Next : uint8_t { kPlayOn, kNextRun, kNextEntry };

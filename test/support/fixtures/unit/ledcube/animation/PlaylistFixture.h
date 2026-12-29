@@ -163,12 +163,12 @@ constexpr utl::array<PlaylistEntry, sizeof...(Positions)> TableOfTheFourInTurn(
 }
 
 // As many entries as a shuffle takes, the last alone of animation 1.
-constexpr utl::array<PlaylistEntry, 128> kMostEntries PROGMEM{
-    TableWithTheLastAlone(std::make_index_sequence<128>{})};
+constexpr utl::array<PlaylistEntry, 256> kMostEntries PROGMEM{
+    TableWithTheLastAlone(std::make_index_sequence<256>{})};
 
 // One entry more than a shuffle takes, the four in turn.
-constexpr utl::array<PlaylistEntry, 129> kOneTooMany PROGMEM{
-    TableOfTheFourInTurn(std::make_index_sequence<129>{})};
+constexpr utl::array<PlaylistEntry, 257> kOneTooMany PROGMEM{
+    TableOfTheFourInTurn(std::make_index_sequence<257>{})};
 
 // Entry 3 names an animation the playlist has not.
 constexpr utl::array<PlaylistEntry, 4> kFourWithOneNotGiven PROGMEM{
