@@ -525,13 +525,13 @@ TEST(PlaylistShuffleTest, PlaysItsOnlyEntryAgainEachRound) {
 }
 
 /*!
- * Test that the seed 67, whose first number, 2396098943, is 127 modulo 128,
- * draws the last of 128 entries, the highest bit of the round.
+ * Test that the seed 108, whose first number, 3505976319, is 255 modulo 256,
+ * draws the last of 256 entries, the highest bit of the round.
  */
 TEST(PlaylistShuffleTest, DrawsTheLastOfAsManyEntriesAsItTakes) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kMostEntries}};
   CubeFake cube;
-  ASSERT_EQ(playlist.Shuffle(67u), utl::Status::Ok());
+  ASSERT_EQ(playlist.Shuffle(108u), utl::Status::Ok());
 
   uint8_t const first{MarkAt(playlist, cube, 1000u)};
 
@@ -549,7 +549,7 @@ TEST(PlaylistShuffleTest, ShufflesMoreThanThirtyTwoEntries) {
 }
 
 /*!
- * Test that Shuffle() of a table of 129 entries, one more than the bits of a
+ * Test that Shuffle() of a table of 257 entries, one more than the bits of a
  * round, gives kOutOfRange.
  */
 TEST(PlaylistShuffleTest, RefusesToShuffleMoreEntriesThanItTakes) {
@@ -559,7 +559,7 @@ TEST(PlaylistShuffleTest, RefusesToShuffleMoreEntriesThanItTakes) {
 }
 
 /*!
- * Test that a table of 129 entries after a refused Shuffle() plays its first
+ * Test that a table of 257 entries after a refused Shuffle() plays its first
  * two entries in order.
  */
 TEST(PlaylistShuffleTest, PlaysOnInOrderWhereItCannotShuffle) {
@@ -912,7 +912,7 @@ TEST(PlaylistFavouriteTest, RefusesAPositionBeyondTheTable) {
 }
 
 /*!
- * Test that in a table of 129 entries, one more than the bits of the
+ * Test that in a table of 257 entries, one more than the bits of the
  * favourites, none can be left out, entry 0 among them: kOutOfRange, and it
  * stays a favourite.
  */
@@ -925,25 +925,25 @@ TEST(PlaylistFavouriteTest, RefusesAFavouriteOfMoreEntriesThanItTakes) {
 }
 
 /*!
- * Test that entry 127 of a table of 128, the last bit of the favourites, is
+ * Test that entry 255 of a table of 256, the last bit of the favourites, is
  * left out.
  */
 TEST(PlaylistFavouriteTest, LeavesOutTheLastOfAsManyEntriesAsItTakes) {
   MarkedPlaylist playlist{utl::flash_span<PlaylistEntry>{kMostEntries}};
 
-  EXPECT_EQ(playlist.SetFavourite(127u, false), utl::Status::Ok());
+  EXPECT_EQ(playlist.SetFavourite(255u, false), utl::Status::Ok());
 
-  EXPECT_FALSE(playlist.IsFavourite(127u));
+  EXPECT_FALSE(playlist.IsFavourite(255u));
 }
 
 /*!
- * Test that entry 128 of a table of 129, beyond the bits of the favourites, is
+ * Test that entry 256 of a table of 257, beyond the bits of the favourites, is
  * a favourite.
  */
 TEST(PlaylistFavouriteTest, MakesAnEntryBeyondThoseItTakesAFavourite) {
   MarkedPlaylist const playlist{utl::flash_span<PlaylistEntry>{kOneTooMany}};
 
-  EXPECT_TRUE(playlist.IsFavourite(128u));
+  EXPECT_TRUE(playlist.IsFavourite(256u));
 }
 
 /*!

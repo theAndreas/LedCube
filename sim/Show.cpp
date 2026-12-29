@@ -31,7 +31,7 @@ namespace ledcube::sim {
  * examples/Effects plays them. Each after a transition of its own, or a cut
  * into what starts dark.
  */
-constexpr utl::array<PlaylistEntry, 123> Show::kEntries PROGMEM{
+constexpr utl::array<PlaylistEntry, 127> Show::kEntries PROGMEM{
     {{0u, 10u, 0u, Transition::kDissolve, 10u},
      {1u, 0u, 1u, Transition::kWipeDown, 8u},
      {2u, 0u, 2u, Transition::kDissolve, 5u},
@@ -154,7 +154,11 @@ constexpr utl::array<PlaylistEntry, 123> Show::kEntries PROGMEM{
      {119u, 12u, 0u, Transition::kWipeUp, 5u},
      {120u, 10u, 0u, Transition::kDissolve, 5u},
      {121u, 14u, 0u, Transition::kWipeAlongX, 5u},
-     {122u, 16u, 0u, Transition::kDissolve, 5u}}};
+     {122u, 16u, 0u, Transition::kDissolve, 5u},
+     {123u, 12u, 0u, Transition::kDissolve, 5u},
+     {124u, 10u, 0u, Transition::kWipeAlongX, 5u},
+     {125u, 24u, 0u, Transition::kWipeUp, 5u},
+     {126u, 16u, 0u, Transition::kDissolve, 5u}}};
 
 Show::Show() : playlist_{utl::flash_span<PlaylistEntry>{kEntries}} {
   playlist_.UseTransitions();

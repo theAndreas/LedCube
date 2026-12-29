@@ -21,6 +21,7 @@
 #include "LedCube.h"
 #include "Settings.h"
 #include "ledcube/Frame.h"
+#include "ledcube/animation/Playlist.h"
 #include "ledcube/text/TimeOfDay.h"
 
 namespace firmware {
@@ -125,7 +126,9 @@ class Show {
   UTL_NODISCARD bool IsShuffled() const { return shuffled_; }
   // From the playlist's next entry on, in an order of chance from `seed`.
   void Shuffle(uint32_t seed) {
-    // Cannot fail: kShow has fewer than 129 entries.
+    static_assert(kShow.size() <= ledcube::kMostShuffledEntries,
+                  "a show that can be shuffled");
+    // Cannot fail, as the table is no longer than a shuffle takes.
     utl::Discard(playlist_.Shuffle(seed));
     shuffled_ = true;
   }

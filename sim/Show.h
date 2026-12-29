@@ -23,11 +23,13 @@
 #include "ledcube/effect/BouncingPlane.h"
 #include "ledcube/effect/Bubbles.h"
 #include "ledcube/effect/Butterfly.h"
+#include "ledcube/effect/Candle.h"
 #include "ledcube/effect/Carousel.h"
 #include "ledcube/effect/ChristmasTree.h"
 #include "ledcube/effect/CirclingArrow.h"
 #include "ledcube/effect/CornerCubes.h"
 #include "ledcube/effect/CosineSurface.h"
+#include "ledcube/effect/Crane.h"
 #include "ledcube/effect/Crystal.h"
 #include "ledcube/effect/Dandelion.h"
 #include "ledcube/effect/DiagonalPlane.h"
@@ -46,6 +48,7 @@
 #include "ledcube/effect/Fire.h"
 #include "ledcube/effect/Fireflies.h"
 #include "ledcube/effect/Fireworks.h"
+#include "ledcube/effect/Flag.h"
 #include "ledcube/effect/Flower.h"
 #include "ledcube/effect/FoldingPlane.h"
 #include "ledcube/effect/ForestFire.h"
@@ -64,6 +67,7 @@
 #include "ledcube/effect/LangtonsAnt.h"
 #include "ledcube/effect/LifeHistory.h"
 #include "ledcube/effect/LifeInSpace.h"
+#include "ledcube/effect/Lighthouse.h"
 #include "ledcube/effect/Lightning.h"
 #include "ledcube/effect/LissajousTrail.h"
 #include "ledcube/effect/LoopingBall.h"
@@ -167,10 +171,10 @@ class Show {
       DoublePendulum, RocketLaunch, SpinningTop, ForestFire, Dandelion,
       FerrisWheel, MoebiusStrip, IsingModel, RollingCube, VibratingPlate,
       Inchworm, Dna, WindTurbine, Carousel, Spring, Umbrella, Sailboat,
-      HotAirBalloon>;
+      HotAirBalloon, Lighthouse, Flag, Crane, Candle>;
 
   // What it plays, in this order.
-  static utl::array<PlaylistEntry, 123> const kEntries;
+  static utl::array<PlaylistEntry, 127> const kEntries;
 
   Show();
 

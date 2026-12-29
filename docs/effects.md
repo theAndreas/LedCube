@@ -61,14 +61,14 @@ void loop() { utl::Discard(playlist.Update(cube, millis())); }  // as the Player
 
 `Shuffle()` plays the entries in an order of chance instead, each once a round and in another order
 each round, the first of a round never the last of the one before where there are two or more, for a
-table of up to 128 entries.
+table of up to 256 entries.
 The order comes from `ledcube::Xorshift32`, a small generator of pseudo-random numbers of the
 library, seeded by the sketch, as from the noise of a pin that is not connected:
 
 ```cpp
 void setup() {
   // ... cube.Begin() and cube.Start()
-  // Cannot fail: kShow has fewer than 129 entries.
+  // Cannot fail: kShow has fewer than 257 entries.
   utl::Discard(playlist.Shuffle(static_cast<uint32_t>(analogRead(A0))));
 }
 ```
@@ -77,7 +77,7 @@ void setup() {
 plays, and `Skip()` ends the entry that plays at the next `Update()`, which starts the next, as from
 a button or a message.
 
-Every entry is a favourite until `SetFavourite()` leaves it out, for a table of up to 128 entries:
+Every entry is a favourite until `SetFavourite()` leaves it out, for a table of up to 256 entries:
 the playlist plays the favourites alone, in order and shuffled, so that a sketch chooses its
 entries while it runs, as from a button or a message, with the table in flash as it is. An entry
 left out while it plays plays on to its end, and the last favourite cannot be left out, which
@@ -238,6 +238,10 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Umbrella` | an umbrella that opens, turns on its stick and closes again | never |
 | `ledcube::Sailboat` | a sailboat that rises and pitches on the waves that pass under it; seen from the side | never |
 | `ledcube::HotAirBalloon` | a hot-air balloon that rises and sinks while hills pass under it, its burner flaring as it rises | never |
+| `ledcube::Lighthouse` | a lighthouse in the sea whose beam turns about it | never |
+| `ledcube::Flag` | a flag on its pole that flies in the wind; seen from the side | never |
+| `ledcube::Crane` | a tower crane that lifts a load, turns, and sets it down at another place | never |
+| `ledcube::Candle` | a candle whose flame flickers by chance, and which burns down until a new one stands there | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`
