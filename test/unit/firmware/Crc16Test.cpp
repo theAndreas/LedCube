@@ -10,9 +10,9 @@ namespace firmware {
 namespace {
 
 /*!
- * Test the CRC by the check value that avr-libc's gives as well: that of the
- * digits 1 to 9 is 0x6F91. So the settings an earlier firmware saved by
- * avr-libc's are still read.
+ * Test that the CRC of the digits 1 to 9 is 0x6F91, its check value, as
+ * avr-libc's gives it: so the settings an earlier firmware saved by that are
+ * still read.
  */
 TEST(Crc16Test, GivesTheCheckValueOfAvrLibc) {
   Crc16 crc;

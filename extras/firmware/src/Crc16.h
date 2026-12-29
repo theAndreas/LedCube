@@ -23,7 +23,9 @@ class Crc16 {
   UTL_NODISCARD uint16_t value() const { return value_; }
 
  private:
-  uint16_t value_{0xFFFFu};
+  static constexpr uint16_t kStart{0xFFFFu};
+
+  uint16_t value_{kStart};
 };
 
 }  // namespace firmware
