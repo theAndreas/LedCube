@@ -11,6 +11,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <utl/attributes.h>
+#include <utl/divide_up.h>
 #include <utl/flash_span.h>
 #include <utl/reference_wrapper.h>
 #include <utl/status.h>
@@ -29,9 +30,10 @@ enum class Source : uint8_t { kPlaylist, kAlone, kVoxels };
 
 /*
  * The show of the firmware on `Cube`, a LedCube that dims, or a fake of one in
- * the tests. It starts with the playlist, in order, and the clock at midnight.
+ * the tests, whose full brightness is `CubeBrightness`, the kMaxBrightness of
+ * its timer. It starts with the playlist, in order, and the clock at midnight.
  */
-template <typename Cube>
+template <typename Cube, uint8_t CubeBrightness = ledcube::kMaxFineBrightness>
 class Show {
  public:
   explicit Show(Cube& cube) : cube_{cube} {}
@@ -91,10 +93,11 @@ class Show {
     ShowVoxels();
   }
 
-  // Message 2, the brightness.
+  // Message 2, the brightness: 0 to 255 on every cube, so that a program on the
+  // PC need not know how many levels the cube has.
   UTL_NODISCARD uint8_t brightness() const { return brightness_; }
   utl::Status SetBrightness(uint8_t level) {
-    utl::Status const set{cube_.get().SetBrightness(level)};
+    utl::Status const set{cube_.get().SetBrightness(ToCubeLevel(level))};
     if (set.IsOk()) {
       brightness_ = level;
     }
@@ -172,6 +175,19 @@ class Show {
   }
 
  private:
+  // The level of the cube for `level` of 0 to 255: the next above, so that only
+  // 0 is dark.
+  static constexpr uint8_t ToCubeLevel(uint8_t level) {
+    if constexpr (CubeBrightness == ledcube::kMaxFineBrightness) {
+      return level;
+    } else {
+      static_assert((ledcube::kMaxFineBrightness % CubeBrightness) == 0u,
+                    "The full brightness has to be a level of the cube.");
+      constexpr uint8_t kStep{ledcube::kMaxFineBrightness / CubeBrightness};
+      return static_cast<uint8_t>(utl::DivideUp(level, kStep));
+    }
+  }
+
   static constexpr uint32_t kMillisecondsPerMinute{60000u};
   static constexpr uint8_t kMinutesPerHour{60u};
   static constexpr uint8_t kHoursPerDay{24u};

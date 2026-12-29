@@ -50,7 +50,7 @@ enum class Action : uint8_t {
 // What the board reads of itself for a message, at the time of its line.
 struct Readings {
   uint32_t now;          // millis()
-  uint16_t free_memory;  // Bytes between the stack and the variables
+  uint32_t free_memory;  // Bytes between the stack and the variables
 };
 
 /*

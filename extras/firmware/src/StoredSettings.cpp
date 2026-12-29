@@ -1,13 +1,12 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "Persistence.h"
+#include "StoredSettings.h"
 
 #include <Utl.h>
-#include <avr/eeprom.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <util/crc16.h>
+#include <utl/bit.h>
 #include <utl/span.h>
 
 #include "Settings.h"
@@ -17,7 +16,7 @@ namespace firmware {
 namespace {
 
 // 'L' and 'C': with the version, it tells a block of this firmware from what
-// a new part or another sketch leaves in the EEPROM.
+// a new part or another sketch leaves where it lies.
 constexpr uint16_t kMagic{0x4C43u};
 /*
  * Raised with each change of StoredSettings, so that a block of another
@@ -37,32 +36,40 @@ constexpr uint16_t kMagic{0x4C43u};
  */
 constexpr uint8_t kVersion{11u};
 
-// Where avr-libc begins its CRC, so that zeros at the front count too.
+// The CRC of CCITT, its lowest bit first, begun at ones, so that zeros at the
+// front count too: of "123456789" it is 0x6F91.
 constexpr uint16_t kCrcStart{0xFFFFu};
+constexpr uint16_t kCrcPolynomial{0x8408u};
 
-// Where the block lies in the EEPROM.
-constexpr uintptr_t kAddress{0u};
+// The CRC `crc` goes on to with `byte`: a bit at a time, as only avr-libc
+// brings one, some 2 ms for a block on the Mega.
+uint16_t UpdateCrc(uint16_t crc, uint8_t byte) {
+  using Bits = utl::Bit<uint16_t>;
+  constexpr uint8_t kBitsOfByte{8u};
+  uint16_t updated{Bits::ToggleBitGroup(crc, byte)};
+  for (uint8_t bit{0u}; bit < kBitsOfByte; bit++) {
+    bool const carry{Bits::ReadBit(updated, 0u)};
+    updated = Bits::ShiftDown(updated, 1u);
+    if (carry) {
+      updated = Bits::ToggleBitGroup(updated, kCrcPolynomial);
+    }
+  }
+  return updated;
+}
 
-static_assert(sizeof(StoredSettings) <= (E2END + 1u),
-              "The settings kept do not fit the EEPROM.");
+}  // namespace
 
-// The bytes of `stored`, its padding among them, as a byte may read any
-// object.
 utl::span<uint8_t const> BytesOf(StoredSettings const& stored) {
   // T-9: the block as the bytes it is kept in, a struct of plain values.
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   return {reinterpret_cast<uint8_t const*>(&stored), sizeof(stored)};
 }
 
-// The address avr-libc takes of the EEPROM, a number in a pointer: that of the
-// byte `index` of the block.
-void* Eeprom(size_t index = 0u) {
-  // T-9: avr-libc's interface, which reads no RAM by it.
-  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast,performance-no-int-to-ptr)
-  return reinterpret_cast<void*>(kAddress + index);
+utl::span<uint8_t> BytesOf(StoredSettings& stored) {
+  // T-9: as above; each pattern of bits is a value of its members.
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+  return {reinterpret_cast<uint8_t*>(&stored), sizeof(stored)};
 }
-
-}  // namespace
 
 uint16_t ChecksumOf(StoredSettings const& stored) {
   constexpr size_t kFirst{offsetof(StoredSettings, checksum)};
@@ -72,7 +79,7 @@ uint16_t ChecksumOf(StoredSettings const& stored) {
   for (size_t index{0u}; index < bytes.size(); index++) {
     bool const own{(index >= kFirst) && (index < kBehind)};
     if (!own) {
-      crc = _crc_ccitt_update(crc, bytes[index]);
+      crc = UpdateCrc(crc, bytes[index]);
     }
   }
   return crc;
@@ -84,41 +91,12 @@ void Seal(StoredSettings& stored) {
   stored.checksum = ChecksumOf(stored);
 }
 
-bool ReadStored(StoredSettings& stored) {
-  eeprom_read_block(&stored, Eeprom(), sizeof(stored));
+bool IsReadable(StoredSettings const& stored) {
   bool const sealed{(stored.magic == kMagic) && (stored.version == kVersion)};
   bool const whole{stored.checksum == ChecksumOf(stored)};
   bool const in_range{(stored.effect < kEffects) &&
                       (stored.text_length <= kTextCapacity)};
   return sealed && whole && in_range;
-}
-
-void WriteStored(StoredSettings const& stored) {
-  eeprom_update_block(&stored, Eeprom(), sizeof(stored));
-  // avr-libc waits before each byte, and not after the last.
-  eeprom_busy_wait();
-}
-
-void StoredWrite::Start(StoredSettings const& stored) {
-  stored_ = stored;
-  next_ = 0u;
-}
-
-void StoredWrite::Step() {
-  if (IsDone() || !eeprom_is_ready()) {
-    return;
-  }
-  utl::span<uint8_t const> const bytes{BytesOf(stored_)};
-  bool written{false};
-  while (!written && !IsDone()) {
-    auto* const cell{static_cast<uint8_t*>(Eeprom(next_))};
-    uint8_t const value{bytes[next_]};
-    if (eeprom_read_byte(cell) != value) {
-      eeprom_write_byte(cell, value);
-      written = true;
-    }
-    next_++;
-  }
 }
 
 }  // namespace firmware

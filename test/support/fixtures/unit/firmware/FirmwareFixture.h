@@ -29,10 +29,12 @@
 #include <utility>
 
 #include "extras/firmware/src/Animations.h"
+#include "extras/firmware/src/EepromStorage.h"
 #include "extras/firmware/src/Messages.h"
 #include "extras/firmware/src/Persistence.h"
 #include "extras/firmware/src/Settings.h"
 #include "extras/firmware/src/Show.h"
+#include "extras/firmware/src/StoredSettings.h"
 #include "ledcube/Error.h"
 #include "ledcube/Frame.h"
 #include "ledcube/animation/Playlist.h"
@@ -65,14 +67,15 @@ struct DimmingCubeFake : ledcube::CubeFake {
 };
 
 using TestShow = Show<DimmingCubeFake>;
-using TestPersistence = Persistence<TestShow>;
+using TestPersistence = Persistence<TestShow, EepromStorage>;
 
 // What the firmware makes of the board: a cube, its show, the settings kept
 // and the messages.
 struct Board {
   DimmingCubeFake cube;
   TestShow show{cube};
-  TestPersistence persistence{show};
+  EepromStorage storage;
+  TestPersistence persistence{show, storage};
   Messages<TestShow, TestPersistence> messages{show, persistence};
 };
 
