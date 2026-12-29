@@ -238,6 +238,10 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Umbrella` | an umbrella that opens, turns on its stick and closes again | never |
 | `ledcube::Sailboat` | a sailboat that rises and pitches on the waves that pass under it; seen from the side | never |
 | `ledcube::HotAirBalloon` | a hot-air balloon that rises and sinks while hills pass under it, its burner flaring as it rises | never |
+| `ledcube::Lighthouse` | a lighthouse in the sea whose beam turns about it | never |
+| `ledcube::Flag` | a flag on its pole that flies in the wind; seen from the side | never |
+| `ledcube::Crane` | a tower crane that lifts a load, turns, and sets it down at another place | never |
+| `ledcube::Candle` | a candle whose flame flickers by chance, and which burns down until a new one stands there | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`
