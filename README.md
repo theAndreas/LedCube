@@ -193,7 +193,7 @@ settings kept across a reset. On the Mega it needs C++17, which `make firmware` 
 <!-- firmware-sizes -->
 | Memory of the Mega | The firmware takes | There is | Share |
 |---|---|---|---|
-| Flash | 101468 | 253952 | 39 % |
+| Flash | 101892 | 253952 | 40 % |
 | RAM | 2307 | 8192 | 28 % |
 <!-- /firmware-sizes -->
 
@@ -207,14 +207,14 @@ What the examples take on the Uno and the Mega:
 | AnalogClock | 3166 | 3128 | 3418 | 3380 | 172 | 172 | 172 | 172 |
 | Brightness | 2204 | 2166 | 2454 | 2416 | 172 | 172 | 172 | 172 |
 | CirclingTime | 4404 | 4366 | 4656 | 4618 | 191 | 191 | 191 | 191 |
-| FewEffects | 7966 | 7900 | 8226 | 8160 | 292 | 292 | 292 | 292 |
+| FewEffects | 8494 | 8422 | 8806 | 8734 | 292 | 292 | 292 | 292 |
 | SineWave | 2234 | 2196 | 2482 | 2444 | 164 | 164 | 164 | 164 |
 | Texts | 6618 | 6580 | 6868 | 6830 | 191 | 191 | 191 | 191 |
 | WiringCheck | 2614 | 2576 | 2862 | 2824 | 179 | 179 | 179 | 179 |
 | Demo | 4408 | 4370 | 4646 | 4608 | 155 | 155 | 155 | 155 |
 | Levels | 2792 | 2730 | 3042 | 2980 | 564 | 564 | 564 | 564 |
-| SelfCheck | 18638 | 13974 | 22020 | 14374 | 519 | 504 | 549 | 504 |
-| Effects |  |  | 86536 | 86766 |  |  | 905 | 905 |
+| SelfCheck | 18930 | 14286 | 22364 | 14738 | 519 | 504 | 549 | 504 |
+| Effects |  |  | 86608 | 86664 |  |  | 907 | 905 |
 <!-- /sizes -->
 
 `Effects` plays every effect and does not fit the Uno, for which `FewEffects` plays eight. The STM32
