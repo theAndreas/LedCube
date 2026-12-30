@@ -40,6 +40,7 @@
 #include "ledcube/effect/Candle.h"            // IWYU pragma: export
 #include "ledcube/effect/Carousel.h"          // IWYU pragma: export
 #include "ledcube/effect/Caterpillar.h"       // IWYU pragma: export
+#include "ledcube/effect/CellDivision.h"      // IWYU pragma: export
 #include "ledcube/effect/Chick.h"             // IWYU pragma: export
 #include "ledcube/effect/ChristmasTree.h"     // IWYU pragma: export
 #include "ledcube/effect/CirclingArrow.h"     // IWYU pragma: export
@@ -102,6 +103,7 @@
 #include "ledcube/effect/LorenzAttractor.h"   // IWYU pragma: export
 #include "ledcube/effect/MarbleRun.h"         // IWYU pragma: export
 #include "ledcube/effect/Maze.h"              // IWYU pragma: export
+#include "ledcube/effect/MeltingCrystal.h"    // IWYU pragma: export
 #include "ledcube/effect/MengerSponge.h"      // IWYU pragma: export
 #include "ledcube/effect/Metaballs.h"         // IWYU pragma: export
 #include "ledcube/effect/Metronome.h"         // IWYU pragma: export
@@ -119,6 +121,7 @@
 #include "ledcube/effect/Percolation.h"       // IWYU pragma: export
 #include "ledcube/effect/Pipes.h"             // IWYU pragma: export
 #include "ledcube/effect/Plasma.h"            // IWYU pragma: export
+#include "ledcube/effect/PlasmaBall.h"        // IWYU pragma: export
 #include "ledcube/effect/Pong.h"              // IWYU pragma: export
 #include "ledcube/effect/Popcorn.h"           // IWYU pragma: export
 #include "ledcube/effect/PressedVoxels.h"     // IWYU pragma: export
@@ -139,6 +142,7 @@
 #include "ledcube/effect/Seasons.h"           // IWYU pragma: export
 #include "ledcube/effect/Seesaw.h"            // IWYU pragma: export
 #include "ledcube/effect/SettlingSnow.h"      // IWYU pragma: export
+#include "ledcube/effect/ShadowLetters.h"     // IWYU pragma: export
 #include "ledcube/effect/SidewaysWave.h"      // IWYU pragma: export
 #include "ledcube/effect/SineWave.h"          // IWYU pragma: export
 #include "ledcube/effect/SlidingCubes.h"      // IWYU pragma: export

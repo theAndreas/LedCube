@@ -26,6 +26,7 @@
 #include "ledcube/effect/Candle.h"
 #include "ledcube/effect/Carousel.h"
 #include "ledcube/effect/Caterpillar.h"
+#include "ledcube/effect/CellDivision.h"
 #include "ledcube/effect/Chick.h"
 #include "ledcube/effect/ChristmasTree.h"
 #include "ledcube/effect/CirclingArrow.h"
@@ -88,6 +89,7 @@
 #include "ledcube/effect/LorenzAttractor.h"
 #include "ledcube/effect/MarbleRun.h"
 #include "ledcube/effect/Maze.h"
+#include "ledcube/effect/MeltingCrystal.h"
 #include "ledcube/effect/MengerSponge.h"
 #include "ledcube/effect/Metaballs.h"
 #include "ledcube/effect/Metronome.h"
@@ -105,6 +107,7 @@
 #include "ledcube/effect/Percolation.h"
 #include "ledcube/effect/Pipes.h"
 #include "ledcube/effect/Plasma.h"
+#include "ledcube/effect/PlasmaBall.h"
 #include "ledcube/effect/Pong.h"
 #include "ledcube/effect/Popcorn.h"
 #include "ledcube/effect/PressedVoxels.h"
@@ -125,6 +128,7 @@
 #include "ledcube/effect/Seasons.h"
 #include "ledcube/effect/Seesaw.h"
 #include "ledcube/effect/SettlingSnow.h"
+#include "ledcube/effect/ShadowLetters.h"
 #include "ledcube/effect/SidewaysWave.h"
 #include "ledcube/effect/SineWave.h"
 #include "ledcube/effect/SlidingCubes.h"
@@ -230,7 +234,8 @@ using EndlessEffects = ::testing::Types<
     Metronome, Submarine, Well, Frog, MengerSponge, Drawbridge, SolarEclipse,
     Whale, LavaLamp, Octopus, Lift, Popcorn, Parachutist, Seesaw, Chick,
     Mushroom, Snail, ConveyorBelt, DripstoneCave, KnightsTour, EightQueens,
-    Percolation, Caterpillar>;
+    Percolation, Caterpillar, ShadowLetters, MeltingCrystal, PlasmaBall,
+    CellDivision>;
 
 // The effects whose time to be done chance decides, within the bounds the table
 // gives.
