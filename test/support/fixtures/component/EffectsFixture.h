@@ -46,7 +46,8 @@ using EffectsShow = Playlist<
     Metronome, Submarine, Well, Frog, MengerSponge, Drawbridge, SolarEclipse,
     Whale, LavaLamp, Octopus, Lift, Popcorn, Parachutist, Seesaw, Chick,
     Mushroom, Snail, ConveyorBelt, DripstoneCave, KnightsTour, EightQueens,
-    Percolation, Caterpillar>;
+    Percolation, Caterpillar, ShadowLetters, MeltingCrystal, PlasmaBall,
+    CellDivision>;
 
 // The playlist of examples/FewEffects, its effects in its order.
 using FewEffectsShow = Playlist<SineWave, BouncingPlane, PulsingCube, Helix,
