@@ -278,6 +278,8 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::DripstoneCave` | drops that let stones grow from the floor and the ceiling until they meet | never |
 | `ledcube::KnightsTour` | a chess knight that visits each field of the board once | never |
 | `ledcube::EightQueens` | the search for places for eight chess queens where none threatens another | never |
+| `ledcube::Percolation` | voxels that open by chance until water from above finds a way to the floor | never |
+| `ledcube::Caterpillar` | a caterpillar that spins itself a cocoon, out of which a butterfly comes and flies away | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`

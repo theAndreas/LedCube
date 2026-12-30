@@ -37,7 +37,7 @@ namespace {
  * seconds, and the transition into it with its tenths of a second. Those that
  * run on and on play for 8 to 30 s, the others once to eight times.
  */
-constexpr utl::array<ledcube::PlaylistEntry, 162> kShow PROGMEM{
+constexpr utl::array<ledcube::PlaylistEntry, 164> kShow PROGMEM{
     {{0u, 10u, 0u, ledcube::Transition::kDissolve, 10u},
      {1u, 0u, 2u, ledcube::Transition::kWipeDown, 5u},
      {2u, 0u, 4u, ledcube::Transition::kDissolve, 5u},
@@ -199,7 +199,9 @@ constexpr utl::array<ledcube::PlaylistEntry, 162> kShow PROGMEM{
      {158u, 21u, 0u, ledcube::Transition::kWipeDown, 5u},
      {159u, 21u, 0u, ledcube::Transition::kWipeUp, 5u},
      {160u, 21u, 0u, ledcube::Transition::kDissolve, 5u},
-     {161u, 21u, 0u, ledcube::Transition::kWipeDown, 5u}}};
+     {161u, 21u, 0u, ledcube::Transition::kWipeDown, 5u},
+     {162u, 21u, 0u, ledcube::Transition::kWipeDown, 5u},
+     {163u, 21u, 0u, ledcube::Transition::kWipeUp, 5u}}};
 
 // Timer1 calls its Update() 800 times a second from Start() on, a layer each:
 // 100 frames a second.
@@ -253,7 +255,8 @@ ledcube::Playlist<
     ledcube::SolarEclipse, ledcube::Whale, ledcube::LavaLamp, ledcube::Octopus,
     ledcube::Lift, ledcube::Popcorn, ledcube::Parachutist, ledcube::Seesaw,
     ledcube::Chick, ledcube::Mushroom, ledcube::Snail, ledcube::ConveyorBelt,
-    ledcube::DripstoneCave, ledcube::KnightsTour, ledcube::EightQueens>
+    ledcube::DripstoneCave, ledcube::KnightsTour, ledcube::EightQueens,
+    ledcube::Percolation, ledcube::Caterpillar>
     playlist{utl::flash_span<ledcube::PlaylistEntry>{kShow}};
 
 }  // namespace

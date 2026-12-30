@@ -39,6 +39,7 @@
 #include "ledcube/effect/Butterfly.h"         // IWYU pragma: export
 #include "ledcube/effect/Candle.h"            // IWYU pragma: export
 #include "ledcube/effect/Carousel.h"          // IWYU pragma: export
+#include "ledcube/effect/Caterpillar.h"       // IWYU pragma: export
 #include "ledcube/effect/Chick.h"             // IWYU pragma: export
 #include "ledcube/effect/ChristmasTree.h"     // IWYU pragma: export
 #include "ledcube/effect/CirclingArrow.h"     // IWYU pragma: export
@@ -115,6 +116,7 @@
 #include "ledcube/effect/OrbitingBalls.h"     // IWYU pragma: export
 #include "ledcube/effect/Parachutist.h"       // IWYU pragma: export
 #include "ledcube/effect/PendulumWave.h"      // IWYU pragma: export
+#include "ledcube/effect/Percolation.h"       // IWYU pragma: export
 #include "ledcube/effect/Pipes.h"             // IWYU pragma: export
 #include "ledcube/effect/Plasma.h"            // IWYU pragma: export
 #include "ledcube/effect/Pong.h"              // IWYU pragma: export

@@ -193,8 +193,8 @@ settings kept across a reset. On the Mega it needs C++17, which `make firmware` 
 <!-- firmware-sizes -->
 | Memory of the Mega | The firmware takes | There is | Share |
 |---|---|---|---|
-| Flash | 99704 | 253952 | 39 % |
-| RAM | 2289 | 8192 | 27 % |
+| Flash | 101468 | 253952 | 39 % |
+| RAM | 2307 | 8192 | 28 % |
 <!-- /firmware-sizes -->
 
 ## Flash and RAM
@@ -214,7 +214,7 @@ What the examples take on the Uno and the Mega:
 | Demo | 4408 | 4370 | 4646 | 4608 | 155 | 155 | 155 | 155 |
 | Levels | 2792 | 2730 | 3042 | 2980 | 564 | 564 | 564 | 564 |
 | SelfCheck | 18638 | 13974 | 22020 | 14374 | 519 | 504 | 549 | 504 |
-| Effects |  |  | 85106 | 85156 |  |  | 895 | 897 |
+| Effects |  |  | 86536 | 86766 |  |  | 905 | 905 |
 <!-- /sizes -->
 
 `Effects` plays every effect and does not fit the Uno, for which `FewEffects` plays eight. The STM32

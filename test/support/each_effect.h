@@ -25,6 +25,7 @@
 #include "ledcube/effect/Butterfly.h"
 #include "ledcube/effect/Candle.h"
 #include "ledcube/effect/Carousel.h"
+#include "ledcube/effect/Caterpillar.h"
 #include "ledcube/effect/Chick.h"
 #include "ledcube/effect/ChristmasTree.h"
 #include "ledcube/effect/CirclingArrow.h"
@@ -101,6 +102,7 @@
 #include "ledcube/effect/OrbitingBalls.h"
 #include "ledcube/effect/Parachutist.h"
 #include "ledcube/effect/PendulumWave.h"
+#include "ledcube/effect/Percolation.h"
 #include "ledcube/effect/Pipes.h"
 #include "ledcube/effect/Plasma.h"
 #include "ledcube/effect/Pong.h"
@@ -227,7 +229,8 @@ using EndlessEffects = ::testing::Types<
     Slinky, HanoiTowers, MoonPhases, Helicopter, NorthernLights, YoYo,
     Metronome, Submarine, Well, Frog, MengerSponge, Drawbridge, SolarEclipse,
     Whale, LavaLamp, Octopus, Lift, Popcorn, Parachutist, Seesaw, Chick,
-    Mushroom, Snail, ConveyorBelt, DripstoneCave, KnightsTour, EightQueens>;
+    Mushroom, Snail, ConveyorBelt, DripstoneCave, KnightsTour, EightQueens,
+    Percolation, Caterpillar>;
 
 // The effects whose time to be done chance decides, within the bounds the table
 // gives.
