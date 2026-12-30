@@ -17,7 +17,9 @@ namespace {
 using Settings = internal::PopcornSettings;
 
 using internal::Movement;
+using internal::OnTheWay;
 using internal::StepsInto;
+using internal::Way;
 
 constexpr uint8_t kFlight{Settings::kFlightSteps};
 
@@ -70,31 +72,18 @@ Voxel PlaceOf(uint8_t grain) {
                static_cast<uint8_t>(kHeap.z + (grain / kPerLayer))};
 }
 
-// Coordinates along an axis: where a flight begins and where it ends.
-struct Way {
-  uint8_t from;
-  uint8_t to;
-};
-
-// The coordinate `flown` steps into a flight on `way`, straight on, rounded.
-uint8_t OnTheWay(Way way, uint8_t flown) {
-  constexpr uint8_t kHalf{kFlight / 2u};
-  auto const left{static_cast<uint8_t>(kFlight - flown)};
-  return static_cast<uint8_t>(((way.from * left) + (way.to * flown) + kHalf) /
-                              kFlight);
-}
-
 void DrawFlying(Frame& frame, Voxel place, uint8_t flown) {
+  constexpr Movement kWay{0u, kFlight};
   // A parabola, `kArc` at the middle of the flight.
   constexpr uint8_t kArcParts{4u * kArc};
   constexpr uint16_t kFullArc{kFlight * kFlight};
   auto const arc{
       static_cast<uint16_t>((flown * (kFlight - flown)) * kArcParts)};
   auto const above{static_cast<uint8_t>(arc / kFullArc)};
-  uint8_t const z{OnTheWay(Way{kPops.z, place.z}, flown)};
-  frame.SetVoxel(OnTheWay(Way{kPops.x, place.x}, flown),
-                 OnTheWay(Way{kPops.y, place.y}, flown),
-                 static_cast<uint8_t>(z + above));
+  uint8_t const x{OnTheWay(Way{kPops.x, place.x}, flown, kWay)};
+  uint8_t const y{OnTheWay(Way{kPops.y, place.y}, flown, kWay)};
+  uint8_t const z{OnTheWay(Way{kPops.z, place.z}, flown, kWay)};
+  frame.SetVoxel(x, y, static_cast<uint8_t>(z + above));
 }
 
 void DrawPan(Frame& frame) {

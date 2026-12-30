@@ -3,7 +3,8 @@
 
 /*!
  * \file
- * \brief StepsInto(), how far a movement that starts later has come.
+ * \brief StepsInto(), how far a movement that starts later has come, and
+ *        OnTheWay(), where it is then.
  */
 
 #ifndef LEDCUBE_SRC_LEDCUBE_EFFECT_PROGRESS_H_
@@ -33,6 +34,24 @@ constexpr uint8_t StepsInto(uint8_t step, Movement movement) {
   return (StepsSinceStartOf(movement, step) >= movement.steps)
              ? movement.steps
              : StepsSinceStartOf(movement, step);
+}
+
+// Coordinates along an axis: where a movement begins and where it ends.
+struct Way {
+  uint8_t from;
+  uint8_t to;
+};
+
+/*
+ * The coordinate at `step` of what goes `way` in `movement`, straight on and
+ * rounded. Pre: `movement` takes a step or more, and its steps times each of
+ * the coordinates fit into 15 bits.
+ */
+constexpr uint8_t OnTheWay(Way way, uint8_t step, Movement movement) {
+  return static_cast<uint8_t>(
+      ((way.from * (movement.steps - StepsInto(step, movement))) +
+       (way.to * StepsInto(step, movement)) + (movement.steps / 2)) /
+      movement.steps);
 }
 
 }  // namespace internal

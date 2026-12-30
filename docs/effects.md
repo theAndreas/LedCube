@@ -274,6 +274,10 @@ one passing each second, on and on; `examples/SineWave` plays it. The others:
 | `ledcube::Chick` | an egg that wobbles and cracks, and a chick that lifts its lid off and hops about | never |
 | `ledcube::Mushroom` | a mushroom that grows, opens its cap and sheds its spores | never |
 | `ledcube::Snail` | a snail that creeps, and draws itself into its shell | never |
+| `ledcube::ConveyorBelt` | boxes that ride along a belt and drop off its end | never |
+| `ledcube::DripstoneCave` | drops that let stones grow from the floor and the ceiling until they meet | never |
+| `ledcube::KnightsTour` | a chess knight that visits each field of the board once | never |
+| `ledcube::EightQueens` | the search for places for eight chess queens where none threatens another | never |
 
 Each effect steps at a pace of its own, on which the times above rest. Made with a time of a step
 in milliseconds, it steps at that instead: `player.Start<ledcube::BouncingPlane>(uint16_t{30})`

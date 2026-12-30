@@ -28,6 +28,7 @@
 #include "ledcube/effect/Chick.h"
 #include "ledcube/effect/ChristmasTree.h"
 #include "ledcube/effect/CirclingArrow.h"
+#include "ledcube/effect/ConveyorBelt.h"
 #include "ledcube/effect/CornerCubes.h"
 #include "ledcube/effect/CosineSurface.h"
 #include "ledcube/effect/Crane.h"
@@ -40,7 +41,9 @@
 #include "ledcube/effect/Dominoes.h"
 #include "ledcube/effect/DoublePendulum.h"
 #include "ledcube/effect/Drawbridge.h"
+#include "ledcube/effect/DripstoneCave.h"
 #include "ledcube/effect/DroppingLayer.h"
+#include "ledcube/effect/EightQueens.h"
 #include "ledcube/effect/Equalizer.h"
 #include "ledcube/effect/Eraser.h"
 #include "ledcube/effect/FallingBlocks.h"
@@ -71,6 +74,7 @@
 #include "ledcube/effect/IsingModel.h"
 #include "ledcube/effect/Jellyfish.h"
 #include "ledcube/effect/Kite.h"
+#include "ledcube/effect/KnightsTour.h"
 #include "ledcube/effect/LangtonsAnt.h"
 #include "ledcube/effect/LavaLamp.h"
 #include "ledcube/effect/LifeHistory.h"
@@ -223,7 +227,7 @@ using EndlessEffects = ::testing::Types<
     Slinky, HanoiTowers, MoonPhases, Helicopter, NorthernLights, YoYo,
     Metronome, Submarine, Well, Frog, MengerSponge, Drawbridge, SolarEclipse,
     Whale, LavaLamp, Octopus, Lift, Popcorn, Parachutist, Seesaw, Chick,
-    Mushroom, Snail>;
+    Mushroom, Snail, ConveyorBelt, DripstoneCave, KnightsTour, EightQueens>;
 
 // The effects whose time to be done chance decides, within the bounds the table
 // gives.
