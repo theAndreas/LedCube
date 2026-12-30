@@ -18,9 +18,9 @@ namespace ledcube {
 class ShadowLettersTest : public ::testing::Test {};
 
 /*
- * The shadow of all the voxels of `frame` along `axis`, as a picture: across and
- * up it the two axes that follow in the order x, y, z, x, so that along x it is
- * what the front shows. '#' stands for a voxel lit and '.' for one dark.
+ * The shadow of all the voxels of `frame` along `axis`, as a picture: across
+ * and up it the two axes that follow in the order x, y, z, x, so that along x
+ * it is what the front shows. '#' stands for a voxel lit and '.' for one dark.
  */
 inline FacePicture ShadowAlong(Axis axis, Frame const& frame) {
   Frame shadow;
