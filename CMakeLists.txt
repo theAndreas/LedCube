@@ -19,6 +19,13 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(cmake/checks.cmake)
 
+# At most three compilers at once, whatever the number of cores: a source with every effect in it,
+# as SimulatedBoard.cpp, takes up to 4.5 GB under --coverage or the sanitizers, and a few of them
+# side by side, as Ninja's default of two jobs more than cores starts them, need more than the
+# 16 GB of a CI runner. Before the first target, which takes the pool as it is made.
+set_property(GLOBAL PROPERTY JOB_POOLS compile=3)
+set(CMAKE_JOB_POOL_COMPILE compile)
+
 # The standards of the build on the host: the library as gnu++11, the tests as C++17, and what
 # must not compile or must warn in both; or, under the presets cxx20 and clang-cxx20, all of it
 # as C++20, which removes and changes what C++17 still allows, as an increment of a volatile or a
