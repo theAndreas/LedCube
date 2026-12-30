@@ -127,7 +127,9 @@ main() {
   # No counts is a build that was not instrumented, not a library without code: a build
   # directory configured with another compiler is made anew, and CMake drops the preset's
   # options with its old cache, --coverage among them. gcovr would report 0 of 0 lines and pass.
-  if ! find "${COVERAGE_DIR}" -name '*.gcda' -print -quit | grep -q .; then
+  local counts
+  counts="$(find "${COVERAGE_DIR}" -name '*.gcda' -print -quit)"
+  if [[ -z "${counts}" ]]; then
     err "No coverage counts in ${COVERAGE_DIR}: the build was not instrumented."
     err "Remove ${COVERAGE_DIR} and run this again."
     exit 1
