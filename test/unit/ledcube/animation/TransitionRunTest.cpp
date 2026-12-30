@@ -374,5 +374,139 @@ TEST(TransitionRunTest, DissolvesFromItsFirstVoxelWhenStartedAgain) {
   EXPECT_EQ(frame.GetVoxel(0, 2, 4), 1u);
 }
 
+/*!
+ * Test that a wipe aslant of 2.2 s, a plane each 0.1 s, takes over the corner
+ * at 0, 0, 0 and the 3 voxels beside it with its first two planes.
+ */
+TEST(TransitionRunTest, WipesAslantFromTheCornerAtZero) {
+  TransitionRun run;
+  run.Start(kStart, Transition::kWipeAslant, 22u);
+  Frame frame;
+
+  run.Apply(frame, AllLit(), kStart + 200u);
+
+  EXPECT_EQ(CountLit(frame), 4u);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(1, 0, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(0, 1, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 1), 1u);
+}
+
+/*!
+ * Test that a ball that grows in 1.2 s, a shell each 0.1 s, takes over the 8
+ * voxels about the center with its first shell.
+ */
+TEST(TransitionRunTest, GrowsFromTheCenter) {
+  TransitionRun run;
+  run.Start(kStart, Transition::kGrow, 12u);
+  Frame frame;
+
+  run.Apply(frame, AllLit(), kStart + 100u);
+
+  EXPECT_EQ(CountLit(frame), 8u);
+  EXPECT_EQ(frame.GetVoxel(3, 3, 3), 1u);
+  EXPECT_EQ(frame.GetVoxel(4, 4, 4), 1u);
+}
+
+/*!
+ * Test that what shrinks in 1.2 s, a shell each 0.1 s, takes over the 8 corners
+ * with its first shell.
+ */
+TEST(TransitionRunTest, ShrinksFromTheCorners) {
+  TransitionRun run;
+  run.Start(kStart, Transition::kShrink, 12u);
+  Frame frame;
+
+  run.Apply(frame, AllLit(), kStart + 100u);
+
+  EXPECT_EQ(CountLit(frame), 8u);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(7, 7, 7), 1u);
+}
+
+/*!
+ * Test that a hand that sweeps in 3.2 s, a sector each 0.1 s, has taken over
+ * the quarter at x and y 4 to 7 after its first 8 sectors: 128 voxels.
+ */
+TEST(TransitionRunTest, SweepsTheFirstQuarterInAQuarterOfItsTime) {
+  TransitionRun run;
+  run.Start(kStart, Transition::kSweep, 32u);
+  Frame frame;
+
+  run.Apply(frame, AllLit(), kStart + 800u);
+
+  EXPECT_EQ(CountLit(frame), 128u);
+  EXPECT_EQ(frame.GetVoxel(4, 4, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(7, 7, 7), 1u);
+}
+
+/*!
+ * Test that a transition in blocks of 6.4 s, a block each 0.1 s, takes over the
+ * 8 voxels of the block at 0, 0, 0 with its first.
+ */
+TEST(TransitionRunTest, TakesOverABlockAtOnce) {
+  TransitionRun run;
+  run.Start(kStart, Transition::kBlocks, 64u);
+  Frame frame;
+
+  run.Apply(frame, AllLit(), kStart + 100u);
+
+  EXPECT_EQ(CountLit(frame), 8u);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 0), 1u);
+  EXPECT_EQ(frame.GetVoxel(1, 1, 1), 1u);
+}
+
+/*!
+ * Test that what pours in 1.8 s, a layer each 0.1 s, takes over with its first
+ * the top voxels of the 6 columns that start at once.
+ */
+TEST(TransitionRunTest, PoursFromTheTopOfTheFirstColumns) {
+  TransitionRun run;
+  run.Start(kStart, Transition::kPour, 18u);
+  Frame frame;
+
+  run.Apply(frame, AllLit(), kStart + 100u);
+
+  EXPECT_EQ(CountLit(frame), 6u);
+  EXPECT_EQ(frame.GetVoxel(0, 0, 7), 1u);
+  EXPECT_EQ(frame.GetVoxel(4, 5, 7), 1u);
+}
+
+/*!
+ * Test that what pours down takes no voxel over twice.
+ *
+ * - Apply() at 900 of 1800 ms, halfway, whose voxels are then cleared.
+ * - Apply() at its end takes over the rest: nothing of the column at 0, 0,
+ *   which had come down by then, and all of that at 2, 0, which had yet to
+ *   start.
+ */
+TEST(TransitionRunTest, TakesNoVoxelPouredOverTwice) {
+  TransitionRun run;
+  run.Start(kStart, Transition::kPour, 18u);
+  Frame frame;
+  run.Apply(frame, AllLit(), kStart + 900u);
+  frame.ClearVoxels();
+
+  run.Apply(frame, AllLit(), kStart + 1800u);
+
+  EXPECT_EQ(frame.GetVoxelsZ(0, 0), 0x00u);
+  EXPECT_EQ(frame.GetVoxelsZ(2, 0), 0xFFu);
+}
+
+/*!
+ * Test that a sweep at its end, 0.8 s, has taken over every voxel, and runs no
+ * more.
+ */
+TEST(TransitionRunTest, SweepsEveryVoxelAtItsEnd) {
+  TransitionRun run;
+  run.Start(kStart, Transition::kSweep, 8u);
+  Frame frame;
+
+  run.Apply(frame, AllLit(), kStart + 800u);
+
+  EXPECT_EQ(CountLit(frame), 512u);
+  EXPECT_FALSE(run.IsRunning());
+}
+
 }  // namespace
 }  // namespace ledcube::internal

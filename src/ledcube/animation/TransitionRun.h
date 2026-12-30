@@ -42,12 +42,16 @@ class TransitionRun {
   // The order of the dissolve, the LFSR's from 1, as the tests fix it.
   static constexpr uint16_t kFirstVoxel{1u};
 
-  // The units it takes over by `now`, voxels or planes, up to their number.
+  // The units it takes over by `now`, up to their number, UnitsOf().
   uint16_t ReachedBy(uint32_t now) const;
-  uint16_t Units() const;
-  void TakeOver(Frame& frame, Frame const& picture, uint16_t unit);
-  void TakeOverVoxel(Frame& frame, Frame const& picture);
-  void TakeOverPlane(Frame& frame, Frame const& picture, uint8_t plane) const;
+  // Takes over the units from `taken_` up to the one before `reached`: of a
+  // dissolve, a voxel each, and of the others, whatever UnitOf() says.
+  void TakeOverVoxels(Frame& frame, Frame const& picture, uint16_t reached);
+  void TakeOverUnits(Frame& frame, Frame const& picture,
+                     uint16_t reached) const;
+  // The same for the row along x that begins at `first`.
+  void TakeOverRow(Frame& frame, Frame const& picture, Voxel first,
+                   uint16_t reached) const;
 
   Transition transition_{Transition::kCut};
   uint16_t milliseconds_{0u};

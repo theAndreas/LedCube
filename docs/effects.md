@@ -92,9 +92,12 @@ An entry may say how the playlist passes into it, and in how many tenths of a se
 shown before turns into the first picture of the entry's animation, which stands still until the
 transition is over, and then starts to move, its seconds counted from there. A dissolve takes the
 voxels over one by one in an order of chance, each exactly once, from a 9-bit LFSR; a wipe takes
-them over plane by plane, down or up through the layers, or along x or y. An entry that names none
+them over plane by plane, down or up through the layers, along x or y, or aslant from corner to
+corner. A ball of the new picture grows from the center, or what is left of the old one shrinks to
+it; a hand sweeps it in once about the central axis; it comes in blocks of 2 x 2 x 2 voxels, here
+and there; or it pours down, some columns sooner than others. An entry that names none
 cuts, as before; the next run of an entry starts with none. A playlist plays them once
-`UseTransitions()` is called, as `Shuffle()` is, which links their code, some 700 to 800 bytes of
+`UseTransitions()` is called, as `Shuffle()` is, which links their code, some 1400 to 1500 bytes of
 flash; a sketch that never calls it cuts into every entry. After a transition the animation goes on
 from its own picture on dark:
 
