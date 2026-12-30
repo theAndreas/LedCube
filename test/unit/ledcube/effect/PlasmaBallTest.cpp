@@ -50,6 +50,25 @@ TEST_F(PlasmaBallTest, StrikesFromTheCore) {
 }
 
 /*!
+ * Test that a bolt glows where it meets the hull, to both sides of its end:
+ * with seed 1, one meets it at x 7 in layer 4 at the first step, and lights the
+ * voxels at y 2 and 3 there.
+ */
+TEST_F(PlasmaBallTest, GlowsWhereABoltMeetsTheHull) {
+  EXPECT_EQ(SeenFromTheSeed(1u).GetVoxelsY(7u, 4u), 0x0Cu);
+}
+
+/*!
+ * Test that a bolt goes out and strikes elsewhere: with seed 1, no layer above
+ * 5 is lit after 6 steps, and layer 7 is after 7, though a bolt that wanders
+ * climbs by a layer in a step at most.
+ */
+TEST_F(PlasmaBallTest, StrikesElsewhere) {
+  EXPECT_EQ(LitLayers(SeenFromTheSeed(6u)), 0x3Eu);
+  EXPECT_EQ(LitLayers(SeenFromTheSeed(7u)), 0xFEu);
+}
+
+/*!
  * Test that the bolts crackle: no step looks like the one before.
  */
 TEST_F(PlasmaBallTest, CracklesAtEveryStep) {

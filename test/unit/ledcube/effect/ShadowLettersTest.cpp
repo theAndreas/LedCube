@@ -32,7 +32,7 @@ TEST_F(ShadowLettersTest, ShowsACAtFirst) {
   FacePicture const letter{".#######", "########", "##......", "##......",
                            "##......", "##......", "########", ".#######"};
 
-  EXPECT_EQ(ShadowFromTheFront(SeenAfter<ShadowLetters>(0u)), letter);
+  EXPECT_EQ(ShadowAlong(Axis::kX, SeenAfter<ShadowLetters>(0u)), letter);
 }
 
 /*!
@@ -42,7 +42,7 @@ TEST_F(ShadowLettersTest, ShowsAUNext) {
   FacePicture const letter{"##....##", "##....##", "##....##", "##....##",
                            "##....##", "##....##", "########", ".######."};
 
-  EXPECT_EQ(ShadowFromTheFront(SeenAfter<ShadowLetters>(72u)), letter);
+  EXPECT_EQ(ShadowAlong(Axis::kX, SeenAfter<ShadowLetters>(72u)), letter);
 }
 
 /*!
@@ -53,7 +53,24 @@ TEST_F(ShadowLettersTest, ShowsABLast) {
   FacePicture const letter{"#######.", "########", "##....##", "#######.",
                            "#######.", "##....##", "########", "#######."};
 
-  EXPECT_EQ(ShadowFromTheFront(SeenAfter<ShadowLetters>(144u)), letter);
+  EXPECT_EQ(ShadowAlong(Axis::kX, SeenAfter<ShadowLetters>(144u)), letter);
+}
+
+/*!
+ * Test that the solid that shows the C from the front shows the other letters
+ * from its other sides at the same time: the U along y and the B along z.
+ */
+TEST_F(ShadowLettersTest, ShowsAnotherLetterFromEachSide) {
+  Frame const solid{SeenAfter<ShadowLetters>(0u)};
+  FacePicture const letter_along_y{"##....##", "##....##", "##....##",
+                                   "##....##", "##....##", "##....##",
+                                   "########", ".######."};
+  FacePicture const letter_along_z{"#######.", "########", "##....##",
+                                   "#######.", "#######.", "##....##",
+                                   "########", "#######."};
+
+  EXPECT_EQ(ShadowAlong(Axis::kY, solid), letter_along_y);
+  EXPECT_EQ(ShadowAlong(Axis::kZ, solid), letter_along_z);
 }
 
 /*!
