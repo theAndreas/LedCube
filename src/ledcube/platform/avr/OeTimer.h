@@ -21,6 +21,7 @@
 #include <utl/status.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/hardware/LayerState.h"
 #include "ledcube/hardware/OutputPin.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/hardware/layer_callbacks.h"
@@ -70,7 +71,7 @@ namespace ledcube {
  *                         LEDCUBE_USE_SPI any but MISO.
  */
 template <uint8_t Number, uint8_t OutputEnablePin>
-class OeTimer {
+class OeTimer : public internal::LayerState<kMaxFineBrightness> {
  public:
   /*! \brief It dims, so that a LedCube can through it. */
   static constexpr bool kDims{true};
@@ -154,23 +155,6 @@ class OeTimer {
     } else {
       ShowLate<Chain>();
     }
-  }
-
-  /*! \copydoc Timer::LayerWaiting() */
-  static bool LayerWaiting() { return internal::LayerWaitingFlag(); }
-
-  /*! \copydoc Timer::SetLayerWaiting() */
-  static void SetLayerWaiting(bool waiting) {
-    internal::LayerWaitingFlag() = waiting;
-  }
-
-  /*!
-   * \brief Returns the brightness SetBrightness() set last, the full before.
-   *
-   * Read by LedCube::Update(), in the interrupt: a byte.
-   */
-  static uint8_t Brightness() {
-    return static_cast<uint8_t>(kMaxBrightness - internal::LevelsBelowFull());
   }
 
  private:

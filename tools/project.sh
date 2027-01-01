@@ -160,6 +160,9 @@ variant_flags() {
 DATABASE_EXAMPLE="Demo"
 SELF_CHECK_EXAMPLE="SelfCheck"
 
+# The base whose functions the timers give a sketch (documentation.md).
+DOCS_INTERNAL_API="src/ledcube/hardware/LayerState\\.h"
+
 # The simulator, which shows the cube in a terminal (roadmap.md V-1): linted and read by clang-tidy
 # as src/ is, tested in test/unit/sim/ and test/multi_unit/sim/. The firmware's own code
 # (roadmap.md W-2), tested in test/unit/firmware/. And the control program (roadmap.md W-3), tested

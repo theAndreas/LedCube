@@ -25,6 +25,7 @@
 
 // For LEDCUBE_USE_SPI.
 #include "ledcube/config.h"  // IWYU pragma: keep
+#include "ledcube/hardware/LayerState.h"
 #include "ledcube/hardware/OutputPin.h"
 #include "ledcube/hardware/bam.h"
 #include "ledcube/hardware/brightness.h"
@@ -79,7 +80,7 @@ namespace ledcube {
  *                         LEDCUBE_USE_SPI any but MISO.
  */
 template <uint8_t Number, uint8_t OutputEnablePin>
-class OeBamTimer {
+class OeBamTimer : public internal::LayerState<kMaxFineBrightness> {
  public:
   /*! \brief It dims, so that a LedCube can through it. */
   static constexpr bool kDims{true};
@@ -201,30 +202,6 @@ class OeBamTimer {
       return PulsePlane<Chain>(picture, layer, planes);
     }
     return LightLongPlane<Chain>(picture, layer, planes);
-  }
-
-  /*! \copydoc BamTimer::LayerWaiting() */
-  static bool LayerWaiting() { return internal::LayerWaitingFlag(); }
-
-  /*!
-   * \brief Sets whether a plane waits for the interrupt of compare match B.
-   *
-   * \param[in] waiting True once the first plane is shifted in, false after the
-   *                    last pulse where every slice is one, else once the zeros
-   *                    after the first plane lit from one interrupt to the next
-   *                    are.
-   */
-  static void SetLayerWaiting(bool waiting) {
-    internal::LayerWaitingFlag() = waiting;
-  }
-
-  /*!
-   * \brief Returns the brightness SetBrightness() set last, the full before.
-   *
-   * Read by LedCube::Update(), in the interrupt: a byte.
-   */
-  static uint8_t Brightness() {
-    return static_cast<uint8_t>(kMaxBrightness - internal::LevelsBelowFull());
   }
 
  private:
