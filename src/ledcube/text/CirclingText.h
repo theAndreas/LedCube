@@ -46,7 +46,7 @@ namespace ledcube {
  * A Playlist makes each animation by its default constructor; a text of its
  * own holds one and gives it its text, as ScrollingText shows.
  *
- * It takes 21 bytes of RAM on the AVR. Draw() reads from flash only the
+ * It takes 20 bytes of RAM on the AVR. Draw() reads from flash only the
  * glyphs from the first still on the ring up to the newest column; Step()
  * passes those that have run out, once each.
  *
@@ -83,18 +83,9 @@ class BasicCirclingText {
   uint16_t GetMillisecondsPerStep() const;
 
  private:
-  enum class Phase : uint8_t {
-    kRunning,  // The text comes in, goes round the ring and leaves it
-    kDone,     // The text has left, the cube is dark
-  };
-
-  void StepRunning();
-  void EnterDone();
-
   Text text_;
   internal::TextOnTrack on_track_;
   uint16_t milliseconds_per_column_;
-  Phase phase_{Phase::kRunning};
 };
 
 /*! \brief A CirclingText of a text in flash, as `F()` gives it. */

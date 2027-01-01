@@ -9,6 +9,7 @@
 #include <utl/limits.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/from_center.h"
 #include "ledcube/effect/progress.h"
 #include "ledcube/graphics/draw.h"
 #include "ledcube/math/sine.h"
@@ -18,6 +19,7 @@ namespace ledcube {
 namespace {
 
 using Settings = internal::UmbrellaSettings;
+using internal::ToVoxelAt;
 
 constexpr uint8_t kMoving{Settings::kMovingSteps};
 constexpr uint8_t kClosingStart{Settings::kClosedSteps + kMoving +
@@ -27,18 +29,15 @@ constexpr uint16_t kStepsPerRound{Settings::kClosedSteps + (2u * kMoving) +
 static_assert(kStepsPerRound <= utl::numeric_limits<uint8_t>::Max(),
               "a round whose steps fit their counter");
 
-// Places are in eighths of half a voxel from the center, fine enough to turn
-// them.
-constexpr int16_t kParts{8};
-constexpr int16_t kWidth{kLedsPerSide * kParts};
-
 constexpr uint8_t kRibs{8u};
 constexpr uint8_t kAnglePerRib{(2u * kHalfTurn) / kRibs};
+// Places are in parts of half a voxel from the center.
 constexpr int16_t kRibLength{63};
-static_assert(kRibLength < kWidth, "a rib within the cube at any angle");
+static_assert(kRibLength < internal::kFaceFromCenter,
+              "a rib within the cube at any angle");
 constexpr int8_t kPointsPerRib{12};
 // The top of the stick, from which the ribs hang.
-constexpr int16_t kTop{kLastCoordinate * kParts};
+constexpr int16_t kTop{kLastCoordinate * internal::kPartsPerHalfVoxel};
 
 // The angle between the stick and a rib of the closed umbrella, and by how much
 // it is wider open.
@@ -59,11 +58,6 @@ uint8_t SpreadAt(uint8_t step) {
       internal::StepsInto(step, internal::Movement{kClosingStart, kMoving})};
   auto const open{static_cast<uint8_t>(opened - closed)};
   return static_cast<uint8_t>(kClosedAngle + ((open * kOpening) / kMoving));
-}
-
-// The voxel's coordinate at `place` from the center.
-constexpr uint8_t ToVoxelAt(int16_t place) {
-  return static_cast<uint8_t>((place + kWidth) / (2 * kParts));
 }
 
 // How the ribs stand: their angle to the stick, and that of the first about it.

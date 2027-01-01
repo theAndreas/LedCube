@@ -63,7 +63,7 @@ namespace ledcube {
  * };
  * \endcode
  *
- * It takes 21 bytes of RAM on the AVR. Draw() reads from flash only the
+ * It takes 20 bytes of RAM on the AVR. Draw() reads from flash only the
  * glyphs from the first still on the face up to its right edge; Step() passes
  * those that have run out at the left, once each.
  *
@@ -101,18 +101,9 @@ class BasicScrollingText {
   uint16_t GetMillisecondsPerStep() const;
 
  private:
-  enum class Phase : uint8_t {
-    kRunning,  // The text comes in, crosses the face and leaves it
-    kDone,     // The text has left, the face is dark
-  };
-
-  void StepRunning();
-  void EnterDone();
-
   Text text_;
   internal::TextOnTrack on_track_;
   uint16_t milliseconds_per_column_;
-  Phase phase_{Phase::kRunning};
 };
 
 /*! \brief A ScrollingText of a text in flash, as `F()` gives it. */

@@ -8,12 +8,15 @@
 #include <utl/limits.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/columns.h"
 #include "ledcube/effect/random.h"
 
 namespace ledcube {
 namespace {
 
 using Settings = internal::BubblesSettings;
+using internal::XOf;
+using internal::YOf;
 
 // The places of a bubble's corner along x and y, 0 to 6, as the bubble is 2
 // voxels wide.
@@ -36,14 +39,6 @@ constexpr int8_t kOut{kLedsPerSide};
 
 // The four ways a bubble wobbles.
 constexpr uint32_t kWays{4u};
-
-uint8_t XOf(uint8_t corner) {
-  return static_cast<uint8_t>(corner % kLedsPerSide);
-}
-
-uint8_t YOf(uint8_t corner) {
-  return static_cast<uint8_t>(corner / kLedsPerSide);
-}
 
 // The corner `corner` moves to by `wobble`, or `corner` where the bubble
 // would leave the cube.

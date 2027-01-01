@@ -22,6 +22,7 @@ using internal::kAtoms;
 using internal::kAtomsPerRow;
 using internal::kAxes;
 using internal::Point;
+using internal::VoxelAt;
 
 constexpr uint8_t kZ{2u};
 
@@ -63,10 +64,6 @@ Point HomeOf(uint8_t index) {
   return Point{{static_cast<uint8_t>(column * kPitch),
                 static_cast<uint8_t>(row * kPitch),
                 static_cast<uint8_t>(layer * kPitch)}};
-}
-
-Voxel VoxelAt(Point const& point) {
-  return Voxel{point[0u], point[1u], point[kZ]};
 }
 
 // The chance in 256ths that an atom of the crystal is out of its place at

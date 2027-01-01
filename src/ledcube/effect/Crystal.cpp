@@ -31,7 +31,7 @@ Voxel VoxelOnAFace() {
   uint8_t const across{internal::DrawnBelow(kAxes)};
   bool const far{internal::DrawnBelow(kFacesPerAxis) == 1u};
   point[across] = far ? kLastCoordinate : uint8_t{0u};
-  return Voxel{point[0u], point[1u], point[2u]};
+  return VoxelAt(point);
 }
 
 }  // namespace internal

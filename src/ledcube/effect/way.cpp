@@ -17,7 +17,7 @@ Voxel NextOn(uint8_t way, Voxel from) {
   bool const upward{(way % kWaysPerAxis) == 0u};
   coordinate =
       static_cast<uint8_t>(upward ? (coordinate + 1u) : (coordinate - 1u));
-  return Voxel{point[0u], point[1u], point[2u]};
+  return VoxelAt(point);
 }
 
 uint8_t LitBeside(Frame const& frame, Voxel voxel) {

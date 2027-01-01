@@ -34,24 +34,14 @@ CirclingTime::CirclingTime(TimeOfDay time, uint16_t milliseconds_per_column)
       on_track_{View()},
       milliseconds_per_column_{milliseconds_per_column} {}
 
-void CirclingTime::Step() {
-  // Each phase named, no default, so that the compiler reports one added
-  // (T-15).
-  switch (phase_) {  // GCOVR_EXCL_BR_LINE: none but a named phase
-    case Phase::kRunning:
-      StepRunning();
-      break;
-    case Phase::kDone:
-      break;  // Stays dark
-  }
-}
+void CirclingTime::Step() { on_track_.Step(View(), internal::kRing); }
 
 void CirclingTime::Draw(Frame& frame) const {
   frame.ClearVoxels();
   on_track_.Draw(frame, View(), internal::kRing);
 }
 
-bool CirclingTime::IsDone() const { return phase_ == Phase::kDone; }
+bool CirclingTime::IsDone() const { return on_track_.HasLeft(internal::kRing); }
 
 uint16_t CirclingTime::GetMillisecondsPerStep() const {
   return milliseconds_per_column_;
@@ -69,14 +59,5 @@ CirclingTime::Text CirclingTime::Write(TimeOfDay time) {
 utl::string_view CirclingTime::View() const {
   return utl::string_view{text_.data(), text_.size()};
 }
-
-void CirclingTime::StepRunning() {
-  on_track_.Step(View(), internal::kRing);
-  if (on_track_.HasLeft(internal::kRing)) {
-    EnterDone();
-  }
-}
-
-void CirclingTime::EnterDone() { phase_ = Phase::kDone; }
 
 }  // namespace ledcube

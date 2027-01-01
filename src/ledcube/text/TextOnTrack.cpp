@@ -39,8 +39,12 @@ TextOnTrack::TextOnTrack(Text text) : columns_{CountColumns(text)} {}
 
 template <typename Text>
 void TextOnTrack::Step(Text text, Track track) {
-  step_++;
-  PassWhatHasRunOut(text, track);
+  // Stays where it is once it has left, so that the count of its steps never
+  // wraps round to the text's start.
+  if (!HasLeft(track)) {
+    step_++;
+    PassWhatHasRunOut(text, track);
+  }
 }
 
 template <typename Text>

@@ -20,6 +20,7 @@
 #include <utl/min_max.h>
 #include <utl/status.h>
 
+#include "ledcube/hardware/LayerState.h"
 #include "ledcube/hardware/bam.h"
 #include "ledcube/hardware/board_layer_clock.h"
 #include "ledcube/hardware/brightness.h"
@@ -97,7 +98,7 @@ using BoardBamCycles = AvrBamCycles;
  */
 template <uint8_t Number, typename Clock = internal::BoardLayerClock<Number>,
           typename Cycles = internal::BoardBamCycles>
-class BamTimer {
+class BamTimer : public internal::LayerState<kMaxBrightness> {
   static_assert(Cycles::kFitALayer,
                 "BamTimer: on an STM32 it needs LEDCUBE_USE_SPI, as "
                 "digitalWrite() is too slow for its slices");
@@ -217,31 +218,6 @@ class BamTimer {
           picture, layer, internal::LongSlice{plane, SliceUnit()});
     }
     return plane == internal::kTopPlane;
-  }
-
-  /*!
-   * \brief Returns whether a plane waits in the shift registers for the
-   *        interrupt of the compare match to show it.
-   */
-  static bool LayerWaiting() { return internal::LayerWaitingFlag(); }
-
-  /*!
-   * \brief Sets whether a plane waits for the interrupt of the compare match.
-   *
-   * \param[in] waiting True once plane 3 is shifted in, false once the zeros
-   *                    after plane 0 are.
-   */
-  static void SetLayerWaiting(bool waiting) {
-    internal::LayerWaitingFlag() = waiting;
-  }
-
-  /*!
-   * \brief Returns the brightness SetBrightness() set last, the full before.
-   *
-   * Read by LedCube::Update(), in the interrupt: a byte.
-   */
-  static uint8_t Brightness() {
-    return static_cast<uint8_t>(kMaxBrightness - internal::LevelsBelowFull());
   }
 
   /*!

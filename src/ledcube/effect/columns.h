@@ -3,8 +3,9 @@
 
 /*!
  * \file
- * \brief ForEachColumn(), a visit to each column of the cube, and
- *        LowestLayers(), a column filled up to a height.
+ * \brief ForEachColumn(), a visit to each column of the cube, XOf() and YOf()
+ *        of a column by its number, and LowestLayers(), a column filled up to a
+ *        height.
  */
 
 #ifndef LEDCUBE_SRC_LEDCUBE_EFFECT_COLUMNS_H_
@@ -28,6 +29,15 @@ void ForEachColumn(Visit visit) {
       visit(Voxel{static_cast<uint8_t>(x), static_cast<uint8_t>(y), 0u});
     }
   }
+}
+
+// Where the column of number `column` stands, 0 to 63, row by row along x.
+constexpr uint8_t XOf(uint8_t column) {
+  return static_cast<uint8_t>(column % kLedsPerSide);
+}
+
+constexpr uint8_t YOf(uint8_t column) {
+  return static_cast<uint8_t>(column / kLedsPerSide);
 }
 
 // The lowest `height` voxels of a column, 0 to 8, as Frame::SetVoxelsZ() takes

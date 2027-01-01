@@ -18,6 +18,7 @@
 #include <utl/status.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/hardware/LayerState.h"
 #include "ledcube/hardware/board_layer_clock.h"
 #include "ledcube/hardware/brightness.h"
 #include "ledcube/hardware/layer_callbacks.h"
@@ -71,7 +72,7 @@ namespace ledcube {
  * \tparam Clock The clock of the controller, which a sketch leaves out.
  */
 template <uint8_t Number, typename Clock = internal::BoardLayerClock<Number>>
-class Timer {
+class Timer : public internal::LayerState<kMaxBrightness> {
  public:
   /*! \brief It lights a layer late, so that a LedCube can dim through it. */
   static constexpr bool kDims{true};
@@ -145,30 +146,6 @@ class Timer {
     } else {
       SetLayerWaiting(true);
     }
-  }
-
-  /*!
-   * \brief Returns whether a layer waits in the shift registers for the
-   *        interrupt of its compare match to light it.
-   */
-  static bool LayerWaiting() { return internal::LayerWaitingFlag(); }
-
-  /*!
-   * \brief Sets whether a layer waits for the interrupt of its compare match.
-   *
-   * \param[in] waiting True once a layer is shifted for it, false once lit.
-   */
-  static void SetLayerWaiting(bool waiting) {
-    internal::LayerWaitingFlag() = waiting;
-  }
-
-  /*!
-   * \brief Returns the brightness SetBrightness() set last, the full before.
-   *
-   * Read by LedCube::Update(), in the interrupt: a byte.
-   */
-  static uint8_t Brightness() {
-    return static_cast<uint8_t>(kMaxBrightness - internal::LevelsBelowFull());
   }
 };
 

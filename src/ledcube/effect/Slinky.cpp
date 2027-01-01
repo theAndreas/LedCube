@@ -16,6 +16,9 @@ namespace ledcube {
 namespace {
 
 using Settings = internal::SlinkySettings;
+using internal::Movement;
+using internal::OnTheWay;
+using internal::Way;
 
 constexpr uint8_t kRings{6u};
 constexpr uint8_t kFlight{Settings::kFlightSteps};
@@ -45,13 +48,6 @@ Voxel CornerOf(uint8_t quarter) {
   bool const is_far_y{at >= 2u};
   return Voxel{is_far_x ? kSide : uint8_t{0u}, is_far_y ? kSide : uint8_t{0u},
                0u};
-}
-
-// The coordinate `flown` steps on the way between `from` and `to`.
-uint8_t Between(uint8_t from, uint8_t to, uint8_t flown) {
-  auto const left{static_cast<uint8_t>(kFlight - flown)};
-  auto const sum{static_cast<uint16_t>((from * left) + (to * flown))};
-  return static_cast<uint8_t>((sum + (kFlight / 2u)) / kFlight);
 }
 
 // Lights the ring of the spring, 4 x 4 voxels wide, from `corner` on.
@@ -103,8 +99,8 @@ void Slinky::Draw(Frame& frame) const {
   for (uint8_t ring{0u}; ring < kRings; ring++) {
     auto const leaves{
         static_cast<uint8_t>(ring * Settings::kStepsBetweenRings)};
-    uint8_t const flown{
-        internal::StepsInto(step_, internal::Movement{leaves, kFlight})};
+    Movement const flight{leaves, kFlight};
+    uint8_t const flown{internal::StepsInto(step_, flight)};
     // The highest ring leaves first, and lies lowest on the next stair.
     auto const from{static_cast<uint8_t>(
         kGround + (((kRings - 1u) - ring) * kBetweenRings))};
@@ -113,10 +109,10 @@ void Slinky::Draw(Frame& frame) const {
     int8_t const wave{
         Sine(static_cast<uint8_t>((flown * kHalfTurn) / kFlight))};
     auto const arch{static_cast<uint8_t>((wave * kArch) / internal::kWavePeak)};
-    auto const height{
-        static_cast<uint8_t>(Between(from, to, flown) + arch + risen)};
-    DrawRing(frame, Voxel{Between(start.x, end.x, flown),
-                          Between(start.y, end.y, flown),
+    auto const height{static_cast<uint8_t>(
+        OnTheWay(Way{from, to}, step_, flight) + arch + risen)};
+    DrawRing(frame, Voxel{OnTheWay(Way{start.x, end.x}, step_, flight),
+                          OnTheWay(Way{start.y, end.y}, step_, flight),
                           static_cast<uint8_t>(height / kParts)});
   }
 }

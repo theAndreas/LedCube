@@ -51,7 +51,7 @@ namespace ledcube {
  * each run; a time of its own holds one and gives it the time it reads from
  * its clock there, as ScrollingText shows for a text.
  *
- * It takes 22 bytes of RAM on the AVR. It holds its text in itself, so a copy
+ * It takes 21 bytes of RAM on the AVR. It holds its text in itself, so a copy
  * runs on as the original would.
  */
 class CirclingTime {
@@ -89,21 +89,13 @@ class CirclingTime {
   static constexpr size_t kTextLength{5u};
   using Text = utl::array<char, kTextLength>;
 
-  enum class Phase : uint8_t {
-    kRunning,  // The time comes in, goes round the ring and leaves it
-    kDone,     // The time has left, the cube is dark
-  };
-
   static Text Write(TimeOfDay time);
   // The view of text_, made at each call, so that a copy reads its own.
   utl::string_view View() const;
-  void StepRunning();
-  void EnterDone();
 
   Text text_;
   internal::TextOnTrack on_track_;
   uint16_t milliseconds_per_column_;
-  Phase phase_{Phase::kRunning};
 };
 
 }  // namespace ledcube

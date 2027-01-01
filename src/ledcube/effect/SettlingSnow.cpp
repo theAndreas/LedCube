@@ -16,6 +16,8 @@ namespace ledcube {
 namespace {
 
 using Settings = internal::SettlingSnowSettings;
+using internal::XOf;
+using internal::YOf;
 
 constexpr uint8_t kColumns{kLedsPerSide * kLedsPerSide};
 // The height of a flake just above the cube, which comes in at the next step.
@@ -42,14 +44,6 @@ uint8_t ShiftOf(uint8_t column) {
 // A layer of `column`, in its half of the byte.
 uint8_t LayerOf(uint8_t column) {
   return utl::Bit<uint8_t>::ToMask(ShiftOf(column));
-}
-
-uint8_t XOf(uint8_t column) {
-  return static_cast<uint8_t>(column % kLedsPerSide);
-}
-
-uint8_t YOf(uint8_t column) {
-  return static_cast<uint8_t>(column / kLedsPerSide);
 }
 
 // The column beside another that a wind blows to, and whether it lies

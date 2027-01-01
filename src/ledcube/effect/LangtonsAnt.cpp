@@ -41,7 +41,7 @@ Ant AntOfChance() {
     coordinate = internal::DrawnBelow(kLedsPerSide);
   }
   point[across] = IsBackward(outward) ? uint8_t{0u} : kLastCoordinate;
-  return Ant{Voxel{point[0u], point[1u], point[2u]},
+  return Ant{internal::VoxelAt(point),
              static_cast<uint8_t>(along * kWaysPerAxis), outward};
 }
 

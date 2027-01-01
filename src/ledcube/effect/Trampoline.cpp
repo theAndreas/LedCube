@@ -8,6 +8,7 @@
 #include <utl/limits.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/edge.h"
 #include "ledcube/effect/small_cube.h"
 
 namespace ledcube {
@@ -51,19 +52,11 @@ uint8_t HeightAt(uint8_t step, Throw thrown) {
   return static_cast<uint8_t>((height + (whole / 2u)) / whole);
 }
 
-constexpr uint8_t FromTheEdge(uint8_t coordinate) {
-  return (coordinate <= kMiddle)
-             ? coordinate
-             : static_cast<uint8_t>(kLastCoordinate - coordinate);
-}
-
 // Lights the sheet, its middle `depth` layers down and its edge at rest.
 void DrawTheSheet(Frame& frame, uint8_t depth) {
   for (uint8_t y{0u}; y < kLedsPerSide; y++) {
     for (uint8_t x{0u}; x < kLedsPerSide; x++) {
-      uint8_t const along_x{FromTheEdge(x)};
-      uint8_t const along_y{FromTheEdge(y)};
-      uint8_t const inward{(along_x < along_y) ? along_x : along_y};
+      uint8_t const inward{internal::VoxelsToTheEdge(Voxel{x, y, 0u})};
       auto const down{
           static_cast<uint8_t>(((depth * inward) + kRounding) / kMiddle)};
       frame.SetVoxel(x, y, static_cast<uint8_t>(kSheet - down));

@@ -34,7 +34,7 @@ struct Track {
  * A text that runs along a track, a column each step, in kFontSprite5x8 with
  * a dark column after each glyph; a character the font has no glyph for, and
  * a byte that is no UTF-8, is left out. It holds where the text is, not the
- * text: an animation holds the text beside it and its phases, and gives it
+ * text: an animation holds the text beside it, and gives it
  * the text and its track at each call, always the same text. So the text may
  * lie in the animation itself, as one it writes in RAM, and the animation
  * stays copyable. `Text` is utl::flash_string_view or utl::string_view, for
@@ -46,7 +46,7 @@ class TextOnTrack {
   template <typename Text>
   explicit TextOnTrack(Text text);
 
-  // Moves `text` a column on along `track`.
+  // Moves `text` a column on along `track`, until it has left.
   template <typename Text>
   void Step(Text text, Track track);
 

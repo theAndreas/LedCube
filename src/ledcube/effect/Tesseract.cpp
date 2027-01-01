@@ -77,7 +77,7 @@ Voxel PlaceOf(uint8_t corner, internal::TesseractTurn turn) {
             : (SideOf(corner, dimension) * internal::kWavePeak))};
     point[dimension] = Projected(Seen{place, depth});
   }
-  return Voxel{point[0u], point[1u], point[2u]};
+  return internal::VoxelAt(point);
 }
 
 // Lights the edges from `corner` to those that differ from it along one

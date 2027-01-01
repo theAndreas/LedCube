@@ -28,6 +28,15 @@ TEST(PointOfTest, IsComputedWhenCompiling) {
 }
 
 /*!
+ * Test that a point of three different coordinates gives the voxel at them, so
+ * that two swapped show, when compiling as well.
+ */
+TEST(VoxelAtTest, TakesXYAndZFromTheIndexOfTheirAxis) {
+  static_assert(VoxelAt(Point{{1, 2, 3}}).z == 3u, "known when compiling");
+  EXPECT_TRUE(IsSame(VoxelAt(Point{{1, 2, 3}}), Voxel{1, 2, 3}));
+}
+
+/*!
  * Test that a voxel is the same as one of the same coordinates, and not as one
  * that differs in x, y or z alone.
  */
