@@ -145,6 +145,16 @@ function(add_variant name)
 
   add_host_tests(VARIANT ${name} LIBRARY ledcube_host_${name} FEATURE ${test_standard}
                  NO_PRETTY_VALUES)
+
+  # TS-37: a source of test/support/ is part of every test program, but TestShow.cpp of the unit
+  # tests' alone, as no other level uses it and it has every effect in it: a minute or more and
+  # 3 GB for each program that compiles it.
+  foreach(level IN ITEMS multi_unit component)
+    set(program ledcube_test_${name}_${level})
+    get_target_property(sources ${program} SOURCES)
+    list(FILTER sources EXCLUDE REGEX "/test/support/TestShow\\.cpp$")
+    set_property(TARGET ${program} PROPERTY SOURCES ${sources})
+  endforeach()
 endfunction()
 
 add_variant(default)

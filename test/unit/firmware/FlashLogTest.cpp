@@ -8,8 +8,9 @@
 
 #include "extras/firmware/src/Persistence.h"
 #include "extras/firmware/src/StoredSettings.h"
+#include "test/support/TestShow.h"
+#include "test/support/fakes/DimmingCubeFake.h"
 #include "test/support/fakes/FlashFake.h"
-#include "test/support/fixtures/unit/firmware/FirmwareFixture.h"
 #include "test/support/fixtures/unit/firmware/FlashLogFixture.h"
 
 namespace firmware {

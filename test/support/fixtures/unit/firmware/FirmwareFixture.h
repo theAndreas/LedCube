@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /*
- * What the tests of test/unit/firmware/ share: a cube that dims, and the
- * messages of the firmware on its show, answered into a string, with the
- * settings kept in the EEPROM of the mock.
+ * What the tests of test/unit/firmware/ share: the messages of the firmware on
+ * its show, on a cube that dims, answered into a string, with the settings kept
+ * in the EEPROM of the mock. It includes neither Show.h nor Animations.h, as
+ * TestShow.h says.
  */
 
 #ifndef LEDCUBE_TEST_SUPPORT_FIXTURES_UNIT_FIRMWARE_FIRMWAREFIXTURE_H_
@@ -20,54 +21,21 @@
 #include <utl/status.h>
 #include <utl/string_view.h>
 
-#include <algorithm>
-#include <array>
 #include <initializer_list>
 #include <memory>
-#include <set>
 #include <string>
-#include <tuple>
-#include <utility>
 
-#include "extras/firmware/src/Animations.h"
 #include "extras/firmware/src/EepromStorage.h"
 #include "extras/firmware/src/Messages.h"
 #include "extras/firmware/src/Persistence.h"
 #include "extras/firmware/src/Settings.h"
-#include "extras/firmware/src/Show.h"
 #include "extras/firmware/src/StoredSettings.h"
-#include "ledcube/Error.h"
 #include "ledcube/Frame.h"
-#include "ledcube/animation/Playlist.h"
-#include "test/support/fakes/CubeFake.h"
+#include "test/support/TestShow.h"
+#include "test/support/fakes/DimmingCubeFake.h"
 
 namespace firmware {
 
-// A cube as the firmware drives it: started, stopped and dimmed as well.
-struct DimmingCubeFake : ledcube::CubeFake {
-  utl::Status Start() {
-    if (running) {
-      return ledcube::Error::kWrongState;
-    }
-    running = true;
-    return utl::Status::Ok();
-  }
-  utl::Status Stop() {
-    if (!running) {
-      return ledcube::Error::kWrongState;
-    }
-    running = false;
-    return utl::Status::Ok();
-  }
-  utl::Status SetBrightness(uint8_t level) {
-    brightness = level;
-    return utl::Status::Ok();
-  }
-
-  uint8_t brightness{255u};
-};
-
-using TestShow = Show<DimmingCubeFake>;
 using TestPersistence = Persistence<TestShow, EepromStorage>;
 
 // What the firmware makes of the board: a cube, its show, the settings kept
@@ -191,46 +159,6 @@ class FirmwareTest : public ::testing::Test {
 // The time of a step of an effect, as the firmware starts, as answered.
 inline std::string OwnSpeed(uint8_t effect) {
   return std::to_string(kDefaultSettings.effect_speeds[effect]);
-}
-
-// The animations of the firmware, as a tuple, to make each by its number.
-using AnimationTuple = WithAnimations<std::tuple>;
-
-// How many animations there are: the effects, the texts and the clocks.
-inline constexpr size_t kAnimations{std::tuple_size_v<AnimationTuple>};
-
-// Whether the effect of each number in `Numbers` starts at the time the
-// settings as the firmware starts give it, its own.
-template <size_t... Numbers>
-bool StartAtTheirOwnTimes(std::index_sequence<Numbers...> /*numbers*/) {
-  // Into an array first: GCC measures no decision of more than 64 conditions,
-  // which a fold by && over the effects would be.
-  std::array<uint16_t, sizeof...(Numbers)> const own{
-      typename std::tuple_element_t<Numbers, AnimationTuple>::Base{}
-          .GetMillisecondsPerStep()...};
-  return std::equal(own.begin(), own.end(),
-                    kDefaultSettings.effect_speeds.begin(),
-                    kDefaultSettings.effect_speeds.end());
-}
-
-// The numbers of the animations the show plays, each once.
-inline std::set<uint8_t> NumbersOfTheShow() {
-  std::set<uint8_t> numbers;
-  for (ledcube::PlaylistEntry const& entry : kShow) {
-    numbers.insert(entry.animation);
-  }
-  return numbers;
-}
-
-// Whether any voxel of `frame` is lit.
-inline bool IsLit(ledcube::Frame const& frame) {
-  bool lit{false};
-  for (uint8_t z{0u}; z < 8u; z++) {
-    for (uint8_t y{0u}; y < 8u; y++) {
-      lit = lit || (frame.GetVoxelsX(y, z) != 0u);
-    }
-  }
-  return lit;
 }
 
 }  // namespace firmware

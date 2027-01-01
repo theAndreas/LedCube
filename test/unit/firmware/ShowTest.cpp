@@ -7,7 +7,7 @@
 #include <stdint.h>
 #include <utl/status.h>
 
-#include "test/support/fixtures/unit/firmware/FirmwareFixture.h"
+#include "test/support/fakes/DimmingCubeFake.h"
 
 namespace firmware {
 namespace {
