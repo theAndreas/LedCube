@@ -4,25 +4,22 @@
 #include "extras/control/messages/to_number.h"
 
 #include <stdint.h>
-#include <utl/span.h>
+#include <utl/charconv.h>
+#include <utl/result.h>
+#include <utl/string_view.h>
 
-#include <charconv>
 #include <optional>
 #include <string_view>
-#include <system_error>
 
 namespace control {
 
 std::optional<uint16_t> ToNumber(std::string_view text) {
-  utl::span<char const> const chars{text.data(), text.size()};
-  uint16_t number{0u};
-  std::from_chars_result const read{
-      std::from_chars(chars.begin(), chars.end(), number)};
-  bool const whole{(read.ec == std::errc{}) && (read.ptr == chars.end())};
-  if (!whole) {
+  utl::Result<uint16_t> const number{
+      utl::ParseNumber<uint16_t>(utl::string_view{text.data(), text.size()})};
+  if (!number.IsOk()) {
     return std::nullopt;
   }
-  return number;
+  return number.value();
 }
 
 }  // namespace control
