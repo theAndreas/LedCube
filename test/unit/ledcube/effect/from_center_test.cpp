@@ -4,6 +4,7 @@
 #include "ledcube/effect/from_center.h"
 
 #include <gtest/gtest.h>
+#include <stdint.h>
 
 namespace ledcube::internal {
 namespace {
