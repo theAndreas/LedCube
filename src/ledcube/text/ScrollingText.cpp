@@ -35,15 +35,7 @@ BasicScrollingText<Text>::BasicScrollingText(Text text,
 
 template <typename Text>
 void BasicScrollingText<Text>::Step() {
-  // Each phase named, no default, so that the compiler reports one added
-  // (T-15).
-  switch (phase_) {  // GCOVR_EXCL_BR_LINE: none but a named phase
-    case Phase::kRunning:
-      StepRunning();
-      break;
-    case Phase::kDone:
-      break;  // Stays dark
-  }
+  on_track_.Step(text_, kTrack);
 }
 
 template <typename Text>
@@ -54,25 +46,12 @@ void BasicScrollingText<Text>::Draw(Frame& frame) const {
 
 template <typename Text>
 bool BasicScrollingText<Text>::IsDone() const {
-  return phase_ == Phase::kDone;
+  return on_track_.HasLeft(kTrack);
 }
 
 template <typename Text>
 uint16_t BasicScrollingText<Text>::GetMillisecondsPerStep() const {
   return milliseconds_per_column_;
-}
-
-template <typename Text>
-void BasicScrollingText<Text>::StepRunning() {
-  on_track_.Step(text_, kTrack);
-  if (on_track_.HasLeft(kTrack)) {
-    EnterDone();
-  }
-}
-
-template <typename Text>
-void BasicScrollingText<Text>::EnterDone() {
-  phase_ = Phase::kDone;
 }
 
 // The texts a sketch gives: in flash, and in RAM.

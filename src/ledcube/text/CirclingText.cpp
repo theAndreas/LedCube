@@ -21,15 +21,7 @@ BasicCirclingText<Text>::BasicCirclingText(Text text,
 
 template <typename Text>
 void BasicCirclingText<Text>::Step() {
-  // Each phase named, no default, so that the compiler reports one added
-  // (T-15).
-  switch (phase_) {  // GCOVR_EXCL_BR_LINE: none but a named phase
-    case Phase::kRunning:
-      StepRunning();
-      break;
-    case Phase::kDone:
-      break;  // Stays dark
-  }
+  on_track_.Step(text_, internal::kRing);
 }
 
 template <typename Text>
@@ -40,25 +32,12 @@ void BasicCirclingText<Text>::Draw(Frame& frame) const {
 
 template <typename Text>
 bool BasicCirclingText<Text>::IsDone() const {
-  return phase_ == Phase::kDone;
+  return on_track_.HasLeft(internal::kRing);
 }
 
 template <typename Text>
 uint16_t BasicCirclingText<Text>::GetMillisecondsPerStep() const {
   return milliseconds_per_column_;
-}
-
-template <typename Text>
-void BasicCirclingText<Text>::StepRunning() {
-  on_track_.Step(text_, internal::kRing);
-  if (on_track_.HasLeft(internal::kRing)) {
-    EnterDone();
-  }
-}
-
-template <typename Text>
-void BasicCirclingText<Text>::EnterDone() {
-  phase_ = Phase::kDone;
 }
 
 // The texts a sketch gives: in flash, and in RAM.
