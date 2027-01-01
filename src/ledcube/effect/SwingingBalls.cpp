@@ -43,7 +43,7 @@ void SwingingBalls::Draw(Frame& frame) const {
     auto const phase{static_cast<uint8_t>(phase_ + (axis * kThird))};
     internal::Point corner{{kMiddle, kMiddle, kMiddle}};
     corner[axis] = SwungTo(Sine(phase));
-    internal::DrawSmallCube(frame, Voxel{corner[0], corner[1], corner[2]});
+    internal::DrawSmallCube(frame, internal::VoxelAt(corner));
   }
 }
 

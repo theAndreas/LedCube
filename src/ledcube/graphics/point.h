@@ -34,6 +34,10 @@ constexpr Point PointOf(Voxel voxel) {
   return Point{{voxel.x, voxel.y, voxel.z}};
 }
 
+constexpr Voxel VoxelAt(Point const& point) {
+  return Voxel{point[0u], point[1u], point[2u]};
+}
+
 // Whether `a` and `b` are the same voxel.
 constexpr bool IsSame(Voxel a, Voxel b) {
   return (a.x == b.x) && (a.y == b.y) && (a.z == b.z);

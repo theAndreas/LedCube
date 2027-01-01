@@ -42,7 +42,7 @@ void CornerCubes::Draw(Frame& frame) const {
       corner[axis] =
           Along(corner[axis], (axis == sliding) ? slid : uint8_t{0u});
     }
-    internal::DrawSmallCube(frame, Voxel{corner[0], corner[1], corner[2]});
+    internal::DrawSmallCube(frame, internal::VoxelAt(corner));
   }
 }
 

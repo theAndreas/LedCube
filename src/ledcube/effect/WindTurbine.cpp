@@ -8,6 +8,7 @@
 #include <utl/attributes.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/from_center.h"
 #include "ledcube/effect/random.h"
 #include "ledcube/graphics/draw.h"
 #include "ledcube/math/sine.h"
@@ -17,14 +18,14 @@ namespace ledcube {
 namespace {
 
 using Settings = internal::WindTurbineSettings;
+using internal::ToVoxelAt;
 
 constexpr uint16_t kTurn{256u};
 constexpr uint8_t kBlades{3u};
 
-// Places are in eighths of half a voxel from the center, fine enough to turn
-// them.
-constexpr int16_t kParts{8};
-constexpr int16_t kWidth{kLedsPerSide * kParts};
+// Places are in parts of half a voxel from the center.
+constexpr int16_t kParts{internal::kPartsPerHalfVoxel};
+constexpr int16_t kWidth{internal::kFaceFromCenter};
 // How far the rotor is in front of the tower, and how long a blade is.
 constexpr int16_t kAhead{3 * kParts};
 constexpr int8_t kBladeLength{7};
@@ -35,11 +36,6 @@ static_assert(((kReach * kReach) + (kAhead * kAhead)) < (kWidth * kWidth),
 // The tower stands on the four columns about the axis, below the hub.
 constexpr Voxel kFootOfTheTower{3u, 3u, 0u};
 constexpr Voxel kTopOfTheTower{4u, 4u, 3u};
-
-// The voxel's coordinate at `place` from the center.
-constexpr uint8_t ToVoxelAt(int16_t place) {
-  return static_cast<uint8_t>((place + kWidth) / (2 * kParts));
-}
 
 // Lights the blade at `angle` of a rotor whose head points to `heading`.
 void DrawBlade(Frame& frame, uint8_t angle, uint8_t heading) {

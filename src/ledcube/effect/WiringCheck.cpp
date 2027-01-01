@@ -8,6 +8,7 @@
 #include <utl/attributes.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/columns.h"
 
 namespace ledcube {
 namespace {
@@ -21,8 +22,7 @@ constexpr uint16_t kVoxels{static_cast<uint16_t>(kColumns) * kLedsPerSide};
 // The voxel at `position` of the cube, counted along x, then y, then z.
 Voxel VoxelAt(uint16_t position) {
   auto const column{static_cast<uint8_t>(position % kColumns)};
-  return Voxel{static_cast<uint8_t>(column % kLedsPerSide),
-               static_cast<uint8_t>(column / kLedsPerSide),
+  return Voxel{internal::XOf(column), internal::YOf(column),
                static_cast<uint8_t>(position / kColumns)};
 }
 

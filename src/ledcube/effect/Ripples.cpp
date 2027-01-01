@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "ledcube/Frame.h"
+#include "ledcube/effect/columns.h"
 #include "ledcube/effect/random.h"
 
 namespace ledcube {
@@ -37,8 +38,8 @@ bool IsOnTheRing(FromTheMiddle from, int_fast8_t radius) {
 
 void DrawRing(Frame& frame, internal::Ripple ripple) {
   auto const radius{static_cast<int_fast8_t>((ripple.age - kLanded) + 1)};
-  auto const middle_x{static_cast<int_fast8_t>(ripple.column % kLedsPerSide)};
-  auto const middle_y{static_cast<int_fast8_t>(ripple.column / kLedsPerSide)};
+  auto const middle_x{static_cast<int_fast8_t>(internal::XOf(ripple.column))};
+  auto const middle_y{static_cast<int_fast8_t>(internal::YOf(ripple.column))};
   for (int_fast8_t y{0}; y < static_cast<int_fast8_t>(kLedsPerSide); y++) {
     for (int_fast8_t x{0}; x < static_cast<int_fast8_t>(kLedsPerSide); x++) {
       FromTheMiddle const from{static_cast<int_fast8_t>(x - middle_x),
@@ -54,8 +55,7 @@ void DrawRipple(Frame& frame, internal::Ripple ripple) {
   if (ripple.age >= kLanded) {
     DrawRing(frame, ripple);
   } else if (ripple.age >= 0) {
-    frame.SetVoxel(static_cast<uint8_t>(ripple.column % kLedsPerSide),
-                   static_cast<uint8_t>(ripple.column / kLedsPerSide),
+    frame.SetVoxel(internal::XOf(ripple.column), internal::YOf(ripple.column),
                    static_cast<uint8_t>(kLastCoordinate - ripple.age));
   } else {
     // It waits for its first time.

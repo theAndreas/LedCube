@@ -31,6 +31,21 @@ TEST(ColumnsTest, VisitsEachColumnOnce) {
 }
 
 /*!
+ * Test that the columns are numbered row by row along x: the first and the last
+ * of a row, the first of the next, and the last of all.
+ */
+TEST(ColumnsTest, FindsAColumnByItsNumber) {
+  static_assert(XOf(10u) == 2u, "known when compiling");
+  static_assert(YOf(10u) == 1u, "known when compiling");
+  EXPECT_EQ(XOf(7u), 7u);
+  EXPECT_EQ(YOf(7u), 0u);
+  EXPECT_EQ(XOf(8u), 0u);
+  EXPECT_EQ(YOf(8u), 1u);
+  EXPECT_EQ(XOf(63u), 7u);
+  EXPECT_EQ(YOf(63u), 7u);
+}
+
+/*!
  * Test that a height of 0 lights nothing, one of 3 the lowest three voxels and
  * one of 8 the whole column, whose mask takes more than a byte on its way.
  */

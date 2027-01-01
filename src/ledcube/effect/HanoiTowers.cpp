@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <utl/array.h>
 #include <utl/attributes.h>
+#include <utl/min_max.h>
 
 #include "ledcube/Frame.h"
 #include "ledcube/effect/progress.h"
@@ -119,13 +120,13 @@ Voxel CornerOnTheMove(uint8_t disc, uint8_t step, Places const& places) {
   if (step < kLetDown) {
     auto const lifted{
         static_cast<uint8_t>(LayerOf(Lying{disc, place}, places) + step)};
-    z = (lifted < kAbove) ? lifted : kAbove;
+    z = utl::Min(lifted, kAbove);
   } else {
     uint8_t const let_down{
         internal::StepsInto(step, internal::Movement{kLetDown, kAbove})};
     auto const lowered{static_cast<uint8_t>(kAbove - let_down)};
     uint8_t const lowest{LayerOf(Lying{disc, next}, places)};
-    z = (lowered > lowest) ? lowered : lowest;
+    z = utl::Max(lowered, lowest);
   }
   return Voxel{Between(from.x, to.x, moved), Between(from.y, to.y, moved), z};
 }
