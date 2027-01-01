@@ -8,20 +8,12 @@
 #define LEDCUBE_EXTRAS_CONTROL_BOARD_SIMULATEDBOARD_H_
 
 #include <stdint.h>
-#include <utl/command/command_reader.h>
 
+#include <memory>
 #include <string>
 #include <string_view>
 
-#include "Arduino.h"
-#include "extras/firmware/src/EepromStorage.h"
-#include "extras/firmware/src/Messages.h"
-#include "extras/firmware/src/Persistence.h"
-#include "extras/firmware/src/Settings.h"
-#include "extras/firmware/src/Show.h"
 #include "ledcube/Frame.h"
-#include "sim/DimmingTimer.h"
-#include "sim/Simulation.h"
 
 namespace control {
 
@@ -36,14 +28,20 @@ namespace control {
  * is 0, as the host has no gap between the variables and the stack to
  * measure. Its globals are the mock's and the firmware's, mock_pins,
  * mock_eeprom and TheSettings(): one board at a time.
+ *
+ * What it runs lies in the source alone, behind a pointer: Show.h has every
+ * effect of the library in it, which takes a compiler a minute or more and 3 GB
+ * for each source that includes it.
  */
 class SimulatedBoard {
  public:
-  // The pins of the firmware: SER and SRCLK those of the SPI, RCLK at SS.
-  using CubeSimulation =
-      ledcube::sim::Simulation<MOSI, SCK, SS, ledcube::sim::DimmingTimer>;
-  using Show = firmware::Show<CubeSimulation::Cube>;
-  using Persistence = firmware::Persistence<Show, firmware::EepromStorage>;
+  SimulatedBoard();
+  SimulatedBoard(SimulatedBoard const&) = delete;
+  SimulatedBoard& operator=(SimulatedBoard const&) & = delete;
+  SimulatedBoard(SimulatedBoard&&) noexcept = delete;
+  SimulatedBoard& operator=(SimulatedBoard&&) & noexcept = delete;
+  // In the source, where the Firmware it deletes is complete.
+  ~SimulatedBoard();
 
   /*
    * Starts the board as after a reset, as setup() of firmware.ino does, with
@@ -60,28 +58,28 @@ class SimulatedBoard {
    */
   std::string Send(std::string_view line);
 
-  // Runs the board on by `milliseconds`, as CubeSimulation::Advance(), each
+  // Runs the board on by `milliseconds`, as Simulation::Advance(), each
   // millisecond as loop() of firmware.ino.
   void Advance(uint32_t milliseconds);
 
   // The time the board ran, as millis() gives it: an advance that completes no
   // refresh leaves it.
-  [[nodiscard]] uint32_t now() const { return simulation_.now(); }
+  [[nodiscard]] uint32_t now() const;
 
   // Returns what the cube lit since the last look, and starts over: every
   // layer only where a refresh ran since, as now() tells.
-  ledcube::Frame Look() { return simulation_.Look(); }
+  ledcube::Frame Look();
 
   // The brightness of message 2, by which a look is drawn.
-  [[nodiscard]] uint8_t brightness() const { return show_.brightness(); }
+  [[nodiscard]] uint8_t brightness() const;
 
  private:
-  CubeSimulation simulation_;
-  Show show_{simulation_.cube()};
-  firmware::EepromStorage storage_;
-  Persistence persistence_{show_, storage_};
-  firmware::Messages<Show, Persistence> messages_{show_, persistence_};
-  utl::CommandReader<firmware::kLineLength> reader_;
+  // The cube with what firmware.ino makes of the board.
+  struct Firmware;
+
+  // M-1: on the heap, as its size is known in the source alone; the program
+  // runs on a PC, and std::unique_ptr deletes it.
+  std::unique_ptr<Firmware> firmware_;
 };
 
 }  // namespace control
