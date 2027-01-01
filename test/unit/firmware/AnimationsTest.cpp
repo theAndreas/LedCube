@@ -12,6 +12,7 @@
 
 #include "extras/firmware/src/Settings.h"
 #include "ledcube/Frame.h"
+#include "test/support/fixtures/unit/firmware/AnimationsFixture.h"
 #include "test/support/fixtures/unit/firmware/FirmwareFixture.h"
 
 namespace firmware {
